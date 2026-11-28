@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Capacidad de ingeniería · Ophiasoul</title>
+<!-- brand: ophiasoul . scope: vendor-questionnaire . tier: public . gate: interactive . lane: light . style: ophiasoul carousel character -->
+<style>
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:300;font-display:swap;src:url(assets/font-1282c1723c.woff) format("woff")}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:500;font-display:swap;src:url(assets/font-3240bf6637.woff) format("woff")}
+:root{--ground:#FBF9F5;--band:#F3EFE9;--ink:#15172F;--soft:#555B87;--gold:#B79A56;--gold-d:#75602F;--line:#E4DCCB;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--band)}
+body{margin:0;background:var(--band);color:var(--ink);font-family:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;font-size:18px;line-height:1.7;-webkit-text-size-adjust:100%}
+.frame{max-width:720px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:12px;display:flex}
+.card{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground);border:3px solid var(--gold);border-radius:12px;padding:28px 22px 22px}
+@media(min-width:640px){.card{padding:40px 48px 32px}.frame{padding:24px}}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:300;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-d)}
+.head .count{font-weight:500;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hair{height:1px;background:var(--gold);margin:12px 0 10px;border:0}
+.prog{display:flex;gap:4px;margin-bottom:28px}
+.prog i{flex:1;height:6px;background:var(--line);border-radius:1px}
+.prog i.on{background:var(--blue)}
+.step{display:none;flex:1;flex-direction:column}
+.step.is{display:flex}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);margin:0 0 10px}
+h1{font-weight:300;font-size:clamp(30px,7vw,44px);line-height:1.2;letter-spacing:.01em;margin:0 0 6px;text-wrap:balance}
+h1 span{display:block;color:var(--gold-d);font-size:.72em;line-height:1.3;margin-top:6px}
+h2{font-weight:300;font-size:clamp(24px,5.4vw,32px);line-height:1.3;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 14px;max-width:62ch}
+.q{font-weight:300;font-size:clamp(21px,4.8vw,26px);line-height:1.45;margin:0 0 18px;max-width:34em}
+.mark{width:96px;height:96px;margin:0 0 18px;filter:drop-shadow(0 6px 12px rgba(117,96,47,.18))}
+.panel{background:var(--band);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:6px 0 18px}
+.panel p:last-child{margin:0}
+label{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #C9BFA8;border-radius:8px;padding:12px 14px}
+textarea{min-height:190px;resize:vertical;line-height:1.6}
+textarea:focus,input:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
+.fields{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:560px){.fields{grid-template-columns:1fr 1fr}.fields .wide{grid-column:1/-1}}
+.nav{margin-top:auto;padding-top:24px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:10px 26px;letter-spacing:.08em;text-transform:uppercase;font-size:15px;font-weight:500}
+.go{background:var(--cta);color:#fff;border:2px solid var(--gold)}
+.ghost{background:transparent;color:var(--ink);border:1px solid #C9BFA8}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.note{font-size:15px;color:var(--soft);margin:14px 0 0}
+.err{color:#8A2F2A;font-size:16px;margin:10px 0 0;min-height:1.6em}
+a{color:var(--link)}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev b{display:block;font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d)}
+.rev div{white-space:pre-wrap;overflow-wrap:anywhere}
+.rev .none{color:var(--soft);font-style:italic}
+.rev button{min-height:36px;padding:4px 14px;font-size:13px;margin-top:6px}
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fallback textarea{min-height:140px;font-size:15px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.step.is{animation:in .22s ease-out}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="frame"><main class="card">
+  <div class="head"><span>Ophiasoul</span><span class="count" aria-live="polite"></span></div>
+  <hr class="hair">
+  <div class="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <section class="step" data-i="0">
+  <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
+  <p class="kicker">Cuestionario para ClickFocus</p>
+  <h1>Capacidad de ingeniería subcontratada,<span>con números reales.</span></h1>
+  <p>Hola, Manuel. Dirijo Ophiasoul. Vendemos Dirección de IA a tiempo parcial y diseño de sistemas con agentes de IA a empresas medianas.</p><p>Nosotros vendemos, diseñamos y aceptamos el trabajo. Un equipo de ingeniería aliado lo construye como subcontratista por proyecto, bajo nuestro contrato.</p><p>Leí clickfocus.mx antes de escribir estas preguntas, así que varias hablan de lo que ya publican. Nada aquí es un compromiso de volumen. Respuestas cortas bastan, y puedes dejar en blanco lo que no aplique.</p>
+  <div class="panel"><p class="kicker">El escenario</p><p>Empezamos con uno o dos ingenieros por proyecto, durante algunas semanas. En nuestro caso alto, la necesidad podría crecer a unos 25 a 34 ingenieros de tiempo completo en un mes pico.</p></div>
+  <p class="note">11 preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
+  <div class="nav"><span></span><button type="button" class="go" data-action="next">Empezar</button></div>
+</section><section class="step" data-i="1">
+  <h2>¿A quién le contestamos?</h2>
+  <div class="fields"><div><label for="c-first_name">Nombre</label><input id="c-first_name" name="first_name" type="text" autocomplete="given-name" maxlength="120" data-field data-label="Nombre"></div><div><label for="c-last_name">Apellido <span>(opcional)</span></label><input id="c-last_name" name="last_name" type="text" autocomplete="family-name" maxlength="120" data-field data-label="Apellido"></div><div class="wide"><label for="c-email">Correo</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" data-field data-label="Correo"></div><div><label for="c-phone">WhatsApp o teléfono <span>(opcional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="120" data-field data-label="WhatsApp o teléfono"></div><div class="wide"><label for="c-company_name">Empresa <span>(opcional)</span></label><input id="c-company_name" name="company_name" type="text" autocomplete="organization" maxlength="120" data-field data-label="Empresa" value="ClickFocus"></div></div>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="2" data-n="01">
+  <p class="kicker">Tu equipo · Equipo</p>
+  <p class="q" id="l-q01_equipo">Tu sitio habla de un equipo senior con más de 85 años de experiencia combinada, en diseño, desarrollo, música y marketing. ¿Cuántas personas son de ingeniería hoy, y cuántas de tiempo completo?</p>
+  <label for="q01_equipo">Tu respuesta</label>
+  <textarea id="q01_equipo" name="q01_equipo" maxlength="4000" aria-describedby="l-q01_equipo" data-field data-label="01 · Equipo"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="3" data-n="02">
+  <p class="kicker">Tu equipo · Agentes ya hechos</p>
+  <p class="q" id="l-q02_agentes">Publican agentes construidos para Realvirtual, Grupo Eurodesign y Sub-Zero y Wolf México. ¿Con qué modelos, herramientas y nube los construyen, y quién los mantiene después de la entrega?</p>
+  <label for="q02_agentes">Tu respuesta</label>
+  <textarea id="q02_agentes" name="q02_agentes" maxlength="4000" aria-describedby="l-q02_agentes" data-field data-label="02 · Agentes ya hechos"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="4" data-n="03">
+  <p class="kicker">Tarifa y disponibilidad · Tarifa</p>
+  <p class="q" id="l-q03_tarifa">En tu sitio todo va a precio fijo en MXN más IVA. Para trabajo bajo nuestro contrato, ¿prefieres precio fijo por entregable o tarifa por hora o por día? Dame la tarifa por nivel: medio, sénior y líder.</p>
+  <label for="q03_tarifa">Tu respuesta</label>
+  <textarea id="q03_tarifa" name="q03_tarifa" maxlength="4000" aria-describedby="l-q03_tarifa" data-field data-label="03 · Tarifa"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="5" data-n="04">
+  <p class="kicker">Tarifa y disponibilidad · Disponibilidad</p>
+  <p class="q" id="l-q04_disponibilidad">¿Con cuántos ingenieros podrías empezar, y qué tan pronto?</p>
+  <label for="q04_disponibilidad">Tu respuesta</label>
+  <textarea id="q04_disponibilidad" name="q04_disponibilidad" maxlength="4000" aria-describedby="l-q04_disponibilidad" data-field data-label="04 · Disponibilidad"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="6" data-n="05">
+  <p class="kicker">Tarifa y disponibilidad · Pico</p>
+  <p class="q" id="l-q05_pico">¿Cuál es el máximo de horas semanales que puedes programar con seguridad? Si un mes pico pidiera 25 ingenieros o más, ¿cómo lo cubrirías, y qué regla pedirías para escalonar arranques?</p>
+  <label for="q05_pico">Tu respuesta</label>
+  <textarea id="q05_pico" name="q05_pico" maxlength="4000" aria-describedby="l-q05_pico" data-field data-label="05 · Pico"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="7" data-n="06">
+  <p class="kicker">Tarifa y disponibilidad · Crecer y reducir</p>
+  <p class="q" id="l-q06_crecer_reducir">¿Cuánto tiempo necesitas para sumar ingenieros, y con cuánto aviso podemos reducir?</p>
+  <label for="q06_crecer_reducir">Tu respuesta</label>
+  <textarea id="q06_crecer_reducir" name="q06_crecer_reducir" maxlength="4000" aria-describedby="l-q06_crecer_reducir" data-field data-label="06 · Crecer y reducir"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="8" data-n="07">
+  <p class="kicker">Compromiso y pagos · Compromiso mínimo</p>
+  <p class="q" id="l-q07_compromiso_minimo">¿Qué mínimo pides en horas, plazo y tamaño de equipo?</p>
+  <label for="q07_compromiso_minimo">Tu respuesta</label>
+  <textarea id="q07_compromiso_minimo" name="q07_compromiso_minimo" maxlength="4000" aria-describedby="l-q07_compromiso_minimo" data-field data-label="07 · Compromiso mínimo"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="9" data-n="08">
+  <p class="kicker">Compromiso y pagos · Pagos</p>
+  <p class="q" id="l-q08_pagos">¿Cuál es tu ciclo de facturación y tu plazo de pago? ¿Pides anticipo?</p>
+  <label for="q08_pagos">Tu respuesta</label>
+  <textarea id="q08_pagos" name="q08_pagos" maxlength="4000" aria-describedby="l-q08_pagos" data-field data-label="08 · Pagos"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="10" data-n="09">
+  <p class="kicker">Alcance y seguridad · Alcance y propiedad</p>
+  <p class="q" id="l-q09_alcance_propiedad">Ustedes prometen dominio, código y cuentas a nombre del cliente. En un proyecto nuestro, ¿qué consideras trabajo específico del cliente, qué reutilizarías entre clientes (por ejemplo Vatia o la mensajería unificada), y de quién es cada parte?</p>
+  <label for="q09_alcance_propiedad">Tu respuesta</label>
+  <textarea id="q09_alcance_propiedad" name="q09_alcance_propiedad" maxlength="4000" aria-describedby="l-q09_alcance_propiedad" data-field data-label="09 · Alcance y propiedad"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="11" data-n="10">
+  <p class="kicker">Alcance y seguridad · Seguridad y accesos</p>
+  <p class="q" id="l-q10_seguridad_accesos">¿Cómo manejas confidencialidad, personal nombrado y tratamiento de datos? ¿Puede tu equipo trabajar dentro de las cuentas y la nube del cliente, y no solo en las suyas?</p>
+  <label for="q10_seguridad_accesos">Tu respuesta</label>
+  <textarea id="q10_seguridad_accesos" name="q10_seguridad_accesos" maxlength="4000" aria-describedby="l-q10_seguridad_accesos" data-field data-label="10 · Seguridad y accesos"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="12" data-n="11">
+  <p class="kicker">Alcance y seguridad · Mismo mercado</p>
+  <p class="q" id="l-q11_marca_blanca">ClickFocus también vende agentes de IA a empresas en México. ¿Aceptarías trabajar como marca blanca bajo nuestro contrato, y cómo evitamos competir por el mismo cliente?</p>
+  <label for="q11_marca_blanca">Tu respuesta</label>
+  <textarea id="q11_marca_blanca" name="q11_marca_blanca" maxlength="4000" aria-describedby="l-q11_marca_blanca" data-field data-label="11 · Mismo mercado"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Revisar</button></div>
+</section><section class="step" id="review" data-i="13" data-full>
+  <h2>Revisa antes de enviar</h2>
+  <div id="rev"></div>
+  <p class="err" id="err" role="alert"></p>
+  <p class="note">Al enviar aceptas el <a href="aviso-de-privacidad">aviso de privacidad</a>.</p>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="send">Enviar respuestas</button></div>
+</section><section class="step" data-i="14" data-full>
+  <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
+  <div id="done-sent" hidden><h2>Gracias, Manuel.</h2><p>Recibí tus respuestas. Te contesto en cuanto las lea.</p></div>
+  <div id="done-mail" class="fallback" hidden><h2>Un paso más</h2><p>Tus respuestas ya están copiadas. Se abrió un correo para gtm@ophiasoul.ai: pégalas ahí y envíalo. También puedes descargarlas.</p>
+    <textarea id="fallback-text" readonly aria-label="Revisa antes de enviar"></textarea>
+    <div class="nav"><button type="button" class="ghost" data-action="copy">Copiar otra vez</button><button type="button" class="go" data-action="download">Descargar una copia</button></div>
+  </div>
+  <p class="note">Tu tiempo vuelve a ser tuyo.</p>
+</section>
+  <div class="foot"><span>Ophiasoul · Oficinas Valle, S.A. de C.V.</span><span><a href="aviso-de-privacidad">Aviso de privacidad</a></span></div>
+</main></div>
+<script type="application/json" id="cfg">{"form_id": "ophiasoul-capacidad-ingenieria-clickfocus", "tags": "ophiasoul,proveedor,ingenieria,cuestionario-2026-11", "lang": "es", "endpoint": "", "total": "11", "subject": "Cuestionario de capacidad de ingeniería", "t": {"empty": "Sin respuesta", "edit": "Cambiar", "need": "Falta tu nombre y un correo válido."}}</script>
+<script>
+(function () {
+  var C = JSON.parse(document.getElementById('cfg').textContent);
+  var KEY = 'ophiasoul-form-' + C.form_id;
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var segs = Array.prototype.slice.call(document.querySelectorAll('.prog i'));
+  var count = document.querySelector('.count');
+  var cur = 0;
+  function fields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || '{}');
+      fields().forEach(function (f) { if (typeof d[f.name] === 'string' && d[f.name]) f.value = d[f.name]; });
+    } catch (e) {}
+  }
+  function save() {
+    try {
+      var d = {};
+      fields().forEach(function (f) { d[f.name] = f.value; });
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (e) {}
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach(function (s, n) { s.classList.toggle('is', n === cur); });
+    var qn = steps[cur].getAttribute('data-n');
+    count.textContent = qn ? (qn + ' / ' + C.total) : '';
+    segs.forEach(function (s, n) { s.classList.toggle('on', qn ? n < parseInt(qn, 10) : steps[cur].hasAttribute('data-full')); });
+    if (steps[cur].id === 'review') renderReview();
+    window.scrollTo(0, 0);
+    var h = steps[cur].querySelector('h1, h2, .q');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function renderReview() {
+    var out = '';
+    fields().forEach(function (f) {
+      var v = f.value.trim();
+      out += '<div class="rev"><b>' + esc(f.getAttribute('data-label')) + '</b><div' + (v ? '' : ' class="none"') + '>' +
+        esc(v || C.t.empty) + '</div><button type="button" class="ghost" data-action="goto" data-step="' +
+        f.closest('.step').getAttribute('data-i') + '">' + esc(C.t.edit) + '</button></div>';
+    });
+    document.getElementById('rev').innerHTML = out;
+  }
+  function payload() {
+    var d = { form_id: C.form_id, tags: C.tags, language: C.lang, source_url: location.origin + location.pathname,
+              submitted_at: new Date().toISOString() };
+    fields().forEach(function (f) { d[f.name] = f.value.trim(); });
+    return d;
+  }
+  function asText() {
+    var lines = [C.subject, ''];
+    fields().forEach(function (f) { lines.push(f.getAttribute('data-label').toUpperCase(), f.value.trim() || C.t.empty, ''); });
+    return lines.join('\n');
+  }
+  function copy(text) {
+    var done = false;
+    function fallback() {
+      if (done) return; done = true;
+      var ta = document.getElementById('fallback-text'); ta.value = text; ta.focus(); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done = true; }, fallback);
+        setTimeout(fallback, 1200);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  }
+  function finish(sent) {
+    document.getElementById('done-sent').hidden = !sent;
+    document.getElementById('done-mail').hidden = sent;
+    if (!sent) {
+      var text = asText();
+      document.getElementById('fallback-text').value = text;
+      copy(text);
+      location.href = 'mailto:gtm@ophiasoul.ai?subject=' + encodeURIComponent(C.subject);
+    } else { try { localStorage.removeItem(KEY); } catch (e) {} }
+    show(steps.length - 1);
+  }
+  function send() {
+    var d = payload();
+    var err = document.getElementById('err');
+    if (!d.first_name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) {
+      err.textContent = C.t.need;
+      show(parseInt(document.querySelector('[name=first_name]').closest('.step').getAttribute('data-i'), 10));
+      return;
+    }
+    err.textContent = '';
+    if (!C.endpoint) { finish(false); return; }
+    var body = new URLSearchParams();
+    Object.keys(d).forEach(function (k) { body.append(k, d[k]); });
+    var btn = document.querySelector('[data-action=send]'); btn.disabled = true;
+    var timer = setTimeout(function () { btn.disabled = false; finish(false); }, 12000);
+    fetch(C.endpoint, { method: 'POST', mode: 'no-cors', body: body })
+      .then(function () { clearTimeout(timer); finish(true); })
+      .catch(function () { clearTimeout(timer); btn.disabled = false; finish(false); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action]'); if (!b) return;
+    var a = b.getAttribute('data-action');
+    if (a === 'next') show(cur + 1);
+    else if (a === 'back') show(cur - 1);
+    else if (a === 'goto') show(parseInt(b.getAttribute('data-step'), 10));
+    else if (a === 'send') send();
+    else if (a === 'copy') copy(asText());
+    else if (a === 'download') {
+      var url = URL.createObjectURL(new Blob([asText()], { type: 'text/plain;charset=utf-8' }));
+      var l = document.createElement('a'); l.href = url; l.download = C.form_id + '.txt';
+      document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
+  });
+  document.addEventListener('input', function (e) { if (e.target.matches('[data-field]')) save(); });
+  load(); show(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>SEO and lead generation · Ophiasoul</title>
+<!-- brand: ophiasoul . scope: vendor-questionnaire . tier: public . gate: interactive . lane: light . style: ophiasoul carousel character -->
+<style>
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:300;font-display:swap;src:url(assets/font-1282c1723c.woff) format("woff")}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:500;font-display:swap;src:url(assets/font-3240bf6637.woff) format("woff")}
+:root{--ground:#FBF9F5;--band:#F3EFE9;--ink:#15172F;--soft:#555B87;--gold:#B79A56;--gold-d:#75602F;--line:#E4DCCB;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--band)}
+body{margin:0;background:var(--band);color:var(--ink);font-family:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;font-size:18px;line-height:1.7;-webkit-text-size-adjust:100%}
+.frame{max-width:720px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:12px;display:flex}
+.card{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground);border:3px solid var(--gold);border-radius:12px;padding:28px 22px 22px}
+@media(min-width:640px){.card{padding:40px 48px 32px}.frame{padding:24px}}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:300;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-d)}
+.head .count{font-weight:500;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hair{height:1px;background:var(--gold);margin:12px 0 10px;border:0}
+.prog{display:flex;gap:4px;margin-bottom:28px}
+.prog i{flex:1;height:6px;background:var(--line);border-radius:1px}
+.prog i.on{background:var(--blue)}
+.step{display:none;flex:1;flex-direction:column}
+.step.is{display:flex}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);margin:0 0 10px}
+h1{font-weight:300;font-size:clamp(30px,7vw,44px);line-height:1.2;letter-spacing:.01em;margin:0 0 6px;text-wrap:balance}
+h1 span{display:block;color:var(--gold-d);font-size:.72em;line-height:1.3;margin-top:6px}
+h2{font-weight:300;font-size:clamp(24px,5.4vw,32px);line-height:1.3;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 14px;max-width:62ch}
+.q{font-weight:300;font-size:clamp(21px,4.8vw,26px);line-height:1.45;margin:0 0 18px;max-width:34em}
+.mark{width:96px;height:96px;margin:0 0 18px;filter:drop-shadow(0 6px 12px rgba(117,96,47,.18))}
+.panel{background:var(--band);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:6px 0 18px}
+.panel p:last-child{margin:0}
+label{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #C9BFA8;border-radius:8px;padding:12px 14px}
+textarea{min-height:190px;resize:vertical;line-height:1.6}
+textarea:focus,input:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
+.fields{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:560px){.fields{grid-template-columns:1fr 1fr}.fields .wide{grid-column:1/-1}}
+.nav{margin-top:auto;padding-top:24px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:10px 26px;letter-spacing:.08em;text-transform:uppercase;font-size:15px;font-weight:500}
+.go{background:var(--cta);color:#fff;border:2px solid var(--gold)}
+.ghost{background:transparent;color:var(--ink);border:1px solid #C9BFA8}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.note{font-size:15px;color:var(--soft);margin:14px 0 0}
+.err{color:#8A2F2A;font-size:16px;margin:10px 0 0;min-height:1.6em}
+a{color:var(--link)}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev b{display:block;font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d)}
+.rev div{white-space:pre-wrap;overflow-wrap:anywhere}
+.rev .none{color:var(--soft);font-style:italic}
+.rev button{min-height:36px;padding:4px 14px;font-size:13px;margin-top:6px}
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fallback textarea{min-height:140px;font-size:15px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.step.is{animation:in .22s ease-out}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="frame"><main class="card">
+  <div class="head"><span>Ophiasoul</span><span class="count" aria-live="polite"></span></div>
+  <hr class="hair">
+  <div class="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <section class="step" data-i="0">
+  <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
+  <p class="kicker">Questionnaire for Joe Sampson</p>
+  <h1>SEO and lead generation for Ophiasoul,<span>compared like with like.</span></h1>
+  <p>Hi Joe. I run Ophiasoul. Our offer to mid-market companies is Fractional Chief AI Officer &amp; Agentic Design: a two-week AI Operating Blueprint of one business process, then a monthly retainer.</p><p>Our buyers are owners, chief executives and finance heads of mid-market companies, mostly in Mexico. Most of our copy is in Spanish, with English for multinationals.</p><p>I read joesampson.com before writing these, so several questions refer to what you publish. Nothing here is a commitment of volume. Short answers are fine, and you can leave blank whatever does not apply.</p>
+  <div class="panel"><p class="kicker">What I am looking for</p><p>What I would want from a partner: qualified conversations with decision-makers, booked as 30-minute calls with me; a site the right buyer finds, in search engines and in AI answer tools; and outreach that sounds like us, respects consent rules and never puts our domains at risk.</p></div>
+  <p class="note">20 questions. Your answers are saved on this device as you type.</p>
+  <div class="nav"><span></span><button type="button" class="go" data-action="next">Start</button></div>
+</section><section class="step" data-i="1">
+  <h2>Who should I reply to?</h2>
+  <div class="fields"><div><label for="c-first_name">First name</label><input id="c-first_name" name="first_name" type="text" autocomplete="given-name" maxlength="120" data-field data-label="First name"></div><div><label for="c-last_name">Last name <span>(optional)</span></label><input id="c-last_name" name="last_name" type="text" autocomplete="family-name" maxlength="120" data-field data-label="Last name"></div><div class="wide"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" data-field data-label="Email"></div><div><label for="c-phone">Phone <span>(optional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="120" data-field data-label="Phone"></div><div class="wide"><label for="c-company_name">Business name <span>(optional)</span></label><input id="c-company_name" name="company_name" type="text" autocomplete="organization" maxlength="120" data-field data-label="Business name"></div></div>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="2" data-n="01">
+  <p class="kicker">You and your practice · Who does the work</p>
+  <p class="q" id="l-q01_who_does_the_work">Your site says one person, no handoffs. For an ongoing account of search work plus outreach, does that still hold? How many hours a week could you give us, and which parts would you pass to someone else?</p>
+  <label for="q01_who_does_the_work">Your answer</label>
+  <textarea id="q01_who_does_the_work" name="q01_who_does_the_work" maxlength="4000" aria-describedby="l-q01_who_does_the_work" data-field data-label="01 · Who does the work"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="3" data-n="02">
+  <p class="kicker">You and your practice · Languages</p>
+  <p class="q" id="l-q02_languages">Can you write and reply in Mexican Spanish at an executive level? If not, who would, and who reviews it?</p>
+  <label for="q02_languages">Your answer</label>
+  <textarea id="q02_languages" name="q02_languages" maxlength="4000" aria-describedby="l-q02_languages" data-field data-label="02 · Languages"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="4" data-n="03">
+  <p class="kicker">You and your practice · Similar clients</p>
+  <p class="q" id="l-q03_similar_clients">Your site speaks to people whose business is their name: architects, consultants, coaches, agents. Ours is a business-to-business sale above USD 5,000 to company owners. Which clients of yours come closest, and any in Mexico or Latin America?</p>
+  <label for="q03_similar_clients">Your answer</label>
+  <textarea id="q03_similar_clients" name="q03_similar_clients" maxlength="4000" aria-describedby="l-q03_similar_clients" data-field data-label="03 · Similar clients"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="5" data-n="04">
+  <p class="kicker">You and your practice · Overlap</p>
+  <p class="q" id="l-q04_overlap">You sell AI workflows of your own, such as the AI Receptionist and the Site Bot. We sell AI operations to mid-market companies. Where do you see overlap, and how would you handle a lead that fits both of us?</p>
+  <label for="q04_overlap">Your answer</label>
+  <textarea id="q04_overlap" name="q04_overlap" maxlength="4000" aria-describedby="l-q04_overlap" data-field data-label="04 · Overlap"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="6" data-n="05">
+  <p class="kicker">Lead generation · Channels</p>
+  <p class="q" id="l-q05_channels">Which channels do you run yourself: LinkedIn, email, WhatsApp, calls, paid ads? Which would you advise against for us?</p>
+  <label for="q05_channels">Your answer</label>
+  <textarea id="q05_channels" name="q05_channels" maxlength="4000" aria-describedby="l-q05_channels" data-field data-label="05 · Channels"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="7" data-n="06">
+  <p class="kicker">Lead generation · The list</p>
+  <p class="q" id="l-q06_the_list">How do you build a contact list for a named segment, and where does the data come from? How do you check it is accurate?</p>
+  <label for="q06_the_list">Your answer</label>
+  <textarea id="q06_the_list" name="q06_the_list" maxlength="4000" aria-describedby="l-q06_the_list" data-field data-label="06 · The list"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="8" data-n="07">
+  <p class="kicker">Lead generation · Qualifying</p>
+  <p class="q" id="l-q07_qualifying">You argue a website should turn the wrong people away. What would you count as a qualified lead for us, what counts as a booked call, and who decides in a dispute?</p>
+  <label for="q07_qualifying">Your answer</label>
+  <textarea id="q07_qualifying" name="q07_qualifying" maxlength="4000" aria-describedby="l-q07_qualifying" data-field data-label="07 · Qualifying"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="9" data-n="08">
+  <p class="kicker">Lead generation · Volume</p>
+  <p class="q" id="l-q08_volume">For a list of 500 named decision-makers, what would you expect in a month: replies, booked calls, and calls that show up?</p>
+  <label for="q08_volume">Your answer</label>
+  <textarea id="q08_volume" name="q08_volume" maxlength="4000" aria-describedby="l-q08_volume" data-field data-label="08 · Volume"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="10" data-n="09">
+  <p class="kicker">Lead generation · Sending</p>
+  <p class="q" id="l-q09_sending">Do messages go from our accounts and domains or from yours? How do you protect sender reputation and account standing?</p>
+  <label for="q09_sending">Your answer</label>
+  <textarea id="q09_sending" name="q09_sending" maxlength="4000" aria-describedby="l-q09_sending" data-field data-label="09 · Sending"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="11" data-n="10">
+  <p class="kicker">Lead generation · Consent</p>
+  <p class="q" id="l-q10_consent">How do you handle opt-outs and personal data under Mexico&#x27;s data protection law (LFPDPPP)? Who is the data controller?</p>
+  <label for="q10_consent">Your answer</label>
+  <textarea id="q10_consent" name="q10_consent" maxlength="4000" aria-describedby="l-q10_consent" data-field data-label="10 · Consent"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="12" data-n="11">
+  <p class="kicker">Lead generation · Where leads live</p>
+  <p class="q" id="l-q11_crm">We run GoHighLevel. Would you work inside our account, or in your own Lead CRM and client portal? Who owns the contact data in each case?</p>
+  <label for="q11_crm">Your answer</label>
+  <textarea id="q11_crm" name="q11_crm" maxlength="4000" aria-describedby="l-q11_crm" data-field data-label="11 · Where leads live"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="13" data-n="12">
+  <p class="kicker">Search visibility · Your SEO Scorecard</p>
+  <p class="q" id="l-q12_scorecard">Your Discovery includes an SEO Scorecard. Would you run it on ophiasoul.ai/caio as a first step, and what does it measure?</p>
+  <label for="q12_scorecard">Your answer</label>
+  <textarea id="q12_scorecard" name="q12_scorecard" maxlength="4000" aria-describedby="l-q12_scorecard" data-field data-label="12 · Your SEO Scorecard"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="14" data-n="13">
+  <p class="kicker">Search visibility · First 90 days</p>
+  <p class="q" id="l-q13_first_90_days">For a new site in Spanish and English, what would you do in the first 90 days, in order?</p>
+  <label for="q13_first_90_days">Your answer</label>
+  <textarea id="q13_first_90_days" name="q13_first_90_days" maxlength="4000" aria-describedby="l-q13_first_90_days" data-field data-label="13 · First 90 days"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="15" data-n="14">
+  <p class="kicker">Search visibility · Content</p>
+  <p class="q" id="l-q14_content">Who writes the content, and how do we review it before it is published? How do you keep it accurate to what we actually do?</p>
+  <label for="q14_content">Your answer</label>
+  <textarea id="q14_content" name="q14_content" maxlength="4000" aria-describedby="l-q14_content" data-field data-label="14 · Content"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="16" data-n="15">
+  <p class="kicker">Search visibility · Links</p>
+  <p class="q" id="l-q15_links">How do you earn links? Do you ever buy or trade them?</p>
+  <label for="q15_links">Your answer</label>
+  <textarea id="q15_links" name="q15_links" maxlength="4000" aria-describedby="l-q15_links" data-field data-label="15 · Links"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="17" data-n="16">
+  <p class="kicker">Search visibility · AI answer tools</p>
+  <p class="q" id="l-q16_ai_answer_tools">How do you work on visibility in AI answer tools such as ChatGPT, Gemini and Perplexity, and how do you measure it?</p>
+  <label for="q16_ai_answer_tools">Your answer</label>
+  <textarea id="q16_ai_answer_tools" name="q16_ai_answer_tools" maxlength="4000" aria-describedby="l-q16_ai_answer_tools" data-field data-label="16 · AI answer tools"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="18" data-n="17">
+  <p class="kicker">Price and terms · Pricing</p>
+  <p class="q" id="l-q17_pricing">Your work is fixed price: Discovery from $500, sprints from $500 for two weeks or $1,000 a month. Which of those fits ongoing lead generation, and would you price per booked call or on a share of results?</p>
+  <label for="q17_pricing">Your answer</label>
+  <textarea id="q17_pricing" name="q17_pricing" maxlength="4000" aria-describedby="l-q17_pricing" data-field data-label="17 · Pricing"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="19" data-n="18">
+  <p class="kicker">Price and terms · Term</p>
+  <p class="q" id="l-q18_term">What is the minimum term, the notice to stop, and any set-up fee? What do tools and ad spend cost on top?</p>
+  <label for="q18_term">Your answer</label>
+  <textarea id="q18_term" name="q18_term" maxlength="4000" aria-describedby="l-q18_term" data-field data-label="18 · Term"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="20" data-n="19">
+  <p class="kicker">Price and terms · Ownership</p>
+  <p class="q" id="l-q19_ownership">If we stop, who keeps the accounts, the contact data, the content and the reports?</p>
+  <label for="q19_ownership">Your answer</label>
+  <textarea id="q19_ownership" name="q19_ownership" maxlength="4000" aria-describedby="l-q19_ownership" data-field data-label="19 · Ownership"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+</section><section class="step" data-i="21" data-n="20">
+  <p class="kicker">Price and terms · Proof</p>
+  <p class="q" id="l-q20_proof">Can you share one result with numbers, how it was measured, and two clients I can call?</p>
+  <label for="q20_proof">Your answer</label>
+  <textarea id="q20_proof" name="q20_proof" maxlength="4000" aria-describedby="l-q20_proof" data-field data-label="20 · Proof"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Review</button></div>
+</section><section class="step" id="review" data-i="22" data-full>
+  <h2>Review before sending</h2>
+  <div id="rev"></div>
+  <p class="err" id="err" role="alert"></p>
+  <p class="note">By sending you accept our <a href="aviso-de-privacidad">privacy notice</a> (in Spanish).</p>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="send">Send answers</button></div>
+</section><section class="step" data-i="23" data-full>
+  <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
+  <div id="done-sent" hidden><h2>Thank you, Joe.</h2><p>I have your answers. I will reply once I have read them.</p></div>
+  <div id="done-mail" class="fallback" hidden><h2>One more step</h2><p>Your answers are copied. An email to gtm@ophiasoul.ai has opened: paste them there and send it. You can also download them.</p>
+    <textarea id="fallback-text" readonly aria-label="Review before sending"></textarea>
+    <div class="nav"><button type="button" class="ghost" data-action="copy">Copy again</button><button type="button" class="go" data-action="download">Download a copy</button></div>
+  </div>
+  <p class="note">More Time for What Matters.</p>
+</section>
+  <div class="foot"><span>Ophiasoul · Oficinas Valle, S.A. de C.V.</span><span><a href="aviso-de-privacidad">Privacy notice</a></span></div>
+</main></div>
+<script type="application/json" id="cfg">{"form_id": "ophiasoul-seo-lead-generation-joe-sampson", "tags": "ophiasoul,vendor,seo,lead-generation,questionnaire-2026-11", "lang": "en", "endpoint": "", "total": "20", "subject": "SEO and lead generation questionnaire", "t": {"empty": "No answer", "edit": "Change", "need": "Your name and a valid email are missing."}}</script>
+<script>
+(function () {
+  var C = JSON.parse(document.getElementById('cfg').textContent);
+  var KEY = 'ophiasoul-form-' + C.form_id;
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var segs = Array.prototype.slice.call(document.querySelectorAll('.prog i'));
+  var count = document.querySelector('.count');
+  var cur = 0;
+  function fields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || '{}');
+      fields().forEach(function (f) { if (typeof d[f.name] === 'string' && d[f.name]) f.value = d[f.name]; });
+    } catch (e) {}
+  }
+  function save() {
+    try {
+      var d = {};
+      fields().forEach(function (f) { d[f.name] = f.value; });
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (e) {}
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach(function (s, n) { s.classList.toggle('is', n === cur); });
+    var qn = steps[cur].getAttribute('data-n');
+    count.textContent = qn ? (qn + ' / ' + C.total) : '';
+    segs.forEach(function (s, n) { s.classList.toggle('on', qn ? n < parseInt(qn, 10) : steps[cur].hasAttribute('data-full')); });
+    if (steps[cur].id === 'review') renderReview();
+    window.scrollTo(0, 0);
+    var h = steps[cur].querySelector('h1, h2, .q');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function renderReview() {
+    var out = '';
+    fields().forEach(function (f) {
+      var v = f.value.trim();
+      out += '<div class="rev"><b>' + esc(f.getAttribute('data-label')) + '</b><div' + (v ? '' : ' class="none"') + '>' +
+        esc(v || C.t.empty) + '</div><button type="button" class="ghost" data-action="goto" data-step="' +
+        f.closest('.step').getAttribute('data-i') + '">' + esc(C.t.edit) + '</button></div>';
+    });
+    document.getElementById('rev').innerHTML = out;
+  }
+  function payload() {
+    var d = { form_id: C.form_id, tags: C.tags, language: C.lang, source_url: location.origin + location.pathname,
+              submitted_at: new Date().toISOString() };
+    fields().forEach(function (f) { d[f.name] = f.value.trim(); });
+    return d;
+  }
+  function asText() {
+    var lines = [C.subject, ''];
+    fields().forEach(function (f) { lines.push(f.getAttribute('data-label').toUpperCase(), f.value.trim() || C.t.empty, ''); });
+    return lines.join('\n');
+  }
+  function copy(text) {
+    var done = false;
+    function fallback() {
+      if (done) return; done = true;
+      var ta = document.getElementById('fallback-text'); ta.value = text; ta.focus(); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done = true; }, fallback);
+        setTimeout(fallback, 1200);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  }
+  function finish(sent) {
+    document.getElementById('done-sent').hidden = !sent;
+    document.getElementById('done-mail').hidden = sent;
+    if (!sent) {
+      var text = asText();
+      document.getElementById('fallback-text').value = text;
+      copy(text);
+      location.href = 'mailto:gtm@ophiasoul.ai?subject=' + encodeURIComponent(C.subject);
+    } else { try { localStorage.removeItem(KEY); } catch (e) {} }
+    show(steps.length - 1);
+  }
+  function send() {
+    var d = payload();
+    var err = document.getElementById('err');
+    if (!d.first_name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) {
+      err.textContent = C.t.need;
+      show(parseInt(document.querySelector('[name=first_name]').closest('.step').getAttribute('data-i'), 10));
+      return;
+    }
+    err.textContent = '';
+    if (!C.endpoint) { finish(false); return; }
+    var body = new URLSearchParams();
+    Object.keys(d).forEach(function (k) { body.append(k, d[k]); });
+    var btn = document.querySelector('[data-action=send]'); btn.disabled = true;
+    var timer = setTimeout(function () { btn.disabled = false; finish(false); }, 12000);
+    fetch(C.endpoint, { method: 'POST', mode: 'no-cors', body: body })
+      .then(function () { clearTimeout(timer); finish(true); })
+      .catch(function () { clearTimeout(timer); btn.disabled = false; finish(false); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action]'); if (!b) return;
+    var a = b.getAttribute('data-action');
+    if (a === 'next') show(cur + 1);
+    else if (a === 'back') show(cur - 1);
+    else if (a === 'goto') show(parseInt(b.getAttribute('data-step'), 10));
+    else if (a === 'send') send();
+    else if (a === 'copy') copy(asText());
+    else if (a === 'download') {
+      var url = URL.createObjectURL(new Blob([asText()], { type: 'text/plain;charset=utf-8' }));
+      var l = document.createElement('a'); l.href = url; l.download = C.form_id + '.txt';
+      document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
+  });
+  document.addEventListener('input', function (e) { if (e.target.matches('[data-field]')) save(); });
+  load(); show(0);
+})();
+</script>
+</body>
+</html>
