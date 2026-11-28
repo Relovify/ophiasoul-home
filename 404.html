@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<title>Ophiasoul</title>
+<!-- brand: ophiasoul . scope: ophiasoul . tier: public . lane: light -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<script>
+  // A link that arrives with a capital letter, a trailing slash or trailing punctuation goes to the page it meant.
+  (function () {
+    var pages = ['caio', 'aviso-de-privacidad', 'lista-de-verificacion'];
+    var p = decodeURIComponent(location.pathname).toLowerCase().replace(/\.html$/, '').replace(/^\/+|[\/\s.,;:!?)\]>"']+$/g, '');
+    if (pages.indexOf(p) !== -1) { location.replace('/' + p + location.search + location.hash); }
+  })();
+</script>
+<style>
+  :root { --ground:#FBF9F5; --band:#F3EFE9; --gold:#B79A56; --ink:#15172F; }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; background:var(--band); color:var(--ink); }
+  body { display:flex; min-height:100vh; padding:16px; font-family:"Albert Sans", system-ui, sans-serif; font-weight:300; }
+  main {
+    flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
+    background:var(--ground); border:3px solid var(--gold); border-radius:12px; padding:48px 16px; text-align:center;
+  }
+  img { width:min(240px, 55vw); height:auto; filter:drop-shadow(0 6px 14px rgba(117,96,47,.18)); }
+  h1 { margin:0; font-weight:300; font-size:1.25rem; letter-spacing:.32em; text-transform:uppercase; padding-left:.32em; }
+  p { margin:0; font-size:1rem; line-height:1.7; color:#555B87; }
+  a { color:#3F4FF0; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/glyph.png" width="720" height="720" alt="Ophiasoul">
+  <h1>Ophiasoul</h1>
+  <p>Esta página no existe.<br><a href="/caio">Ir a Dirección Operativa de IA</a></p>
+</main>
+</body>
+</html>
