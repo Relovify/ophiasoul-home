@@ -8,13 +8,14 @@
 #                 every customer-facing page light).
 #
 # This sets the pages at the top of the repo (the ones a deploy publishes).
-# preview/light/ and preview/dark/ are always built in both. Print is always light.
+# preview/light/, preview/dark/ and preview/mix/ are always built. Print is always light.
 
-ground: light
+ground: mix
+dark-ruling: D-20261129-06
 
-# art: on    the carousel's background art, kept faint: the Antikythera gear train behind each cover, the memory
-#            layers in the corner of each closing screen, and the progress drawn as the memory path. The art is
-#            ratified for carousels only (D-20261104-06); the site needs James's ruling before it goes live with it.
+# art: on    the carousel's background art («Más vibra»): the Antikythera gear train behind the first and last
+#            screens, the memory layers in the corner of every screen, and the progress drawn as the memory path,
+#            never under text. James ruled it on for this site in D-20261129-06.
 # art: off   the plain pages.
 
 art: on
