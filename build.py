@@ -34,6 +34,10 @@ PREVIEW = ROOT / "preview"
 GROUNDS = ("light", "dark")
 MARK = "img-74f46da066.png"       # ophiasoul-glyph-metal-480, transparent
 CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
+# The carousel's background art, cut out by tools/make_gears.py from the ratified A40 source
+# (brand-assets/ophiasoul/inbox/ophiasoul-carousel-bg-sunburst-r2-A.png, sha256 51de2f0b0b542744…). No redraw.
+GEARS = ("art-gears-light.webp", "art-gears-dark.webp")
+ART_VALUES = ("on", "off")
 KINDS = ("cover", "text", "note", "steps", "calculator", "close", "footer")
 NEEDS_TITLE = ("cover", "text", "steps", "calculator", "close")
 LAYOUTS = ("screens", "document")
@@ -630,6 +634,43 @@ def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
 
 # ───────────────────────────── rendering ─────────────────────────────
 
+def memory_layers() -> str:
+    """Ophiasoul's memory layers, from the carousel (James and Maru, 2026-11-16, option C): three faint stacked planes
+    (what a context system holds now, what is recent, what is long-term) with one gold retrieval path dropping through
+    them. Same geometry and seed as brand-assets/_tools/carousel_build.py memory_layers(), on its 1080 x 1350 canvas,
+    cut to the bottom-left corner where the carousel puts it. Colours come from the stylesheet (.ml-*), so one drawing
+    serves both grounds. Gold lines and flat dots only: no glow, no metal gradient."""
+    import math
+    import random
+    H = 1350
+    rnd = random.Random(11)
+    faint: list[str] = []
+    layers = []
+    for k in range(3):
+        ox, oy = -130 + 22 * k, H - 40 - 118 * k
+        a, b = (340, -118), (150, 54)
+        quad = [(ox, oy), (ox + a[0], oy + a[1]), (ox + a[0] + b[0], oy + a[1] + b[1]), (ox + b[0], oy + b[1])]
+        faint.append('<polygon class="ml-plane" points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in quad) + '"/>')
+        nodes = [(ox + a[0] * u + b[0] * w, oy + a[1] * u + b[1] * w)
+                 for u, w in ((rnd.uniform(.12, .88), rnd.uniform(.15, .85)) for _ in range(6))]
+        for i in range(len(nodes)):
+            j = min((j for j in range(len(nodes)) if j != i), key=lambda j: math.dist(nodes[i], nodes[j]))
+            faint.append(f'<line class="ml-edge" x1="{nodes[i][0]:.1f}" y1="{nodes[i][1]:.1f}" x2="{nodes[j][0]:.1f}" y2="{nodes[j][1]:.1f}"/>')
+        faint += [f'<circle class="ml-node" cx="{x:.1f}" cy="{y:.1f}" r="4"/>' for x, y in nodes]
+        layers.append(nodes)
+    path = [layers[2][1], layers[1][0], layers[0][1]]
+    bright = [f'<line class="ml-path" x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}"/>' for a, b in zip(path, path[1:])]
+    bright += [f'<circle class="ml-dot" cx="{x:.1f}" cy="{y:.1f}" r="7"/>' for x, y in path]
+    return ('<svg class="memory" aria-hidden="true" focusable="false" viewBox="0 900 470 450" preserveAspectRatio="xMinYMax meet">'
+            '<defs><radialGradient id="mlf" cx="0" cy="1350" r="620" gradientUnits="userSpaceOnUse">'
+            '<stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".85"/>'
+            '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+            '<mask id="mlm"><rect x="0" y="900" width="470" height="450" fill="url(#mlf)"/></mask></defs>'
+            f'<g class="ml-faint" mask="url(#mlm)">{"".join(faint)}</g><g class="ml-bright">{"".join(bright)}</g></svg>')
+
+
+MEMORY_SVG = memory_layers()
+
 def inline(text: str, link_ext: str) -> str:
     """Escape, then apply the three inline marks: **strong**, *key phrase*, [link](address)."""
     out = html.escape(text, quote=False)
@@ -730,7 +771,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
     return "\n      ".join(parts)
 
 
-def render_page(page: dict, ground: str, preview: bool) -> str:
+def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str:
     meta = page["meta"]
     ext = ".html" if preview else ""
     assets = "../../assets/" if preview else "assets/"
@@ -754,6 +795,7 @@ def render_page(page: dict, ground: str, preview: bool) -> str:
             rest = render_items(items, ext, assets, "cover")
             sections.append(
                 f'<section class="slide cover" id="{sid}"{named} data-slide>\n'
+                + ('    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" else "") +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
                 f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" alt=""></div>\n'
@@ -766,6 +808,7 @@ def render_page(page: dict, ground: str, preview: bool) -> str:
             shape = "stack" if kind in WIDE else "split"
             sections.append(
                 f'<section class="slide {kind}" id="{sid}"{named} data-slide>\n'
+                + (f'    {MEMORY_SVG}\n' if art == "on" and kind == "close" else "") +
                 f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n'
                 f'    </div>\n  </section>')
 
@@ -788,7 +831,7 @@ def render_page(page: dict, ground: str, preview: bool) -> str:
     title_text = html.escape(meta["title"], quote=False)
     joined = "\n\n  ".join(sections)
     return f"""<!doctype html>
-<html lang="{html.escape(meta['lang'], quote=True)}" data-ground="{ground}" data-layout="{html.escape(meta['layout'], quote=True)}">
+<html lang="{html.escape(meta['lang'], quote=True)}" data-ground="{ground}" data-layout="{html.escape(meta['layout'], quote=True)}" data-art="{art}">
 <head>
 <meta charset="utf-8">
 <title>{title_text}</title>
@@ -833,16 +876,16 @@ def load_pages(only: list[str] | None) -> list[dict]:
     return pages
 
 
-def planned_outputs(pages: list[dict], ground: str, only: list[str] | None) -> dict[Path, str]:
+def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art: str = "off") -> dict[Path, str]:
     """Every file a build writes, with its text."""
     files: dict[Path, str] = {}
     for page in pages:
         if only and page["name"] not in only:
             continue
         out_name = page["meta"]["output"]
-        files[ROOT / out_name] = render_page(page, ground, preview=False)
+        files[ROOT / out_name] = render_page(page, ground, preview=False, art=art)
         for g in GROUNDS:
-            files[PREVIEW / g / out_name] = render_page(page, g, preview=True)
+            files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art)
     return files
 
 
@@ -934,7 +977,10 @@ def main(argv: list[str] | None = None) -> int:
                  "(D-20261113-16 · Light Ground On Every Customer-Facing Surface). A dark site needs James's ruling: "
                  "add its decision id to content/_site.txt as a line `dark-ruling: D-YYYYMMDD-NN`, then build again. "
                  "The dark previews in preview/dark/ are always built and need nothing. Nothing was written.")
-    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / CHIP):
+    art = site.get("art", "off")
+    if art not in ART_VALUES:
+        sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
+    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / CHIP, *(ASSETS / g for g in GEARS)):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")
 
@@ -945,7 +991,7 @@ def main(argv: list[str] | None = None) -> int:
     for note in notes:
         print(f"build.py: note: {note}")
 
-    files = planned_outputs(pages, ground, args.page)
+    files = planned_outputs(pages, ground, args.page, art)
     for path, text in files.items():
         if 'name="robots" content="noindex"' not in text:
             sys.exit(f"build.py: {path.name} would be built without noindex; refusing")
@@ -957,7 +1003,7 @@ def main(argv: list[str] | None = None) -> int:
         blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)
         chars, _ = measure_chars()
         print(f"build.py --check: {blocks} blocks in {len(files) // 3} page(s) pass the readability rules; "
-              f"reading measure about {chars:.0f} characters a line; site ground: {ground}.")
+              f"reading measure about {chars:.0f} characters a line; site ground: {ground}; art: {art}.")
         if stale:
             print(f"build.py --check: {len(stale)} built file(s) are out of date or missing. Run `python3 build.py`.", file=sys.stderr)
             for p in stale:
@@ -976,7 +1022,7 @@ def main(argv: list[str] | None = None) -> int:
         for temp, path in staged:
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(temp), str(path))
-    print(f"build.py: wrote {len(files)} file(s); site ground: {ground}.")
+    print(f"build.py: wrote {len(files)} file(s); site ground: {ground}; art: {art}.")
     for path in files:
         print(f"  {path.relative_to(ROOT)}")
     return 0

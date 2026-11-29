@@ -31,6 +31,11 @@
     for (var s = 0; s < segments.length; s++) {
       segments[s].classList.toggle('on', s <= index);
     }
+    /* drawn as the memory path, the line runs in the accent up to the current node */
+    var rule = segments.length ? segments[0].parentNode : null;
+    if (rule && segments.length > 1) {
+      rule.style.setProperty('--done-n', (index / (segments.length - 1)).toFixed(4));
+    }
   }
   function queue() {
     if (queued) { return; }

@@ -4,3 +4,4 @@ exclude:
   - preview
   - build.py
   - README.md
+  - tools

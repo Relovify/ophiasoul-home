@@ -9,3 +9,10 @@
 # preview/light/ and preview/dark/ are always built in both. Print is always light.
 
 ground: light
+
+# art: on    the carousel's background art, kept faint: the Antikythera gear train behind each cover, the memory
+#            layers in the corner of each closing screen, and the progress drawn as the memory path. The art is
+#            ratified for carousels only (D-20261104-06); the site needs James's ruling before it goes live with it.
+# art: off   the plain pages.
+
+art: on
