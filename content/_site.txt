@@ -1,6 +1,8 @@
 # Site settings. One line, one setting.
 #
 # ground: light   the ruled ground for customer-facing pages (#FBF9F5)
+# ground: mix     the first and last screens of each page on obsidian, the reading screens light. Needs the
+#                 same ruling line as dark.
 # ground: dark    the carousel's obsidian ground (#0B0B17). The build refuses it until this file also has
 #                 a line `dark-ruling: D-YYYYMMDD-NN` with the id of James's ruling (D-20261113-16 makes
 #                 every customer-facing page light).

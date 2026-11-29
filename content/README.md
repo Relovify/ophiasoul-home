@@ -23,7 +23,7 @@ Run this after any edit:
 cd ~/Code/reLovify/ophiasoul-home && python3 build.py
 ```
 
-It checks the text first. If a block breaks a readability rule it writes nothing and tells you which block and why. If all is well it writes the four pages, plus a light and a dark copy of each in `preview/light/` and `preview/dark/`. Open those copies in a browser to see your change.
+It checks the text first. If a block breaks a readability rule it writes nothing and tells you which block and why. If all is well it writes the four pages, plus a copy of each on every ground in `preview/light/`, `preview/dark/` and `preview/mix/`. Open those copies in a browser to see your change.
 
 To check without writing anything:
 
@@ -117,9 +117,9 @@ The limits live in one place, the `LIMITS` and `LONG_LIMITS` tables at the top o
 
 ## The two grounds
 
-`_site.txt` in this folder has one line, `ground: light` or `ground: dark`. It sets the pages that a deploy publishes. The previews are always built in both. Anything printed is always light.
+`_site.txt` in this folder has one line, `ground: light`, `ground: dark` or `ground: mix` (the first and last screens on obsidian, the reading screens light). It sets the pages that a deploy publishes. The previews are always built on all three. Anything printed is always light.
 
-Light is the rule in force for every customer-facing page (D-20261113-16 · Light Ground On Every Customer-Facing Surface). The build refuses `ground: dark` until `_site.txt` also carries the id of the ruling that allows it, as a line `dark-ruling: D-YYYYMMDD-NN`.
+Light is the rule in force for every customer-facing page (D-20261113-16 · Light Ground On Every Customer-Facing Surface). The build refuses `ground: dark` and `ground: mix` until `_site.txt` also carries the id of the ruling that allows it, as a line `dark-ruling: D-YYYYMMDD-NN`.
 
 ## Publishing
 

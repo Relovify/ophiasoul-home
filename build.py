@@ -31,7 +31,7 @@ CSS_FILE = ASSETS / "site.css"
 JS_FILE = ASSETS / "site.js"
 PREVIEW = ROOT / "preview"
 
-GROUNDS = ("light", "dark")
+GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidian, the reading screens light
 MARK = "img-74f46da066.png"       # ophiasoul-glyph-metal-480, transparent
 CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # The carousel's background art, cut out by tools/make_gears.py from the ratified A40 source
@@ -832,7 +832,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
     name_tag = ('<span class="wordmark">Ophiasoul</span>' if is_home
                 else f'<a class="wordmark" href="{href_for("index", ext)}">Ophiasoul</a>')
     segments = "".join("<i></i>" for _ in body_blocks)
-    lane = "lane: light" if ground == "light" else "ground: dark (preview; a dark customer-facing page needs James's ruling, D-20261113-16)"
+    lane = ("lane: light" if ground == "light" else
+            f"ground: {ground} (preview; a customer-facing page with obsidian on it needs James's ruling, D-20261113-16)")
     gate = f" . gate: {meta['gate']}" if meta.get("gate") else ""
     title_text = html.escape(meta["title"], quote=False)
     joined = "\n\n  ".join(sections)
@@ -960,7 +961,7 @@ def main(argv: list[str] | None = None) -> int:
                       help="print every block with its kind, word count and title; write nothing")
     parser.add_argument("--ground", choices=GROUNDS,
                         help="ground of the site pages for this run (default: the `ground:` line in content/_site.txt). "
-                             "The previews are always built in both.")
+                             "The previews are always built on every ground.")
     parser.add_argument("--page", action="append", metavar="NAME",
                         help="only this page (a content file name without .md); repeat for several")
     args = parser.parse_args(argv)
@@ -978,8 +979,8 @@ def main(argv: list[str] | None = None) -> int:
     ground = args.ground or site.get("ground", "light")
     if ground not in GROUNDS:
         sys.exit(f"build.py: `ground:` in content/_site.txt is `{ground}`; use light or dark")
-    if ground == "dark" and not DARK_RULING_RE.match(site.get("dark-ruling", "")):
-        sys.exit("build.py: the site pages cannot be built dark. Every customer-facing surface is light "
+    if ground != "light" and not DARK_RULING_RE.match(site.get("dark-ruling", "")):
+        sys.exit(f"build.py: the site pages cannot be built `{ground}`. Every customer-facing surface is light "
                  "(D-20261113-16 · Light Ground On Every Customer-Facing Surface). A dark site needs James's ruling: "
                  "add its decision id to content/_site.txt as a line `dark-ruling: D-YYYYMMDD-NN`, then build again. "
                  "The dark previews in preview/dark/ are always built and need nothing. Nothing was written.")
@@ -1008,7 +1009,7 @@ def main(argv: list[str] | None = None) -> int:
         stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)
         chars, _ = measure_chars()
-        print(f"build.py --check: {blocks} blocks in {len(files) // 3} page(s) pass the readability rules; "
+        print(f"build.py --check: {blocks} blocks in {len(files) // (len(GROUNDS) + 1)} page(s) pass the readability rules; "
               f"reading measure about {chars:.0f} characters a line; site ground: {ground}; art: {art}.")
         if stale:
             print(f"build.py --check: {len(stale)} built file(s) are out of date or missing. Run `python3 build.py`.", file=sys.stderr)
