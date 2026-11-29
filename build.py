@@ -634,7 +634,7 @@ def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
 
 # ───────────────────────────── rendering ─────────────────────────────
 
-def memory_layers() -> str:
+def memory_layers(n: int = 0) -> str:
     """Ophiasoul's memory layers, from the carousel (James and Maru, 2026-11-16, option C): three faint stacked planes
     (what a context system holds now, what is recent, what is long-term) with one gold retrieval path dropping through
     them. Same geometry and seed as brand-assets/_tools/carousel_build.py memory_layers(), on its 1080 x 1350 canvas,
@@ -662,14 +662,13 @@ def memory_layers() -> str:
     bright = [f'<line class="ml-path" x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}"/>' for a, b in zip(path, path[1:])]
     bright += [f'<circle class="ml-dot" cx="{x:.1f}" cy="{y:.1f}" r="7"/>' for x, y in path]
     return ('<svg class="memory" aria-hidden="true" focusable="false" viewBox="0 900 470 450" preserveAspectRatio="xMinYMax meet">'
-            '<defs><radialGradient id="mlf" cx="0" cy="1350" r="620" gradientUnits="userSpaceOnUse">'
+            f'<defs><radialGradient id="mlf{n}" cx="0" cy="1350" r="620" gradientUnits="userSpaceOnUse">'
             '<stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".85"/>'
             '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-            '<mask id="mlm"><rect x="0" y="900" width="470" height="450" fill="url(#mlf)"/></mask></defs>'
-            f'<g class="ml-faint" mask="url(#mlm)">{"".join(faint)}</g><g class="ml-bright">{"".join(bright)}</g></svg>')
+            f'<mask id="mlm{n}"><rect x="0" y="900" width="470" height="450" fill="url(#mlf{n})"/></mask></defs>'
+            f'<g class="ml-faint" mask="url(#mlm{n})">{"".join(faint)}</g><g class="ml-bright">{"".join(bright)}</g></svg>')
 
 
-MEMORY_SVG = memory_layers()
 
 def inline(text: str, link_ext: str) -> str:
     """Escape, then apply the three inline marks: **strong**, *key phrase*, [link](address)."""
@@ -786,6 +785,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
         sid = html.escape(block["options"].get("id") or f"b{block['number']}", quote=True)
         title = next((it for it in items if it["type"] == "title"), None)
         label = next((it for it in items if it["type"] == "label"), None)
+        layers = art == "on" and (meta["layout"] == "screens" or kind in ("cover", "close"))
+        memory = f'    {memory_layers(len(sections))}\n' if layers else ""
+        gears = '    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" and kind in ("cover", "close") else ""
         if kind == "cover":
             head = ""
             if label:
@@ -794,8 +796,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
             named = f' aria-labelledby="h-{sid}"' if title else ""
             rest = render_items(items, ext, assets, "cover")
             sections.append(
-                f'<section class="slide cover" id="{sid}"{named} data-slide>\n'
-                + ('    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" else "") +
+                f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named} data-slide>\n'
+                + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
                 f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" alt=""></div>\n'
@@ -806,11 +808,14 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
             named = f' aria-labelledby="h-{sid}"' if title else ""
             rest = render_items(items, ext, assets, kind)
             shape = "stack" if kind in WIDE else "split"
+            if art == "on" and kind == "close":
+                inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
+                         f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" alt=""></div>\n    </div>\n')
+            else:
+                inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
             sections.append(
-                f'<section class="slide {kind}" id="{sid}"{named} data-slide>\n'
-                + (f'    {MEMORY_SVG}\n' if art == "on" and kind == "close" else "") +
-                f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n'
-                f'    </div>\n  </section>')
+                f'<section class="slide {kind}{" layered" if layers else ""}" id="{sid}"{named} data-slide>\n'
+                + gears + memory + inner + '  </section>')
 
     foot = ""
     for block in footers:
