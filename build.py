@@ -70,7 +70,8 @@ LONG_LIMITS = {
     "unit_words": 70,
     "sentence_words": 60,
     "prose_words": 150,
-    "block_words": 260,
+    "block_words": 300,         # 260 until 2026-11-29: the notice's data list gained the site-forms entry that
+                                # D-20261129-02 requires, and a legal disclosure is never split under a heading of ours
     "subheads": 4,
 }
 REGISTERS = ("legal",)

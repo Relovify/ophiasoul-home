@@ -100,7 +100,7 @@ The house reading register: one idea per block, the point first, no wall of text
 | Words in one sentence | 35 | 60 |
 | Paragraphs in a row with nothing between them | 3 | 3 |
 | Words of running text a block shows | 120 | 150 |
-| Words a block shows in all | 150 | 260 |
+| Words a block shows in all | 150 | 300 |
 | Items in a list | 8 | 8 |
 | Subheads in a block | 3 | 4 |
 | Characters per line | 60 to 66, set once in `assets/site.css` | the same |

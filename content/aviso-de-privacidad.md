@@ -14,7 +14,7 @@ label: Aviso de privacidad integral
 
 ! Aquí verás qué datos tratamos, para qué, con quién los compartimos y cómo pedirnos cualquier cambio.
 
-^ Versión del 21 de noviembre de 2026
+^ Versión del 28 de noviembre de 2026
 
 == 02 · text · id=responsable ==
 ## Quién es responsable de tus datos
@@ -35,12 +35,13 @@ Solo los que tú nos das, y solo cuando decides darlos.
 - **Al pagar un servicio:** tu nombre, tu correo y tus datos de facturación. Los datos de tu tarjeta o de tu cuenta de PayPal los recibe directamente Stripe o PayPal. Nosotros no recibimos el número completo de tu tarjeta ni tus credenciales de PayPal.
 - **Al pedir tu factura (CFDI):** razón social, RFC, régimen fiscal, código postal fiscal, uso del CFDI y correo.
 - **Al escribirnos por WhatsApp o por correo:** tu nombre, tu teléfono o tu correo, y lo que nos escribas.
+- **Al enviar un formulario de este sitio** (la solicitud de conversación o un cuestionario): tu nombre, tu correo de trabajo, tu empresa, lo que nos cuentas de ella y de su proceso, tus respuestas y, si lo das, tu teléfono.
 
 **Datos sensibles:** no te pedimos ninguno, como los de tu salud, tus creencias o tu origen. Te pedimos no enviárnoslos.
 
 **Datos financieros o patrimoniales:** solo los de pago y facturación que se describen arriba.
 
-Este sitio no recoge datos por sí mismo. Para agendar o pagar pasas al sitio de nuestro proveedor, que tiene su propio aviso de privacidad. Lo que pasa al visitar este sitio se explica en «Cookies y rastreo».
+Este sitio solo recoge los datos que tú escribes y envías en uno de sus formularios. Para agendar o pagar pasas al sitio de nuestro proveedor, que tiene su propio aviso de privacidad. Lo que pasa al visitar este sitio se explica en «Cookies y rastreo».
 
 == 04 · text · id=finalidades ==
 ## Para qué los usamos
@@ -49,7 +50,7 @@ Este sitio no recoge datos por sí mismo. Para agendar o pagar pasas al sitio de
 
 - Agendar, preparar y llevar a cabo la llamada que pediste.
 - Si grabamos la llamada, tener notas fieles de lo que hablamos, para preparar tu propuesta y darle seguimiento.
-- Responder y dar seguimiento a la conversación que iniciaste por WhatsApp o por correo.
+- Responder y dar seguimiento a la conversación que iniciaste por WhatsApp, por correo o con un formulario de este sitio.
 - Preparar tu propuesta, cobrar el servicio que contrates y emitir tu factura.
 - Cumplir nuestras obligaciones fiscales y legales.
 
@@ -69,6 +70,7 @@ Al darnos tus datos para estas finalidades, aceptas que los tratemos como dice e
 Tratan tus datos solo para las finalidades de este aviso, conforme a sus contratos con nosotros:
 
 - la herramienta de agenda en línea con la que reservas la llamada;
+- la plataforma en línea donde guardamos y organizamos las solicitudes y los contactos;
 - Google, que opera nuestro correo;
 - Meta, que opera WhatsApp.
 
@@ -150,7 +152,7 @@ Publicamos cualquier cambio en esta página, con su fecha. Si un cambio afecta l
 == 14 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-Última actualización: 21 de noviembre de 2026
+Última actualización: 28 de noviembre de 2026
 
 [Dirección Operativa de IA](caio)
 
