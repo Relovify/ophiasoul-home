@@ -1,0 +1,126 @@
+# Editing the Ophiasoul site
+
+Every page of ophiasoul.ai is one text file in this folder. Edit the text file, run the build, and the page is rebuilt. Never edit the `.html` files: the next build overwrites them.
+
+| Text file | Page |
+|---|---|
+| `home.md` | ophiasoul.ai (the home page) |
+| `caio.md` | ophiasoul.ai/caio |
+| `aviso-de-privacidad.md` | ophiasoul.ai/aviso-de-privacidad |
+| `lista-de-verificacion.md` | ophiasoul.ai/lista-de-verificacion |
+
+The two questionnaire pages are not built from here. Leave them alone.
+
+## The one rule
+
+**The order of the blocks in the file is the order on the page.** A block is everything from one `== 03 · text ==` line to the next.
+
+## Rebuild
+
+Run this after any edit:
+
+```bash
+cd ~/Code/reLovify/ophiasoul-home && python3 build.py
+```
+
+It checks the text first. If a block breaks a readability rule it writes nothing and tells you which block and why. If all is well it writes the four pages, plus a light and a dark copy of each in `preview/light/` and `preview/dark/`. Open those copies in a browser to see your change.
+
+To check without writing anything:
+
+```bash
+cd ~/Code/reLovify/ophiasoul-home && python3 build.py --check
+```
+
+## Edit the words of a block
+
+Change the words and rebuild. That is all.
+
+- A blank line starts a new paragraph.
+- `## ` starts the block's title. One block has one title.
+- `**words**` makes the words stronger.
+- `*words*` inside a title or a `! ` statement puts those words in gold: the phrase that carries the weight. Use it once, or not at all. Anywhere else the build refuses it.
+- `[words](address)` is a link. For a page of this site the address is its name: `caio`, `lista-de-verificacion`, `aviso-de-privacidad`. For one block of a page, add its name: `caio#nombre`.
+
+## Move a block
+
+1. Cut the whole block, from its `== 03 · text ==` line down to the line before the next `==` line.
+2. Paste it where you want it.
+3. Renumber and rebuild:
+
+```bash
+cd ~/Code/reLovify/ophiasoul-home && python3 build.py --renumber && python3 build.py
+```
+
+The numbers are only there so you can see the order. `--renumber` rewrites them to match the places.
+
+## Add or remove a block
+
+To remove one, delete it and renumber. To add one, copy a block of the kind you want, change its words, and renumber.
+
+| Kind | What it is |
+|---|---|
+| `cover` | The first screen: the symbol, the page's one `# ` line, and a few short lines. |
+| `text` | A titled section: paragraphs, lists, subheads. |
+| `note` | One or two short paragraphs with no title. |
+| `steps` | A titled timeline. Each step is a line `- when :: what happens`. |
+| `calculator` | The returned-hours calculator. Change the words after each colon, never the names before it. |
+| `close` | The last screen: one short paragraph and the button. |
+| `footer` | The legal line, links, and the reLovify chip. Always the last block. |
+
+After the kind you may name the block, as in `== 05 · text · id=nombre ==`. The name becomes the block's address on the page (`ophiasoul.ai/caio#nombre`). Keep a space on each side of every `·`.
+
+A `screens` page (the home page and `/caio`) must end, before its footer, in a `close` block with a button.
+
+## The other marks
+
+| You write | You get |
+|---|---|
+| `### A subhead` | A small heading inside a block. |
+| `- an item` | A list with dots. |
+| `1. an item` | A numbered list. |
+| `- Term :: its meaning` | A two-column list: the term, then its meaning. |
+| `> words` | A card with a gold hairline. |
+| `! words` | A large line (a statement). |
+| `^ words` | Small print. |
+| `>> [Words on the button](address)` | The button. |
+| `label: words` | The small capital line above a cover's title. |
+| `+++ Label` then text then `+++` | A section the reader opens with a tap. The label always shows. Print opens them all. Use it for reference detail only, never for the point. The privacy notice may not use it. |
+
+## The rules the build enforces
+
+The house reading register: one idea per block, the point first, no wall of text, long material split or folded, lines of about 60 to 66 characters. In numbers:
+
+| Rule | Limit | In the privacy notice |
+|---|---|---|
+| Titles in a block | exactly one (none in a `note` or `footer`) | the same |
+| Words in a title | 20 | 20 |
+| Words in a subhead | 35 | 45 |
+| Words in the first paragraph | 50 | 60 |
+| Words in any paragraph or list item | 50 | 70 |
+| Words in one sentence | 35 | 60 |
+| Paragraphs in a row with nothing between them | 3 | 3 |
+| Words of running text a block shows | 120 | 150 |
+| Words a block shows in all | 150 | 260 |
+| Items in a list | 8 | 8 |
+| Subheads in a block | 3 | 4 |
+| Characters per line | 60 to 66, set once in `assets/site.css` | the same |
+| Line height of reading text | 1.65 to 1.8, set once in `assets/site.css` | the same |
+
+The limits live in one place, the `LIMITS` and `LONG_LIMITS` tables at the top of `build.py`.
+
+**When a block is over a limit**, shorten it or split it in two. That is the fix.
+
+**The two exceptions**, both printed by every build so they stay in sight:
+
+- The privacy notice has `register: legal` in its settings. It gets the longer limits in the right-hand column, because a legal notice has to say everything, and it may fold nothing.
+- A block that must keep its wording for now carries `long=allowed` in its header, as in `== 03 · text · id=direccion · long=allowed ==`. It gets the longer limits too. Two blocks have it today, because their live text was not to change: `caio.md` block 03 (one sentence of 54 words) and `lista-de-verificacion.md` block 09 (186 words). Once you shorten one of them the build asks you to remove the mark.
+
+## The two grounds
+
+`_site.txt` in this folder has one line, `ground: light` or `ground: dark`. It sets the pages that a deploy publishes. The previews are always built in both. Anything printed is always light.
+
+Light is the rule in force for every customer-facing page (D-20261113-16 · Light Ground On Every Customer-Facing Surface). The build refuses `ground: dark` until `_site.txt` also carries the id of the ruling that allows it, as a line `dark-ruling: D-YYYYMMDD-NN`.
+
+## Publishing
+
+Rebuilding changes files on this computer only. Nothing goes live until the change is pushed to the `main` branch, and that needs James's approval each time.

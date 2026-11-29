@@ -1,243 +1,183 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-ground="light" data-layout="document">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aviso de privacidad · Ophiasoul</title>
 <!-- brand: ophiasoul . scope: ai-infrastructure/ophiasoul-offer . tier: public . gate: document . lane: light -->
-<!-- Published at ophiasoul.ai/aviso-de-privacidad on James's word, 2026-11-28T18:06Z: counsel has approved (founder-attested).
-     Content follows LFPDPPP (DOF 2025-03-20, last reform DOF 2025-11-14) art. 15; the map is in 10-aviso-de-privacidad.md. -->
-<style>
-  /* Self-hosted type-v1 faces (fonts.css, built by build.py from the pinned files): no request leaves the page for Google Fonts. */
-/* Albert Sans 300: AlbertSans_300Light.ttf, sha256 1f50b1df51e8 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 300; font-display: swap; src: url(assets/font-1282c1723c.woff) format("woff"); }
-/* Albert Sans 400: AlbertSans_400Regular.ttf, sha256 53a8cd67becf (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-b6bd8738ed.woff) format("woff"); }
-/* Albert Sans 500: AlbertSans_500Medium.ttf, sha256 f319706ff233 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url(assets/font-3240bf6637.woff) format("woff"); }
-/* Source Sans 3 400: SourceSans3-Regular.otf, sha256 08df26640093 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-78e9b4a6e0.woff) format("woff"); }
-</style>
-<style>
-  /* Light lane, same kit as /caio (D-20261113-15 · Ophiasoul Light Lane For GTM Assets; grounds per D-20261117-01 ·
-     Lighter Grounds For Ophiasoul, Octasoul And Ophiluna After The Full-Page Round). One 3 px gold frame around the
-     surface, Ophiasoul's band outside it (D-20261113-21 · Light Family Round 4, Metal Frame, Link Blue, Alert Colours,
-     Bands, Silver Values, Console Toggle). */
-  :root {
-    --ground: #FBF9F5;
-    --band: #F3EFE9;
-    --ink-display: #15172F;
-    --ink: #25294A;
-    --ink-2: #555B87;
-    --accent: #604B24;
-    --gold-line: #75602F;
-    --rule: #C2A96A;
-    --metal: #B79A56;
-    --link: #3F4FF0;
-    --focus: #4B5BFF;
-    --display: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
-    --body: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
-    color-scheme: light;
-  }
-  :root[data-theme="light"], :root[data-theme="dark"] { --ground: #FBF9F5; --band: #F3EFE9; color-scheme: light; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ground: #FBF9F5; --band: #F3EFE9; color-scheme: light; } }
-  html, body { background: var(--band); }
-  body { margin: 0; padding: 16px; color: var(--ink); font: 400 17.5px/1.7 var(--body); line-height: 1.7; }
-  .frame { max-width: 52rem; margin: 0 auto; background: var(--ground); border: 3px solid var(--metal); border-radius: 12px; box-sizing: border-box; }
-  .col { max-width: 40rem; margin: 0 auto; padding: 0 20px; }
-  .draft { margin: 20px auto 0; max-width: 40rem; padding: 10px 14px; box-sizing: border-box; border: 1px solid #7A5414; border-left-width: 4px; border-radius: 8px; background: var(--ground); font: 400 14px/1.7 var(--body); color: var(--ink); }
-  .draft b { color: #7A5414; }
-  header { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 36px 0 8px; }
-  .mark { width: 240px; height: 240px; display: block; filter: drop-shadow(0 10px 22px rgba(21, 23, 47, 0.18)); }
-  .name { font: 300 15px/1 var(--display); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); }
-  .label { font: 500 15px/1.5 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-top: 20px; }
-  .rule { width: 48px; height: 1px; background: var(--rule); border: 0; margin: 2px auto; }
-  h1 { margin: 0; font: 300 43px/1.25 var(--display); letter-spacing: 0.04em; color: var(--ink-display); text-wrap: balance; }
-  .lede { margin: 0 auto; font: 300 22px/1.6 var(--display); color: var(--ink); max-width: 34ch; text-wrap: balance; }
-  .version { margin: 0; font: 400 15px/1.7 var(--body); color: var(--ink-2); }
-  main { padding: 16px 0 8px; }
-  section { padding: 28px 0; border-top: 1px solid var(--rule); }
-  h2 { margin: 0 0 14px; font: 300 27px/1.3 var(--display); letter-spacing: 0.04em; color: var(--ink-display); text-wrap: balance; }
-  h3 { margin: 18px 0 8px; font: 500 17.5px/1.5 var(--body); color: var(--accent); }
-  p { margin: 0 0 14px; max-width: 64ch; line-height: 1.7; text-wrap: pretty; }
-  ul, ol { margin: 0 0 14px; padding-left: 1.2em; display: grid; gap: 8px; }
-  li { line-height: 1.7; text-wrap: pretty; }
-  ul li::marker, ol li::marker { color: var(--gold-line); }
-  section > :last-child { margin-bottom: 0; }
-  a { color: var(--link); text-underline-offset: 3px; }
-  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
-  .card { border: 1px solid var(--rule); border-radius: 12px; background: var(--band); padding: 16px 20px; margin: 0 0 14px; }
-  .card p:last-child { margin-bottom: 0; }
-  .small { font-size: 14px; color: var(--ink-2); }
-  dl.arco { margin: 0 0 14px; display: grid; grid-template-columns: 9rem 1fr; gap: 8px 16px; }
-  dl.arco dt { font-weight: 500; color: var(--accent); }
-  dl.arco dd { margin: 0; }
-  footer { padding: 36px 20px 40px; display: grid; gap: 14px; justify-items: center; text-align: center; font-size: 14px; color: var(--ink-2); border-top: 1px solid var(--rule); max-width: 40rem; margin: 0 auto; }
-  footer p { margin: 0; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px; background: var(--band); color: var(--ink); }
-  .pill img.chip { width: 28px; height: 28px; border-radius: 6px; display: block; }
-  @media (max-width: 560px) {
-    body { padding: 8px; }
-    .col { padding: 0 16px; }
-    h1 { font-size: 34px; }
-    .mark { width: 200px; height: 200px; }
-    dl.arco { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
-    dl.arco dd { margin-bottom: 8px; }
-  }
-  /* PDF twin: pagination only, no colour or size changes (publishing-branded-artifacts §3). */
-  @page { size: letter; margin: 0; }
-  @media print {
-    html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { padding: 0.45in; }
-    .card, li, dl.arco { break-inside: avoid; }
-    .frame { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-    h2, h3 { break-after: avoid; }
-  }
-</style>
+<!-- Built by build.py from content/aviso-de-privacidad.md. Edit that file, then run `python3 build.py`; never edit this one. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
 <div class="frame">
-
-<div class="col">
-  <header>
-    <img class="mark" width="240" height="240" src="assets/img-74f46da066.png" alt="Ophiasoul">
-    <div class="name">Ophiasoul</div>
-    <div class="label">Aviso de privacidad integral</div>
-    <hr class="rule">
-    <h1>Tus datos son tuyos.</h1>
-    <p class="lede">Aquí verás qué datos tratamos, para qué, con quién los compartimos y cómo pedirnos cualquier cambio.</p>
-    <p class="version">Versión del 21 de noviembre de 2026</p>
+  <header class="bar">
+    <div class="wrap">
+      <div class="bar-row"><a class="wordmark" href="./">Ophiasoul</a><span class="counter" aria-hidden="true"></span></div>
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
   </header>
 
   <main>
-    <section id="responsable">
-      <h2>Quién es responsable de tus datos</h2>
+  <section class="slide cover" id="b01" aria-labelledby="h-b01" data-slide>
+    <div class="wrap cover-grid">
+      <div class="cover-text">
+        <p class="label">Aviso de privacidad integral</p>
+        <hr class="tick" aria-hidden="true">
+        <h1 id="h-b01">Tus datos <span class="key">son tuyos.</span></h1>
+      <p class="statement-line">Aquí verás qué datos tratamos, para qué, con quién los compartimos y cómo pedirnos cualquier cambio.</p>
+      <p class="small">Versión del 21 de noviembre de 2026</p>
+      </div>
+      <div class="cover-mark"><img class="mark" width="480" height="480" src="assets/img-74f46da066.png" alt=""></div>
+    </div>
+  </section>
+
+  <section class="slide text" id="responsable" aria-labelledby="h-responsable" data-slide>
+    <div class="wrap split">
+      <h2 id="h-responsable">Quién es responsable de tus datos</h2>
+      <div class="body">
       <p>Oficinas Valle, S.A. de C.V., que opera con la marca Ophiasoul, es la responsable del tratamiento de tus datos personales.</p>
       <p>Domicilio: Lomas del Valle 445, Col. Lomas del Valle, San Pedro Garza García, Nuevo León, C.P. 66256, México.</p>
       <p>Nuestro Departamento de Datos Personales atiende todo lo relacionado con tus datos en <a href="mailto:privacy@ophiasoul.ai">privacy@ophiasoul.ai</a>.</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="datos">
-      <h2>Qué datos tratamos</h2>
+  <section class="slide text" id="datos" aria-labelledby="h-datos" data-slide>
+    <div class="wrap split">
+      <h2 id="h-datos">Qué datos tratamos</h2>
+      <div class="body">
       <p>Solo los que tú nos das, y solo cuando decides darlos.</p>
-      <ul>
-        <li><b>Al agendar una llamada:</b> tu nombre, correo de trabajo y empresa y, si el formulario lo pide, tu teléfono.</li>
-        <li><b>Si grabamos la llamada:</b> el audio y su transcripción. Te avisamos antes de empezar a grabar, y si en cualquier momento nos pides que dejemos de grabar, dejamos de hacerlo.</li>
-        <li><b>Al pagar un servicio:</b> tu nombre, tu correo y tus datos de facturación. Los datos de tu tarjeta o de tu cuenta de PayPal los recibe directamente Stripe o PayPal. Nosotros no recibimos el número completo de tu tarjeta ni tus credenciales de PayPal.</li>
-        <li><b>Al pedir tu factura (CFDI):</b> razón social, RFC, régimen fiscal, código postal fiscal, uso del CFDI y correo.</li>
-        <li><b>Al escribirnos por WhatsApp o por correo:</b> tu nombre, tu teléfono o tu correo, y lo que nos escribas.</li>
-      </ul>
+      <ul class="dots"><li><b>Al agendar una llamada:</b> tu nombre, correo de trabajo y empresa y, si el formulario lo pide, tu teléfono.</li><li><b>Si grabamos la llamada:</b> el audio y su transcripción. Te avisamos antes de empezar a grabar, y si en cualquier momento nos pides que dejemos de grabar, dejamos de hacerlo.</li><li><b>Al pagar un servicio:</b> tu nombre, tu correo y tus datos de facturación. Los datos de tu tarjeta o de tu cuenta de PayPal los recibe directamente Stripe o PayPal. Nosotros no recibimos el número completo de tu tarjeta ni tus credenciales de PayPal.</li><li><b>Al pedir tu factura (CFDI):</b> razón social, RFC, régimen fiscal, código postal fiscal, uso del CFDI y correo.</li><li><b>Al escribirnos por WhatsApp o por correo:</b> tu nombre, tu teléfono o tu correo, y lo que nos escribas.</li></ul>
       <p><b>Datos sensibles:</b> no te pedimos ninguno, como los de tu salud, tus creencias o tu origen. Te pedimos no enviárnoslos.</p>
       <p><b>Datos financieros o patrimoniales:</b> solo los de pago y facturación que se describen arriba.</p>
       <p>Este sitio no recoge datos por sí mismo. Para agendar o pagar pasas al sitio de nuestro proveedor, que tiene su propio aviso de privacidad. Lo que pasa al visitar este sitio se explica en «Cookies y rastreo».</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="finalidades">
-      <h2>Para qué los usamos</h2>
+  <section class="slide text" id="finalidades" aria-labelledby="h-finalidades" data-slide>
+    <div class="wrap split">
+      <h2 id="h-finalidades">Para qué los usamos</h2>
+      <div class="body">
       <h3>Finalidades necesarias para atenderte</h3>
-      <ul>
-        <li>Agendar, preparar y llevar a cabo la llamada que pediste.</li>
-        <li>Si grabamos la llamada, tener notas fieles de lo que hablamos, para preparar tu propuesta y darle seguimiento.</li>
-        <li>Responder y dar seguimiento a la conversación que iniciaste por WhatsApp o por correo.</li>
-        <li>Preparar tu propuesta, cobrar el servicio que contrates y emitir tu factura.</li>
-        <li>Cumplir nuestras obligaciones fiscales y legales.</li>
-      </ul>
+      <ul class="dots"><li>Agendar, preparar y llevar a cabo la llamada que pediste.</li><li>Si grabamos la llamada, tener notas fieles de lo que hablamos, para preparar tu propuesta y darle seguimiento.</li><li>Responder y dar seguimiento a la conversación que iniciaste por WhatsApp o por correo.</li><li>Preparar tu propuesta, cobrar el servicio que contrates y emitir tu factura.</li><li>Cumplir nuestras obligaciones fiscales y legales.</li></ul>
       <h3>Finalidades secundarias</h3>
       <p>Ninguna. No te enviamos publicidad, no te inscribimos en listas ni en secuencias automáticas, y no vendemos ni rentamos tus datos. Si algún día quisiéramos usarlos para algo distinto, te pediremos tu consentimiento antes.</p>
       <h3>Tu consentimiento</h3>
       <p>Al darnos tus datos para estas finalidades, aceptas que los tratemos como dice este aviso. Tus datos de pago y de facturación son necesarios para la relación que tienes con nosotros y para cumplir la ley fiscal, por eso no requieren un consentimiento expreso adicional (artículos 7 y 9 de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, LFPDPPP).</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="terceros">
-      <h2>Con quién compartimos tus datos</h2>
+  <section class="slide text" id="terceros" aria-labelledby="h-terceros" data-slide>
+    <div class="wrap split">
+      <h2 id="h-terceros">Con quién compartimos tus datos</h2>
+      <div class="body">
       <h3>Proveedores que trabajan por nuestra cuenta</h3>
       <p>Tratan tus datos solo para las finalidades de este aviso, conforme a sus contratos con nosotros:</p>
-      <ul>
-        <li>la herramienta de agenda en línea con la que reservas la llamada;</li>
-        <li>Google, que opera nuestro correo;</li>
-        <li>Meta, que opera WhatsApp.</li>
-      </ul>
+      <ul class="dots"><li>la herramienta de agenda en línea con la que reservas la llamada;</li><li>Google, que opera nuestro correo;</li><li>Meta, que opera WhatsApp.</li></ul>
       <p>Las grabaciones de llamadas y sus transcripciones no pasan por ningún proveedor: las guardamos y las procesamos en nuestros propios equipos.</p>
       <h3>Transferencias</h3>
-      <ul>
-        <li><b>Stripe y PayPal</b> reciben los datos necesarios para procesar tu pago. Esta transferencia es necesaria para la relación jurídica que tienes con nosotros.</li>
-        <li><b>El proveedor autorizado de certificación (PAC)</b> que timbra tu CFDI y <b>el Servicio de Administración Tributaria (SAT)</b> reciben los datos de tu factura, porque la ley fiscal lo exige.</li>
-      </ul>
+      <ul class="dots"><li><b>Stripe y PayPal</b> reciben los datos necesarios para procesar tu pago. Esta transferencia es necesaria para la relación jurídica que tienes con nosotros.</li><li><b>El proveedor autorizado de certificación (PAC)</b> que timbra tu CFDI y <b>el Servicio de Administración Tributaria (SAT)</b> reciben los datos de tu factura, porque la ley fiscal lo exige.</li></ul>
       <p>Estas transferencias no requieren tu consentimiento (artículo 36, fracciones I y VII, de la LFPDPPP). Aun así te lo decimos con claridad: <b>al darnos tus datos, aceptas estas transferencias</b>. Quien los recibe asume las mismas obligaciones que nosotros frente a tus datos.</p>
       <p>Salvo lo que una autoridad competente nos ordene conforme a la ley, no transferimos tus datos a nadie más. Si algún día quisiéramos hacerlo, te pediremos tu consentimiento antes.</p>
       <p>Algunos de nuestros proveedores están fuera de México, por ejemplo en Estados Unidos, y deben proteger tus datos con las mismas obligaciones.</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="proyectos">
-      <h2>Datos de tu empresa durante un proyecto</h2>
+  <section class="slide text" id="proyectos" aria-labelledby="h-proyectos" data-slide>
+    <div class="wrap split">
+      <h2 id="h-proyectos">Datos de tu empresa durante un proyecto</h2>
+      <div class="body">
       <p>Si trabajamos con los sistemas de tu empresa, los datos personales que haya en ellos, como los de tus colaboradores o tus clientes, no se tratan bajo este aviso. Los tratamos por cuenta de tu empresa, conforme al acuerdo de tratamiento de datos que firmamos con ella y a la ley.</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="conservacion">
-      <h2>Cuánto tiempo los guardamos</h2>
+  <section class="slide text" id="conservacion" aria-labelledby="h-conservacion" data-slide>
+    <div class="wrap split">
+      <h2 id="h-conservacion">Cuánto tiempo los guardamos</h2>
+      <div class="body">
       <p>Mientras dure la conversación o la relación contigo. Después, solo el tiempo que exige la ley; por ejemplo, la ley fiscal pide conservar las facturas y su soporte cinco años. Pasado ese tiempo, bloqueamos tus datos y después los suprimimos, conforme a la ley.</p>
       <p>Si grabamos una llamada, borramos el audio a más tardar 30 días después de transcribirlo, y la transcripción a más tardar 12 meses después de la llamada, salvo que contrates con nosotros; en ese caso, la guardamos mientras dure la relación.</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="limitar">
-      <h2>Cómo limitar el uso o la divulgación de tus datos</h2>
+  <section class="slide text" id="limitar" aria-labelledby="h-limitar" data-slide>
+    <div class="wrap split">
+      <h2 id="h-limitar">Cómo limitar el uso o la divulgación de tus datos</h2>
+      <div class="body">
       <p>Escríbenos a <a href="mailto:privacy@ophiasoul.ai">privacy@ophiasoul.ai</a> y dinos qué uso o qué divulgación quieres limitar. Te respondemos en los mismos plazos que para los derechos ARCO.</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="arco">
-      <h2>Tus derechos ARCO</h2>
-      <dl class="arco">
-        <dt>Acceso</dt><dd>Saber qué datos tuyos tenemos y cómo los usamos.</dd>
-        <dt>Rectificación</dt><dd>Corregirlos si están mal o incompletos.</dd>
-        <dt>Cancelación</dt><dd>Pedir que los bloqueemos y después los suprimamos. Durante el bloqueo solo los conservamos para las responsabilidades que la ley nos impone, y te avisamos cuando queden cancelados.</dd>
-        <dt>Oposición</dt><dd>Pedir que dejemos de usarlos para un fin específico.</dd>
-      </dl>
+  <section class="slide text" id="arco" aria-labelledby="h-arco" data-slide>
+    <div class="wrap split">
+      <h2 id="h-arco">Tus derechos ARCO</h2>
+      <div class="body">
+      <dl class="pairs"><div><dt>Acceso</dt><dd>Saber qué datos tuyos tenemos y cómo los usamos.</dd></div><div><dt>Rectificación</dt><dd>Corregirlos si están mal o incompletos.</dd></div><div><dt>Cancelación</dt><dd>Pedir que los bloqueemos y después los suprimamos. Durante el bloqueo solo los conservamos para las responsabilidades que la ley nos impone, y te avisamos cuando queden cancelados.</dd></div><div><dt>Oposición</dt><dd>Pedir que dejemos de usarlos para un fin específico.</dd></div></dl>
       <h3>Cómo ejercerlos</h3>
       <p>Envía un correo a <a href="mailto:privacy@ophiasoul.ai">privacy@ophiasoul.ai</a> con:</p>
-      <ol>
-        <li>tu nombre y un medio para responderte;</li>
-        <li>una copia de tu identificación oficial o, si te representa alguien, su identificación y el documento que lo acredita;</li>
-        <li>qué datos y qué derecho quieres ejercer; si es una rectificación, el cambio que pides y el documento que lo respalda;</li>
-        <li>cualquier otro dato que nos ayude a encontrar tu información.</li>
-      </ol>
-      <div class="card">
-        <p><b>Plazos.</b> Te respondemos en un máximo de 20 días hábiles desde que recibimos tu solicitud. Si procede, la hacemos efectiva dentro de los 15 días hábiles siguientes. Cada plazo puede ampliarse una sola vez por un periodo igual, cuando el caso lo justifique, y te lo avisaremos.</p>
-        <p><b>Costo.</b> Es gratuito. Solo podríamos cobrar los costos de reproducción o envío, si los hubiera.</p>
+      <ol class="nums"><li>tu nombre y un medio para responderte;</li><li>una copia de tu identificación oficial o, si te representa alguien, su identificación y el documento que lo acredita;</li><li>qué datos y qué derecho quieres ejercer; si es una rectificación, el cambio que pides y el documento que lo respalda;</li><li>cualquier otro dato que nos ayude a encontrar tu información.</li></ol>
+      <div class="card"><p><b>Plazos.</b> Te respondemos en un máximo de 20 días hábiles desde que recibimos tu solicitud. Si procede, la hacemos efectiva dentro de los 15 días hábiles siguientes. Cada plazo puede ampliarse una sola vez por un periodo igual, cuando el caso lo justifique, y te lo avisaremos.</p><p><b>Costo.</b> Es gratuito. Solo podríamos cobrar los costos de reproducción o envío, si los hubiera.</p></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="revocar">
-      <h2>Cómo revocar tu consentimiento</h2>
+  <section class="slide text" id="revocar" aria-labelledby="h-revocar" data-slide>
+    <div class="wrap split">
+      <h2 id="h-revocar">Cómo revocar tu consentimiento</h2>
+      <div class="body">
       <p>Por el mismo medio y con los mismos datos que para los derechos ARCO. La revocación no tiene efectos hacia atrás. Si tus datos son necesarios para un servicio en curso o para cumplir una obligación legal, quizá no podamos dejar de tratarlos de inmediato; en ese caso te explicamos por qué y hasta cuándo.</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="autoridad">
-      <h2>Si no estás de acuerdo con nuestra respuesta</h2>
+  <section class="slide text" id="autoridad" aria-labelledby="h-autoridad" data-slide>
+    <div class="wrap split">
+      <h2 id="h-autoridad">Si no estás de acuerdo con nuestra respuesta</h2>
+      <div class="body">
       <p>Puedes presentar una solicitud de protección de datos ante la Secretaría Anticorrupción y Buen Gobierno dentro de los 15 días hábiles siguientes a nuestra respuesta. Si no te respondemos, puedes presentarla en cuanto venza nuestro plazo.</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="cookies">
-      <h2>Cookies y rastreo</h2>
+  <section class="slide text" id="cookies" aria-labelledby="h-cookies" data-slide>
+    <div class="wrap split">
+      <h2 id="h-cookies">Cookies y rastreo</h2>
+      <div class="body">
       <p>Este sitio no usa cookies, herramientas de analítica ni píxeles de publicidad. Las tipografías vienen dentro de la página, así que al cargarla no se envía tu dirección IP a servicios como Google Fonts. La calculadora de este sitio hace sus cuentas en tu navegador y no nos envía nada.</p>
       <p>GitHub, que aloja el sitio, puede registrar datos técnicos de tu visita, como tu dirección IP, para operar y proteger su servicio. Nosotros no recibimos ese registro.</p>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <section id="cambios">
-      <h2>Cambios a este aviso</h2>
+  <section class="slide text" id="cambios" aria-labelledby="h-cambios" data-slide>
+    <div class="wrap split">
+      <h2 id="h-cambios">Cambios a este aviso</h2>
+      <div class="body">
       <p>Publicamos cualquier cambio en esta página, con su fecha. Si un cambio afecta las finalidades o requiere tu consentimiento, también te lo comunicamos antes de aplicarlo, por el medio que usaste para contactarnos.</p>
       <p class="small">Este aviso se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, publicada en el Diario Oficial de la Federación el 20 de marzo de 2025.</p>
-    </section>
+      </div>
+    </div>
+  </section>
   </main>
-</div>
 
-<footer>
-  <p>Ophiasoul · Oficinas Valle, S.A. de C.V.</p>
-  <p>Última actualización: 21 de noviembre de 2026</p>
-  <p><a href="caio">Dirección Operativa de IA</a></p>
-  <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" alt="reLovify"><b>reLovify</b></span>
-</footer>
-
+  <footer class="foot">
+    <div class="wrap">
+      <i class="accent-line"></i>
+      <p>Ophiasoul · Oficinas Valle, S.A. de C.V.</p>
+      <p>Última actualización: 21 de noviembre de 2026</p>
+      <p><a href="caio">Dirección Operativa de IA</a></p>
+      <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" alt=""><b>reLovify</b></span>
+    </div>
+  </footer>
 </div>
 </body>
 </html>

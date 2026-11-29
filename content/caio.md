@@ -1,0 +1,106 @@
+---
+output: caio.html
+lang: es
+title: Dirección de IA a tiempo parcial y diseño de sistemas con agentes de IA
+layout: screens
+scope: ai-infrastructure/ophiasoul-offer
+gate: interactive
+---
+
+== 01 · cover ==
+label: Dirección de IA a tiempo parcial y diseño de sistemas con agentes de IA
+# Tu primer proceso de negocio *en producción en 4 meses,* con la dirección de IA desde dentro.
+
+^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
+
+> Si por causas nuestras tu proceso de negocio no está en producción en 4 meses, el mes siguiente no se te factura.
+
+! No asesoramos desde fuera. Entregamos sistemas que funcionan.
+
+>> [Agendar una llamada de 30 minutos](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
+
+== 02 · text · id=partida ==
+## El punto de partida
+
+En muchas empresas la IA ya está en pilotos, en cuentas personales y en pruebas que nunca llegaron a producción.
+
+Probarla es fácil. Lo difícil es que un proceso de negocio real funcione todos los días, con un responsable de tu lado y con tus datos a nombre de tu empresa.
+
+== 03 · text · id=direccion · long=allowed ==
+## Qué es la Dirección Operativa de IA
+
+Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
+
+James, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado dentro de la Dirección Operativa de IA, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
+
+== 04 · steps · id=recorrido ==
+## Cómo funciona
+
+- Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.
+- Mes 1 :: Accesos y preparación: cuentas a nombre de tu empresa, aprobación de seguridad de tu área de TI y el conjunto de evaluación por escrito.
+- Meses 2 y 3 :: Construcción del despliegue gobernado, con evaluaciones y un registro exportable de cada acción automatizada.
+- Al cierre del mes 3 :: Memorándum de una página para tu consejo.
+- A más tardar al cierre del mes 4 :: En producción, con un responsable nombrado de tu lado.
+- 60 días después :: Lectura de la métrica acordada.
+- Del mes 4 en adelante :: Mejoras acotadas, reporte mensual, gestión del cambio y hoja de ruta.
+
+== 05 · text · id=nombre ==
+## Lo que queda a tu nombre
+
+- Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
+- Un registro exportable de cada acción automatizada.
+- Las evaluaciones con las que se mide si el proceso funciona.
+
+La métrica acordada, lo que sucede si no se alcanza y las dependencias de tu lado quedan por escrito en cada propuesta.
+
+Entregamos sistemas que usamos todos los días para operar nuestra propia empresa.
+
+== 06 · calculator · id=calc ==
+## ¿Cuánto vale devolverle horas a tu equipo?
+
+Con tus propios números, estima cuánto te cuesta hoy un proceso de negocio y cuánto valdría devolver una parte de ese tiempo. Nada de lo que escribas sale de tu navegador.
+
+^ Valores de ejemplo. Cámbialos por los de tu empresa.
+
+field personas: Personas que operan el proceso | 20
+field horas: Horas a la semana de cada persona en el proceso | 12
+field costo: Costo por hora con prestaciones (MXN) | 300 | Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.
+field parte: Parte del tiempo que se devolvería (%) | 25 | Usa una cifra conservadora. El Anteproyecto Operativo de IA la mide.
+field errores: Errores al mes en el proceso | 120 | Retrabajos, devoluciones, multas.
+field costoerror: Costo promedio de cada error (MXN) | 2000
+field evitados: Parte de los errores que se evitaría (%) | 30
+
+result horas: Horas devueltas al mes
+result valor: Valor de esas horas al mes
+result errores: Errores evitados, valor al mes
+result horasanio: Horas devueltas al año
+result mes: Total al mes
+result anio: Total al año
+weeks: Equivale a {n} semanas de trabajo de una persona
+
+^ Es una estimación con tus supuestos, no una promesa de resultado. El Anteproyecto Operativo de IA mide la línea base real de un proceso en dos semanas. El año se calcula con 48 semanas laborables (4 por mes); una semana de trabajo equivale a 40 horas.
+
+== 07 · text · id=lista ==
+## Lista de verificación para tu proveedor de IA
+
+Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.
+
+Sin costo y sin registro.
+
+[Ver la lista de verificación](lista-de-verificacion)
+
+== 08 · close · id=agenda ==
+## Siguiente paso
+
+Atendemos como máximo tres clientes de Dirección Operativa de IA a la vez. Próximo Anteproyecto Operativo de IA disponible: 1 de diciembre de 2026. Vigente al 28 de noviembre de 2026.
+
+>> [Agendar una llamada de 30 minutos con James](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
+
+^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
+
+== 09 · footer ==
+Ophiasoul · Oficinas Valle, S.A. de C.V.
+
+[Aviso de privacidad](aviso-de-privacidad)
+
+pill: reLovify

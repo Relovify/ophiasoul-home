@@ -1,0 +1,11 @@
+# Site settings. One line, one setting.
+#
+# ground: light   the ruled ground for customer-facing pages (#FBF9F5)
+# ground: dark    the carousel's obsidian ground (#0B0B17). The build refuses it until this file also has
+#                 a line `dark-ruling: D-YYYYMMDD-NN` with the id of James's ruling (D-20261113-16 makes
+#                 every customer-facing page light).
+#
+# This sets the pages at the top of the repo (the ones a deploy publishes).
+# preview/light/ and preview/dark/ are always built in both. Print is always light.
+
+ground: light

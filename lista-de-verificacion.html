@@ -1,184 +1,152 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-ground="light" data-layout="document">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lista de verificación para tu proveedor de IA · Ophiasoul</title>
 <!-- brand: ophiasoul . scope: ai-infrastructure/ophiasoul-offer . tier: public . gate: document . lane: light -->
-<!-- Published at ophiasoul.ai/lista-de-verificacion on James's word, 2026-11-28 ("publish the checklist").
-     Text is Part A of 02a-checklist-draft.md, which carries no vendor claims. -->
-<style>
-  /* Self-hosted type-v1 faces (fonts.css, built by build.py from the pinned files): no request leaves the page for Google Fonts. */
-/* Albert Sans 300: AlbertSans_300Light.ttf, sha256 1f50b1df51e8 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 300; font-display: swap; src: url(assets/font-1282c1723c.woff) format("woff"); }
-/* Albert Sans 400: AlbertSans_400Regular.ttf, sha256 53a8cd67becf (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-b6bd8738ed.woff) format("woff"); }
-/* Albert Sans 500: AlbertSans_500Medium.ttf, sha256 f319706ff233 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url(assets/font-3240bf6637.woff) format("woff"); }
-/* Source Sans 3 400: SourceSans3-Regular.otf, sha256 08df26640093 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-78e9b4a6e0.woff) format("woff"); }
-</style>
-<style>
-  /* Light lane, same kit as /caio (D-20261113-15 · Ophiasoul Light Lane For GTM Assets; grounds per D-20261117-01 ·
-     Lighter Grounds For Ophiasoul, Octasoul And Ophiluna After The Full-Page Round). One 3 px gold frame around the
-     surface, Ophiasoul's band outside it (D-20261113-21 · Light Family Round 4, Metal Frame, Link Blue, Alert Colours,
-     Bands, Silver Values, Console Toggle). */
-  :root {
-    --ground: #FBF9F5;
-    --band: #F3EFE9;
-    --ink-display: #15172F;
-    --ink: #25294A;
-    --ink-2: #555B87;
-    --accent: #604B24;
-    --gold-line: #75602F;
-    --rule: #C2A96A;
-    --metal: #B79A56;
-    --link: #3F4FF0;
-    --focus: #4B5BFF;
-    --display: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
-    --body: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
-    color-scheme: light;
-  }
-  :root[data-theme="light"], :root[data-theme="dark"] { --ground: #FBF9F5; --band: #F3EFE9; color-scheme: light; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ground: #FBF9F5; --band: #F3EFE9; color-scheme: light; } }
-  html, body { background: var(--band); }
-  body { margin: 0; padding: 16px; color: var(--ink); font: 400 17.5px/1.7 var(--body); line-height: 1.7; }
-  .frame { max-width: 52rem; margin: 0 auto; background: var(--ground); border: 3px solid var(--metal); border-radius: 12px; box-sizing: border-box; }
-  .col { max-width: 40rem; margin: 0 auto; padding: 0 20px; }
-  .draft { margin: 20px auto 0; max-width: 40rem; padding: 10px 14px; box-sizing: border-box; border: 1px solid #7A5414; border-left-width: 4px; border-radius: 8px; background: var(--ground); font: 400 14px/1.7 var(--body); color: var(--ink); }
-  .draft b { color: #7A5414; }
-  header { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 36px 0 8px; }
-  .mark { width: 240px; height: 240px; display: block; filter: drop-shadow(0 10px 22px rgba(21, 23, 47, 0.18)); }
-  .name { font: 300 15px/1 var(--display); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); }
-  .label { font: 500 15px/1.5 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-top: 20px; }
-  .rule { width: 48px; height: 1px; background: var(--rule); border: 0; margin: 2px auto; }
-  h1 { margin: 0; font: 300 43px/1.25 var(--display); letter-spacing: 0.04em; color: var(--ink-display); text-wrap: balance; }
-  .lede { margin: 0 auto; font: 300 22px/1.6 var(--display); color: var(--ink); max-width: 34ch; text-wrap: balance; }
-  .version { margin: 0; font: 400 15px/1.7 var(--body); color: var(--ink-2); }
-  main { padding: 16px 0 8px; }
-  section { padding: 28px 0; border-top: 1px solid var(--rule); }
-  h2 { margin: 0 0 14px; font: 300 27px/1.3 var(--display); letter-spacing: 0.04em; color: var(--ink-display); text-wrap: balance; }
-  h3 { margin: 18px 0 8px; font: 500 17.5px/1.5 var(--body); color: var(--accent); }
-  p { margin: 0 0 14px; max-width: 64ch; line-height: 1.7; text-wrap: pretty; }
-  ul, ol { margin: 0 0 14px; padding-left: 1.2em; display: grid; gap: 8px; }
-  li { line-height: 1.7; text-wrap: pretty; }
-  ul li::marker, ol li::marker { color: var(--gold-line); }
-  section > :last-child { margin-bottom: 0; }
-  a { color: var(--link); text-underline-offset: 3px; }
-  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
-  .card { border: 1px solid var(--rule); border-radius: 12px; background: var(--band); padding: 16px 20px; margin: 0 0 14px; }
-  .card p:last-child { margin-bottom: 0; }
-  .small { font-size: 14px; color: var(--ink-2); }
-  dl.arco { margin: 0 0 14px; display: grid; grid-template-columns: 9rem 1fr; gap: 8px 16px; }
-  dl.arco dt { font-weight: 500; color: var(--accent); }
-  dl.arco dd { margin: 0; }
-  footer { padding: 36px 20px 40px; display: grid; gap: 14px; justify-items: center; text-align: center; font-size: 14px; color: var(--ink-2); border-top: 1px solid var(--rule); max-width: 40rem; margin: 0 auto; }
-  footer p { margin: 0; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px; background: var(--band); color: var(--ink); }
-  .pill img.chip { width: 28px; height: 28px; border-radius: 6px; display: block; }
-  @media (max-width: 560px) {
-    body { padding: 8px; }
-    .col { padding: 0 16px; }
-    h1 { font-size: 34px; }
-    .mark { width: 200px; height: 200px; }
-    dl.arco { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
-    dl.arco dd { margin-bottom: 8px; }
-  }
-  /* PDF twin: pagination only, no colour or size changes (publishing-branded-artifacts §3). */
-  @page { size: letter; margin: 0; }
-  @media print {
-    html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { padding: 0.45in; }
-    .card, li, dl.arco { break-inside: avoid; }
-    .frame { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-    h2, h3 { break-after: avoid; }
-  }
-</style>
+<!-- Built by build.py from content/lista-de-verificacion.md. Edit that file, then run `python3 build.py`; never edit this one. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
 <div class="frame">
-
-<div class="col">
-  <header>
-    <img class="mark" width="240" height="240" src="assets/img-74f46da066.png" alt="Ophiasoul">
-    <div class="name">Ophiasoul</div>
-    <div class="label">Lista de verificación</div>
-    <hr class="rule">
-    <h1>Cómo usa tu proveedor de IA los datos de tu empresa</h1>
-    <p class="lede">Quince preguntas para pedir por escrito antes de firmar o renovar.</p>
-    <p class="version">Versión del 28 de noviembre de 2026</p>
+  <header class="bar">
+    <div class="wrap">
+      <div class="bar-row"><a class="wordmark" href="./">Ophiasoul</a><span class="counter" aria-hidden="true"></span></div>
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
   </header>
 
   <main>
-    <section>
+  <section class="slide cover" id="b01" aria-labelledby="h-b01" data-slide>
+    <div class="wrap cover-grid">
+      <div class="cover-text">
+        <p class="label">Lista de verificación</p>
+        <hr class="tick" aria-hidden="true">
+        <h1 id="h-b01">Cómo usa tu proveedor de IA <span class="key">los datos de tu empresa</span></h1>
+      <p class="statement-line">Quince preguntas para pedir por escrito antes de firmar o renovar.</p>
+      <p class="small">Versión del 28 de noviembre de 2026</p>
+      </div>
+      <div class="cover-mark"><img class="mark" width="480" height="480" src="assets/img-74f46da066.png" alt=""></div>
+    </div>
+  </section>
+
+  <section class="slide note" id="b02" data-slide>
+    <div class="wrap split">
+      <div class="body">
       <p>Antes de firmar o renovar con cualquier proveedor de inteligencia artificial, pide estas respuestas por escrito, cada una con la cláusula del contrato o la página pública que la respalda.</p>
       <p>Si una respuesta solo aparece en una presentación comercial y no en el contrato, trátala como si no existiera.</p>
-    </section>
-    <section>
-      <h2>Entrenamiento y uso de datos</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="b03" aria-labelledby="h-b03" data-slide>
+    <div class="wrap split">
+      <h2 id="h-b03">Entrenamiento y uso de datos</h2>
+      <div class="body">
       <h3>1. ¿Usan nuestras entradas, archivos o resultados para entrenar o mejorar sus modelos? ¿Cuál es la configuración por defecto en el plan que vamos a contratar?</h3>
       <p><b>Una buena respuesta:</b> «No, por defecto», con la cláusula que lo dice; cualquier excepción la activa solo un administrador de tu empresa, nunca el proveedor.</p>
       <h3>2. ¿Qué pasa con una conversación cuando un usuario envía retroalimentación (pulgar arriba o abajo, reporte de error), y en qué casos su personal puede leer nuestro contenido?</h3>
       <p><b>Una buena respuesta:</b> Dice cuánto tiempo se guarda esa conversación y para qué se usa, permite que el administrador apague la retroalimentación y limita la revisión humana a supuestos escritos y acotados.</p>
-    </section>
-    <section>
-      <h2>Retención y borrado</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="b04" aria-labelledby="h-b04" data-slide>
+    <div class="wrap split">
+      <h2 id="h-b04">Retención y borrado</h2>
+      <div class="body">
       <h3>3. ¿Cuánto tiempo conservan por defecto entradas, resultados y archivos, y podemos acortar ese plazo, incluso a retención cero?</h3>
       <p><b>Una buena respuesta:</b> Un plazo en días para cada tipo de dato, configurable por tu administrador, y las condiciones exactas de la opción de retención cero o mínima.</p>
       <h3>4. ¿Qué excepciones al borrado existen (obligación legal, contenido marcado por seguridad, respaldos) y por cuánto tiempo?</h3>
       <p><b>Una buena respuesta:</b> Una lista cerrada de excepciones, cada una con su plazo máximo.</p>
       <h3>5. Al terminar el contrato, ¿cómo recuperamos nuestros datos, en qué plazo los borran y qué constancia recibimos?</h3>
       <p><b>Una buena respuesta:</b> Exportación en un formato utilizable, borrado en un plazo definido después de la exportación y confirmación por escrito.</p>
-    </section>
-    <section>
-      <h2>Ubicación y transferencias</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="b05" aria-labelledby="h-b05" data-slide>
+    <div class="wrap split">
+      <h2 id="h-b05">Ubicación y transferencias</h2>
+      <div class="body">
       <h3>6. ¿En qué países se almacenan y en cuáles se procesan nuestros datos? ¿Podemos fijar la región, y qué pasa en picos de demanda?</h3>
       <p><b>Una buena respuesta:</b> Distingue almacenamiento de procesamiento, nombra países, dice qué plan permite fijar la región y aclara si el procesamiento puede moverse a otra región cuando falta capacidad.</p>
       <h3>7. ¿Con qué instrumento contractual cubren el envío de nuestros datos fuera de México?</h3>
       <p><b>Una buena respuesta:</b> Un contrato o adenda de tratamiento de datos que puedes leer completo antes de firmar, y que se mantiene al cambiar de plan.</p>
-    </section>
-    <section>
-      <h2>Subencargados</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="b06" aria-labelledby="h-b06" data-slide>
+    <div class="wrap split">
+      <h2 id="h-b06">Subencargados</h2>
+      <div class="body">
       <h3>8. ¿Qué terceros tratan nuestros datos, incluidos otros proveedores de modelos de IA, y alguno viene activado por defecto?</h3>
       <p><b>Una buena respuesta:</b> Una lista pública de subencargados con país y función, y un control del administrador para apagar cualquier modelo de terceros antes de que alguien lo use.</p>
       <h3>9. ¿Cómo nos avisan de un subencargado nuevo y qué podemos hacer si no estamos de acuerdo?</h3>
       <p><b>Una buena respuesta:</b> Aviso previo con un plazo definido, un canal al que tu equipo se puede suscribir y el derecho a objetar o terminar.</p>
-    </section>
-    <section>
-      <h2>Controles, registros y auditoría</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="b07" aria-labelledby="h-b07" data-slide>
+    <div class="wrap split">
+      <h2 id="h-b07">Controles, registros y auditoría</h2>
+      <div class="body">
       <h3>10. ¿Qué controla nuestro administrador: inicio de sesión único, alta y baja automática de usuarios, qué funciones y qué fuentes de datos puede usar cada grupo?</h3>
       <p><b>Una buena respuesta:</b> Inicio de sesión único, aprovisionamiento automático, control por grupo y la garantía de que cada usuario solo ve lo que ya tenía permiso de ver en tus sistemas.</p>
       <h3>11. ¿Existen registros de auditoría del uso y de los cambios de configuración? ¿Qué incluyen, cuánto tiempo cubren y cómo se exportan?</h3>
       <p><b>Una buena respuesta:</b> Registros exportables o disponibles por API, con usuario, acción y fecha, el periodo cubierto por escrito, y una aclaración de si incluyen o no el contenido de las conversaciones.</p>
-    </section>
-    <section>
-      <h2>Propiedad de entradas y resultados</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="b08" aria-labelledby="h-b08" data-slide>
+    <div class="wrap split">
+      <h2 id="h-b08">Propiedad de entradas y resultados</h2>
+      <div class="body">
       <h3>12. ¿Quién es dueño de lo que enviamos y de lo que el sistema genera? ¿Nos defienden si un resultado infringe derechos de un tercero?</h3>
       <p><b>Una buena respuesta:</b> Conservas tus entradas y eres dueño de los resultados, el proveedor no reclama titularidad sobre tu información y existe un compromiso de defensa con condiciones claras.</p>
-    </section>
-    <section>
-      <h2>Obligaciones bajo la ley mexicana de datos personales</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="b09" aria-labelledby="h-b09" data-slide>
+    <div class="wrap split">
+      <h2 id="h-b09">Obligaciones bajo la ley mexicana de datos personales</h2>
+      <div class="body">
       <h3>13. ¿El contrato los coloca como encargado que trata datos personales solo por nuestras instrucciones, con confidencialidad, medidas de seguridad, borrado al terminar y subcontratación solo con nuestra autorización?</h3>
       <p><b>Una buena respuesta:</b> Sí, con cláusulas que permiten acreditarlo; es lo que la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (DOF 20-03-2025) y su Reglamento esperan de un encargado.</p>
       <h3>14. Si sufren una vulneración de seguridad que afecte nuestros datos, ¿en qué plazo y por qué medio nos avisan?</h3>
       <p><b>Una buena respuesta:</b> Un plazo corto y definido en el contrato, para que tu empresa pueda informar de inmediato a las personas afectadas, como pide la ley.</p>
       <h3>15. Si van a usar la herramienta con datos de clientes o empleados, ¿qué cambia en nuestro aviso de privacidad, y la herramienta toma decisiones sobre personas sin intervención humana?</h3>
       <p><b>Una buena respuesta:</b> Te dan la información que tu aviso de privacidad necesita (qué datos, para qué finalidades, quién los recibe) y te dicen si hay decisiones automatizadas, para que las personas puedan ejercer su derecho de oposición.</p>
-    </section>
-    <section>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide note" id="b10" data-slide>
+    <div class="wrap split">
+      <div class="body">
       <p>Esta lista no sustituye la revisión de tu área legal.</p>
       <p>Ophiasoul. No asesoramos desde fuera. Entregamos sistemas que funcionan.</p>
-    </section>
+      </div>
+    </div>
+  </section>
   </main>
-</div>
 
-<footer>
-  <p>Ophiasoul · Oficinas Valle, S.A. de C.V.</p>
-  <p><a href="aviso-de-privacidad">Aviso de privacidad</a> · <a href="caio">Dirección Operativa de IA</a></p>
-  <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" alt="reLovify"><b>reLovify</b></span>
-</footer>
-
+  <footer class="foot">
+    <div class="wrap">
+      <i class="accent-line"></i>
+      <p>Ophiasoul · Oficinas Valle, S.A. de C.V.</p>
+      <p><a href="aviso-de-privacidad">Aviso de privacidad</a> · <a href="caio">Dirección Operativa de IA</a></p>
+      <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" alt=""><b>reLovify</b></span>
+    </div>
+  </footer>
 </div>
 </body>
 </html>

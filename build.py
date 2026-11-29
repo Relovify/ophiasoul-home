@@ -1,0 +1,986 @@
+#!/usr/bin/env python3
+"""Build the Ophiasoul site from the hand-edited text files in content/.
+
+    python3 build.py              check the text, then write every page
+    python3 build.py --check      check only; write nothing
+    python3 build.py --help       every option
+
+The order of the blocks in a content file is the order on the page. The build
+refuses to write anything while a block breaks a readability rule (the house
+register, artifact protocol section 1.2): one idea per block, the point first,
+no wall of text, long material split or folded, lines of about 60 to 66
+characters at a line height of about 1.7. content/README.md explains how to edit.
+
+Standard library only; runs on Python 3.9 and later.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+CONTENT = ROOT / "content"
+ASSETS = ROOT / "assets"
+SITE_FILE = CONTENT / "_site.txt"
+CSS_FILE = ASSETS / "site.css"
+JS_FILE = ASSETS / "site.js"
+PREVIEW = ROOT / "preview"
+
+GROUNDS = ("light", "dark")
+MARK = "img-74f46da066.png"       # ophiasoul-glyph-metal-480, transparent
+CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
+KINDS = ("cover", "text", "note", "steps", "calculator", "close", "footer")
+NEEDS_TITLE = ("cover", "text", "steps", "calculator", "close")
+LAYOUTS = ("screens", "document")
+WIDE = ("steps", "calculator")   # kinds whose content runs the full width under the title
+
+# ── readability limits (protocol §1.2). Change a number here, never per page. ──
+LIMITS = {
+    "title_words": 20,          # a block's title states its point; a title is not a paragraph
+    "subhead_words": 35,        # a subhead (a checklist question) is one question
+    "lead_words": 50,           # the first paragraph of a block
+    "unit_words": 50,           # any one paragraph, list item or card paragraph: more is a wall
+    "sentence_words": 35,       # one sentence
+    "run_paragraphs": 3,        # paragraphs in a row with nothing between them
+    "prose_words": 120,         # paragraph words a block shows before the rest must fold
+    "block_words": 150,         # every word a block shows (folds not counted): about two phone screens
+    "list_items": 8,            # items in one list
+    "subheads": 3,              # subheads in one block
+    "note_paragraphs": 2,       # a block with no title is a short note
+    "word_chars": 34,           # one unbroken word: longer overflows a phone line
+    "measure_min": 60,          # characters per line the stylesheet's measure must give
+    "measure_max": 66,
+    "line_height_min": 1.65,    # reading text: about 1.7
+    "line_height_max": 1.8,
+}
+# The ceiling for text that is allowed to run long: a legal notice (`register: legal` in the page settings) and a
+# block that keeps its live wording (`long=allowed` in its header). Both are listed by every --check.
+LONG_LIMITS = {
+    "subhead_words": 45,
+    "lead_words": 60,
+    "unit_words": 70,
+    "sentence_words": 60,
+    "prose_words": 150,
+    "block_words": 260,
+    "subheads": 4,
+}
+REGISTERS = ("legal",)
+GATES = ("interactive", "document")
+META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register")
+# Stylesheet rules that set reading text: each must take its line height from the --lh-read token.
+READING_RULES = ("body", ".small", "h3", ".field label", ".hint", ".res .k", ".foot")
+DARK_RULING_RE = re.compile(r"^D-\d{8}-\d{2}$")
+
+# Calculator inputs: the arithmetic lives in assets/site.js, keyed by these ids.
+CALC_FIELDS = {
+    "personas": 'min="0" step="1" inputmode="numeric"',
+    "horas": 'min="0" step="0.5" inputmode="decimal"',
+    "costo": 'min="0" step="10" inputmode="decimal"',
+    "parte": 'min="0" max="100" step="1" inputmode="numeric"',
+    "errores": 'min="0" step="1" inputmode="numeric"',
+    "costoerror": 'min="0" step="50" inputmode="decimal"',
+    "evitados": 'min="0" max="100" step="1" inputmode="numeric"',
+}
+CALC_RESULTS = ("horas", "valor", "errores", "horasanio", "mes", "anio")
+CALC_TOTALS = ("mes", "anio")
+
+# A block header: `== 03 · text ==`, with options after the kind: `== 03 · text · id=nombre · long=allowed ==`.
+# The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
+HEADER_RE = re.compile(r"^==\s*(\d+)\s+(?:·|-|\|)\s+([a-z]+)((?:\s+(?:·|-|\|)\s+[a-z]+=[^\s·|=]+)*)\s*==\s*$")
+OPTION_RE = re.compile(r"(?:·|-|\|)\s+([a-z]+)=([^\s·|=]+)")
+OPTION_KEYS = ("id", "long")
+ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^ |! |\+\+\+|==|label:|field |result |weeks:|pill:)")
+
+
+class Problem:
+    def __init__(self, page: str, block: str, rule: str, message: str):
+        self.page, self.block, self.rule, self.message = page, block, rule, message
+
+    def __str__(self) -> str:
+        where = (self.page if "/" in self.page else f"{self.page}.md") + (f", block {self.block}" if self.block else "")
+        return f"  [{self.rule}] {where}: {self.message}"
+
+
+# ───────────────────────────── parsing ─────────────────────────────
+
+def plain(text: str) -> str:
+    """The words a reader sees: links keep their text, marks are dropped."""
+    text = LINK_RE.sub(lambda m: m.group(1), text)
+    return text.replace("**", "").replace("*", "")
+
+
+def words(text: str) -> int:
+    return len(plain(text).split())
+
+
+def parse_site() -> dict:
+    site = {"ground": "light"}
+    if SITE_FILE.exists():
+        for raw in SITE_FILE.read_text(encoding="utf-8").splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if ":" in line:
+                key, value = line.split(":", 1)
+                site[key.strip()] = value.strip()
+    return site
+
+
+def parse_page(path: Path) -> dict:
+    """A content file → {'name', 'meta', 'blocks', 'errors'}; parse errors are collected, not raised."""
+    name = path.stem
+    lines = path.read_text(encoding="utf-8").splitlines()
+    errors: list[tuple[str, str, str]] = []   # (block, rule, message)
+    meta: dict[str, str] = {}
+    i = 0
+    if lines and lines[0].strip() == "---":
+        i = 1
+        while i < len(lines) and lines[i].strip() != "---":
+            if ":" in lines[i]:
+                key, value = lines[i].split(":", 1)
+                meta[key.strip()] = value.strip()
+            elif lines[i].strip():
+                errors.append(("", "structure", f"line {i + 1}: a line in the page settings needs the form `name: value`"))
+            i += 1
+        i += 1
+    else:
+        errors.append(("", "structure", "the file must start with its page settings between two `---` lines"))
+
+    blocks: list[dict] = []
+    current = None
+    for n in range(i, len(lines)):
+        line = lines[n].rstrip()
+        m = HEADER_RE.match(line)
+        if m:
+            options = dict((k, v.strip()) for k, v in OPTION_RE.findall(m.group(3)))
+            current = {"number": m.group(1), "kind": m.group(2), "options": options, "lines": [], "line_no": n + 1}
+            blocks.append(current)
+        elif line.startswith("=="):
+            errors.append(("", "structure", f"line {n + 1}: `{line}` is not a block header; write it like `== 03 · text ==`"))
+        elif current is None:
+            if line.strip():
+                errors.append(("", "structure", f"line {n + 1}: text before the first block header"))
+        else:
+            current["lines"].append(line)
+
+    for block in blocks:
+        block["items"] = parse_body(block["lines"], block["number"], errors)
+    return {"name": name, "path": path, "meta": meta, "blocks": blocks, "errors": errors}
+
+
+def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
+    """Block lines → a list of items, in order."""
+    items: list[dict] = []
+    i, n = 0, len(lines)
+
+    def gather(start: int) -> tuple[str, int]:
+        """Join a paragraph that was wrapped over several lines."""
+        parts = [lines[start].strip()]
+        j = start + 1
+        while j < n and lines[j].strip() and not SPECIAL_RE.match(lines[j].strip()):
+            parts.append(lines[j].strip())
+            j += 1
+        return " ".join(parts), j
+
+    while i < n:
+        line = lines[i].strip()
+        if not line:
+            i += 1
+        elif line.startswith("+++"):
+            summary = line[3:].strip()
+            j = i + 1
+            inner: list[str] = []
+            while j < n and lines[j].strip() != "+++":
+                inner.append(lines[j])
+                j += 1
+            if j >= n:
+                errors.append((number, "structure", "a `+++` collapsible section is opened and never closed with a line that is only `+++`"))
+            if not summary:
+                errors.append((number, "structure", "a `+++` collapsible section needs its visible label on the opening line, like `+++ Una buena respuesta:`"))
+            items.append({"type": "fold", "summary": summary, "items": parse_body(inner, number, errors)})
+            i = j + 1
+        elif line.startswith("### "):
+            text, i = gather(i)
+            items.append({"type": "subhead", "text": text[4:].strip()})
+        elif line.startswith("## "):
+            text, i = gather(i)
+            items.append({"type": "title", "level": 2, "text": text[3:].strip()})
+        elif line.startswith("# "):
+            text, i = gather(i)
+            items.append({"type": "title", "level": 1, "text": text[2:].strip()})
+        elif line.startswith("label:"):
+            items.append({"type": "label", "text": line[6:].strip()})
+            i += 1
+        elif line.startswith("pill:"):
+            items.append({"type": "pill", "text": line[5:].strip()})
+            i += 1
+        elif line.startswith("weeks:"):
+            items.append({"type": "weeks", "text": line[6:].strip()})
+            i += 1
+        elif line.startswith("field ") or line.startswith("result "):
+            kind, rest = line.split(" ", 1)
+            if ":" not in rest:
+                errors.append((number, "structure", f"`{line}` needs the form `{kind} name: text`"))
+                i += 1
+                continue
+            key, value = rest.split(":", 1)
+            parts = [p.strip() for p in value.split("|")]
+            item = {"type": kind, "id": key.strip(), "label": parts[0]}
+            if kind == "field":
+                item["value"] = parts[1] if len(parts) > 1 else "0"
+                item["hint"] = parts[2] if len(parts) > 2 else ""
+            items.append(item)
+            i += 1
+        elif line.startswith(">> "):
+            m = LINK_RE.fullmatch(line[3:].strip())
+            if not m:
+                errors.append((number, "structure", f"a button line needs one link: `>> [words on the button](address)`; got `{line}`"))
+            else:
+                items.append({"type": "button", "text": m.group(1), "href": m.group(2)})
+            i += 1
+        elif line.startswith(">"):
+            paras, buf = [], []
+            while i < n and lines[i].strip().startswith(">"):
+                inner_line = lines[i].strip()[1:].strip()
+                if inner_line:
+                    buf.append(inner_line)
+                elif buf:
+                    paras.append(" ".join(buf))
+                    buf = []
+                i += 1
+            if buf:
+                paras.append(" ".join(buf))
+            items.append({"type": "card", "paras": paras})
+        elif line.startswith("- ") or re.match(r"^\d+\. ", line):
+            ordered = not line.startswith("- ")
+            marker = re.compile(r"^\d+\. ") if ordered else re.compile(r"^- ")
+            entries: list[str] = []
+            while i < n and marker.match(lines[i].strip()):
+                text, i = gather(i)
+                entries.append(marker.sub("", text, count=1).strip())
+            if not ordered and all(" :: " in e for e in entries):
+                pairs = [tuple(part.strip() for part in e.split(" :: ", 1)) for e in entries]
+                items.append({"type": "pairs", "pairs": pairs})
+            else:
+                items.append({"type": "list", "ordered": ordered, "entries": entries})
+        elif line.startswith("^ "):
+            text, i = gather(i)
+            items.append({"type": "para", "text": text[2:].strip(), "style": "small"})
+        elif line.startswith("! "):
+            text, i = gather(i)
+            items.append({"type": "para", "text": text[2:].strip(), "style": "statement"})
+        else:
+            text, i = gather(i)
+            items.append({"type": "para", "text": text, "style": ""})
+    return items
+
+
+# ───────────────────────────── checks ─────────────────────────────
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?»])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«])", plain(text)) if s.strip()]
+
+
+def measure_chars() -> tuple[float, str]:
+    """Characters per line the stylesheet's reading measure gives, from its own two tokens."""
+    css = CSS_FILE.read_text(encoding="utf-8")
+    m_measure = re.search(r"--measure:\s*([\d.]+)rem", css)
+    m_char = re.search(r"--char-em:\s*([\d.]+)", css)
+    m_body = re.search(r"--fs-body:\s*([\d.]+)rem", css)
+    if not (m_measure and m_char and m_body):
+        return 0.0, "assets/site.css must declare --measure (rem), --char-em and --fs-body (rem)"
+    chars = float(m_measure.group(1)) / (float(m_body.group(1)) * float(m_char.group(1)))
+    return chars, ""
+
+
+def check_text_unit(text: str, what: str, block: str, out: list, page: str, lim: dict, key_ok: bool = False) -> None:
+    count = words(text)
+    if count > lim["unit_words"]:
+        out.append(Problem(page, block, "wall-of-text",
+                           f"{what} has {count} words; the most is {lim['unit_words']}. Split it into two paragraphs or a list. It starts: «{plain(text)[:60]}…»"))
+    for sentence in sentences(text):
+        if len(sentence.split()) > lim["sentence_words"]:
+            out.append(Problem(page, block, "wall-of-text",
+                               f"one sentence in {what} has {len(sentence.split())} words; the most is {lim['sentence_words']}. It starts: «{sentence[:60]}…»"))
+    for token in plain(text).split():
+        if len(token) > lim["word_chars"] and "-" not in token and "/" not in token:
+            out.append(Problem(page, block, "line-length",
+                               f"«{token[:40]}» is {len(token)} characters with no break; it overflows a phone line"))
+    if not key_ok and KEY_RE.search(text):
+        out.append(Problem(page, block, "structure",
+                           f"`*words*` (the gold key phrase) belongs in a title or a `! ` statement only; {what} uses it. "
+                           f"For stronger words write `**words**`. It starts: «{text[:50]}…»"))
+
+
+def block_ids(page: dict) -> set[str]:
+    return {b["options"].get("id") or f"b{b['number']}" for b in page["blocks"] if b["kind"] != "footer"}
+
+
+def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], notes: list) -> list[Problem]:
+    """Every readability and structure problem in one page."""
+    name = page["name"]
+    out = [Problem(name, b, r, m) for b, r, m in page["errors"]]
+    meta = page["meta"]
+    for key in ("output", "lang", "title", "layout", "scope"):
+        if not meta.get(key):
+            out.append(Problem(name, "", "structure", f"the page settings need `{key}:`"))
+    for key in meta:
+        if key not in META_KEYS:
+            out.append(Problem(name, "", "structure", f"unknown page setting `{key}:`; the settings are: {', '.join(META_KEYS)}"))
+    if meta.get("layout") and meta["layout"] not in LAYOUTS:
+        out.append(Problem(name, "", "structure", f"`layout:` is `{meta['layout']}`; use one of: {', '.join(LAYOUTS)}"))
+    if meta.get("output") and not re.match(r"^[a-z0-9-]+\.html$", meta["output"]):
+        out.append(Problem(name, "", "structure", f"`output:` is `{meta['output']}`; use small letters, digits and hyphens, ending in .html"))
+    if meta.get("lang") and not re.match(r"^[a-z]{2}(-[A-Z]{2})?$", meta["lang"]):
+        out.append(Problem(name, "", "structure", f"`lang:` is `{meta['lang']}`; use a language code such as es or en"))
+    if meta.get("scope") and not re.match(r"^[a-z0-9/_-]+$", meta["scope"]):
+        out.append(Problem(name, "", "structure", f"`scope:` is `{meta['scope']}`; use small letters, digits, hyphens and `/`"))
+    if meta.get("gate") and meta["gate"] not in GATES:
+        out.append(Problem(name, "", "structure", f"`gate:` is `{meta['gate']}`; use one of: {', '.join(GATES)}"))
+    if meta.get("register") and meta["register"] not in REGISTERS:
+        out.append(Problem(name, "", "structure", f"`register:` is `{meta['register']}`; the only register with its own limits is: {', '.join(REGISTERS)}"))
+    legal = meta.get("register") == "legal"
+    if legal:
+        notes.append(f"{name}.md is a legal notice (`register: legal`): the longer limits apply and nothing in it may be folded")
+    if not page["blocks"]:
+        out.append(Problem(name, "", "structure", "the page has no blocks"))
+        return out
+
+    # a page that sells ends in its next step
+    body = [b for b in page["blocks"] if b["kind"] != "footer"]
+    if meta.get("layout") == "screens" and body:
+        last = body[-1]
+        if last["kind"] != "close" or not any(it["type"] == "button" for it in last["items"]):
+            out.append(Problem(name, last["number"], "structure",
+                               "the last block before the footer must be a `close` block with a button (`>> [words](address)`): "
+                               "the reader always sees what to do next"))
+    seen_ids: set[str] = set()
+
+    expected = 1
+    for block in page["blocks"]:
+        number, kind, items = block["number"], block["kind"], block["items"]
+        if int(number) != expected or len(number) != 2:
+            out.append(Problem(name, number, "structure",
+                               f"this is block {expected:02d} by its place in the file, but it is numbered {number}. "
+                               f"Run `python3 build.py --renumber` to renumber every block from its place."))
+        expected += 1
+        if kind not in KINDS:
+            out.append(Problem(name, number, "structure", f"unknown block kind `{kind}`; use one of: {', '.join(KINDS)}"))
+            continue
+        options = block["options"]
+        for key, value in options.items():
+            if key not in OPTION_KEYS:
+                out.append(Problem(name, number, "structure", f"unknown block option `{key}=`; the options are: {', '.join(OPTION_KEYS)}"))
+            elif key == "id" and not ID_RE.match(value):
+                out.append(Problem(name, number, "structure", f"`id={value}`: a block's name is small letters, digits and hyphens, starting with a letter"))
+            elif key == "long" and value != "allowed":
+                out.append(Problem(name, number, "structure", f"`long={value}`: the only value is `long=allowed`"))
+        if options.get("id"):
+            if options["id"] in seen_ids:
+                out.append(Problem(name, number, "structure", f"`id={options['id']}` names two blocks on this page; a name is used once"))
+            seen_ids.add(options["id"])
+        long_allowed = options.get("long") == "allowed"
+        if long_allowed and legal:
+            out.append(Problem(name, number, "structure", "`long=allowed` is not needed in a legal notice; remove it"))
+        lim = dict(LIMITS, **LONG_LIMITS) if (legal or long_allowed) else LIMITS
+        first_problem = len(out)
+
+        flat = list(items)
+        titles = [it for it in flat if it["type"] == "title"]
+        # one idea per block
+        if kind in NEEDS_TITLE and len(titles) == 0:
+            mark = "#" if kind == "cover" else "##"
+            out.append(Problem(name, number, "one-idea", f"a `{kind}` block needs one title line (`{mark} …`): the title is the block's one idea"))
+        if len(titles) > 1:
+            out.append(Problem(name, number, "one-idea", f"the block has {len(titles)} titles; one block holds one idea, so give the second title its own block"))
+        if kind in ("note", "footer") and titles:
+            out.append(Problem(name, number, "one-idea", f"a `{kind}` block has no title; use a `text` block for a titled section"))
+        if titles:
+            wanted = 1 if kind == "cover" else 2
+            if titles[0]["level"] != wanted:
+                out.append(Problem(name, number, "structure",
+                                   f"a `{kind}` block's title starts with `{'#' * wanted} ` (one page has one `#` line, on its cover)"))
+        subheads = [it for it in flat if it["type"] == "subhead"]
+        if len(subheads) > lim["subheads"]:
+            out.append(Problem(name, number, "one-idea",
+                               f"the block has {len(subheads)} subheads; the most is {lim['subheads']}. Split it into two blocks."))
+        if kind == "note":
+            paras = [it for it in flat if it["type"] == "para"]
+            if len(paras) != len(flat) or len(paras) > lim["note_paragraphs"]:
+                out.append(Problem(name, number, "one-idea",
+                                   f"a `note` block is at most {lim['note_paragraphs']} short paragraphs and nothing else; give longer text a title and make it a `text` block"))
+
+        # the point first
+        content_items = [it for it in flat if it["type"] != "label"]
+        if titles and content_items and content_items[0]["type"] != "title":
+            out.append(Problem(name, number, "point-first", "the title must be the first line of the block: the reader meets the point first"))
+        if titles and words(titles[0]["text"]) > lim["title_words"]:
+            out.append(Problem(name, number, "point-first",
+                               f"the title has {words(titles[0]['text'])} words; the most is {lim['title_words']}. Say the point in the title and move the rest into the text."))
+        after_title = [it for it in content_items if it["type"] != "title"]
+        if after_title and after_title[0]["type"] == "fold":
+            out.append(Problem(name, number, "point-first", "the block opens with a collapsed section; show the point first, then fold the detail"))
+        if after_title and after_title[0]["type"] == "para" and words(after_title[0]["text"]) > lim["lead_words"]:
+            out.append(Problem(name, number, "point-first",
+                               f"the first paragraph has {words(after_title[0]['text'])} words; the most is {lim['lead_words']}. Open with the short answer."))
+        for sub in subheads:
+            if words(sub["text"]) > lim["subhead_words"]:
+                out.append(Problem(name, number, "point-first",
+                                   f"a subhead has {words(sub['text'])} words; the most is {lim['subhead_words']}. It starts: «{plain(sub['text'])[:60]}…»"))
+
+        # no wall of text; long material folds
+        prose = shown = run = 0
+        longest_run = 0
+
+        def walk(seq: list[dict], folded: bool) -> None:
+            nonlocal prose, shown, run, longest_run
+            for it in seq:
+                t = it["type"]
+                if t == "para":
+                    check_text_unit(it["text"], "a paragraph", number, out, name, lim, key_ok=it.get("style") == "statement")
+                    run += 1
+                    longest_run = max(longest_run, run)
+                    if not folded:
+                        prose += words(it["text"])
+                        shown += words(it["text"])
+                    continue
+                run = 0
+                if t == "fold":
+                    if legal:
+                        out.append(Problem(name, number, "structure",
+                                           f"a legal notice keeps every disclosure open: remove the `+++` section «{it['summary']}» "
+                                           f"and, if the block is too long, split it into two blocks"))
+                    if not it["items"]:
+                        out.append(Problem(name, number, "structure", f"the collapsible section «{it['summary']}» is empty"))
+                    if not folded:
+                        shown += words(it["summary"])
+                    walk(it["items"], True)
+                    run = 0
+                elif t == "list":
+                    if len(it["entries"]) > lim["list_items"]:
+                        out.append(Problem(name, number, "wall-of-text",
+                                           f"a list has {len(it['entries'])} items; the most is {lim['list_items']}. Split it under two subheads."))
+                    for entry in it["entries"]:
+                        check_text_unit(entry, "a list item", number, out, name, lim)
+                        if not folded:
+                            shown += words(entry)
+                elif t == "pairs":
+                    if len(it["pairs"]) > lim["list_items"]:
+                        out.append(Problem(name, number, "wall-of-text",
+                                           f"a list has {len(it['pairs'])} items; the most is {lim['list_items']}. Split it under two subheads."))
+                    for term, text in it["pairs"]:
+                        check_text_unit(text, f"the item «{term}»", number, out, name, lim)
+                        if not folded:
+                            shown += words(term) + words(text)
+                elif t == "card":
+                    for para in it["paras"]:
+                        check_text_unit(para, "a card paragraph", number, out, name, lim)
+                        if not folded:
+                            shown += words(para)
+                elif t in ("title", "subhead", "label"):
+                    check_text_unit(it["text"], "a heading", number, out, name, lim, key_ok=t == "title")
+                    if not folded:
+                        shown += words(it["text"])
+                elif t == "field":
+                    shown += words(it["label"]) + words(it.get("hint", ""))
+                elif t == "result":
+                    shown += words(it["label"])
+
+        walk(flat, False)
+        if longest_run > lim["run_paragraphs"]:
+            out.append(Problem(name, number, "wall-of-text",
+                               f"{longest_run} paragraphs follow one another with nothing between them; the most is {lim['run_paragraphs']}. "
+                               f"Break them with a subhead or a list, or fold the detail in a `+++` section."))
+        if kind not in ("calculator", "footer"):
+            remedy = ("Split the block in two; a legal notice folds nothing." if legal else
+                      "Split the block in two, or keep the point and put reference detail in a collapsible section: "
+                      "a `+++ Label` line, the text, then a `+++` line.")
+            if prose > lim["prose_words"]:
+                out.append(Problem(name, number, "fold-long-material",
+                                   f"the block shows {prose} words of running text; the most is {lim['prose_words']}. {remedy}"))
+            if shown > lim["block_words"]:
+                out.append(Problem(name, number, "fold-long-material",
+                                   f"the block shows {shown} words; the most is {lim['block_words']}. {remedy}"))
+
+        # `long=allowed` is a visible debt, never a habit: it must be needed, and every check lists it
+        if long_allowed and len(out) == first_problem:
+            strict: list[Problem] = []
+            trial = dict(block, options={k: v for k, v in options.items() if k != "long"})
+            strict = [p for p in check_page(dict(page, blocks=[dict(trial, number="01")], errors=[], meta=dict(meta, layout="document")),
+                                            outputs, anchors, [])
+                      if p.rule in ("wall-of-text", "fold-long-material", "point-first", "one-idea")]
+            if not strict:
+                out.append(Problem(name, number, "structure", "`long=allowed` is no longer needed: the block passes the normal limits. Remove it from the header."))
+            else:
+                why = "; ".join(sorted({re.sub(r"(the most is \d+)\..*$", r"\1", p.message) for p in strict}))
+                notes.append(f"{name}.md block {number} keeps longer text than the normal limits (`long=allowed`): {why}")
+
+        # links and kind-specific structure
+        def links(seq: list[dict]) -> list[str]:
+            found: list[str] = []
+            for it in seq:
+                for key in ("text", "summary", "label", "hint"):
+                    if key in it:
+                        found += [h for _, h in LINK_RE.findall(it[key])]
+                for entry in it.get("entries", []):
+                    found += [h for _, h in LINK_RE.findall(entry)]
+                for para in it.get("paras", []):
+                    found += [h for _, h in LINK_RE.findall(para)]
+                for _, text in it.get("pairs", []):
+                    found += [h for _, h in LINK_RE.findall(text)]
+                if it["type"] == "button":
+                    found.append(it["href"])
+                if it["type"] == "fold":
+                    found += links(it["items"])
+            return found
+
+        for href in links(flat):
+            if re.match(r"^(mailto:|https://)", href):
+                continue
+            if href.startswith("#"):
+                if href[1:] not in anchors.get(name, set()):
+                    out.append(Problem(name, number, "structure",
+                                       f"the link `{href}` points to no block of this page; its blocks are named: {', '.join(sorted(anchors.get(name, set())))}"))
+                continue
+            target, _, fragment = href.partition("#")
+            if href.startswith("http://"):
+                out.append(Problem(name, number, "structure", f"the link `{href}` is not https"))
+            elif target not in outputs:
+                out.append(Problem(name, number, "structure",
+                                   f"the link `{href}` points to no page of this site; pages are: {', '.join(sorted(o for o in outputs if o))}"))
+            elif fragment and fragment not in anchors.get(outputs[target], set()):
+                out.append(Problem(name, number, "structure",
+                                   f"the link `{href}` points to no block of `{target}`; its blocks are named: {', '.join(sorted(anchors.get(outputs[target], set())))}"))
+        for it in flat:
+            raw = " ".join(str(v) for v in it.values() if isinstance(v, str))
+            if re.search(r"<\s*/?\s*[a-zA-Z]", raw):
+                out.append(Problem(name, number, "structure", "the text holds an HTML tag; content files are plain text and the marks in content/README.md"))
+        if kind == "steps" and not any(it["type"] == "pairs" for it in flat):
+            out.append(Problem(name, number, "structure", "a `steps` block needs its steps as `- when :: what happens` lines"))
+        if kind == "calculator":
+            ids = [it["id"] for it in flat if it["type"] == "field"]
+            unknown = [i for i in ids if i not in CALC_FIELDS]
+            missing = [i for i in CALC_FIELDS if i not in ids]
+            results = [it["id"] for it in flat if it["type"] == "result"]
+            if unknown or missing or sorted(results) != sorted(CALC_RESULTS):
+                out.append(Problem(name, number, "structure",
+                                   "the calculator's `field` and `result` names are fixed, because the arithmetic uses them: "
+                                   f"fields {', '.join(CALC_FIELDS)}; results {', '.join(CALC_RESULTS)}. Change the words after the colon, not the names."))
+    return out
+
+
+def css_rules(css: str) -> list[tuple[list[str], str]]:
+    """The stylesheet's rules as (selectors, declarations); comments dropped, @media blocks looked into."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    return [([s.strip() for s in sel.split(",")], body) for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
+
+
+def check_css() -> list[Problem]:
+    """The reading rules the stylesheet must keep: measure, line height, left-aligned text."""
+    page = "assets/site.css"
+    out: list[Problem] = []
+    chars, error = measure_chars()
+    if error:
+        out.append(Problem(page, "", "line-length", error))
+    elif not LIMITS["measure_min"] <= chars <= LIMITS["measure_max"]:
+        out.append(Problem(page, "", "line-length",
+                           f"assets/site.css sets a reading measure of about {chars:.0f} characters a line; "
+                           f"it must stay between {LIMITS['measure_min']} and {LIMITS['measure_max']} (change --measure)"))
+    css = CSS_FILE.read_text(encoding="utf-8")
+    rules = css_rules(css)
+    if not any(".body" in sels and re.search(r"max-width:\s*var\(--measure\)", body) for sels, body in rules):
+        out.append(Problem(page, "", "line-length", "the `.body` rule must keep `max-width: var(--measure)`: it is what holds the lines to the measure"))
+    m = re.search(r"--lh-read:\s*([\d.]+)", css)
+    if not m:
+        out.append(Problem(page, "", "line-height", "assets/site.css must declare --lh-read, the line height of reading text"))
+    elif not LIMITS["line_height_min"] <= float(m.group(1)) <= LIMITS["line_height_max"]:
+        out.append(Problem(page, "", "line-height",
+                           f"--lh-read is {m.group(1)}; reading text keeps a line height between {LIMITS['line_height_min']} and {LIMITS['line_height_max']}"))
+    for selector in READING_RULES:
+        if not any(selector in sels and "var(--lh-read)" in body for sels, body in rules):
+            out.append(Problem(page, "", "line-height", f"the `{selector}` rule sets reading text and must take its line height from var(--lh-read)"))
+    for sels, body in rules:
+        if re.search(r"text-align:\s*justify", body):
+            out.append(Problem(page, "", "alignment", f"`{', '.join(sels)}` justifies its text; reading text is left-aligned, never justified"))
+    return out
+
+
+def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
+    """Every problem, and the notes a check always prints (text that is allowed to run long)."""
+    problems: list[Problem] = []
+    notes: list[str] = []
+    outputs: dict[str, str] = {}
+    anchors: dict[str, set] = {}
+    for page in pages:
+        stem = Path(page["meta"].get("output", page["name"] + ".html")).stem
+        outputs["" if stem == "index" else stem] = page["name"]
+        outputs[stem] = page["name"]
+        anchors[page["name"]] = block_ids(page)
+    for page in pages:
+        problems += check_page(page, outputs, anchors, notes)
+    problems += check_css()
+    return problems, notes
+
+
+# ───────────────────────────── rendering ─────────────────────────────
+
+def inline(text: str, link_ext: str) -> str:
+    """Escape, then apply the three inline marks: **strong**, *key phrase*, [link](address)."""
+    out = html.escape(text, quote=False)
+
+    def link(m: re.Match) -> str:
+        label, href = m.group(1), html.unescape(m.group(2))
+        if not re.match(r"^(mailto:|https://|#)", href):
+            href = href_for(href, link_ext)
+        return f'<a href="{html.escape(href, quote=True)}">{label}</a>'
+
+    out = LINK_RE.sub(link, out)
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", out)
+    out = re.sub(r"\*([^*]+)\*", r'<span class="key">\1</span>', out)
+    return out
+
+
+def href_for(target: str, link_ext: str) -> str:
+    """An internal page link: extensionless on the site (as today), .html in the local previews.
+    `caio#nombre` keeps its block address."""
+    target, sep, fragment = target.partition("#")
+    if target in ("", "index"):
+        return ("index.html" if link_ext else "./") + sep + fragment
+    return target + link_ext + sep + fragment
+
+
+def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
+    parts: list[str] = []
+    fields = [it for it in items if it["type"] == "field"]
+    results = [it for it in items if it["type"] == "result"]
+    weeks = next((it["text"] for it in items if it["type"] == "weeks"), "")
+    calc_done = False
+    seen_calc = False
+
+    for it in items:
+        t = it["type"]
+        if t in ("title", "label"):
+            continue
+        if t in ("field", "result", "weeks"):
+            if not calc_done:
+                calc_done = True
+                seen_calc = True
+                parts.append("__CALC__")
+            continue
+        if t == "para":
+            cls = {"small": "small", "statement": "statement-line"}.get(it["style"], "")
+            attr = f' class="{cls}"' if cls else ""
+            parts.append(f"<p{attr}>{inline(it['text'], ext)}</p>")
+        elif t == "subhead":
+            parts.append(f"<h3>{inline(it['text'], ext)}</h3>")
+        elif t == "list":
+            tag, cls = ("ol", "nums") if it["ordered"] else ("ul", "dots")
+            lis = "".join(f"<li>{inline(e, ext)}</li>" for e in it["entries"])
+            parts.append(f'<{tag} class="{cls}">{lis}</{tag}>')
+        elif t == "pairs":
+            if kind == "steps":
+                lis = "".join(f'<li><span class="when">{inline(a, ext)}</span> <span class="what">{inline(b, ext)}</span></li>'
+                              for a, b in it["pairs"])
+                parts.append(f'<ol class="steps">{lis}</ol>')
+            else:
+                rows = "".join(f"<div><dt>{inline(a, ext)}</dt><dd>{inline(b, ext)}</dd></div>" for a, b in it["pairs"])
+                parts.append(f'<dl class="pairs">{rows}</dl>')
+        elif t == "card":
+            paras = "".join(f"<p>{inline(p, ext)}</p>" for p in it["paras"])
+            parts.append(f'<div class="card">{paras}</div>')
+        elif t == "button":
+            parts.append(f'<p class="action"><a class="cta" href="{html.escape(it["href"], quote=True)}">{inline(it["text"], ext)}</a></p>')
+        elif t == "fold":
+            inner = render_items(it["items"], ext, assets, kind)
+            parts.append(f'<details class="fold"><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
+        elif t == "pill":
+            parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
+
+    if seen_calc:
+        # the notes around the calculator ride inside its card: the first small note above the fields, the rest below
+        f_html = ""
+        for f in fields:
+            fid = html.escape(f["id"], quote=True)
+            hint = f'<span class="hint" id="h-f-{fid}">{inline(f["hint"], ext)}</span>' if f.get("hint") else ""
+            described = f' aria-describedby="h-f-{fid}"' if f.get("hint") else ""
+            f_html += (f'<div class="field"><label for="f-{fid}">{inline(f["label"], ext)}</label>'
+                       f'<input id="f-{fid}" type="number" {CALC_FIELDS.get(f["id"], "")} value="{html.escape(f["value"], quote=True)}"{described}>{hint}</div>')
+        r_html = ""
+        for r in results:
+            rid = html.escape(r["id"], quote=True)
+            cls = "res total" if r["id"] in CALC_TOTALS else "res"
+            extra = '<span class="k" id="r-semanas"></span>' if r["id"] == "horasanio" else ""
+            r_html += f'<div class="{cls}"><span class="k">{inline(r["label"], ext)}</span> <span class="v" id="r-{rid}">0</span>{extra}</div>'
+        index = parts.index("__CALC__")
+        before, after = parts[:index], parts[index + 1:]
+        note_top = ""
+        if before and before[-1].startswith('<p class="small">'):
+            note_top = before.pop()
+        note_bottom = "".join(after)
+        calc = (f'<div class="calc" data-weeks="{html.escape(weeks, quote=True)}">{note_top}'
+                f'<div class="fields">{f_html}</div>'
+                f'<div class="results" aria-live="polite">{r_html}</div>{note_bottom}</div>')
+        parts = before + [calc]
+    return "\n      ".join(parts)
+
+
+def render_page(page: dict, ground: str, preview: bool) -> str:
+    meta = page["meta"]
+    ext = ".html" if preview else ""
+    assets = "../../assets/" if preview else "assets/"
+    favicon = "../../favicon.png" if preview else "favicon.png"
+    is_home = Path(meta["output"]).stem == "index"
+    body_blocks = [b for b in page["blocks"] if b["kind"] != "footer"]
+    footers = [b for b in page["blocks"] if b["kind"] == "footer"]
+
+    sections: list[str] = []
+    for block in body_blocks:
+        kind, items = block["kind"], block["items"]
+        sid = html.escape(block["options"].get("id") or f"b{block['number']}", quote=True)
+        title = next((it for it in items if it["type"] == "title"), None)
+        label = next((it for it in items if it["type"] == "label"), None)
+        if kind == "cover":
+            head = ""
+            if label:
+                head += f'<p class="label">{inline(label["text"], ext)}</p>\n        <hr class="tick" aria-hidden="true">\n        '
+            head += f'<h1 id="h-{sid}">{inline(title["text"], ext)}</h1>' if title else ""
+            named = f' aria-labelledby="h-{sid}"' if title else ""
+            rest = render_items(items, ext, assets, "cover")
+            sections.append(
+                f'<section class="slide cover" id="{sid}"{named} data-slide>\n'
+                f'    <div class="wrap cover-grid">\n'
+                f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
+                f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" alt=""></div>\n'
+                f'    </div>\n  </section>')
+        else:
+            statement = ' class="statement"' if title and "*" in title["text"] else ""
+            h2 = f'<h2 id="h-{sid}"{statement}>{inline(title["text"], ext)}</h2>\n      ' if title else ""
+            named = f' aria-labelledby="h-{sid}"' if title else ""
+            rest = render_items(items, ext, assets, kind)
+            shape = "stack" if kind in WIDE else "split"
+            sections.append(
+                f'<section class="slide {kind}" id="{sid}"{named} data-slide>\n'
+                f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n'
+                f'    </div>\n  </section>')
+
+    foot = ""
+    for block in footers:
+        rows = []
+        for it in block["items"]:
+            if it["type"] == "para":
+                rows.append(f"<p>{inline(it['text'], ext)}</p>")
+            elif it["type"] == "pill":
+                rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
+        foot = ('<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
+                + "\n      ".join(rows) + "\n    </div>\n  </footer>")
+
+    name_tag = ('<span class="wordmark">Ophiasoul</span>' if is_home
+                else f'<a class="wordmark" href="{href_for("index", ext)}">Ophiasoul</a>')
+    segments = "".join("<i></i>" for _ in body_blocks)
+    lane = "lane: light" if ground == "light" else "ground: dark (preview; a dark customer-facing page needs James's ruling, D-20261113-16)"
+    gate = f" . gate: {meta['gate']}" if meta.get("gate") else ""
+    title_text = html.escape(meta["title"], quote=False)
+    joined = "\n\n  ".join(sections)
+    return f"""<!doctype html>
+<html lang="{html.escape(meta['lang'], quote=True)}" data-ground="{ground}" data-layout="{html.escape(meta['layout'], quote=True)}">
+<head>
+<meta charset="utf-8">
+<title>{title_text}</title>
+<!-- brand: ophiasoul . scope: {meta['scope']} . tier: public{gate} . {lane} -->
+<!-- Built by build.py from content/{page['name']}.md. Edit that file, then run `python3 build.py`; never edit this one. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="{favicon}">
+<link rel="stylesheet" href="{assets}site.css">
+<script src="{assets}site.js" defer></script>
+</head>
+<body>
+<div class="frame">
+  <header class="bar">
+    <div class="wrap">
+      <div class="bar-row">{name_tag}<span class="counter" aria-hidden="true"></span></div>
+      <div class="progress" aria-hidden="true">{segments}</div>
+    </div>
+  </header>
+
+  <main>
+  {joined}
+  </main>
+
+  {foot}
+</div>
+</body>
+</html>
+"""
+
+
+# ───────────────────────────── commands ─────────────────────────────
+
+def load_pages(only: list[str] | None) -> list[dict]:
+    paths = sorted(p for p in CONTENT.glob("*.md") if p.name.lower() != "readme.md")
+    pages = [parse_page(p) for p in paths]
+    if only:
+        known = {p["name"] for p in pages}
+        unknown = [n for n in only if n not in known]
+        if unknown:
+            sys.exit(f"build.py: no content file for {', '.join(unknown)}; pages are: {', '.join(sorted(known))}")
+    return pages
+
+
+def planned_outputs(pages: list[dict], ground: str, only: list[str] | None) -> dict[Path, str]:
+    """Every file a build writes, with its text."""
+    files: dict[Path, str] = {}
+    for page in pages:
+        if only and page["name"] not in only:
+            continue
+        out_name = page["meta"]["output"]
+        files[ROOT / out_name] = render_page(page, ground, preview=False)
+        for g in GROUNDS:
+            files[PREVIEW / g / out_name] = render_page(page, g, preview=True)
+    return files
+
+
+def report(problems: list[Problem]) -> None:
+    print(f"build.py: {len(problems)} problem(s). Nothing was written.", file=sys.stderr)
+    for problem in problems:
+        print(str(problem), file=sys.stderr)
+
+
+def cmd_renumber(pages: list[dict]) -> int:
+    changed = 0
+    for page in pages:
+        lines = page["path"].read_text(encoding="utf-8").split("\n")
+        count = 0
+        for i, line in enumerate(lines):
+            m = HEADER_RE.match(line.rstrip())
+            if m:
+                count += 1
+                new = re.sub(r"^==\s*\d+", f"== {count:02d}", line, count=1)
+                if new != line:
+                    lines[i] = new
+                    changed += 1
+        page["path"].write_text("\n".join(lines), encoding="utf-8")
+    print(f"build.py: renumbered {changed} block header(s). Now run `python3 build.py`.")
+    return 0
+
+
+def cmd_list(pages: list[dict], only: list[str] | None) -> int:
+    for page in pages:
+        if only and page["name"] not in only:
+            continue
+        print(f"{page['name']}.md  →  {page['meta'].get('output', '?')}  ({page['meta'].get('layout', '?')})")
+        for block in page["blocks"]:
+            title = next((plain(it["text"]) for it in block["items"] if it["type"] == "title"), "")
+            total = sum(words(" ".join(str(v) for v in flatten_text(it))) for it in block["items"])
+            print(f"  {block['number']}  {block['kind']:<10} {total:>4} words  {title[:64]}")
+    return 0
+
+
+def flatten_text(item: dict) -> list[str]:
+    texts: list[str] = []
+    for key in ("text", "summary", "label", "hint"):
+        if isinstance(item.get(key), str):
+            texts.append(item[key])
+    texts += item.get("entries", [])
+    texts += item.get("paras", [])
+    for a, b in item.get("pairs", []):
+        texts += [a, b]
+    for sub in item.get("items", []):
+        texts += flatten_text(sub)
+    return texts
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="build.py",
+        description="Build the Ophiasoul site from content/*.md. With no option it checks the text and, if every block "
+                    "passes the readability rules, writes the pages and a dark and a light preview of each.",
+        epilog="Exit code 0: done. 1: the text breaks a rule or a built page is out of date (--check). 2: bad option.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true",
+                      help="check the text and whether the built pages are current; write nothing")
+    mode.add_argument("--renumber", action="store_true",
+                      help="rewrite the block numbers in content/*.md to match the order of the blocks; build nothing")
+    mode.add_argument("--list", action="store_true",
+                      help="print every block with its kind, word count and title; write nothing")
+    parser.add_argument("--ground", choices=GROUNDS,
+                        help="ground of the site pages for this run (default: the `ground:` line in content/_site.txt). "
+                             "The previews are always built in both.")
+    parser.add_argument("--page", action="append", metavar="NAME",
+                        help="only this page (a content file name without .md); repeat for several")
+    args = parser.parse_args(argv)
+
+    if not CONTENT.is_dir():
+        sys.exit(f"build.py: no content folder at {CONTENT}")
+    pages = load_pages(args.page)
+
+    if args.renumber:
+        return cmd_renumber(pages)
+    if args.list:
+        return cmd_list(pages, args.page)
+
+    site = parse_site()
+    ground = args.ground or site.get("ground", "light")
+    if ground not in GROUNDS:
+        sys.exit(f"build.py: `ground:` in content/_site.txt is `{ground}`; use light or dark")
+    if ground == "dark" and not DARK_RULING_RE.match(site.get("dark-ruling", "")):
+        sys.exit("build.py: the site pages cannot be built dark. Every customer-facing surface is light "
+                 "(D-20261113-16 · Light Ground On Every Customer-Facing Surface). A dark site needs James's ruling: "
+                 "add its decision id to content/_site.txt as a line `dark-ruling: D-YYYYMMDD-NN`, then build again. "
+                 "The dark previews in preview/dark/ are always built and need nothing. Nothing was written.")
+    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / CHIP):
+        if not needed.exists():
+            sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")
+
+    problems, notes = check_site(pages)
+    if problems:
+        report(problems)
+        return 1
+    for note in notes:
+        print(f"build.py: note: {note}")
+
+    files = planned_outputs(pages, ground, args.page)
+    for path, text in files.items():
+        if 'name="robots" content="noindex"' not in text:
+            sys.exit(f"build.py: {path.name} would be built without noindex; refusing")
+        if re.search(r"\son[a-z]+\s*=", text):
+            sys.exit(f"build.py: {path.name} would carry an inline on*= handler; refusing")
+
+    if args.check:
+        stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+        blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)
+        chars, _ = measure_chars()
+        print(f"build.py --check: {blocks} blocks in {len(files) // 3} page(s) pass the readability rules; "
+              f"reading measure about {chars:.0f} characters a line; site ground: {ground}.")
+        if stale:
+            print(f"build.py --check: {len(stale)} built file(s) are out of date or missing. Run `python3 build.py`.", file=sys.stderr)
+            for p in stale:
+                print(f"  {p.relative_to(ROOT)}", file=sys.stderr)
+            return 1
+        print("build.py --check: every built page matches its content file.")
+        return 0
+
+    # write to a temporary folder first, then move: a failed build never leaves a mix of old and new pages
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix=".build-") as tmp:
+        staged = []
+        for n, (path, text) in enumerate(files.items()):
+            temp = Path(tmp) / f"{n}.html"
+            temp.write_text(text, encoding="utf-8")
+            staged.append((temp, path))
+        for temp, path in staged:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(temp), str(path))
+    print(f"build.py: wrote {len(files)} file(s); site ground: {ground}.")
+    for path in files:
+        print(f"  {path.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,279 +1,122 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-ground="light" data-layout="screens">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="favicon.png">
 <title>Dirección de IA a tiempo parcial y diseño de sistemas con agentes de IA</title>
 <!-- brand: ophiasoul . scope: ai-infrastructure/ophiasoul-offer . tier: public . gate: interactive . lane: light -->
-<meta name="claude:viewport-fit-sides" content="cover">
-<!-- gate: interactive -->
-<style>
-  /* Self-hosted type-v1 faces (fonts.css, built by build.py from the pinned files): no request leaves the page for Google Fonts. */
-/* Albert Sans 300: AlbertSans_300Light.ttf, sha256 1f50b1df51e8 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 300; font-display: swap; src: url(assets/font-1282c1723c.woff) format("woff"); }
-/* Albert Sans 400: AlbertSans_400Regular.ttf, sha256 53a8cd67becf (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-b6bd8738ed.woff) format("woff"); }
-/* Albert Sans 500: AlbertSans_500Medium.ttf, sha256 f319706ff233 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url(assets/font-3240bf6637.woff) format("woff"); }
-/* Source Sans 3 400: SourceSans3-Regular.otf, sha256 08df26640093 (type-v1 pin), subset U+0020-00FF,U+0131,U+0152-0153,U+2010-2027,U+202F,U+2030-203A,U+20AC,U+2122,U+2190-2193,U+2212 */
-@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-78e9b4a6e0.woff) format("woff"); }
-</style>
-<style>
-  /* Light lane (D-20261113-15 · Ophiasoul Light Lane For GTM Assets): warm-ivory-tint ground, ivory-paper bands, Deep Indigo ink, Old Brass shade accent text.
-     One obsidian band for the closing step. One ground on html+body, identical in every theme (the wrapper paints white otherwise). */
-  :root {
-    --ground: #FBF9F5;      /* lighter ivory: page ground (D-20261117-01 · Lighter Grounds For Ophiasoul, Octasoul And Ophiluna After The Full-Page Round) */
-    --band: #F3EFE9;        /* Ophiasoul's band: alternating band, cards (D-20261117-01; was #EEE6D2 ivory-paper) */
-    --ink-display: #15172F; /* deep-indigo shade: display, 16.7:1 on ground */
-    --ink: #25294A;         /* deep-indigo: body, 13.4:1 on ground, 12.3:1 on band */
-    --ink-2: #555B87;       /* deep-indigo tint: secondary text, 6.2 / 5.7 */
-    --accent: #604B24;      /* old-brass shade: accent text, 7.9 / 7.2 */
-    --gold-line: #75602F;   /* ancient-gold shade: meaningful marks (dots, markers), 5.8 / 5.3 */
-    --rule: #C2A96A;        /* old-brass tint: decorative hairlines only */
-    --field-line: #887A58;  /* soft-champagne shade: input borders, 4.0 / 3.7 */
-    --obsidian: #0B0B17;
-    --ivory: #EEE6D2;
-    --champagne: #CBBE9A;
-    --moon-gold: #D4C98F;
-    --gold: #B79A56;
-    --focus: #4B5BFF;
-    --display: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
-    --body: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
-    --data: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
-    color-scheme: light;
-  }
-  :root[data-theme="light"], :root[data-theme="dark"] { --ground: #FBF9F5; color-scheme: light; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ground: #FBF9F5; color-scheme: light; } }
-  html, body { background: var(--ground); }
-  body {
-    margin: 0;
-    color: var(--ink);
-    font: 400 17.5px/1.7 var(--body);
-    line-height: 1.7;
-    padding-block: 0;
-  }
-  .band { padding: 72px max(16px, env(safe-area-inset-right, 0px)) 72px max(16px, env(safe-area-inset-left, 0px)); }
-  .band.paper { background: var(--band); }
-  /* The closing band was obsidian; no dark band on a light page (D-20261113-16 · Light Ground On Every
-     Customer-Facing Surface). Ophiasoul's band (D-20261117-01) with a metal hairline above and below. */
-  .band.night { background: var(--band); color: var(--ink); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-  .col { max-width: 40rem; margin: 0 auto; }
-  .draft {
-    margin: 16px auto 0; max-width: 40rem; padding: 10px 14px; box-sizing: border-box;
-    border: 1px solid var(--rule); border-radius: 8px; background: var(--band);
-    font: 400 14px/1.6 var(--body); color: var(--ink); line-height: 1.7;
-  }
-  .draft-wrap { padding: 0 16px; }
-  header { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 40px 0 0; }
-  .mark { width: 240px; height: 240px; display: block; filter: drop-shadow(0 10px 22px rgba(21, 23, 47, 0.18)); }
-  .name { font: 300 15px/1 var(--display); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); }
-  .label { font: 500 15px/1.2 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-top: 28px; text-wrap: balance; line-height: 1.5; }
-  .rule { width: 48px; height: 1px; background: var(--rule); border: 0; margin: 2px auto; }
-  h1 { margin: 0; font: 300 43px/1.25 var(--display); letter-spacing: 0.04em; color: var(--ink-display); text-wrap: balance; }
-  .clock { margin: 0; font: 400 15px/1.7 var(--body); line-height: 1.7; color: var(--ink-2); }
-  .guarantee { margin: 6px auto 0; padding: 14px 22px; border: 1px solid var(--rule); border-radius: 12px; background: var(--band); font: 400 17px/1.7 var(--body); line-height: 1.7; color: var(--ink); max-width: 52ch; }
-  .spine { margin: 0; font: 300 22px/1.5 var(--display); letter-spacing: 0.02em; color: var(--ink); text-wrap: balance; line-height: 1.7; }
-  h2 { margin: 0 0 16px; font: 300 27px/1.3 var(--display); letter-spacing: 0.04em; color: var(--ink-display); text-wrap: balance; }
-  p { margin: 0 0 14px; max-width: 64ch; line-height: 1.7; }
-  li, .what, .note, .hint, .draft { line-height: 1.7; }
-  p, li, .what, .note, .hint { text-wrap: pretty; }
-  section > :last-child { margin-bottom: 0; }
-  .cta {
-    display: inline-block; margin-top: 18px; padding: 12px 23px; border-radius: 999px;
-    /* the ruled primary CTA (LIGHT-FAMILY.md; D-20261113-18): deep teal fill, label in the ground colour (7.0:1),
-       a 2 px gold gradient rim, no glow */
-    background: linear-gradient(#1F5F5B, #1F5F5B) padding-box, linear-gradient(135deg, #D8C58D, #B79A56, #75602F) border-box;
-    border: 2px solid transparent; color: var(--ground); text-decoration: none;
-    font: 500 15px/1.2 var(--body); letter-spacing: 0.08em; text-transform: uppercase; text-wrap: balance;
-  }
-  .cta:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-  .pending { display: block; margin-top: 8px; font-size: 14px; color: var(--ink-2); }
-  .night .pending { color: var(--ink-2); }  /* 5.7:1 on the band */
-  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 1px solid var(--rule); }
-  ol.steps li { display: grid; grid-template-columns: 11rem 1fr; gap: 16px; padding: 14px 0 14px 20px; position: relative; }
-  ol.steps li::before { content: ""; position: absolute; left: -4px; top: 24px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-line); }
-  .when { font: 500 15px/1.5 var(--body); letter-spacing: 0.04em; color: var(--accent); line-height: 1.7; }
-  .what { min-width: 0; }
-  ul.owned { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; }
-  ul.owned li::marker { color: var(--gold-line); }
-  .calc { border: 1px solid var(--rule); border-radius: 12px; background: var(--ground); padding: 24px; display: grid; gap: 22px; }
-  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
-  .field { display: grid; gap: 6px; min-width: 0; }
-  .field label { font: 400 14px/1.5 var(--body); color: var(--ink); line-height: 1.7; }
-  .field input {
-    width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 8px;
-    border: 1px solid var(--field-line); background: var(--ground); color: var(--ink);
-    font: 400 17px/1.3 var(--data); font-variant-numeric: tabular-nums lining-nums;
-  }
-  .hint { font-size: 14px; color: var(--ink-2); }
-  .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; border-top: 1px solid var(--rule); padding-top: 18px; }
-  .res { display: grid; gap: 2px; min-width: 0; }
-  .res .k { font: 400 14px/1.5 var(--body); color: var(--ink-2); line-height: 1.7; }
-  .res .v { font: 400 22px/1.3 var(--data); font-variant-numeric: tabular-nums lining-nums; color: var(--ink-display); }
-  .res.total .v { color: var(--accent); font-size: 27px; }
-  .note { font-size: 14px; color: var(--ink-2); margin: 0; }
-  .capacity { text-align: center; display: grid; justify-items: center; gap: 6px; }
-  .night h2 { color: var(--ink-display); }  /* 15.3:1 on the band */
-  .night p { color: var(--ink); margin-left: auto; margin-right: auto; }  /* 12.3:1 on the band */
-  footer { max-width: 40rem; margin: 0 auto; padding: 56px 16px 48px; display: grid; gap: 14px; justify-items: center; text-align: center; font-size: 14px; color: var(--ink-2); }
-  .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px; background: var(--band); color: var(--ink); }
-  .pill img.chip { width: 28px; height: 28px; border-radius: 6px; display: block; }
-  @media (max-width: 560px) {
-    .band { padding-top: 56px; padding-bottom: 56px; }
-    h1 { font-size: 34px; }
-    .fields, .results { grid-template-columns: minmax(0, 1fr); }
-    ol.steps li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  }
-  a:not(.cta) { color: #3F4FF0; }  /* link blue for light grounds, LIGHT-FAMILY.md */
-  [hidden] { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
-</style>
+<!-- Built by build.py from content/caio.md. Edit that file, then run `python3 build.py`; never edit this one. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
-
-
-
-<div class="band">
-  <div class="col">
-  <header>
-    <img class="mark" width="240" height="240" src="assets/img-74f46da066.png" alt="Ophiasoul">
-    <div class="name">Ophiasoul</div>
-    <div class="label">Dirección de IA a tiempo parcial y diseño de sistemas con agentes de IA</div>
-    <hr class="rule">
-    <h1>Tu primer proceso de negocio en producción en 4 meses, con la dirección de IA desde dentro.</h1>
-    <p class="clock">Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.</p>
-    <p class="guarantee">Si por causas nuestras tu proceso de negocio no está en producción en 4 meses, el mes siguiente no se te factura.</p>
-    <p class="spine">No asesoramos desde fuera. Entregamos sistemas que funcionan.</p>
-    <div>
-      <a class="cta" href="mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos">Agendar una llamada de 30 minutos</a>
+<div class="frame">
+  <header class="bar">
+    <div class="wrap">
+      <div class="bar-row"><a class="wordmark" href="./">Ophiasoul</a><span class="counter" aria-hidden="true"></span></div>
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </header>
-  </div>
-</div>
 
-<div class="band paper"><div class="col">
-  <section aria-labelledby="h-partida">
-    <h2 id="h-partida">El punto de partida</h2>
-    <p>En muchas empresas la IA ya está en pilotos, en cuentas personales y en pruebas que nunca llegaron a producción.</p>
-    <p>Probarla es fácil. Lo difícil es que un proceso de negocio real funcione todos los días, con un responsable de tu lado y con tus datos a nombre de tu empresa.</p>
-  </section>
-</div></div>
-
-<div class="band"><div class="col">
-  <section aria-labelledby="h-direccion">
-    <h2 id="h-direccion">Qué es la Dirección Operativa de IA</h2>
-    <p>Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.</p>
-    <p>James, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado dentro de la Dirección Operativa de IA, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.</p>
-  </section>
-</div></div>
-
-<div class="band paper"><div class="col">
-  <section aria-labelledby="h-recorrido">
-    <h2 id="h-recorrido">Cómo funciona</h2>
-    <ol class="steps">
-      <li><span class="when">Antes</span><span class="what">Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.</span></li>
-      <li><span class="when">Mes 1</span><span class="what">Accesos y preparación: cuentas a nombre de tu empresa, aprobación de seguridad de tu área de TI y el conjunto de evaluación por escrito.</span></li>
-      <li><span class="when">Meses 2 y 3</span><span class="what">Construcción del despliegue gobernado, con evaluaciones y un registro exportable de cada acción automatizada.</span></li>
-      <li><span class="when">Al cierre del mes 3</span><span class="what">Memorándum de una página para tu consejo.</span></li>
-      <li><span class="when">A más tardar al cierre del mes 4</span><span class="what">En producción, con un responsable nombrado de tu lado.</span></li>
-      <li><span class="when">60 días después</span><span class="what">Lectura de la métrica acordada.</span></li>
-      <li><span class="when">Del mes 4 en adelante</span><span class="what">Mejoras acotadas, reporte mensual, gestión del cambio y hoja de ruta.</span></li>
-    </ol>
-  </section>
-</div></div>
-
-<div class="band"><div class="col">
-  <section aria-labelledby="h-nombre">
-    <h2 id="h-nombre">Lo que queda a tu nombre</h2>
-    <ul class="owned">
-      <li>Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.</li>
-      <li>Un registro exportable de cada acción automatizada.</li>
-      <li>Las evaluaciones con las que se mide si el proceso funciona.</li>
-    </ul>
-    <p style="margin-top:18px">La métrica acordada, lo que sucede si no se alcanza y las dependencias de tu lado quedan por escrito en cada propuesta.</p>
-    <p>Entregamos sistemas que usamos todos los días para operar nuestra propia empresa.</p>
-  </section>
-</div></div>
-
-<div class="band paper"><div class="col">
-  <section aria-labelledby="h-calc">
-    <h2 id="h-calc">¿Cuánto vale devolverle horas a tu equipo?</h2>
-    <p>Con tus propios números, estima cuánto te cuesta hoy un proceso de negocio y cuánto valdría devolver una parte de ese tiempo. Nada de lo que escribas sale de tu navegador.</p>
-    <div class="calc">
-      <p class="note">Valores de ejemplo. Cámbialos por los de tu empresa.</p>
-      <div class="fields">
-        <div class="field"><label for="f-personas">Personas que operan el proceso</label><input id="f-personas" type="number" min="0" step="1" value="20" inputmode="numeric"></div>
-        <div class="field"><label for="f-horas">Horas a la semana de cada persona en el proceso</label><input id="f-horas" type="number" min="0" step="0.5" value="12" inputmode="decimal"></div>
-        <div class="field"><label for="f-costo">Costo por hora con prestaciones (MXN)</label><input id="f-costo" type="number" min="0" step="10" value="300" inputmode="decimal"><span class="hint">Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.</span></div>
-        <div class="field"><label for="f-parte">Parte del tiempo que se devolvería (%)</label><input id="f-parte" type="number" min="0" max="100" step="1" value="25" inputmode="numeric"><span class="hint">Usa una cifra conservadora. El Anteproyecto Operativo de IA la mide.</span></div>
-        <div class="field"><label for="f-errores">Errores al mes en el proceso</label><input id="f-errores" type="number" min="0" step="1" value="120" inputmode="numeric"><span class="hint">Retrabajos, devoluciones, multas.</span></div>
-        <div class="field"><label for="f-costoerror">Costo promedio de cada error (MXN)</label><input id="f-costoerror" type="number" min="0" step="50" value="2000" inputmode="decimal"></div>
-        <div class="field"><label for="f-evitados">Parte de los errores que se evitaría (%)</label><input id="f-evitados" type="number" min="0" max="100" step="1" value="30" inputmode="numeric"></div>
+  <main>
+  <section class="slide cover" id="b01" aria-labelledby="h-b01" data-slide>
+    <div class="wrap cover-grid">
+      <div class="cover-text">
+        <p class="label">Dirección de IA a tiempo parcial y diseño de sistemas con agentes de IA</p>
+        <hr class="tick" aria-hidden="true">
+        <h1 id="h-b01">Tu primer proceso de negocio <span class="key">en producción en 4 meses,</span> con la dirección de IA desde dentro.</h1>
+      <p class="small">Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.</p>
+      <div class="card"><p>Si por causas nuestras tu proceso de negocio no está en producción en 4 meses, el mes siguiente no se te factura.</p></div>
+      <p class="statement-line">No asesoramos desde fuera. Entregamos sistemas que funcionan.</p>
+      <p class="action"><a class="cta" href="mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos">Agendar una llamada de 30 minutos</a></p>
       </div>
-      <div class="results" aria-live="polite">
-        <div class="res"><span class="k">Horas devueltas al mes</span><span class="v" id="r-horas">0</span></div>
-        <div class="res"><span class="k">Valor de esas horas al mes</span><span class="v" id="r-valor">0</span></div>
-        <div class="res"><span class="k">Errores evitados, valor al mes</span><span class="v" id="r-errores">0</span></div>
-        <div class="res"><span class="k">Horas devueltas al año</span><span class="v" id="r-horasanio">0</span><span class="k" id="r-semanas"></span></div>
-        <div class="res total"><span class="k">Total al mes</span><span class="v" id="r-mes">0</span></div>
-        <div class="res total"><span class="k">Total al año</span><span class="v" id="r-anio">0</span></div>
-      </div>
-      <p class="note">Es una estimación con tus supuestos, no una promesa de resultado. El Anteproyecto Operativo de IA mide la línea base real de un proceso en dos semanas. El año se calcula con 48 semanas laborables (4 por mes); una semana de trabajo equivale a 40 horas.</p>
+      <div class="cover-mark"><img class="mark" width="480" height="480" src="assets/img-74f46da066.png" alt=""></div>
     </div>
   </section>
-</div></div>
 
-<div class="band"><div class="col">
-  <section aria-labelledby="h-lista">
-    <h2 id="h-lista">Lista de verificación para tu proveedor de IA</h2>
-    <p>Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.</p>
-    <p>Sin costo y sin registro.</p>
-    <p><a href="lista-de-verificacion">Ver la lista de verificación</a></p>
+  <section class="slide text" id="partida" aria-labelledby="h-partida" data-slide>
+    <div class="wrap split">
+      <h2 id="h-partida">El punto de partida</h2>
+      <div class="body">
+      <p>En muchas empresas la IA ya está en pilotos, en cuentas personales y en pruebas que nunca llegaron a producción.</p>
+      <p>Probarla es fácil. Lo difícil es que un proceso de negocio real funcione todos los días, con un responsable de tu lado y con tus datos a nombre de tu empresa.</p>
+      </div>
+    </div>
   </section>
-</div></div>
 
-<div class="band night"><div class="col">
-  <section class="capacity" id="agenda" aria-labelledby="h-agenda">
-    <h2 id="h-agenda">Siguiente paso</h2>
-    <p>Atendemos como máximo tres clientes de Dirección Operativa de IA a la vez. Próximo Anteproyecto Operativo de IA disponible: 1 de diciembre de 2026. Vigente al 28 de noviembre de 2026.</p>
-    <a class="cta" href="mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos">Agendar una llamada de 30 minutos con James</a>
-    <p class="pending">El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.</p>
+  <section class="slide text" id="direccion" aria-labelledby="h-direccion" data-slide>
+    <div class="wrap split">
+      <h2 id="h-direccion">Qué es la Dirección Operativa de IA</h2>
+      <div class="body">
+      <p>Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.</p>
+      <p>James, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado dentro de la Dirección Operativa de IA, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.</p>
+      </div>
+    </div>
   </section>
-</div></div>
 
-<footer>
-  <p style="margin:0">Ophiasoul · Oficinas Valle, S.A. de C.V.</p>
-  <p style="margin:0"><a href="aviso-de-privacidad">Aviso de privacidad</a></p>
-  <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" alt="reLovify"><b>reLovify</b></span>
-</footer>
+  <section class="slide steps" id="recorrido" aria-labelledby="h-recorrido" data-slide>
+    <div class="wrap stack">
+      <h2 id="h-recorrido">Cómo funciona</h2>
+      <div class="body">
+      <ol class="steps"><li><span class="when">Antes</span> <span class="what">Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.</span></li><li><span class="when">Mes 1</span> <span class="what">Accesos y preparación: cuentas a nombre de tu empresa, aprobación de seguridad de tu área de TI y el conjunto de evaluación por escrito.</span></li><li><span class="when">Meses 2 y 3</span> <span class="what">Construcción del despliegue gobernado, con evaluaciones y un registro exportable de cada acción automatizada.</span></li><li><span class="when">Al cierre del mes 3</span> <span class="what">Memorándum de una página para tu consejo.</span></li><li><span class="when">A más tardar al cierre del mes 4</span> <span class="what">En producción, con un responsable nombrado de tu lado.</span></li><li><span class="when">60 días después</span> <span class="what">Lectura de la métrica acordada.</span></li><li><span class="when">Del mes 4 en adelante</span> <span class="what">Mejoras acotadas, reporte mensual, gestión del cambio y hoja de ruta.</span></li></ol>
+      </div>
+    </div>
+  </section>
 
-<script>
-(function () {
-  var mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
-  var num = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
-  function val(id) { var x = parseFloat(document.getElementById(id).value); return isFinite(x) && x > 0 ? x : 0; }
-  function pct(id) { return Math.min(val(id), 100) / 100; }
-  function round100(x) { return Math.round(x / 100) * 100; }
-  function calc() {
-    var horasAnio = val('f-personas') * val('f-horas') * 48 * pct('f-parte');
-    var horas = horasAnio / 12;
-    var valor = horas * val('f-costo');
-    var errores = val('f-errores') * val('f-costoerror') * pct('f-evitados');
-    var mes = valor + errores;
-    document.getElementById('r-horas').textContent = num.format(Math.round(horas)) + ' h';
-    document.getElementById('r-valor').textContent = mxn.format(round100(valor));
-    document.getElementById('r-errores').textContent = mxn.format(round100(errores));
-    document.getElementById('r-horasanio').textContent = num.format(Math.round(horasAnio)) + ' h';
-    document.getElementById('r-semanas').textContent = 'Equivale a ' + num.format(Math.round(horasAnio / 40)) + ' semanas de trabajo de una persona';
-    document.getElementById('r-mes').textContent = mxn.format(round100(mes));
-    document.getElementById('r-anio').textContent = mxn.format(round100(mes * 12));
-  }
-  document.addEventListener('input', function (e) { if (e.target && e.target.matches('.calc input')) calc(); });
-  calc();
-})();
-</script>
+  <section class="slide text" id="nombre" aria-labelledby="h-nombre" data-slide>
+    <div class="wrap split">
+      <h2 id="h-nombre">Lo que queda a tu nombre</h2>
+      <div class="body">
+      <ul class="dots"><li>Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.</li><li>Un registro exportable de cada acción automatizada.</li><li>Las evaluaciones con las que se mide si el proceso funciona.</li></ul>
+      <p>La métrica acordada, lo que sucede si no se alcanza y las dependencias de tu lado quedan por escrito en cada propuesta.</p>
+      <p>Entregamos sistemas que usamos todos los días para operar nuestra propia empresa.</p>
+      </div>
+    </div>
+  </section>
 
+  <section class="slide calculator" id="calc" aria-labelledby="h-calc" data-slide>
+    <div class="wrap stack">
+      <h2 id="h-calc">¿Cuánto vale devolverle horas a tu equipo?</h2>
+      <div class="body">
+      <p>Con tus propios números, estima cuánto te cuesta hoy un proceso de negocio y cuánto valdría devolver una parte de ese tiempo. Nada de lo que escribas sale de tu navegador.</p>
+      <div class="calc" data-weeks="Equivale a {n} semanas de trabajo de una persona"><p class="small">Valores de ejemplo. Cámbialos por los de tu empresa.</p><div class="fields"><div class="field"><label for="f-personas">Personas que operan el proceso</label><input id="f-personas" type="number" min="0" step="1" inputmode="numeric" value="20"></div><div class="field"><label for="f-horas">Horas a la semana de cada persona en el proceso</label><input id="f-horas" type="number" min="0" step="0.5" inputmode="decimal" value="12"></div><div class="field"><label for="f-costo">Costo por hora con prestaciones (MXN)</label><input id="f-costo" type="number" min="0" step="10" inputmode="decimal" value="300" aria-describedby="h-f-costo"><span class="hint" id="h-f-costo">Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.</span></div><div class="field"><label for="f-parte">Parte del tiempo que se devolvería (%)</label><input id="f-parte" type="number" min="0" max="100" step="1" inputmode="numeric" value="25" aria-describedby="h-f-parte"><span class="hint" id="h-f-parte">Usa una cifra conservadora. El Anteproyecto Operativo de IA la mide.</span></div><div class="field"><label for="f-errores">Errores al mes en el proceso</label><input id="f-errores" type="number" min="0" step="1" inputmode="numeric" value="120" aria-describedby="h-f-errores"><span class="hint" id="h-f-errores">Retrabajos, devoluciones, multas.</span></div><div class="field"><label for="f-costoerror">Costo promedio de cada error (MXN)</label><input id="f-costoerror" type="number" min="0" step="50" inputmode="decimal" value="2000"></div><div class="field"><label for="f-evitados">Parte de los errores que se evitaría (%)</label><input id="f-evitados" type="number" min="0" max="100" step="1" inputmode="numeric" value="30"></div></div><div class="results" aria-live="polite"><div class="res"><span class="k">Horas devueltas al mes</span> <span class="v" id="r-horas">0</span></div><div class="res"><span class="k">Valor de esas horas al mes</span> <span class="v" id="r-valor">0</span></div><div class="res"><span class="k">Errores evitados, valor al mes</span> <span class="v" id="r-errores">0</span></div><div class="res"><span class="k">Horas devueltas al año</span> <span class="v" id="r-horasanio">0</span><span class="k" id="r-semanas"></span></div><div class="res total"><span class="k">Total al mes</span> <span class="v" id="r-mes">0</span></div><div class="res total"><span class="k">Total al año</span> <span class="v" id="r-anio">0</span></div></div><p class="small">Es una estimación con tus supuestos, no una promesa de resultado. El Anteproyecto Operativo de IA mide la línea base real de un proceso en dos semanas. El año se calcula con 48 semanas laborables (4 por mes); una semana de trabajo equivale a 40 horas.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="lista" aria-labelledby="h-lista" data-slide>
+    <div class="wrap split">
+      <h2 id="h-lista">Lista de verificación para tu proveedor de IA</h2>
+      <div class="body">
+      <p>Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.</p>
+      <p>Sin costo y sin registro.</p>
+      <p><a href="lista-de-verificacion">Ver la lista de verificación</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide close" id="agenda" aria-labelledby="h-agenda" data-slide>
+    <div class="wrap split">
+      <h2 id="h-agenda">Siguiente paso</h2>
+      <div class="body">
+      <p>Atendemos como máximo tres clientes de Dirección Operativa de IA a la vez. Próximo Anteproyecto Operativo de IA disponible: 1 de diciembre de 2026. Vigente al 28 de noviembre de 2026.</p>
+      <p class="action"><a class="cta" href="mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos">Agendar una llamada de 30 minutos con James</a></p>
+      <p class="small">El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.</p>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <i class="accent-line"></i>
+      <p>Ophiasoul · Oficinas Valle, S.A. de C.V.</p>
+      <p><a href="aviso-de-privacidad">Aviso de privacidad</a></p>
+      <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" alt=""><b>reLovify</b></span>
+    </div>
+  </footer>
+</div>
 </body>
 </html>

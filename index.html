@@ -1,35 +1,115 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-ground="light" data-layout="screens">
 <head>
-<title>Ophiasoul</title>
-<!-- brand: ophiasoul . scope: ophiasoul . tier: public . lane: light -->
 <meta charset="utf-8">
+<title>Ophiasoul</title>
+<!-- brand: ophiasoul . scope: ophiasoul . tier: public . gate: document . lane: light -->
+<!-- Built by build.py from content/home.md. Edit that file, then run `python3 build.py`; never edit this one. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400&display=swap" rel="stylesheet">
-<style>
-  :root { --ground:#FBF9F5; --band:#F3EFE9; --gold:#B79A56; --ink:#15172F; }
-  *, *::before, *::after { box-sizing:border-box; }
-  main { min-width:0; }
-  html, body { margin:0; height:100%; background:var(--band); color:var(--ink); }
-  body { display:flex; padding:16px; box-sizing:border-box; font-family:"Albert Sans", system-ui, sans-serif; font-weight:300; }
-  main {
-    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px;
-    background:var(--ground); border:3px solid var(--gold); border-radius:12px; padding:48px 16px;
-  }
-  img { width:min(360px, 70vw); height:auto; filter:drop-shadow(0 6px 14px rgba(117,96,47,.18)); }
-  h1 { margin:0; font-weight:300; font-size:1.25rem; letter-spacing:.32em; text-transform:uppercase; padding-left:.32em; }
-  p { margin:-12px 0 0; font-size:.95rem; letter-spacing:.08em; color:#555B87; text-align:center; text-wrap:balance; }
-</style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
-<main>
-  <img src="glyph.png" width="720" height="720" alt="Ophiasoul">
-  <h1>Ophiasoul</h1>
-  <p>Tu tiempo vuelve a ser tuyo.</p>
-</main>
+<div class="frame">
+  <header class="bar">
+    <div class="wrap">
+      <div class="bar-row"><span class="wordmark">Ophiasoul</span><span class="counter" aria-hidden="true"></span></div>
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </header>
+
+  <main>
+  <section class="slide cover" id="b01" aria-labelledby="h-b01" data-slide>
+    <div class="wrap cover-grid">
+      <div class="cover-text">
+        <h1 id="h-b01">Tu tiempo <span class="key">vuelve a ser tuyo.</span></h1>
+      <p class="statement-line">Estar presente para los tuyos.</p>
+      </div>
+      <div class="cover-mark"><img class="mark" width="480" height="480" src="assets/img-74f46da066.png" alt=""></div>
+    </div>
+  </section>
+
+  <section class="slide text" id="direccion" aria-labelledby="h-direccion" data-slide>
+    <div class="wrap split">
+      <h2 id="h-direccion" class="statement">No asesoramos desde fuera. Entregamos <span class="key">sistemas que funcionan.</span></h2>
+      <div class="body">
+      <p>Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.</p>
+      <p><a href="caio">Dirección Operativa de IA</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="personas" aria-labelledby="h-personas" data-slide>
+    <div class="wrap split">
+      <h2 id="h-personas" class="statement">Primero la persona, <span class="key">luego el proceso.</span></h2>
+      <div class="body">
+      <p>Acompañamos a todas las personas en la transición, no solo al proceso.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="nosotros" aria-labelledby="h-nosotros" data-slide>
+    <div class="wrap split">
+      <h2 id="h-nosotros" class="statement">Todos los días operamos nuestra propia empresa <span class="key">con los sistemas que construimos.</span></h2>
+      <div class="body">
+      <p>Así nos queda más tiempo para lo que importa.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide steps" id="recorrido" aria-labelledby="h-recorrido" data-slide>
+    <div class="wrap stack">
+      <h2 id="h-recorrido">Cómo funciona</h2>
+      <div class="body">
+      <ol class="steps"><li><span class="when">Antes</span> <span class="what">Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.</span></li><li><span class="when">A más tardar al cierre del mes 4</span> <span class="what">En producción, con un responsable nombrado de tu lado.</span></li><li><span class="when">60 días después</span> <span class="what">Lectura de la métrica acordada.</span></li></ol>
+      <p class="small">Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.</p>
+      <div class="card"><p>Si por causas nuestras tu proceso de negocio no está en producción en 4 meses, el mes siguiente no se te factura.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="nombre" aria-labelledby="h-nombre" data-slide>
+    <div class="wrap split">
+      <h2 id="h-nombre">Lo que queda a tu nombre</h2>
+      <div class="body">
+      <p>Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide text" id="lista" aria-labelledby="h-lista" data-slide>
+    <div class="wrap split">
+      <h2 id="h-lista">Lista de verificación para tu proveedor de IA</h2>
+      <div class="body">
+      <p>Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.</p>
+      <p>Sin costo y sin registro.</p>
+      <p><a href="lista-de-verificacion">Ver la lista de verificación</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide close" id="agenda" aria-labelledby="h-agenda" data-slide>
+    <div class="wrap split">
+      <h2 id="h-agenda">Siguiente paso</h2>
+      <div class="body">
+      <p>Atendemos como máximo tres clientes de Dirección Operativa de IA a la vez.</p>
+      <p class="action"><a class="cta" href="mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos">Agendar una llamada de 30 minutos con James</a></p>
+      <p class="small">El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.</p>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <i class="accent-line"></i>
+      <p>Ophiasoul · Oficinas Valle, S.A. de C.V.</p>
+      <p><a href="aviso-de-privacidad">Aviso de privacidad</a> · <a href="caio">Dirección Operativa de IA</a></p>
+      <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" alt=""><b>reLovify</b></span>
+    </div>
+  </footer>
+</div>
 </body>
 </html>

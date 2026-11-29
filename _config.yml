@@ -1,0 +1,6 @@
+# GitHub Pages builds this repo with Jekyll. Keep the sources and the local previews out of the published site.
+exclude:
+  - content
+  - preview
+  - build.py
+  - README.md
