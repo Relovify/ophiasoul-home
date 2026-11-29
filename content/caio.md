@@ -1,19 +1,21 @@
 ---
 output: caio.html
 lang: es
-title: Dirección de IA a tiempo parcial y diseño de sistemas con agentes de IA
+title: Dirección y diseño de sistemas de IA
 layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
 ---
 
 == 01 · cover ==
-label: Dirección de IA a tiempo parcial y diseño de sistemas con agentes de IA
-# Tu primer proceso de negocio *en producción en 4 meses,* con la dirección de IA desde dentro.
+label: Dirección y diseño de sistemas de IA
+# Tu proceso con IA *funcionando en 4 meses,* con una estrategia clara para lo que sigue.
 
 ^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
 
-> Si por causas nuestras tu proceso de negocio no está en producción en 4 meses, el mes siguiente no se te factura.
+> Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
+>
+> Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito.
 
 ! No asesoramos desde fuera. Entregamos sistemas que funcionan.
 
