@@ -94,7 +94,7 @@ Sin costo y sin registro.
 == 08 · close · id=agenda ==
 ## Siguiente paso
 
-Atendemos como máximo tres clientes de Dirección Operativa de IA a la vez. Próximo Anteproyecto Operativo de IA disponible: 1 de diciembre de 2026. Vigente al 28 de noviembre de 2026.
+En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 
 >> [Agendar una llamada de 30 minutos con James](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
 
