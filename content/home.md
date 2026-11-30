@@ -57,6 +57,8 @@ Sin costo y sin registro.
 == 08 · close · id=agenda ==
 ## Siguiente paso
 
+Trabajamos con pocos clientes a la vez.
+
 >> [Agendar una llamada de 30 minutos con James](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
 
 ^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.

@@ -94,7 +94,7 @@ Sin costo y sin registro.
 == 08 · close · id=agenda ==
 ## Siguiente paso
 
-En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
+Trabajamos con pocos clientes a la vez. En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 
 >> [Agendar una llamada de 30 minutos con James](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
 
