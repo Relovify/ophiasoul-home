@@ -10,7 +10,7 @@
 <script>
   // A link that arrives with a capital letter, a trailing slash or trailing punctuation goes to the page it meant.
   (function () {
-    var pages = ['caio', 'aviso-de-privacidad', 'lista-de-verificacion'];
+    var pages = ['caio', 'aviso-de-privacidad', 'lista-de-verificacion', 'solicitud'];
     var p = decodeURIComponent(location.pathname).toLowerCase().replace(/\.html$/, '').replace(/^\/+|[\/\s.,;:!?)\]>"']+$/g, '');
     if (pages.indexOf(p) !== -1) { location.replace('/' + p + location.search + location.hash); }
   })();

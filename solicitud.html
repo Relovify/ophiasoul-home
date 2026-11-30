@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Solicitud de conversación · Ophiasoul</title>
+<!-- brand: ophiasoul . scope: lead-intake-f1 . tier: public . gate: interactive . lane: light . style: ophiasoul carousel character -->
+<style>
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:300;font-display:swap;src:url(assets/font-1282c1723c.woff) format("woff")}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:500;font-display:swap;src:url(assets/font-3240bf6637.woff) format("woff")}
+/* Tokens: the light ground of the site as it is on ophiasoul-home main (assets/site.css :root, light block). */
+:root{--ground:#FBF9F5;--band:#F3EFE9;--head:#15172F;--ink:#25294A;--soft:#555B87;--gold:#B79A56;--gold-d:#604B24;--mark:#75602F;--line:#C2A96A;--field-line:#887A58;--field:#FBF9F5;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B;--cta-label:#FBF9F5;--step-on:#75602F;--step-off:#C2A96A}
+*,*::before,*::after{box-sizing:border-box}
+::selection{background:#D8C58D;color:#15172F}
+html{background:var(--band)}
+body{margin:0;background:var(--band);color:var(--ink);font-family:"Albert Sans","Helvetica Neue",Arial,sans-serif;font-weight:400;font-size:1.09375rem;line-height:1.7;-webkit-text-size-adjust:100%}
+.frame{min-height:100vh;min-height:100dvh;padding:16px;display:flex}
+.card{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground);border:3px solid var(--gold);border-radius:12px;padding:0 clamp(20px,6vw,72px) 22px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0 13px;border-bottom:1px solid var(--gold);font-weight:300;font-size:1.1875rem;line-height:1.2;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.head .count{font-weight:500;font-size:.9375rem;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog{position:relative;display:flex;justify-content:space-between;align-items:center;height:14px;padding-top:4px;margin-bottom:32px}
+.prog::before,.prog::after{content:"";position:absolute;left:3px;top:calc(50% + 2px);height:1px;transform:translateY(-50%)}
+.prog::before{right:3px;background:var(--step-off)}
+.prog::after{width:calc((100% - 6px) * var(--done-n, 0));background:var(--step-on);height:2px}
+.prog i{flex:none;position:relative;z-index:1;width:6px;height:6px;border-radius:50%;background:var(--ground);box-shadow:inset 0 0 0 1px var(--step-off)}
+.prog i.on{background:var(--step-on);box-shadow:none}
+.step{display:none;flex:1;flex-direction:column;max-width:42rem}
+.step.is{display:flex}
+.kicker{font-weight:500;font-size:.9375rem;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d);margin:0 0 12px}
+h1{font-weight:300;font-size:clamp(30px,7vw,43px);line-height:1.2;letter-spacing:.01em;margin:0 0 20px;text-wrap:balance;color:var(--head)}
+h1 span{display:block;color:var(--gold-d);font-size:.72em;line-height:1.3;margin-top:6px}
+h2{font-weight:300;font-size:clamp(24px,5.4vw,34px);line-height:1.3;margin:0 0 14px;text-wrap:balance;color:var(--head)}
+[tabindex="-1"]:focus{outline:none}
+p{margin:0 0 14px;max-width:32rem}
+.q{font-weight:300;font-size:clamp(21px,4.8vw,27px);line-height:1.45;margin:0 0 18px;max-width:34em;color:var(--head)}
+.mark{width:96px;height:96px;margin:0 0 18px;filter:drop-shadow(0 10px 22px rgba(21,23,47,.18))}
+.panel{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:6px 0 18px}
+.panel p:last-child{margin:0}
+label{display:block;font-size:.875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
+textarea{min-height:190px;resize:vertical;line-height:1.6}
+textarea:focus,input:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
+.fields{display:grid;gap:16px 20px;grid-template-columns:1fr}
+@media(min-width:620px){.fields{grid-template-columns:1fr 1fr}.fields .wide{grid-column:1/-1}}
+.nav{margin-top:auto;padding-top:24px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:13px 24px;letter-spacing:.08em;text-transform:uppercase;font-size:.9375rem;line-height:1.3;font-weight:500}
+.go{color:var(--cta-label);border:2px solid transparent;background:linear-gradient(var(--cta),var(--cta)) padding-box,linear-gradient(135deg,#D8C58D,#B79A56,#75602F) border-box}
+.go:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--field-line)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.6;cursor:progress}
+.note{font-size:.9375rem;color:var(--soft);margin:14px 0 0}
+.err{color:#8A2F2A;font-size:1rem;margin:10px 0 0;min-height:1.6em}
+a{color:var(--link)}
+.rev{border-top:1px solid var(--line);padding:14px 0}
+.rev b{display:block;font-weight:500;font-size:.875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d)}
+.rev div{white-space:pre-wrap;overflow-wrap:anywhere}
+.rev .none{color:var(--soft);font-style:italic}
+.rev button{min-height:36px;padding:4px 14px;font-size:13px;margin-top:6px}
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:.875rem;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fallback textarea{min-height:140px;font-size:.9375rem}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.step.is{animation:in .22s ease-out}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+select{width:100%;min-height:calc(1.7em + 26px);font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
+select:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
+.hint{font-size:.9375rem;line-height:1.6;color:var(--soft);margin:6px 0 0;max-width:62ch}
+.extra{margin-top:18px}
+.fields>div{display:flex;flex-direction:column;justify-content:flex-end}
+.consents{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--band);padding:12px 20px 16px;margin:20px 0 0}
+.consents legend{font-weight:500;font-size:.875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d);padding:0 6px}
+.ck{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;font-size:1.0625rem;line-height:1.5;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer}
+.ck input{flex:none;width:24px;height:24px;padding:0;margin:1px 0 0;accent-color:var(--cta)}
+.forget{margin:18px 0 0}
+.forget button{min-height:40px;padding:6px 16px;font-size:13px}
+h1:focus,h2:focus,.q:focus{outline:none}
+</style>
+</head>
+<body>
+<div class="frame"><main class="card">
+  <div class="head"><span>Ophiasoul</span><span class="count" aria-live="polite"></span></div>
+  <div class="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <section class="step" data-i="0">
+  <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
+  <p class="kicker">Solicitud de conversación</p>
+  <h1>Cuéntame de un proceso de negocio,<span>y vemos si una llamada tiene sentido.</span></h1>
+  <p>Hola. Soy James, de Ophiasoul.</p><p>Te pido unos datos antes de hablar, para no hacerte perder tiempo.</p><p>Las preguntas son sobre cómo compra tu empresa. Respuestas cortas bastan, y puedes dejar en blanco las que no sepas.</p>
+  <div class="panel"><p class="kicker">Qué pasa después</p><p>Leo tus respuestas yo mismo. Si puedo ayudarte, te propongo horarios para una llamada de 30 minutos. Si no, te lo digo por escrito, con la razón.</p></div>
+  <p class="note">6 preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
+  <div class="nav"><span></span><button type="button" class="go" data-action="next">Empezar</button></div>
+</section><section class="step" data-i="1">
+  <h2>¿A quién le contesto?</h2>
+  <div class="fields"><div><label for="c-first_name">Nombre</label><input id="c-first_name" name="first_name" type="text" autocomplete="given-name" maxlength="120" data-field data-label="Nombre"></div><div><label for="c-last_name">Apellido <span>(opcional)</span></label><input id="c-last_name" name="last_name" type="text" autocomplete="family-name" maxlength="120" data-field data-label="Apellido"></div><div class="wide"><label for="c-email">Correo de trabajo</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" data-field data-label="Correo de trabajo"></div><div><label for="c-phone">WhatsApp o teléfono <span>(opcional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="120" data-field data-label="WhatsApp o teléfono"></div></div>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="2">
+  <h2>Tu empresa y el proceso</h2>
+  <div class="fields"><div class="wide"><label for="c-process_named">Un proceso de negocio</label><input id="c-process_named" name="process_named" type="text" autocomplete="off" maxlength="200" data-field data-label="Un proceso de negocio" aria-describedby="h-process"><p class="hint" id="h-process">El que más horas le cuesta a tu equipo. Por ejemplo: cotizaciones, reportes o seguimiento a pedidos.</p></div><div class="wide"><label for="c-company_name">Empresa <span>(opcional)</span></label><input id="c-company_name" name="company_name" type="text" autocomplete="organization" maxlength="120" data-field data-label="Empresa"></div><div><label for="c-industry">Industria o giro <span>(opcional)</span></label><input id="c-industry" name="industry" type="text" autocomplete="off" maxlength="120" data-field data-label="Industria o giro"></div><div><label for="c-employees_band">Empleados <span>(opcional)</span></label><select id="c-employees_band" name="employees_band" data-field data-label="Empleados"><option value="">Elige un rango</option><option value="1-50">1 a 50</option><option value="51-100">51 a 100</option><option value="101-500">101 a 500</option><option value="501-1000">501 a 1,000</option><option value="1001+">Más de 1,000</option></select></div></div>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section>
+<section class="step" data-i="3" data-n="01">
+  <p class="kicker">Quién decide · Quién firma</p>
+  <p class="q" id="l-q01_firma">¿Quién firma en tu empresa un proyecto de dos semanas y un servicio mensual de varios meses: tú, la dirección local o la casa matriz?</p>
+  <label for="q01_firma">Tu respuesta</label>
+  <textarea id="q01_firma" name="q01_firma" maxlength="4000" aria-describedby="l-q01_firma" data-field data-label="01 · Quién firma"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="4" data-n="02">
+  <p class="kicker">Quién decide · Presupuesto</p>
+  <p class="q" id="l-q02_presupuesto">¿Hay un monto por debajo del cual un director puede comprar un estudio o un piloto con su propio presupuesto, sin orden de compra?</p>
+  <label for="q02_presupuesto">Tu respuesta</label>
+  <textarea id="q02_presupuesto" name="q02_presupuesto" maxlength="4000" aria-describedby="l-q02_presupuesto" data-field data-label="02 · Presupuesto"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="5" data-n="03">
+  <p class="kicker">Cómo entra un proveedor · Alta de proveedor</p>
+  <p class="q" id="l-q03_alta_proveedor">¿Quién da de alta a un proveedor nuevo en tu empresa: la oficina local, compras regionales o la casa matriz?</p>
+  <label for="q03_alta_proveedor">Tu respuesta</label>
+  <textarea id="q03_alta_proveedor" name="q03_alta_proveedor" maxlength="4000" aria-describedby="l-q03_alta_proveedor" data-field data-label="03 · Alta de proveedor"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="6" data-n="04">
+  <p class="kicker">Cómo entra un proveedor · Tiempos</p>
+  <p class="q" id="l-q04_tiempos">Con el último proveedor local que tu empresa dio de alta: ¿cuánto tiempo pasó del «queremos trabajar contigo» al primer pago?</p>
+  <label for="q04_tiempos">Tu respuesta</label>
+  <textarea id="q04_tiempos" name="q04_tiempos" maxlength="4000" aria-describedby="l-q04_tiempos" data-field data-label="04 · Tiempos"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="7" data-n="05">
+  <p class="kicker">Cómo entra un proveedor · Factura</p>
+  <p class="q" id="l-q05_factura">¿Tu empresa puede pagarle a un proveedor en dólares, o necesita un CFDI en pesos de una empresa mexicana?</p>
+  <label for="q05_factura">Tu respuesta</label>
+  <textarea id="q05_factura" name="q05_factura" maxlength="4000" aria-describedby="l-q05_factura" data-field data-label="05 · Factura"></textarea>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+</section><section class="step" data-i="8" data-n="06">
+  <p class="kicker">TI y seguridad · Revisión</p>
+  <p class="q" id="l-q06_ti">¿Tu área de TI o de seguridad de la información revisa a cada proveedor nuevo con un cuestionario?</p>
+  <label for="q06_ti">Tu respuesta</label>
+  <textarea id="q06_ti" name="q06_ti" maxlength="4000" aria-describedby="l-q06_ti" data-field data-label="06 · Revisión"></textarea>
+  <div class="extra"><label for="it_contact">Área o puesto de TI que haría esa revisión <span>(opcional)</span></label><input id="it_contact" name="it_contact" type="text" autocomplete="off" maxlength="120" aria-describedby="h-it" data-field data-label="Área o puesto de TI que haría esa revisión"><p class="hint" id="h-it">Sin nombres por ahora: basta el puesto o el área.</p></div>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Revisar</button></div>
+</section><section class="step" id="review" data-i="9" data-full>
+  <h2>Revisa antes de enviar</h2>
+  <div id="rev"></div>
+  <fieldset class="consents" id="consents" data-need="Marca la primera casilla: sin ella no puedo responderte." data-need-phone="Para escribirte por WhatsApp falta tu número." data-need-process="Falta el proceso de negocio. Una línea basta." data-yes="sí" data-no="no"><legend>¿Cómo te respondo?</legend><label class="ck" for="consent_email"><input type="checkbox" id="consent_email" data-consent data-label="Respuesta por correo"><span>Acepto que Ophiasoul me responda por correo sobre esta solicitud.</span></label><label class="ck" for="consent_whatsapp"><input type="checkbox" id="consent_whatsapp" data-consent data-label="Respuesta por WhatsApp"><span>Acepto que Ophiasoul también me escriba por WhatsApp sobre esta solicitud, al número que di.</span></label><p class="hint">La primera es necesaria para responderte. Puedes revocar tu consentimiento cuando quieras escribiendo a privacy@ophiasoul.ai.</p></fieldset>
+  <p class="err" id="err" role="alert"></p>
+  <p class="note">Al enviar aceptas el <a href="aviso-de-privacidad">aviso de privacidad</a>. No te enviamos publicidad ni te inscribimos en listas.</p>
+  <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="send">Enviar</button></div>
+</section><section class="step" data-i="10" data-full>
+  <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
+  <div id="done-sent" hidden><h2>Gracias. Ya tengo tu solicitud.</h2><p>Te respondo por correo a más tardar el siguiente día hábil, con horarios para la llamada o con una respuesta por escrito.</p></div>
+  <div id="done-mail" class="fallback" hidden><h2>Un paso más</h2><p>Tus respuestas ya están copiadas. Se abrió un correo para gtm@ophiasoul.ai: pégalas ahí y envíalo. También puedes descargarlas.</p>
+    <textarea id="fallback-text" readonly aria-label="Revisa antes de enviar"></textarea>
+    <div class="nav"><button type="button" class="ghost" data-action="copy">Copiar otra vez</button><button type="button" class="go" data-action="download">Descargar una copia</button></div>
+    <p class="forget"><button type="button" class="ghost" data-action="forget" data-done="Respuestas borradas de este dispositivo">Borrar mis respuestas de este dispositivo</button></p>
+  </div>
+  <p class="note">Tu tiempo vuelve a ser tuyo.</p>
+</section>
+  <div class="foot"><span>Ophiasoul · Oficinas Valle, S.A. de C.V.</span><span><a href="aviso-de-privacidad">Aviso de privacidad</a></span></div>
+</main></div>
+<script type="application/json" id="cfg">{"form_id": "ophiasoul-f1-intake", "tags": "", "lang": "es", "endpoint": "https://services.leadconnectorhq.com/hooks/ugiDnryvjiZWtsY54tRj/webhook-trigger/1bdbd329-11a0-422f-86c1-674564dcc974", "total": "06", "subject": "Solicitud de conversación", "t": {"empty": "Sin respuesta", "edit": "Cambiar", "need": "Faltan tu nombre y un correo válido."}}</script>
+<script>
+(function () {
+  var C = JSON.parse(document.getElementById('cfg').textContent);
+  var KEY = 'ophiasoul-form-' + C.form_id;
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var segs = Array.prototype.slice.call(document.querySelectorAll('.prog i'));
+  var count = document.querySelector('.count');
+  var cur = 0;
+  function fields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || '{}');
+      fields().forEach(function (f) { if (typeof d[f.name] === 'string' && d[f.name]) f.value = d[f.name]; });
+    } catch (e) {}
+  }
+  function save() {
+    try {
+      var d = {};
+      fields().forEach(function (f) { d[f.name] = f.value; });
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (e) {}
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach(function (s, n) { s.classList.toggle('is', n === cur); });
+    var qn = steps[cur].getAttribute('data-n');
+    count.textContent = qn ? (qn + ' / ' + C.total) : '';
+    segs.forEach(function (s, n) { s.classList.toggle('on', qn ? n < parseInt(qn, 10) : steps[cur].hasAttribute('data-full')); });
+    var lit = segs.filter(function (s) { return s.classList.contains('on'); }).length;
+    if (segs.length) segs[0].parentNode.style.setProperty('--done-n', segs.length > 1 && lit > 1 ? ((lit - 1) / (segs.length - 1)).toFixed(4) : '0');
+    if (steps[cur].id === 'review') renderReview();
+    window.scrollTo(0, 0);
+    var h = Array.prototype.filter.call(steps[cur].querySelectorAll('h1, h2, .q'), function (x) { return !x.closest('[hidden]'); })[0];
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function renderReview() {
+    var out = '';
+    fields().forEach(function (f) {
+      var v = f.value.trim();
+      out += '<div class="rev"><b>' + esc(f.getAttribute('data-label')) + '</b><div' + (v ? '' : ' class="none"') + '>' +
+        esc(v || C.t.empty) + '</div><button type="button" class="ghost" data-action="goto" data-step="' +
+        f.closest('.step').getAttribute('data-i') + '">' + esc(C.t.edit) + '</button></div>';
+    });
+    document.getElementById('rev').innerHTML = out;
+  }
+  function consent(id) { var c = document.getElementById(id); return c && c.checked ? 'yes' : 'no'; }
+  function payload() {
+    var d = { form_id: C.form_id, tags: C.tags, language: C.lang, source_url: location.origin + location.pathname,
+              submitted_at: new Date().toISOString() };
+    fields().forEach(function (f) { if (!/^q\d\d_/.test(f.name)) d[f.name] = f.value.trim(); });
+    d.channel = 'inbound'; d.consent_email = consent('consent_email'); d.consent_whatsapp = consent('consent_whatsapp');
+    d.answers_text = [C.form_id, C.tags, d.source_url, d.submitted_at, '', asText()].join('\n');
+    return d;
+  }
+  function asText() {
+    var lines = [C.subject, ''];
+    fields().forEach(function (f) { lines.push(f.getAttribute('data-label').toUpperCase(), f.value.trim() || C.t.empty, ''); });
+    var cs = document.getElementById('consents');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-consent]'), function (c) {
+      lines.push(c.getAttribute('data-label').toUpperCase(), cs.getAttribute(c.checked ? 'data-yes' : 'data-no'), '');
+    });
+    return lines.join('\n');
+  }
+  function copy(text) {
+    var done = false;
+    function fallback() {
+      if (done) return; done = true;
+      var ta = document.getElementById('fallback-text'); ta.value = text; ta.focus(); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done = true; }, fallback);
+        setTimeout(fallback, 1200);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  }
+  function finish(sent) {
+    document.getElementById('done-sent').hidden = !sent;
+    document.getElementById('done-mail').hidden = sent;
+    if (!sent) {
+      var text = asText();
+      document.getElementById('fallback-text').value = text;
+      copy(text);
+      location.href = 'mailto:gtm@ophiasoul.ai?subject=' + encodeURIComponent(C.subject);
+    } else { try { localStorage.removeItem(KEY); } catch (e) {} }
+    show(steps.length - 1);
+  }
+  function fail(msg, name) {
+    var st = document.querySelector('[name=' + name + ']').closest('.step');
+    show(parseInt(st.getAttribute('data-i'), 10));
+    var p = st.querySelector('.err');
+    if (!p) { p = document.createElement('p'); p.className = 'err'; p.setAttribute('role', 'alert'); st.insertBefore(p, st.querySelector('.nav')); }
+    p.textContent = msg;
+  }
+  function send() {
+    Array.prototype.forEach.call(document.querySelectorAll('.step .err'), function (p) { p.textContent = ''; });
+    var d = payload();
+    var err = document.getElementById('err');
+    if (!d.first_name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) {
+      fail(C.t.need, 'first_name');
+      return;
+    }
+    var cs = document.getElementById('consents');
+    if (!d.process_named) { fail(cs.getAttribute('data-need-process'), 'process_named'); return; }
+    if (d.consent_email !== 'yes') { err.textContent = cs.getAttribute('data-need'); return; }
+    if (d.consent_whatsapp === 'yes' && !d.phone) { err.textContent = cs.getAttribute('data-need-phone'); return; }
+    err.textContent = '';
+    if (!C.endpoint) { finish(false); return; }
+    var body = new URLSearchParams();
+    Object.keys(d).forEach(function (k) { body.append(k, d[k]); });
+    var btn = document.querySelector('[data-action=send]'); btn.disabled = true;
+    var settled = false;
+    function settle(stored) { if (settled) return; settled = true; clearTimeout(timer); if (!stored) btn.disabled = false; finish(stored); }
+    var timer = setTimeout(function () { settle(false); }, 12000);
+    fetch(C.endpoint, { method: 'POST', body: body })
+      .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, text: t }; }); })
+      .then(function (r) { settle(r.ok && !/test request/i.test(r.text)); })
+      .catch(function () { settle(false); });
+  }
+  function gate() {
+    var st = steps[cur], f;
+    Array.prototype.forEach.call(st.querySelectorAll('.err'), function (p) { p.textContent = ''; });
+    f = st.querySelector('[name=first_name]');
+    if (f && (!f.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.querySelector('[name=email]').value.trim()))) { fail(C.t.need, 'first_name'); return false; }
+    f = st.querySelector('[name=process_named]');
+    if (f && !f.value.trim()) { fail(document.getElementById('consents').getAttribute('data-need-process'), 'process_named'); return false; }
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action]'); if (!b) return;
+    var a = b.getAttribute('data-action');
+    if (a === 'next') { if (gate()) show(cur + 1); }
+    else if (a === 'back') show(cur - 1);
+    else if (a === 'goto') show(parseInt(b.getAttribute('data-step'), 10));
+    else if (a === 'send') send();
+    else if (a === 'copy') copy(asText());
+    else if (a === 'forget') {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      b.textContent = b.getAttribute('data-done'); b.disabled = true;
+    }
+    else if (a === 'download') {
+      var url = URL.createObjectURL(new Blob([asText()], { type: 'text/plain;charset=utf-8' }));
+      var l = document.createElement('a'); l.href = url; l.download = 'ophiasoul-' + C.lang + '.txt';
+      document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
+  });
+  document.addEventListener('input', function (e) { if (e.target.matches('[data-field]')) save(); });
+  load(); show(0);
+})();
+</script>
+</body>
+</html>
