@@ -100,8 +100,6 @@ Trabajamos con pocos clientes a la vez. En la llamada vemos tu proceso y, si tie
 
 ^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 
-¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](https://ophiasoul.ai/solicitud)
-
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
