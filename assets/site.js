@@ -1,19 +1,16 @@
 /* Ophiasoul site script. Three small jobs, all bound with addEventListener (no inline handlers):
-   1. the header counter and the segmented progress rule follow the section on screen;
+   1. the segmented progress rule follows the section on screen (it is the only counter);
    2. printing opens every collapsed section, then closes them again;
    3. the returned-hours calculator, which works in the browser and sends nothing. */
 (function () {
   'use strict';
 
-  /* 1. counter and progress */
+  /* 1. progress */
   var slides = Array.prototype.slice.call(document.querySelectorAll('[data-slide]'));
   var segments = Array.prototype.slice.call(document.querySelectorAll('.progress i'));
-  var counter = document.querySelector('.counter');
   var bar = document.querySelector('.bar');
   var current = -1;
   var queued = false;
-
-  function two(n) { return (n < 10 ? '0' : '') + n; }
 
   function follow() {
     queued = false;
@@ -27,7 +24,6 @@
     if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) { index = slides.length - 1; }
     if (index === current) { return; }
     current = index;
-    if (counter) { counter.textContent = two(index + 1) + ' / ' + two(slides.length); }
     for (var s = 0; s < segments.length; s++) {
       segments[s].classList.toggle('on', s <= index);
     }

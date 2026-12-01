@@ -83,6 +83,9 @@ A `screens` page (the home page and `/caio`) must end, before its footer, in a `
 | `! words` | A large line (a statement). |
 | `^ words` | Small print. |
 | `>> [Words on the button](address)` | The button. |
+| `>>short: Fewer words` | Right under a `>>` line: the label that button shows on screens under 400 px wide, so the label never wraps past two lines. |
+| `[Link](address) [Link](address)` | In the footer, a line of links only: they sit side by side with a gap, never joined by a dot. |
+| `%% a note` | A note for editors. It is never shown and never built. |
 | `label: words` | The small capital line above a cover's title. |
 | `+++ Label` then text then `+++` | A section the reader opens with a tap. The label always shows. Print opens them all. Use it for reference detail only, never for the point. The privacy notice may not use it. |
 
@@ -120,6 +123,10 @@ The limits live in one place, the `LIMITS` and `LONG_LIMITS` tables at the top o
 `_site.txt` in this folder has one line, `ground: light`, `ground: dark` or `ground: mix` (the first and last screens on obsidian, the reading screens light). It sets the pages that a deploy publishes. The previews are always built on all three. Anything printed is always light.
 
 Light is the rule in force for every customer-facing page (D-20261113-16 · Light Ground On Every Customer-Facing Surface). The build refuses `ground: dark` and `ground: mix` until `_site.txt` also carries the id of the ruling that allows it, as a line `dark-ruling: D-YYYYMMDD-NN`.
+
+## Search engines
+
+Only the home page and `/caio` may be indexed (`INDEXED` at the top of `build.py`). Each needs a `description:` line in its page settings: one sentence that is already on the page or ratified, never new marketing copy. The build writes it as the page's description and its link preview (Open Graph). Every other page, `/solicitud` included, and every preview keeps `noindex`; the build refuses to write a page that breaks this.
 
 ## Publishing
 

@@ -76,7 +76,11 @@ LONG_LIMITS = {
 }
 REGISTERS = ("legal",)
 GATES = ("interactive", "document")
-META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register")
+META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register", "description")
+# The only pages search engines may index, and only as published (never the previews). Every other page keeps
+# `noindex`, /solicitud included. An indexed page needs `description:`, one sentence already on the page or ratified.
+INDEXED = ("index.html", "caio.html")
+SITE_URL = "https://ophiasoul.ai/"
 # Stylesheet rules that set reading text: each must take its line height from the --lh-read token.
 READING_RULES = ("body", ".small", "h3", ".field label", ".hint", ".res .k", ".foot")
 DARK_RULING_RE = re.compile(r"^D-\d{8}-\d{2}$")
@@ -102,7 +106,7 @@ OPTION_KEYS = ("id", "long")
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^ |! |\+\+\+|==|label:|field |result |weeks:|pill:)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:)")
 
 
 class Problem:
@@ -195,7 +199,16 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
 
     while i < n:
         line = lines[i].strip()
-        if not line:
+        if not line or line.startswith("%%"):
+            i += 1   # `%%` starts a note for editors: never shown, never built
+        elif line.startswith(">>short:"):
+            short = line[len(">>short:"):].strip()
+            if not items or items[-1]["type"] != "button":
+                errors.append((number, "structure", "a `>>short:` line gives the phone label of the button on the line just above it; put it right under a `>>` line"))
+            elif not short or LINK_RE.search(short):
+                errors.append((number, "structure", "a `>>short:` line needs plain words, no link: `>>short: Agendar llamada`"))
+            else:
+                items[-1]["short"] = short
             i += 1
         elif line.startswith("+++"):
             summary = line[3:].strip()
@@ -348,6 +361,14 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
         out.append(Problem(name, "", "structure", f"`scope:` is `{meta['scope']}`; use small letters, digits, hyphens and `/`"))
     if meta.get("gate") and meta["gate"] not in GATES:
         out.append(Problem(name, "", "structure", f"`gate:` is `{meta['gate']}`; use one of: {', '.join(GATES)}"))
+    if meta.get("output") in INDEXED:
+        desc = meta.get("description", "")
+        if not desc:
+            out.append(Problem(name, "", "structure", "this page is indexed by search engines and needs `description:`, one sentence that is already on the page or ratified"))
+        elif len(sentences(desc)) != 1 or words(desc) > LIMITS["sentence_words"]:
+            out.append(Problem(name, "", "structure", f"`description:` must be one sentence of at most {LIMITS['sentence_words']} words"))
+    elif meta.get("description"):
+        out.append(Problem(name, "", "structure", f"`description:` is only for the indexed pages ({', '.join(INDEXED)}); this page keeps noindex"))
     if meta.get("register") and meta["register"] not in REGISTERS:
         out.append(Problem(name, "", "structure", f"`register:` is `{meta['register']}`; the only register with its own limits is: {', '.join(REGISTERS)}"))
     legal = meta.get("register") == "legal"
@@ -736,7 +757,14 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
             paras = "".join(f"<p>{inline(p, ext)}</p>" for p in it["paras"])
             parts.append(f'<div class="card">{paras}</div>')
         elif t == "button":
-            parts.append(f'<p class="action"><a class="cta" href="{html.escape(it["href"], quote=True)}">{inline(it["text"], ext)}</a></p>')
+            href = html.escape(it["href"], quote=True)
+            if it.get("short"):
+                # under 400 px the short label shows instead, so the label never wraps past two lines
+                label = (f'<span class="cta-full">{inline(it["text"], ext)}</span>'
+                         f'<span class="cta-short">{inline(it["short"], ext)}</span>')
+                parts.append(f'<p class="action"><a class="cta has-short" href="{href}">{label}</a></p>')
+            else:
+                parts.append(f'<p class="action"><a class="cta" href="{href}">{inline(it["text"], ext)}</a></p>')
         elif t == "fold":
             inner = render_items(it["items"], ext, assets, kind)
             parts.append(f'<details class="fold"><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
@@ -822,7 +850,10 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
     for block in footers:
         rows = []
         for it in block["items"]:
-            if it["type"] == "para":
+            if it["type"] == "para" and LINK_RE.sub("", it["text"]).strip() == "" and len(LINK_RE.findall(it["text"])) > 1:
+                # a line of links only: set apart by a gap, never joined by a middle dot
+                rows.append('<p class="foot-links">' + "".join(inline(f"[{a}]({h})", ext) for a, h in LINK_RE.findall(it["text"])) + "</p>")
+            elif it["type"] == "para":
                 rows.append(f"<p>{inline(it['text'], ext)}</p>")
             elif it["type"] == "pill":
                 rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
@@ -832,8 +863,27 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
     name_tag = ('<span class="wordmark">Ophiasoul</span>' if is_home
                 else f'<a class="wordmark" href="{href_for("index", ext)}">Ophiasoul</a>')
     segments = "".join("<i></i>" for _ in body_blocks)
-    lane = ("lane: light" if ground == "light" else
-            f"ground: {ground} (preview; a customer-facing page with obsidian on it needs James's ruling, D-20261113-16)")
+    lane = "lane: light" if ground == "light" else f"ground: {ground}"
+    indexed = not preview and meta["output"] in INDEXED
+    if indexed:
+        desc = html.escape(meta.get("description", ""), quote=True)
+        url = SITE_URL + ("" if is_home else Path(meta["output"]).stem)
+        og_title = html.escape(meta["title"], quote=True)
+        robots = (f'<meta name="description" content="{desc}">\n'
+                  f'<meta property="og:type" content="website">\n'
+                  f'<meta property="og:site_name" content="Ophiasoul">\n'
+                  f'<meta property="og:locale" content="es_MX">\n'
+                  f'<meta property="og:title" content="{og_title}">\n'
+                  f'<meta property="og:description" content="{desc}">\n'
+                  f'<meta property="og:url" content="{url}">\n'
+                  f'<meta property="og:image" content="{SITE_URL}assets/{MARK}">\n'
+                  f'<meta property="og:image:width" content="480">\n'
+                  f'<meta property="og:image:height" content="480">\n'
+                  f'<meta property="og:image:alt" content="Ophiasoul">\n'
+                  f'<meta name="twitter:card" content="summary">\n'
+                  f'<link rel="canonical" href="{url}">')
+    else:
+        robots = '<meta name="robots" content="noindex">'
     gate = f" . gate: {meta['gate']}" if meta.get("gate") else ""
     title_text = html.escape(meta["title"], quote=False)
     joined = "\n\n  ".join(sections)
@@ -845,7 +895,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
 <!-- brand: ophiasoul . scope: {meta['scope']} . tier: public{gate} . {lane} -->
 <!-- Built by build.py from content/{page['name']}.md. Edit that file, then run `python3 build.py`; never edit this one. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+{robots}
 <link rel="icon" type="image/png" href="{favicon}">
 <link rel="stylesheet" href="{assets}site.css">
 <script src="{assets}site.js" defer></script>
@@ -854,7 +904,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
 <div class="frame">
   <header class="bar">
     <div class="wrap">
-      <div class="bar-row">{name_tag}<span class="counter" aria-hidden="true"></span></div>
+      <div class="bar-row">{name_tag}</div>
       <div class="progress" aria-hidden="true">{segments}</div>
     </div>
   </header>
@@ -1000,8 +1050,11 @@ def main(argv: list[str] | None = None) -> int:
 
     files = planned_outputs(pages, ground, args.page, art)
     for path, text in files.items():
-        if 'name="robots" content="noindex"' not in text:
+        published_indexed = path.parent == ROOT and path.name in INDEXED
+        if not published_indexed and 'name="robots" content="noindex"' not in text:
             sys.exit(f"build.py: {path.name} would be built without noindex; refusing")
+        if published_indexed and ('name="robots"' in text or not re.search(r'<meta name="description" content="[^"]{20,}">', text)):
+            sys.exit(f"build.py: {path.name} is indexed and needs its one-sentence `description:`; refusing")
         if re.search(r"\son[a-z]+\s*=", text):
             sys.exit(f"build.py: {path.name} would carry an inline on*= handler; refusing")
 

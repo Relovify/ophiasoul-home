@@ -5,6 +5,7 @@ title: Ophiasoul
 layout: screens
 scope: ophiasoul
 gate: document
+description: Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
 ---
 
 == 01 · cover ==
@@ -60,12 +61,14 @@ Sin costo y sin registro.
 Hablemos del proceso que más horas le cuesta a tu equipo.
 
 >> [Agendar una llamada de 30 minutos con Jaime](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
+%% PLACEHOLDER (GR-154, OS3): the phone label below awaits James's words. Candidates in the build note; nothing ships until he writes it.
+>>short: Agendar una llamada
 
 ^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) · [Dirección Operativa de IA](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio)
 
 pill: reLovify

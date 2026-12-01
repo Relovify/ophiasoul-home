@@ -5,6 +5,7 @@ title: Dirección y diseño de sistemas de IA
 layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
+description: Tu proceso con IA funcionando en 4 meses, con una estrategia clara para lo que sigue.
 ---
 
 == 01 · cover ==
@@ -17,9 +18,11 @@ label: Dirección y diseño de sistemas de IA
 >
 > Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito.
 
-! No asesoramos desde fuera. Entregamos sistemas que funcionan.
-
 >> [Agendar una llamada de 30 minutos](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
+%% PLACEHOLDER (GR-154, OS3): the phone label below awaits James's words. Candidates in the build note; nothing ships until he writes it.
+>>short: Agendar una llamada
+
+! No asesoramos desde fuera. Entregamos sistemas que funcionan.
 
 == 02 · text · id=partida ==
 ## El punto de partida
@@ -97,6 +100,8 @@ Sin costo y sin registro.
 En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 
 >> [Agendar una llamada de 30 minutos con Jaime](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
+%% PLACEHOLDER (GR-154, OS3): the phone label below awaits James's words. Candidates in the build note; nothing ships until he writes it.
+>>short: Agendar una llamada
 
 ^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 

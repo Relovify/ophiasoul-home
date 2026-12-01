@@ -109,6 +109,6 @@ Ophiasoul. No asesoramos desde fuera. Entregamos sistemas que funcionan.
 == 11 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) · [Dirección Operativa de IA](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio)
 
 pill: reLovify
