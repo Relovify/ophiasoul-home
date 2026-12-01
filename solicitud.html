@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-ground="mix">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Solicitud de conversación · Ophiasoul</title>
-<!-- brand: ophiasoul . scope: lead-intake-f1 . tier: public . gate: interactive . lane: light . style: ophiasoul carousel character -->
+<!-- brand: ophiasoul . scope: lead-intake-f1 . tier: public . gate: interactive . ground: mix (D-20261129-06) . style: ophiasoul carousel character -->
 <style>
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:300;font-display:swap;src:url(assets/font-1282c1723c.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
@@ -65,6 +65,21 @@ a{color:var(--link)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.step.is{animation:in .22s ease-out}}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Mix ground (D-20261129-06): the first and the last screen on obsidian inside the gold frame, every reading screen
+   light. Values: the dark block of assets/site.css on ophiasoul-home main (ground, inks, hairline, link, progress,
+   grain, gears). The script puts .end on the card while the first or the last screen shows. Screen only: print
+   stays light. The gears sit to the right of the text column and only where that column leaves room. */
+.card{position:relative;isolation:isolate}
+@media screen{
+:root[data-ground="mix"] .card.end{--ground:#0B0B17;--band:#15172F;--head:#EEE6D2;--ink:#EEE6D2;--soft:#CBBE9A;--gold-d:#CBBE9A;--mark:#B79A56;--line:#75602F;--field:#0B0B17;--link:#6B77FF;--cta-label:#EEE6D2;--step-on:#4B5BFF;--step-off:#75602F;color:var(--ink);color-scheme:dark}
+:root[data-ground="mix"] .card.end h1 span,:root[data-ground="mix"] .card.end h2{color:#D4C98F}
+:root[data-ground="mix"] .card.end .mark{filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+:root[data-ground="mix"] .card.end ::selection{background:#D4C98F;color:#0B0B17}
+:root[data-ground="mix"] .card.end::after{content:"";position:absolute;inset:0;z-index:2;border-radius:9px;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.90 0 0 0 0 0.82 0 0 0 0.9 -0.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.096'/%3E%3C/svg%3E")}
+}
+@media screen and (min-width:940px){
+:root[data-ground="mix"] .card.end::before{content:"";position:absolute;top:72px;right:0;z-index:-1;width:clamp(0px,calc(100% - 46rem - 72px),460px);aspect-ratio:599/711;pointer-events:none;background:url(assets/art-gears-dark.webp) right top/contain no-repeat;opacity:.58;-webkit-mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%)}
+}
 
 select{width:100%;min-height:calc(1.7em + 26px);font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
 select:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
@@ -165,6 +180,7 @@ h1:focus,h2:focus,.q:focus{outline:none}
   var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
   var segs = Array.prototype.slice.call(document.querySelectorAll('.prog i'));
   var count = document.querySelector('.count');
+  var card = document.querySelector('.card');
   var cur = 0;
   function fields() { return Array.prototype.slice.call(document.querySelectorAll('[data-field]')); }
   function load() {
@@ -183,6 +199,7 @@ h1:focus,h2:focus,.q:focus{outline:none}
   function show(i) {
     cur = Math.max(0, Math.min(steps.length - 1, i));
     steps.forEach(function (s, n) { s.classList.toggle('is', n === cur); });
+    card.classList.toggle('end', cur === 0 || cur === steps.length - 1);
     var qn = steps[cur].getAttribute('data-n');
     count.textContent = qn ? (qn + ' / ' + C.total) : '';
     segs.forEach(function (s, n) { s.classList.toggle('on', qn ? n < parseInt(qn, 10) : steps[cur].hasAttribute('data-full')); });
