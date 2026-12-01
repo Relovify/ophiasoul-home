@@ -1,10 +1,11 @@
 ---
 output: caio.html
 lang: es
-title: Dirección y diseño de sistemas de IA
+title: Dirección Operativa de IA · Ophiasoul
 layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
+alt: en/caio.html
 description: Tu proceso con IA funcionando en 4 meses, con una estrategia clara para lo que sigue.
 ---
 
@@ -38,7 +39,7 @@ Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lide
 
 Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado dentro de la Dirección Operativa de IA, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
 
-== 04 · steps · id=recorrido ==
+== 04 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
 
 - Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.

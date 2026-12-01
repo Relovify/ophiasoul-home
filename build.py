@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import posixpath
 import re
 import shutil
 import sys
@@ -76,7 +77,12 @@ LONG_LIMITS = {
 }
 REGISTERS = ("legal",)
 GATES = ("interactive", "document")
-META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register", "description")
+META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register", "description", "alt")
+# The other language of a page (`alt:` in its settings, the output of its twin, as `en/index.html`). The header's
+# language switch links to it; a page with no twin links to the other language's home. English pages live in
+# content/en/ and are built to en/. They keep noindex until they are added to INDEXED.
+LANG_HOME = {"es": "index.html", "en": "en/index.html"}
+LANG_NAMES = {"es": ("ES", "Español", "Idioma"), "en": ("EN", "English", "Language")}
 # The only pages search engines may index, and only as published (never the previews). Every other page keeps
 # `noindex`, /solicitud included. An indexed page needs `description:`, one sentence already on the page or ratified.
 INDEXED = ("index.html", "caio.html")
@@ -102,7 +108,7 @@ CALC_TOTALS = ("mes", "anio")
 # The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
 HEADER_RE = re.compile(r"^==\s*(\d+)\s+(?:·|-|\|)\s+([a-z]+)((?:\s+(?:·|-|\|)\s+[a-z]+=[^\s·|=]+)*)\s*==\s*$")
 OPTION_RE = re.compile(r"(?:·|-|\|)\s+([a-z]+)=([^\s·|=]+)")
-OPTION_KEYS = ("id", "long")
+OPTION_KEYS = ("id", "long", "art")   # art=gears: the gear train behind a light reading screen too
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
@@ -353,10 +359,14 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
             out.append(Problem(name, "", "structure", f"unknown page setting `{key}:`; the settings are: {', '.join(META_KEYS)}"))
     if meta.get("layout") and meta["layout"] not in LAYOUTS:
         out.append(Problem(name, "", "structure", f"`layout:` is `{meta['layout']}`; use one of: {', '.join(LAYOUTS)}"))
-    if meta.get("output") and not re.match(r"^[a-z0-9-]+\.html$", meta["output"]):
+    if meta.get("output") and not re.match(r"^(en/)?[a-z0-9-]+\.html$", meta["output"]):
         out.append(Problem(name, "", "structure", f"`output:` is `{meta['output']}`; use small letters, digits and hyphens, ending in .html"))
-    if meta.get("lang") and not re.match(r"^[a-z]{2}(-[A-Z]{2})?$", meta["lang"]):
-        out.append(Problem(name, "", "structure", f"`lang:` is `{meta['lang']}`; use a language code such as es or en"))
+    if meta.get("lang") and meta["lang"] not in LANG_HOME:
+        out.append(Problem(name, "", "structure", f"`lang:` is `{meta['lang']}`; use one of: {', '.join(LANG_HOME)}"))
+    elif meta.get("lang") and meta.get("output") and (meta["output"].startswith("en/") != (meta["lang"] == "en")):
+        out.append(Problem(name, "", "structure", "an English page is built to en/ (`output: en/…`), and only an English page"))
+    if meta.get("alt") and target_key("", meta["alt"][:-5] if meta["alt"].endswith(".html") else meta["alt"]) not in outputs:
+        out.append(Problem(name, "", "structure", f"`alt:` is `{meta['alt']}`; it must be the output of another page, as en/index.html"))
     if meta.get("scope") and not re.match(r"^[a-z0-9/_-]+$", meta["scope"]):
         out.append(Problem(name, "", "structure", f"`scope:` is `{meta['scope']}`; use small letters, digits, hyphens and `/`"))
     if meta.get("gate") and meta["gate"] not in GATES:
@@ -407,6 +417,10 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                 out.append(Problem(name, number, "structure", f"`id={value}`: a block's name is small letters, digits and hyphens, starting with a letter"))
             elif key == "long" and value != "allowed":
                 out.append(Problem(name, number, "structure", f"`long={value}`: the only value is `long=allowed`"))
+            elif key == "art" and value != "gears":
+                out.append(Problem(name, number, "structure", f"`art={value}`: the only value is `art=gears`"))
+            elif key == "art" and kind not in WIDE:
+                out.append(Problem(name, number, "structure", "`art=gears` is only for a `steps` or `calculator` block: their text leaves the right side free on a wide screen"))
         if options.get("id"):
             if options["id"] in seen_ids:
                 out.append(Problem(name, number, "structure", f"`id={options['id']}` names two blocks on this page; a name is used once"))
@@ -575,6 +589,7 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                                        f"the link `{href}` points to no block of this page; its blocks are named: {', '.join(sorted(anchors.get(name, set())))}"))
                 continue
             target, _, fragment = href.partition("#")
+            target = target_key(posixpath.dirname(meta.get("output", "")), target)
             if href.startswith("http://"):
                 out.append(Problem(name, number, "structure", f"the link `{href}` is not https"))
             elif target not in outputs:
@@ -644,9 +659,8 @@ def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
     outputs: dict[str, str] = {}
     anchors: dict[str, set] = {}
     for page in pages:
-        stem = Path(page["meta"].get("output", page["name"] + ".html")).stem
-        outputs["" if stem == "index" else stem] = page["name"]
-        outputs[stem] = page["name"]
+        out_path = page["meta"].get("output", page["name"] + ".html")
+        outputs[target_key("", out_path[:-5])] = page["name"]
         anchors[page["name"]] = block_ids(page)
     for page in pages:
         problems += check_page(page, outputs, anchors, notes)
@@ -708,13 +722,34 @@ def inline(text: str, link_ext: str) -> str:
     return out
 
 
+def target_key(base_dir: str, target: str) -> str:
+    """A page address as written in a page of folder `base_dir` (`caio`, `../caio`, `index`, ``) → the site-wide key
+    of that page: its output path without .html, a folder's index folded to the folder (`` for the home, `en`)."""
+    p = posixpath.normpath(posixpath.join(base_dir, target or "index"))
+    if p in (".", "index"):
+        return ""
+    return p[:-len("/index")] if p.endswith("/index") else p
+
+
+LINK_DIR = ""   # the folder of the page being rendered ("" or "en"); render_page sets it, links are relative to it
+
+
+def href_to(key: str, link_ext: str, from_dir: str) -> str:
+    """The relative address of the page `key` from a page in `from_dir`: extensionless on the site, .html in the
+    previews; a folder's home as `./`, `en/`, `../` on the site and as its index.html in the previews."""
+    folder = key == "" or key == "en"
+    dest = (key or ".") if folder else key
+    rel = posixpath.relpath(dest, from_dir or ".")
+    if folder:
+        return (rel + "/index.html" if rel != "." else "index.html") if link_ext else (rel + "/" if rel != "." else "./")
+    return rel + link_ext
+
+
 def href_for(target: str, link_ext: str) -> str:
     """An internal page link: extensionless on the site (as today), .html in the local previews.
-    `caio#nombre` keeps its block address."""
+    `caio#nombre` keeps its block address. Written relative to the page's own folder."""
     target, sep, fragment = target.partition("#")
-    if target in ("", "index"):
-        return ("index.html" if link_ext else "./") + sep + fragment
-    return target + link_ext + sep + fragment
+    return href_to(target_key(LINK_DIR, target), link_ext, LINK_DIR) + sep + fragment
 
 
 def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
@@ -799,12 +834,18 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
     return "\n      ".join(parts)
 
 
-def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str:
+def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None) -> str:
+    global LINK_DIR
+    site = site or {}
     meta = page["meta"]
     ext = ".html" if preview else ""
-    assets = "../../assets/" if preview else "assets/"
-    favicon = "../../favicon.png" if preview else "favicon.png"
+    here = posixpath.dirname(meta["output"])          # "" or "en"
+    LINK_DIR = here
+    up = "../" * ((here.count("/") + 1 if here else 0) + (2 if preview else 0))
+    assets = up + "assets/"
+    favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
+    lang = meta["lang"]
     body_blocks = [b for b in page["blocks"] if b["kind"] != "footer"]
     footers = [b for b in page["blocks"] if b["kind"] == "footer"]
 
@@ -816,7 +857,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
         label = next((it for it in items if it["type"] == "label"), None)
         layers = art == "on" and (meta["layout"] == "screens" or kind in ("cover", "close"))
         memory = f'    {memory_layers(len(sections))}\n' if layers else ""
-        gears = '    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" and kind in ("cover", "close") else ""
+        geared = art == "on" and kind not in ("cover", "close") and block["options"].get("art") == "gears"
+        gears = '    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" and (kind in ("cover", "close") or geared) else ""
         if kind == "cover":
             head = ""
             if label:
@@ -843,7 +885,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
             else:
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
             sections.append(
-                f'<section class="slide {kind}{" layered" if layers else ""}" id="{sid}"{named} data-slide>\n'
+                f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}" id="{sid}"{named} data-slide>\n'
                 + gears + memory + inner + '  </section>')
 
     foot = ""
@@ -860,19 +902,50 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
         foot = ('<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
 
-    name_tag = ('<span class="wordmark">Ophiasoul</span>' if is_home
-                else f'<a class="wordmark" href="{href_for("index", ext)}">Ophiasoul</a>')
+    # the header: the mark and the name (the home link), the language switch, and the call to action on every page
+    brand_inner = (f'<img class="bar-mark" width="32" height="32" src="{assets}{MARK}" alt="">'
+                   f'<span class="wordmark-text">Ophiasoul</span>')
+    name_tag = (f'<span class="wordmark">{brand_inner}</span>' if is_home
+                else f'<a class="wordmark" href="{href_to(target_key(here, "index"), ext, here)}">{brand_inner}</a>')
+    alt_out = meta.get("alt") or LANG_HOME["en" if lang == "es" else "es"]
+    alt_key = target_key("", alt_out[:-5])
+    other = "en" if lang == "es" else "es"
+    code, word, group = LANG_NAMES[lang]
+    o_code, o_word, _ = LANG_NAMES[other]
+    switch = (f'<nav class="lang" aria-label="{group}">'
+              f'<span class="lang-on" aria-current="page" lang="{lang}" title="{word}">{code}</span>'
+              f'<a class="lang-to" href="{href_to(alt_key, ext, here)}" lang="{other}" hreflang="{other}" title="{o_word}">{o_code}</a></nav>')
+    cta_text, cta_short, cta_href = (site.get(f"header-cta-{lang}", ""), site.get(f"header-cta-{lang}-short", ""),
+                                     site.get(f"header-cta-{lang}-href", ""))
+    head_cta = ""
+    if cta_text and cta_href:
+        label = html.escape(cta_text, quote=False)
+        if cta_short:
+            label = (f'<span class="cta-full">{label}</span>'
+                     f'<span class="cta-short">{html.escape(cta_short, quote=False)}</span>')
+        head_cta = f'<a class="cta cta-head{" has-short" if cta_short else ""}" href="{html.escape(cta_href, quote=True)}">{label}</a>'
+    bar_end = f'<div class="bar-end">{switch}{head_cta}</div>'
+
     segments = "".join("<i></i>" for _ in body_blocks)
     lane = "lane: light" if ground == "light" else f"ground: {ground}"
     indexed = not preview and meta["output"] in INDEXED
+    hreflang = ""
+    if indexed and meta.get("alt") in INDEXED:
+        # both languages indexed: each names the other, and the Spanish home is the default
+        es_out, en_out = (meta["output"], meta["alt"]) if lang == "es" else (meta["alt"], meta["output"])
+        url_of = lambda o: SITE_URL + (posixpath.dirname(o) + "/" if Path(o).stem == "index" and posixpath.dirname(o) else
+                                         "" if Path(o).stem == "index" else o[:-5])
+        hreflang = (f'\n<link rel="alternate" hreflang="es" href="{url_of(es_out)}">'
+                    f'\n<link rel="alternate" hreflang="en" href="{url_of(en_out)}">'
+                    f'\n<link rel="alternate" hreflang="x-default" href="{url_of(es_out)}">')
     if indexed:
         desc = html.escape(meta.get("description", ""), quote=True)
-        url = SITE_URL + ("" if is_home else Path(meta["output"]).stem)
+        url = SITE_URL + ((here + "/" if here else "") if is_home else meta["output"][:-5])
         og_title = html.escape(meta["title"], quote=True)
         robots = (f'<meta name="description" content="{desc}">\n'
                   f'<meta property="og:type" content="website">\n'
                   f'<meta property="og:site_name" content="Ophiasoul">\n'
-                  f'<meta property="og:locale" content="es_MX">\n'
+                  f'<meta property="og:locale" content="{"es_MX" if lang == "es" else "en_US"}">\n'
                   f'<meta property="og:title" content="{og_title}">\n'
                   f'<meta property="og:description" content="{desc}">\n'
                   f'<meta property="og:url" content="{url}">\n'
@@ -881,7 +954,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
                   f'<meta property="og:image:height" content="480">\n'
                   f'<meta property="og:image:alt" content="Ophiasoul">\n'
                   f'<meta name="twitter:card" content="summary">\n'
-                  f'<link rel="canonical" href="{url}">')
+                  f'<link rel="canonical" href="{url}">' + hreflang)
     else:
         robots = '<meta name="robots" content="noindex">'
     gate = f" . gate: {meta['gate']}" if meta.get("gate") else ""
@@ -904,7 +977,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
 <div class="frame">
   <header class="bar">
     <div class="wrap">
-      <div class="bar-row">{name_tag}</div>
+      <div class="bar-row">{name_tag}{bar_end}</div>
       <div class="progress" aria-hidden="true">{segments}</div>
     </div>
   </header>
@@ -923,8 +996,11 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off") -> str
 # ───────────────────────────── commands ─────────────────────────────
 
 def load_pages(only: list[str] | None) -> list[dict]:
-    paths = sorted(p for p in CONTENT.glob("*.md") if p.name.lower() != "readme.md")
+    paths = sorted(p for p in [*CONTENT.glob("*.md"), *CONTENT.glob("en/*.md")] if p.name.lower() != "readme.md")
     pages = [parse_page(p) for p in paths]
+    for page, path in zip(pages, paths):
+        if path.parent != CONTENT:
+            page["name"] = f"{path.parent.name}/{path.stem}"   # en/home
     if only:
         known = {p["name"] for p in pages}
         unknown = [n for n in only if n not in known]
@@ -933,16 +1009,16 @@ def load_pages(only: list[str] | None) -> list[dict]:
     return pages
 
 
-def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art: str = "off") -> dict[Path, str]:
+def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art: str = "off", site: dict | None = None) -> dict[Path, str]:
     """Every file a build writes, with its text."""
     files: dict[Path, str] = {}
     for page in pages:
         if only and page["name"] not in only:
             continue
         out_name = page["meta"]["output"]
-        files[ROOT / out_name] = render_page(page, ground, preview=False, art=art)
+        files[ROOT / out_name] = render_page(page, ground, preview=False, art=art, site=site)
         for g in GROUNDS:
-            files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art)
+            files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art, site=site)
     return files
 
 
@@ -1048,9 +1124,9 @@ def main(argv: list[str] | None = None) -> int:
     for note in notes:
         print(f"build.py: note: {note}")
 
-    files = planned_outputs(pages, ground, args.page, art)
+    files = planned_outputs(pages, ground, args.page, art, site)
     for path, text in files.items():
-        published_indexed = path.parent == ROOT and path.name in INDEXED
+        published_indexed = path.relative_to(ROOT).as_posix() in INDEXED
         if not published_indexed and 'name="robots" content="noindex"' not in text:
             sys.exit(f"build.py: {path.name} would be built without noindex; refusing")
         if published_indexed and ('name="robots"' in text or not re.search(r'<meta name="description" content="[^"]{20,}">', text)):

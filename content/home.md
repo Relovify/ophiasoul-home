@@ -1,11 +1,12 @@
 ---
 output: index.html
 lang: es
-title: Ophiasoul
+title: Ophiasoul · Dirección de IA a tiempo parcial para empresas
 layout: screens
 scope: ophiasoul
 gate: document
-description: Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
+alt: en/index.html
+description: Ophiasoul asume la dirección de inteligencia artificial de tu empresa a tiempo parcial, desde dentro, con tu proceso con IA funcionando en 4 meses.
 ---
 
 == 01 · cover ==
@@ -13,10 +14,17 @@ description: Ophiasoul asume la dirección de inteligencia artificial a tiempo p
 
 ! Estar presente para los tuyos.
 
-== 02 · text · id=direccion ==
+== 02 · text · id=direccion · long=allowed ==
 ## No asesoramos desde fuera. Entregamos *sistemas que funcionan.*
 
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
+
+%% OS3 of D-20261201-15 (SEO content rulings), approved word for word; long=allowed keeps its first paragraph whole.
+### ¿Qué es la dirección de IA a tiempo parcial?
+
+Quien asesora desde fuera no ocupa un lugar en tu organización y solo da recomendaciones. Un director de inteligencia artificial de tiempo completo cuesta más de lo que una empresa mediana puede sostener cuando no es, ella misma, una empresa de IA. Ophiasoul trabaja dentro de tu empresa durante unos meses, como parte del equipo, sin el compromiso a largo plazo ni el costo de una contratación de tiempo completo.
+
+En inglés, a este papel se le llama Chief AI Officer fraccional.
 
 [Dirección Operativa de IA](caio)
 
@@ -30,7 +38,7 @@ Acompañamos a todas las personas en la transición, no solo al proceso.
 
 Así nos queda más tiempo para lo que importa.
 
-== 05 · steps · id=recorrido ==
+== 05 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
 
 - Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.
@@ -69,6 +77,6 @@ Hablemos del proceso que más horas le cuesta a tu equipo.
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio) [Quién está detrás](quien-esta-detras)
 
 pill: reLovify

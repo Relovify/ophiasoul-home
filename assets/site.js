@@ -26,6 +26,7 @@
     current = index;
     for (var s = 0; s < segments.length; s++) {
       segments[s].classList.toggle('on', s <= index);
+      segments[s].classList.toggle('now', s === index);
     }
     /* drawn as the memory path, the line runs in the accent up to the current node */
     var rule = segments.length ? segments[0].parentNode : null;

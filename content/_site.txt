@@ -19,3 +19,13 @@ dark-ruling: D-20261129-06
 # art: off   the plain pages.
 
 art: on
+
+# The call to action in the header, on every page and at every scroll position (James, 2026-12-01, branch
+# design/redesign-2026-12-01; not ruled yet). One line each: the label, the label under 480 px (so it stays on one
+# line beside the name), and the address. The address is the page buttons' own: the e-mail for the 30-minute call.
+header-cta-es: Agendar una llamada
+header-cta-es-short: Agendar
+header-cta-es-href: mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos
+header-cta-en: Book a call
+header-cta-en-short: Book a call
+header-cta-en-href: mailto:gtm@ophiasoul.ai?subject=30-minute%20call

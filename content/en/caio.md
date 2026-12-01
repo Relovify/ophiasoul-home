@@ -1,0 +1,112 @@
+---
+output: en/caio.html
+lang: en
+title: AI systems leadership and design
+layout: screens
+scope: ai-infrastructure/ophiasoul-offer
+gate: interactive
+alt: caio.html
+---
+
+== 01 · cover ==
+%% DRAFT (2026-12-01): English text drafted from the ratified Spanish; the headline is the ruled English promise line (D-20261129-01). James has not approved the page. It keeps noindex until he does.
+label: AI systems leadership and design
+# Your foundational AI process *in production in four months,* with embedded AI leadership.
+
+^ The 4 months run from your first payment and your IT team's approval of access.
+
+> If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
+>
+> Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing.
+
+>> [Book a 30-minute call](mailto:gtm@ophiasoul.ai?subject=30-minute%20call)
+>>short: Book a call
+
+! We don't advise from the outside. We build systems that work.
+
+== 02 · text · id=partida ==
+## Where most companies start
+
+In many companies, AI already lives in pilots, in personal accounts and in trials that never reached production.
+
+Trying it is easy. The hard part is a real business process that runs every day, with an owner on your side and your data in your company's name.
+
+== 03 · text · id=direccion · long=allowed ==
+## What AI Operating Leadership is
+
+Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
+
+James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment within AI Operating Leadership, the AI roadmap and a monthly report on what is in use and the hours it returns.
+
+== 04 · steps · id=recorrido · art=gears ==
+## How it works
+
+- Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in pesos, and a written proposal or a written reason not to continue.
+- Month 1 :: Access and preparation: accounts in your company's name, security approval from your IT team and the written evaluation set.
+- Months 2 and 3 :: We build the governed deployment, with evaluations and an exportable log of every automated action.
+- End of month 3 :: A one-page memo for your board.
+- By the end of month 4 at the latest :: In production, with a named owner on your side.
+- 60 days later :: We read the agreed metric.
+- From month 4 on :: Scoped improvements, the monthly report, change management and the roadmap.
+
+== 05 · text · id=nombre ==
+## What stays in your name
+
+- Code, accounts and data in your company's name, with exit clauses, under the three intellectual-property annexes of every proposal.
+- An exportable log of every automated action.
+- The evaluations that measure whether the process works.
+
+The agreed metric, what happens if it is not met and the dependencies on your side are set in writing in every proposal.
+
+We deliver systems that we use every day to run our own company.
+
+== 06 · calculator · id=calc ==
+## What is it worth to give your team hours back?
+
+With your own numbers, estimate what a business process costs you today and what returning part of that time would be worth. Nothing you type leaves your browser.
+
+^ Example values. Replace them with your company's.
+
+field personas: People who run the process | 20
+field horas: Hours a week each person spends on the process | 12
+field costo: Cost per hour with benefits (MXN) | 300 | Approximation: gross monthly salary × 1.35 ÷ 173 hours.
+field parte: Share of that time that would come back (%) | 25 | Use a conservative figure. The AI Operating Blueprint measures it.
+field errores: Errors a month in the process | 120 | Rework, returns, fines.
+field costoerror: Average cost of each error (MXN) | 2000
+field evitados: Share of the errors that would be avoided (%) | 30
+
+result horas: Hours returned a month
+result valor: Value of those hours a month
+result errores: Errors avoided, value a month
+result horasanio: Hours returned a year
+result mes: Total a month
+result anio: Total a year
+weeks: Equal to {n} working weeks of one person
+
+^ This is an estimate with your assumptions, not a promise of results. The AI Operating Blueprint measures the real baseline of one process in two weeks. The year counts 48 working weeks (4 a month); a working week is 40 hours.
+
+== 07 · text · id=lista ==
+## A checklist for your AI vendor
+
+The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
+
+Free, with no sign-up.
+
+[See the checklist (in Spanish)](../lista-de-verificacion)
+
+== 08 · close · id=agenda ==
+## Next step
+
+On the call we look at your process and, if it makes sense, agree when to start.
+
+>> [Book a 30-minute call with James](mailto:gtm@ophiasoul.ai?subject=30-minute%20call)
+>>short: Book a call
+
+^ The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
+
+== 09 · footer ==
+Ophiasoul · Oficinas Valle, S.A. de C.V.
+
+[Privacy notice (in Spanish)](../aviso-de-privacidad)
+
+pill: reLovify

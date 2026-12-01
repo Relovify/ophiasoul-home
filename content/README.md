@@ -124,6 +124,20 @@ The limits live in one place, the `LIMITS` and `LONG_LIMITS` tables at the top o
 
 Light is the rule in force for every customer-facing page (D-20261113-16 · Light Ground On Every Customer-Facing Surface). The build refuses `ground: dark` and `ground: mix` until `_site.txt` also carries the id of the ruling that allows it, as a line `dark-ruling: D-YYYYMMDD-NN`.
 
+## English pages and the language switch
+
+English pages live in `content/en/` and are built to `en/` (`ophiasoul.ai/en/`, `ophiasoul.ai/en/caio`). Each page names its twin in the other language in its settings, as `alt: en/index.html` or `alt: index.html`. The header's ES / EN switch links to that twin; a page with no twin links to the other language's home. Links inside an English page are written from its folder: `caio` is the English /caio, `../lista-de-verificacion` is the Spanish checklist.
+
+The English pages keep `noindex` until James approves their text and they are added to `INDEXED`. Once both twins are indexed, the build writes the `hreflang` links between them by itself.
+
+## The header button
+
+The header carries the call to action on every page. Its label, its label under 480 px and its address are lines in `_site.txt` (`header-cta-es`, `header-cta-es-short`, `header-cta-es-href`, and the same with `en`).
+
+## The gears on a reading screen
+
+`art=gears` in a `steps` or `calculator` block's header (`== 05 · steps · id=recorrido · art=gears ==`) puts the gear engraving behind that light screen too: above the text on a phone, beside it on a wide screen, never under it.
+
 ## Search engines
 
 Only the home page and `/caio` may be indexed (`INDEXED` at the top of `build.py`). Each needs a `description:` line in its page settings: one sentence that is already on the page or ratified, never new marketing copy. The build writes it as the page's description and its link preview (Open Graph). Every other page, `/solicitud` included, and every preview keeps `noindex`; the build refuses to write a page that breaks this.
