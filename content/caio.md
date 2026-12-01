@@ -33,7 +33,7 @@ Probarla es fácil. Lo difícil es que un proceso de negocio real funcione todos
 
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
 
-James, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado dentro de la Dirección Operativa de IA, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
+Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado dentro de la Dirección Operativa de IA, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
 
 == 04 · steps · id=recorrido ==
 ## Cómo funciona
@@ -94,11 +94,13 @@ Sin costo y sin registro.
 == 08 · close · id=agenda ==
 ## Siguiente paso
 
-Trabajamos con pocos clientes a la vez. En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
+En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 
->> [Agendar una llamada de 30 minutos con James](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
+>> [Agendar una llamada de 30 minutos con Jaime](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
 
 ^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
+
+¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](https://ophiasoul.ai/solicitud)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
