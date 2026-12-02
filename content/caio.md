@@ -102,11 +102,12 @@ En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
 >> [Agendar llamada](booking:)
 
-^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
+^? El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 
 %% G2 of the deploy-go page: the guarantee is a footnote by the button, never in the hero; the words and their pairing as D-20261129-04 rules.
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
-^^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. [Condiciones](condiciones#garantia)
+%% D-20261129-04 places the definition next to the guarantee where there is room: it stays here (and in /condiciones). Separate review 2026-12-02.
+^^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Condiciones](condiciones#garantia)
 
 ¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](https://ophiasoul.ai/solicitud)
 

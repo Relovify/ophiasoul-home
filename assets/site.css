@@ -187,7 +187,7 @@ a.wordmark { padding-block: 6px; margin-block: -6px; }   /* a 44 px touch target
 /* the language switch: two drawn flags (D-20261202-12), Mexico for Spanish, the United States for English. The
    current language sits on a teal rule; the other is the link. The language's name is read out, not shown. */
 .lang { display: flex; align-items: center; gap: 2px; }
-.lang-on, .lang-to { position: relative; display: inline-grid; place-items: center; min-width: 40px; min-height: 44px; }
+.lang-on, .lang-to { position: relative; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
 .flag { display: block; width: 27px; height: 18px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(21, 23, 47, 0.28); }
 .lang-on::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 6px; height: 2px; border-radius: 1px; background: var(--accent-text); }
 .lang-to:hover .flag { box-shadow: 0 0 0 2px var(--link); }
@@ -345,6 +345,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .lever { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .lever label { font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink); }
 .lever-row { display: grid; grid-template-columns: minmax(0, 1fr) 5.25rem; gap: 12px; align-items: center; }
+/* a focused lever never hides under the header and the phone's sticky totals */
+.lever input { scroll-margin-top: calc(var(--bar-h) + 7.5rem); scroll-margin-bottom: 16px; }
 .lever .num {
   width: 100%; padding: 10px 10px; border-radius: 8px; border: 1px solid var(--field-line); background: var(--field); color: var(--ink);
   caret-color: var(--link); font: 400 1.0625rem/1.3 var(--font-data); font-variant-numeric: tabular-nums lining-nums; text-align: right;
@@ -403,7 +405,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* ── the season (content/_site.txt `season:`; D-20261202-11, until 2027-01-06): a quiet band of the approved
       Christmas art before the footer. The two ends of the banner (gear trains and garland) fade into the page's
       own ground; nothing over them, no text. Decorative: aria-hidden, gone in print. ── */
-.season { height: clamp(84px, 13vw, 176px); border-top: 1px solid var(--hairline); background-color: var(--ground);
+.season { filter: saturate(0.8); height: clamp(84px, 13vw, 176px); border-top: 1px solid var(--hairline); background-color: var(--ground);
   background-repeat: no-repeat; background-size: auto 100%; background-position: left center, right center; }
 .season-christmas { background-image: url(season-christmas-left.webp), url(season-christmas-right.webp); }
 @media print { .season { display: none; } }
@@ -414,7 +416,9 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .foot p { margin: 0; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .link-row { display: flex; flex-wrap: wrap; gap: 4px 28px; }   /* links side by side in a block: a gap, never a dot */
-@media (max-width: 619px), (pointer: coarse) { .link-row a, .link-line a { display: inline-flex; align-items: center; min-height: 44px; } }   /* links set apart by a gap, never a middle dot */
+@media (max-width: 619px), (pointer: coarse) { .link-row a, .link-line a { display: inline-flex; align-items: center; min-height: 44px; } }
+/* a link at the end of a footnote: a 44 px tall target without moving the lines (the padding overlaps the leading) */
+@media (max-width: 619px), (pointer: coarse) { .terms a { display: inline-block; padding-block: 12px; margin-block: -12px; } }   /* links set apart by a gap, never a middle dot */
 /* on a phone each footer link is a 44 px tap target, 8 px from the next (Taste TS-OPH-2) */
 @media (max-width: 619px), (pointer: coarse) {
   .foot-links { gap: 8px 24px; }

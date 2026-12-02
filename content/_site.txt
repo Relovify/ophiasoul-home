@@ -35,9 +35,9 @@ header-cta-en-href: mailto:gtm@ophiasoul.ai?subject=Book%20a%20call
 # (a content file writes it as `>> [Agendar llamada](booking:)`). D-20261202-12: the button takes people to a
 # booking calendar in LeadConnector.
 # TODO (D-20261202-12): the calendar does not exist yet. When James has set it up, paste its public link after
-# `booking-url:` (https only, and no `#` in it: this file reads `#` as the start of a note), rebuild, and delete the
-# line «El botón abre un correo…» / "The button opens an email…" under each button. While the line is empty, every
-# button opens the e-mail above, as today.
+# `booking-url:` (https only, and no `#` in it: this file reads `#` as the start of a note; the build refuses any
+# other address) and rebuild. The build then drops the line «El botón abre un correo…» / "The button opens an
+# email…" (written `^? ` in the content files). While the line is empty, every button opens the e-mail above, as today.
 booking-url:
 
 # The season's look (D-20261202-11: Christmas art for every brand website, Ophiasoul included, until 2027-01-06).

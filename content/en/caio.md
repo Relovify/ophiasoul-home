@@ -102,11 +102,12 @@ On the call we look at your process and, if it makes sense, agree when to start.
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
 >> [Book a call](booking:)
 
-^ The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
+^? The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 
 %% E3 of D-20261202-01: the guarantee is a footnote by the button, never in the hero.
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
-^^ If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. [Conditions](conditions#guarantee)
+%% D-20261129-04 places the definition next to the guarantee where there is room: it stays here (and in /condiciones). Separate review 2026-12-02.
+^^ If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [Conditions](conditions#guarantee)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

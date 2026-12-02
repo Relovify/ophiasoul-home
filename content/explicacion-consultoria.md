@@ -42,7 +42,8 @@ Tu proceso con IA funcionando en 4 meses, con una estrategia clara para lo que s
 
 %% The guarantee is a small footnote, never a headline (James's E3 note on D-20261202-01).
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
-^^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. [Condiciones](condiciones)
+%% D-20261129-04 places the definition next to the guarantee where there is room: it stays here (and in /condiciones). Separate review 2026-12-02.
+^^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Condiciones](condiciones#garantia)
 
 == 05 · text · id=cuando ==
 ## Cuándo conviene *trabajar así.*

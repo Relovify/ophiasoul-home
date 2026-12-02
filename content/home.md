@@ -48,7 +48,7 @@ Así nos queda más tiempo para lo que importa.
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 > Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
 
-^ [Condiciones](condiciones)
+^ [Condiciones](condiciones#garantia)
 
 == 06 · text · id=nombre ==
 ## Lo que queda a tu nombre
@@ -72,7 +72,7 @@ Hablemos del proceso que más horas le cuesta a tu equipo.
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
 >> [Agendar llamada](booking:)
 
-^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
+^? El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

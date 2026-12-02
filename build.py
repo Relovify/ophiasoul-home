@@ -165,7 +165,7 @@ OPTION_KEYS = ("id", "long", "art")   # art=gears: the gear train behind a light
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:|currency:|of:)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:|currency:|of:)")
 
 
 class Problem:
@@ -356,6 +356,9 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
         elif line.startswith("^^ "):   # terms and legal notes: small, in the body ink (Taste TS-OPH-7)
             text, i = gather(i)
             items.append({"type": "para", "text": text[3:].strip(), "style": "terms"})
+        elif line.startswith("^? "):   # small print shown only while the booking buttons open the e-mail
+            text, i = gather(i)
+            items.append({"type": "para", "text": text[3:].strip(), "style": "small", "mail_only": True})
         elif line.startswith("^ "):
             text, i = gather(i)
             items.append({"type": "para", "text": text[2:].strip(), "style": "small"})
@@ -831,7 +834,10 @@ UP = ""             # the way from the page being rendered up to the top of the 
 
 
 def booking_href(site: dict, lang: str) -> str:
-    return site.get("booking-url", "").strip() or site.get(f"header-cta-{lang}-href", "")
+    url = site.get("booking-url", "").strip()
+    if url and not re.fullmatch(r"https://[^\s\"'<>]+", url):
+        sys.exit(f"build.py: `booking-url:` in content/_site.txt must be one https:// address; got `{url}`. Nothing was written.")
+    return url or site.get(f"header-cta-{lang}-href", "")
 
 
 LINK_DIR = ""   # the folder of the page being rendered ("" or "en"); render_page sets it, links are relative to it
@@ -873,6 +879,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
                 seen_calc = True
                 parts.append("__CALC__")
             continue
+        if t == "para" and it.get("mail_only") and BOOKING_HREF.startswith("https://"):
+            continue   # the booking calendar is set: the note about the e-mail no longer holds
         if t == "para" and not it["style"] and LINK_RE.sub("", it["text"]).strip() == "" and len(LINK_RE.findall(it["text"])) > 1:
             # a line of links only: set apart by a gap, as in the footer
             parts.append('<p class="link-row">' + "".join(inline(f"[{a}]({h})", ext) for a, h in LINK_RE.findall(it["text"])) + "</p>")
@@ -951,8 +959,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
                     f'<span class="dial-v" id="r-{result_id}">0</span><span class="dial-sub" id="{sub_id}"></span>'
                     f'<figcaption>{res[result_id]}</figcaption></figure>')
 
-        out = (f'<div class="dash-out" aria-live="polite">'
-               f'<div class="totals"><div class="big total"><span class="k">{res["mes"]}</span> <span class="v" id="r-mes">0</span></div>'
+        out = (f'<div class="dash-out">'
+               f'<div class="totals" aria-live="polite"><div class="big total"><span class="k">{res["mes"]}</span> <span class="v" id="r-mes">0</span></div>'
                f'<div class="big total"><span class="k">{res["anio"]}</span> <span class="v" id="r-anio">0</span></div></div>'
                f'<div class="dials">{dial("horas", "horas", "d-horas")}{dial("errores", "errores", "d-errores")}</div>'
                f'<div class="split-bar"><div class="bar-track" aria-hidden="true"><i class="seg-a"></i><i class="seg-b"></i></div>'
@@ -1048,7 +1056,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         foot = ('<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
     season = season_on(site)
-    if season and foot:
+    if season and foot and meta.get("register") != "legal":   # the privacy notice stays plain
         until = html.escape(site.get("season-until", ""), quote=True)
         foot = f'<div class="season season-{season}" data-until="{until}" aria-hidden="true"></div>\n  ' + foot
 

@@ -45,7 +45,7 @@ That leaves us more time for what matters.
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 > If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
 
-^ [Conditions](conditions)
+^ [Conditions](conditions#guarantee)
 
 == 06 · text · id=nombre ==
 ## What stays in your name
@@ -69,7 +69,7 @@ Let's talk about the process that costs your team the most hours.
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
 >> [Book a call](booking:)
 
-^ The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
+^? The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

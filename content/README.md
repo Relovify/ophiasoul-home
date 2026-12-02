@@ -83,6 +83,7 @@ A `screens` page (the home page and `/caio`) must end, before its footer, in a `
 | `> words` | A card with a gold hairline. |
 | `! words` | A large line (a statement). |
 | `^ words` | Small print. |
+| `^? words` | Small print shown only while the booking buttons open the e-mail (`booking-url:` empty in `_site.txt`). |
 | `>> [Words on the button](address)` | The button. |
 | `>> [Agendar llamada](booking:)` | The booking button: `booking:` is the address in `_site.txt` (`booking-url:`, or the e-mail while that is empty). |
 | `>>short: Fewer words` | Right under a `>>` line: the label that button shows on screens under 400 px wide, so the label never wraps past two lines. |
