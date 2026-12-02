@@ -82,7 +82,7 @@ Jaime construyó tecnología antes de que tuviera nombre, dirigió operaciones d
 
 Por eso Ophiasoul trabaja dentro de tu operación y empieza por las personas: quien responde por un proceso aprende primero a trabajar con IA, y después ese proceso entra a producción bajo su responsabilidad.
 
-> Acompañamos a todas las personas en la transición, no solo al proceso. Y entregamos sistemas que usamos todos los días para operar nuestra propia empresa.
+> Preparamos a todas las personas para la transición, no solo el proceso. Y entregamos sistemas que usamos todos los días para operar nuestra propia empresa.
 
 [Dirección Operativa de IA](caio)
 

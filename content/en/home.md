@@ -28,7 +28,7 @@ An outside advisor holds no place in your organization and only gives recommenda
 == 03 · text · id=personas ==
 ## First, we augment the person, *then the process.*
 
-We bring every person through the transition, not only the process.
+We prepare every person for the transition, not only the process.
 
 == 04 · text · id=nosotros ==
 ## Every day we run our own company *on the systems we build.*

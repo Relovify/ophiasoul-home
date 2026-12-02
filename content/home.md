@@ -31,7 +31,7 @@ En inglés, a este papel se le llama Chief AI Officer fraccional.
 == 03 · text · id=personas ==
 ## Primero potenciamos a la persona, *luego el proceso.*
 
-Acompañamos a todas las personas en la transición, no solo al proceso.
+Preparamos a todas las personas para la transición, no solo el proceso.
 
 == 04 · text · id=nosotros ==
 ## Todos los días operamos nuestra propia empresa *con los sistemas que construimos.*
