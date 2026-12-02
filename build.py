@@ -996,7 +996,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     assets = up + "assets/"
     season = season_on(site)
     until = html.escape(site.get("season-until", ""), quote=True)
-    cta_icon = (f'<img class="cta-season" src="{assets}{SEASONS[season][0]}" width="100" height="128" '
+    cta_icon = (f'<img class="cta-season" src="{assets}{SEASONS[season][0]}" width="175" height="176" '
                 f'alt="" aria-hidden="true" data-until="{until}">' if season else "")
     UP = up
     favicon = up + "favicon.png"

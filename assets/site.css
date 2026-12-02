@@ -296,8 +296,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .cta-short { display: none; }
 /* The seasonal icon sits outside the text's padding and never takes space in the button's layout. */
 .cta-season { position: absolute; top: 0; right: 0; height: 44px; width: auto; max-width: none;
-  transform: translate(35%, -25%); pointer-events: none; }
-.cta-head .cta-season { transform: translate(55%, -10%); }   /* clear the narrower padding and stay in the sticky header's viewport */
+  transform: translate(50%, -25%); pointer-events: none; }
+.cta-head .cta-season { transform: translate(65%, -10%); }   /* clear the narrower padding and stay in the sticky header's viewport */
 .cta:focus-visible .cta-season { visibility: hidden; }   /* leave the entire focus outline clear */
 @media (max-width: 619px) { .cta-season { height: 34px; } }
 @media print { .cta-season { display: none; } }
