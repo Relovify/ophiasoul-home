@@ -33,8 +33,12 @@ JS_FILE = ASSETS / "site.js"
 PREVIEW = ROOT / "preview"
 
 GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidian, the reading screens light
-MARK = "img-74f46da066.png"       # ophiasoul-glyph-metal-480, transparent
-MARK_SM = "img-06a2a52f6e.png"    # the same mark at 240 px, for phones at 1x (Taste TS-OPH-26)
+# The mark fills 86 % of its square, the house standard size "like Octasoul and Sophiel" (James and Maru,
+# 2026-11-07T21:46Z, D-20261107-04 log), asked for this site in D-20261202-12. Cut from
+# brand-assets/ophiasoul/ref/ophiasoul-glyph-metal.png (2048 px): the drawing is kept, only the margin changes.
+# The files before this (img-74f46da066.png, img-06a2a52f6e.png) filled about 80 %.
+MARK = "img-1e10bae4b7.png"       # ophiasoul-glyph-metal-480 at 86 % fill, transparent
+MARK_SM = "img-66d46b2fa2.png"    # the same mark at 240 px, for phones at 1x (Taste TS-OPH-26)
 CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # The carousel's background art, cut out by tools/make_gears.py from the ratified A40 source
 # (brand-assets/ophiasoul/inbox/ophiasoul-carousel-bg-sunburst-r2-A.png, sha256 51de2f0b0b542744…). No redraw.
