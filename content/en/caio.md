@@ -92,7 +92,7 @@ The questions to ask any AI vendor about your company's data: training, retentio
 
 Free, with no sign-up.
 
-[See the checklist (in Spanish)](../lista-de-verificacion)
+[See the checklist (in Spanish)](../lista-de-verificacion) [Download the PDF (in Spanish)](lista-de-verificacion.pdf)
 
 == 08 · close · id=agenda ==
 ## Next step

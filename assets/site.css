@@ -399,7 +399,9 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .foot { padding: 44px 0 48px; border-top: 1px solid var(--hairline); font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2); }
 .foot .wrap { display: grid; gap: 10px; justify-items: start; }
 .foot p { margin: 0; }
-.foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }   /* links set apart by a gap, never a middle dot */
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.link-row { display: flex; flex-wrap: wrap; gap: 4px 28px; }   /* links side by side in a block: a gap, never a dot */
+@media (max-width: 619px), (pointer: coarse) { .link-row a { display: inline-flex; align-items: center; min-height: 44px; } }   /* links set apart by a gap, never a middle dot */
 /* on a phone each footer link is a 44 px tap target, 8 px from the next (Taste TS-OPH-2) */
 @media (max-width: 619px), (pointer: coarse) {
   .foot-links { gap: 8px 24px; }
@@ -545,6 +547,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   details.fold > summary::before { display: none; }
   details.fold::details-content { display: block; content-visibility: visible; height: auto; }
   .fold-body { padding-left: 0; }
+  p:has(> a.file) { display: none; }   /* the «Descargar PDF» link has no use on paper */
+  a[href*="condiciones"]::after { content: " (ophiasoul.ai/condiciones)"; }   /* on paper the link shows where it goes */
 }
 
 /* ── phones: the gears from a 450 px file instead of the 599 px one (Taste TS-OPH-26) ── */

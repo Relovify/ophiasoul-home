@@ -626,6 +626,10 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
         for href in links(flat):
             if re.match(r"^(mailto:|https://)", href) or href == BOOKING:
                 continue
+            if href.endswith(".pdf"):
+                if not (ROOT / href).is_file():
+                    out.append(Problem(name, number, "structure", f"the file `{href}` does not exist at the top of the site; make it with tools/make_pdf.py"))
+                continue
             if href.startswith("#"):
                 if href[1:] not in anchors.get(name, set()):
                     out.append(Problem(name, number, "structure",
@@ -777,6 +781,9 @@ def inline(text: str, link_ext: str) -> str:
         label, href = m.group(1), html.unescape(m.group(2))
         if href == BOOKING:
             href = BOOKING_HREF
+        elif href.endswith(".pdf") and not re.match(r"^(mailto:|https://)", href):
+            # a printable file at the top of the site (as lista-de-verificacion.pdf, made by tools/make_pdf.py)
+            return f'<a class="file" href="{html.escape(UP + href, quote=True)}" download>{label}</a>'
         elif not re.match(r"^(mailto:|https://|#)", href):
             href = href_for(href, link_ext)
         return f'<a href="{html.escape(href, quote=True)}">{label}</a>'
@@ -800,6 +807,7 @@ def target_key(base_dir: str, target: str) -> str:
 # site. While that line is empty (the calendar is not set up yet) it falls back to `header-cta-<lang>-href`, the e-mail.
 BOOKING = "booking:"
 BOOKING_HREF = ""   # render_page sets it for the page's language
+UP = ""             # the way from the page being rendered up to the top of the site ("", "../", "../../../")
 
 
 def booking_href(site: dict, lang: str) -> str:
@@ -844,6 +852,10 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
                 calc_done = True
                 seen_calc = True
                 parts.append("__CALC__")
+            continue
+        if t == "para" and not it["style"] and LINK_RE.sub("", it["text"]).strip() == "" and len(LINK_RE.findall(it["text"])) > 1:
+            # a line of links only: set apart by a gap, as in the footer
+            parts.append('<p class="link-row">' + "".join(inline(f"[{a}]({h})", ext) for a, h in LINK_RE.findall(it["text"])) + "</p>")
             continue
         if t == "para":
             cls = {"small": "small", "terms": "small terms", "statement": "statement-line"}.get(it["style"], "")
@@ -942,7 +954,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
 
 def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None,
                 known: set | None = None) -> str:
-    global LINK_DIR, BOOKING_HREF
+    global LINK_DIR, BOOKING_HREF, UP
     site = site or {}
     BOOKING_HREF = booking_href(site, page["meta"].get("lang", "es"))
     meta = page["meta"]
@@ -951,6 +963,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     LINK_DIR = here
     up = "../" * ((here.count("/") + 1 if here else 0) + (2 if preview else 0))
     assets = up + "assets/"
+    UP = up
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
     lang = meta["lang"]

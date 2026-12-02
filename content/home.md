@@ -62,7 +62,7 @@ Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos d
 
 Sin costo y sin registro.
 
-[Ver la lista de verificación](lista-de-verificacion)
+[Ver la lista de verificación](lista-de-verificacion) [Descargar PDF](lista-de-verificacion.pdf)
 
 == 08 · close · id=agenda ==
 ## Siguiente paso

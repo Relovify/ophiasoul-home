@@ -15,6 +15,9 @@ label: Lista de verificación
 
 ^ Versión del 28 de noviembre de 2026
 
+%% D-20261202-12: the same list as a printable PDF (tools/make_pdf.py builds it from this page).
+^ [Descargar PDF](lista-de-verificacion.pdf)
+
 == 02 · note ==
 Antes de firmar o renovar con cualquier proveedor de inteligencia artificial, pide estas respuestas por escrito, cada una con la cláusula del contrato o la página pública que la respalda.
 
