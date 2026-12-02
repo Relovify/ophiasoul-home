@@ -37,7 +37,7 @@ James, as your fractional Chief AI Officer, runs your AI program with you: opera
 == 04 · steps · id=recorrido · art=gears ==
 ## How it works
 
-- Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in pesos, and a written proposal or a written reason not to continue.
+- Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
 - Month 1 :: Access and preparation: accounts in your company's name, security approval from your IT team and the written evaluation set.
 - Months 2 and 3 :: We build the governed deployment, with evaluations and an exportable log of every automated action.
 - End of month 3 :: A one-page memo for your board.

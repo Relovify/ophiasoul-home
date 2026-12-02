@@ -37,7 +37,7 @@ Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige cont
 == 04 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
 
-- Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.
+- Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
 - Mes 1 :: Accesos y preparación: cuentas a nombre de tu empresa, aprobación de seguridad de tu área de TI y el conjunto de evaluación por escrito.
 - Meses 2 y 3 :: Construcción del despliegue gobernado, con evaluaciones y un registro exportable de cada acción automatizada.
 - Al cierre del mes 3 :: Memorándum de una página para tu consejo.

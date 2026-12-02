@@ -33,7 +33,7 @@ En inglés, a este papel se le llama Chief AI Officer fraccional.
 - Qué se entrega :: Un proceso de negocio funcionando en producción, no un informe de recomendaciones.
 - Quién responde :: Un responsable nombrado de tu lado, que aprende primero a trabajar con IA.
 - De quién es :: Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
-- Cómo se mide :: Una línea base medida en horas y en pesos, y una métrica acordada por escrito.
+- Cómo se mide :: Una línea base medida en horas y en dinero, y una métrica acordada por escrito.
 
 == 04 · text · id=promesa ==
 ## Lo que prometemos, *por escrito.*
@@ -63,7 +63,7 @@ Sí. Dirección de IA y diseño de sistemas: define qué vale la pena construir,
 
 ### ¿Cómo empieza?
 
-Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.
+Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
 
 ### ¿Por qué no un director de IA de tiempo completo?
 

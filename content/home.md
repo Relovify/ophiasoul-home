@@ -41,7 +41,7 @@ Así nos queda más tiempo para lo que importa.
 == 05 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
 
-- Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en pesos, y una propuesta por escrito o una razón por escrito para no continuar.
+- Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
 - A más tardar al cierre del mes 4 :: En producción, con un responsable nombrado de tu lado.
 - 60 días después :: Lectura de la métrica acordada.
 

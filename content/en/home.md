@@ -38,7 +38,7 @@ That leaves us more time for what matters.
 == 05 · steps · id=recorrido · art=gears ==
 ## How it works
 
-- Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in pesos, and a written proposal or a written reason not to continue.
+- Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
 - By the end of month 4 at the latest :: In production, with a named owner on your side.
 - 60 days later :: We read the agreed metric.
 
