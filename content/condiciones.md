@@ -11,7 +11,6 @@ alt: en/conditions.html
 == 01 · cover ==
 %% D-20261202-12 (James, 2026-12-02T16:22Z): every disclaimer lives behind one link, «Condiciones», never in a title or
 %% a main paragraph. Each text below is the ruled wording that stood on the pages before; only its place changed.
-label: Condiciones
 # Lo que prometemos y *sus condiciones*
 
 == 02 · text · id=cuatro-meses ==

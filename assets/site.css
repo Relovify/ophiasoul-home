@@ -55,6 +55,11 @@
   --rim-2: #B79A56;
   --rim-3: #75602F;
   --grain: none;
+  /* the dashboard's dials (D-20261202-12): three faint bands on the track, low to high; graphics, not text */
+  --dial-low: #D3E4E0;      /* a teal wash */
+  --dial-mid: #EADDB8;      /* a gold wash */
+  --dial-high: #EDCFC0;     /* a warm wash */
+  --flag-edge: rgba(21, 23, 47, 0.28);   /* the hairline round a drawn flag */
   /* the carousel's art (content/_site.txt `art: on`), kept faint; on light the gears are a one-colour engraving */
   --gears: url(art-gears-light.webp);
   --gears-opacity: 0.52;     /* «Más vibra» (James, 2026-11-29): the engraving reads at a glance, still under the text's weight */
@@ -188,7 +193,7 @@ a.wordmark { padding-block: 6px; margin-block: -6px; }   /* a 44 px touch target
    current language sits on a teal rule; the other is the link. The language's name is read out, not shown. */
 .lang { display: flex; align-items: center; gap: 2px; }
 .lang-on, .lang-to { position: relative; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
-.flag { display: block; width: 27px; height: 18px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(21, 23, 47, 0.28); }
+.flag { display: block; width: 27px; height: 18px; border-radius: 2px; box-shadow: 0 0 0 1px var(--flag-edge); }
 .lang-on::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 6px; height: 2px; border-radius: 1px; background: var(--accent-text); }
 .lang-to:hover .flag { box-shadow: 0 0 0 2px var(--link); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -323,32 +328,32 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* ── the calculator as a dashboard (D-20261202-12): levers, dials, a colour bar, large totals ── */
 /* phone and tablet: one column, the totals first and kept in view, then the levers, then the dials and the bar */
 .calc.dash { grid-template-columns: minmax(0, 1fr); }
-.dash-head { order: 1; display: grid; gap: 14px; }
+.dash-head { order: 1; display: grid; gap: 16px; }
 .dash-out { display: contents; }
 .dash-out > .totals { order: 2; }
-.levers { order: 3; display: grid; gap: 18px 28px; }
+.levers { order: 3; display: grid; gap: 20px 28px; }
 .dash-out > .dials { order: 4; }
 .dash-out > .split-bar { order: 5; }
 .dash-out > .year-line { order: 6; }
 .dash-foot { order: 7; }
 .dash-foot:empty { display: none; }
 /* the money switch: two segments, one picked */
-.cur-switch { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.cur-switch { display: inline-flex; align-items: center; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .cur-switch legend { float: left; margin-right: 4px; font-size: var(--fs-caption); color: var(--ink); }
 .seg { position: relative; display: inline-grid; place-items: center; }
 .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.seg span { display: inline-grid; place-items: center; min-width: 64px; min-height: 44px; padding: 0 14px; border: 1px solid var(--field-line);
-  border-radius: 999px; font: 500 var(--fs-caption)/1 var(--font-data); letter-spacing: 0.06em; color: var(--ink); background: var(--field); }
+.seg span { display: inline-grid; place-items: center; min-width: 64px; min-height: 44px; padding: 0 16px; border: 1px solid var(--field-line);
+  border-radius: 999px; font: 500 var(--fs-caption)/1 var(--font-data); color: var(--ink); background: var(--field); }
 .seg input:checked + span { background: var(--cta-fill); border-color: var(--cta-fill); color: var(--cta-label); }
 .seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* a lever: the label, then the slider and the box for the exact number side by side */
-.lever { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.lever { display: grid; gap: 8px; min-width: 0; align-content: start; }
 .lever label { font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink); }
 .lever-row { display: grid; grid-template-columns: minmax(0, 1fr) 5.25rem; gap: 12px; align-items: center; }
 /* a focused lever never hides under the header and the phone's sticky totals */
 .lever input { scroll-margin-top: calc(var(--bar-h) + 7.5rem); scroll-margin-bottom: 16px; }
 .lever .num {
-  width: 100%; padding: 10px 10px; border-radius: 8px; border: 1px solid var(--field-line); background: var(--field); color: var(--ink);
+  width: 100%; padding: 12px 8px; border-radius: 8px; border: 1px solid var(--field-line); background: var(--field); color: var(--ink);
   caret-color: var(--link); font: 400 1.0625rem/1.3 var(--font-data); font-variant-numeric: tabular-nums lining-nums; text-align: right;
 }
 .slider { --p: 0%; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
@@ -361,7 +366,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--ground); border: 2px solid var(--cta-fill); box-shadow: 0 0 0 3px var(--rim-1); }
 .slider:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 /* the totals: large numbers; on a phone they stay in view under the header while the levers move */
-.totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; padding: 14px 0; border-bottom: 1px solid var(--hairline);
+.totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; padding: 16px 0; border-bottom: 1px solid var(--hairline);
   position: sticky; top: var(--bar-h); z-index: 2; background: var(--card); }
 [data-layout="screens"] .slide:nth-of-type(even) .totals { background: var(--card-on-band); }
 .big { display: grid; gap: 2px; min-width: 0; }
@@ -373,9 +378,9 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .dial svg { width: 100%; max-width: 220px; height: auto; overflow: visible; }
 .dial path { fill: none; stroke-width: 11; }
 .dial .band { stroke-linecap: butt; }
-.dial .b0 { stroke: #D3E4E0; }   /* low: a teal wash */
-.dial .b1 { stroke: #EADDB8; }   /* middle: a gold wash */
-.dial .b2 { stroke: #EDCFC0; }   /* high: a warm wash */
+.dial .b0 { stroke: var(--dial-low); }
+.dial .b1 { stroke: var(--dial-mid); }
+.dial .b2 { stroke: var(--dial-high); }
 .dial .arc { stroke: var(--cta-fill); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray 320ms cubic-bezier(0.16, 1, 0.3, 1); }
 .dial-v { margin-top: -1.9em; font: 400 var(--fs-h3)/1.2 var(--font-data); font-variant-numeric: tabular-nums lining-nums; color: var(--head-1); }
 .dial-sub { min-height: 1.5em; font: 400 var(--fs-caption)/1.5 var(--font-data); color: var(--ink-2-card); }
@@ -386,12 +391,12 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .dial svg { max-width: 200px; }
 }
 /* the colour bar: what the month's total is made of */
-.split-bar { display: grid; gap: 10px; }
+.split-bar { display: grid; gap: 12px; }
 .bar-track { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--band); box-shadow: inset 0 0 0 1px var(--field-line); }
-.bar-track i { display: block; height: 100%; transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+.bar-track i { display: block; height: 100%; }   /* no motion: a width is never animated (Hallmark 10a) */
 .bar-track .seg-a { width: var(--share-a, 50%); background: var(--cta-fill); }
 .bar-track .seg-b { width: var(--share-b, 50%); background: var(--rim-3); }
-.legend { display: grid; gap: 6px; }
+.legend { display: grid; gap: 8px; }
 .lg { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: var(--fs-caption); line-height: 1.5; }
 .lg i { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
 .lg.a i { background: var(--cta-fill); }
@@ -523,7 +528,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .calc.dash { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .calc.dash > .dash-head, .calc.dash > .dash-foot { grid-column: 1 / -1; }
   .calc.dash > .levers { grid-column: 1; grid-row: 2; }
-  .calc.dash > .dash-out { display: grid; grid-column: 2; grid-row: 2; gap: 22px; align-content: start;
+  .calc.dash > .dash-out { display: grid; grid-column: 2; grid-row: 2; gap: 24px; align-content: start;
     border-left: 1px solid var(--hairline); padding-left: 32px;
     position: sticky; top: calc(var(--bar-h) + 16px); }   /* the readout stays in view while the lower levers move */
   .dash-out > .totals { position: static; padding-top: 0; background: none; }
@@ -539,7 +544,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .bar, .js.bar-on .bar, details.fold > summary::before, .dial .arc, .bar-track i { transition: none; }
+  .js .bar, .js.bar-on .bar, details.fold > summary::before, .dial .arc { transition: none; }
 }
 
 /* ── print: always the light kit; pagination only beyond that ── */
