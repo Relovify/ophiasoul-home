@@ -73,7 +73,7 @@ With your own numbers, estimate what a business process costs you today and what
 field personas: People who run the process | 30
 field horas: Hours a week each person spends on the process | 8
 %% D-20261202-12: a dashboard; money in pesos or US dollars. `{cur}` shows the currency picked.
-currency: Currency | MXN | USD
+currency: Currency (1 USD = 20 MXN, illustrative rate) | MXN | USD
 field costo: Cost per hour with benefits ({cur}) | 160 | Approximation: gross monthly salary × 1.35 ÷ 173 hours.
 field parte: Share of that time that would come back (%) | 20 | Use a conservative figure. The AI Operating Blueprint measures it.
 field errores: Errors a month in the process | 40 | Rework, returns, fines.

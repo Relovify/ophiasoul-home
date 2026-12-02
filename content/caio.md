@@ -73,7 +73,7 @@ Con tus propios números, estima cuánto te cuesta hoy un proceso de negocio y c
 field personas: Personas que operan el proceso | 30
 field horas: Horas a la semana de cada persona en el proceso | 8
 %% D-20261202-12: a dashboard; money in pesos or US dollars. `{cur}` shows the currency picked.
-currency: Moneda | MXN | USD
+currency: Moneda (1 USD = 20 MXN, tipo de cambio ilustrativo) | MXN | USD
 field costo: Costo por hora con prestaciones ({cur}) | 160 | Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.
 field parte: Parte del tiempo que se devolvería (%) | 20 | Usa una cifra conservadora. El Anteproyecto Operativo de IA la mide.
 field errores: Errores al mes en el proceso | 40 | Retrabajos, devoluciones, multas.
