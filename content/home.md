@@ -77,6 +77,6 @@ Hablemos del proceso que más horas le cuesta a tu equipo.
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio) [Quién está detrás](quien-esta-detras)
+[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio)
 
 pill: reLovify

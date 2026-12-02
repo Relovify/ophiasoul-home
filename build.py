@@ -853,7 +853,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
     return "\n      ".join(parts)
 
 
-def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None) -> str:
+def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None,
+                known: set | None = None) -> str:
     global LINK_DIR
     site = site or {}
     meta = page["meta"]
@@ -934,7 +935,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     other = "en" if lang == "es" else "es"
     code, word, group = LANG_NAMES[lang]
     o_code, o_word, _ = LANG_NAMES[other]
-    switch = (f'<nav class="lang" aria-label="{group}">'
+    # the switch shows only when the other language exists in this build (an English hold removes content/en/)
+    switch = "" if known is not None and alt_key not in known else (f'<nav class="lang" aria-label="{group}">'
               f'<span class="lang-on" aria-current="page" lang="{lang}" title="{word}">{code}</span>'
               f'<a class="lang-to" href="{href_to(alt_key, ext, here)}" lang="{other}" hreflang="{other}" title="{o_word}">{o_code}</a></nav>')
     cta_text, cta_short, cta_href = (site.get(f"header-cta-{lang}", ""), site.get(f"header-cta-{lang}-short", ""),
@@ -1033,13 +1035,14 @@ def load_pages(only: list[str] | None) -> list[dict]:
 def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art: str = "off", site: dict | None = None) -> dict[Path, str]:
     """Every file a build writes, with its text."""
     files: dict[Path, str] = {}
+    known = {target_key("", p["meta"]["output"][:-5]) for p in pages if p["meta"].get("output")}
     for page in pages:
         if only and page["name"] not in only:
             continue
         out_name = page["meta"]["output"]
-        files[ROOT / out_name] = render_page(page, ground, preview=False, art=art, site=site)
+        files[ROOT / out_name] = render_page(page, ground, preview=False, art=art, site=site, known=known)
         for g in GROUNDS:
-            files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art, site=site)
+            files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art, site=site, known=known)
     return files
 
 

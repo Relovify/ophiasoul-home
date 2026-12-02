@@ -5,13 +5,15 @@
 (function () {
   'use strict';
 
-  /* 1. the header shows from the second screen on (D-20261202-01): once the first screen is half gone */
+  /* 1. the header shows from the second screen on (D-20261202-01): after one screen of scrolling, or once the first
+        section's bottom passes mid-screen, whichever comes first (a tall first section on a phone must not hide it
+        for long) */
   var first = document.querySelector('[data-slide]');
   var root = document.documentElement;
   var queued = false;
   function follow() {
     queued = false;
-    var on = !first || first.getBoundingClientRect().bottom < window.innerHeight * 0.5;
+    var on = !first || window.scrollY >= window.innerHeight || first.getBoundingClientRect().bottom < window.innerHeight * 0.5;
     root.classList.toggle('bar-on', on);
   }
   function queue() {
