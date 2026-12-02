@@ -1031,6 +1031,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     UP = up
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
+    hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
     lang = meta["lang"]
     body_blocks = [b for b in page["blocks"] if b["kind"] != "footer"]
     footers = [b for b in page["blocks"] if b["kind"] == "footer"]
@@ -1060,7 +1061,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
-                f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px" alt=""></div>\n'
+                f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px" alt="">{hero_sheen}</div>\n'
                 f'    </div>\n  </section>')
         else:
             statement = ' class="statement"' if title and "*" in title["text"] else ""

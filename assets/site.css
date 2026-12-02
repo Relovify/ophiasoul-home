@@ -328,8 +328,34 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* ── cover ── */
 .cover-grid { display: grid; gap: 28px; }
 .cover-mark { order: -1; }
-.slide.cover .cover-mark { order: 0; }
+.slide.cover .cover-mark { order: 0; position: relative; }
 .mark { display: block; width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; filter: var(--mark-shadow); }   /* the 240 px mark floor */
+/* Hero motion: only the soft highlight moves across the fixed glyph mask.
+   One 8 s ease-in-out sweep alternates forever; the image and its halo stay still.
+   There is no entrance animation. Reduced motion hides the sweep and removes
+   every hero animation and transition in the reduce rule below. */
+.slide.cover .mark-sheen {
+  display: none; position: absolute; top: 0; left: 0; filter: none; pointer-events: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (mask-image: url("img-1e10bae4b7.png")) or (-webkit-mask-image: url("img-1e10bae4b7.png")) {
+    .slide.cover .mark-sheen {
+      display: block; overflow: hidden;
+      -webkit-mask: url(img-1e10bae4b7.png) center / contain no-repeat;
+      mask: url(img-1e10bae4b7.png) center / contain no-repeat;
+    }
+    .slide.cover .mark-sheen::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 36%, rgba(255, 245, 219, 0.18) 50%, transparent 64%);
+      transform: translateX(-100%); will-change: transform;
+      animation: hero-metal-sweep 8s ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes hero-metal-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
 .cover-text > h1 { margin-bottom: 20px; }
 .cover-text .card { max-width: var(--measure); }
 .statement-line { font: 300 var(--fs-h3)/1.5 var(--font); color: var(--head-1); text-wrap: balance; margin: 20px 0 14px; max-width: 30ch; }
@@ -572,6 +598,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .slide.cover, .slide.cover::before, .slide.cover::after,
+  .slide.cover *, .slide.cover *::before, .slide.cover *::after { animation: none; transition: none; }
   .header-ready .bar, .header-ready.bar-on .bar, .header-ready .bar:focus-within, details.fold > summary::before, .dial .arc, .cta { transition: none; }
   .cta:hover, .cta:active { transform: none; }
 }
