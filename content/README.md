@@ -8,6 +8,7 @@ Every page of ophiasoul.ai is one text file in this folder. Edit the text file, 
 | `caio.md` | ophiasoul.ai/caio |
 | `aviso-de-privacidad.md` | ophiasoul.ai/aviso-de-privacidad |
 | `lista-de-verificacion.md` | ophiasoul.ai/lista-de-verificacion |
+| `condiciones.md` | ophiasoul.ai/condiciones (every condition and disclaimer; the pages link here) |
 
 The two questionnaire pages are not built from here. Leave them alone.
 
@@ -141,8 +142,24 @@ The header carries the call to action on every page. Its label and its label und
 
 ## Search engines
 
-Only the home page and `/caio` may be indexed (`INDEXED` at the top of `build.py`). Each needs a `description:` line in its page settings: one sentence that is already on the page or ratified, never new marketing copy. The build writes it as the page's description and its link preview (Open Graph). Every other page, `/solicitud` included, and every preview keeps `noindex`; the build refuses to write a page that breaks this.
+Only the home page and `/caio` may be indexed (`INDEXED` at the top of `build.py`). The build also writes `robots.txt` and `sitemap.xml` at the top of the site from that list, so the sitemap names exactly the indexed pages. Each needs a `description:` line in its page settings: one sentence that is already on the page or ratified, never new marketing copy. The build writes it as the page's description and its link preview (Open Graph). Every other page, `/solicitud` included, and every preview keeps `noindex`; the build refuses to write a page that breaks this.
 
 ## Publishing
 
 Rebuilding changes files on this computer only. Nothing goes live until the change is pushed to the `main` branch, and that needs James's approval each time.
+
+## Conditions and disclaimers
+
+Every condition, footnote of a promise or disclaimer lives in `condiciones.md` (English draft: `en/conditions.md`), never in a title or a main paragraph (D-20261202-12). On a page, link to it: `^ [Condiciones](condiciones#garantia)`.
+
+## The checklist PDF
+
+`lista-de-verificacion.pdf` is the checklist page printed by headless Chrome. After any change to `lista-de-verificacion.md`:
+
+```bash
+cd ~/Code/reLovify/ophiasoul-home && python3 build.py && python3 tools/make_pdf.py
+```
+
+## The season
+
+`season: christmas` and `season-until: 2027-01-06` in `_site.txt` show the Christmas band before the footer and the Christmas share image. `season: off` turns it off; after `season-until` the build leaves it out by itself. `tools/make_season.py` cuts the art from the approved brand files.

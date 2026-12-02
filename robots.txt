@@ -1,0 +1,5 @@
+# Built by build.py. Every page may be crawled; the pages that must stay out of search carry noindex.
+User-agent: *
+Allow: /
+
+Sitemap: https://ophiasoul.ai/sitemap.xml

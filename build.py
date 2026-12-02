@@ -1174,7 +1174,27 @@ def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art:
         files[ROOT / out_name] = render_page(page, ground, preview=False, art=art, site=site, known=known)
         for g in GROUNDS:
             files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art, site=site, known=known)
+    if not only:
+        files.update(crawl_files())
     return files
+
+
+def page_url(out: str) -> str:
+    """The public address of a built page: `index.html` → https://ophiasoul.ai/, `caio.html` → …/caio."""
+    folder, stem = posixpath.dirname(out), Path(out).stem
+    return SITE_URL + ((folder + "/" if folder else "") if stem == "index" else out[:-5])
+
+
+def crawl_files() -> dict[Path, str]:
+    """robots.txt and sitemap.xml, from INDEXED: the sitemap lists exactly the pages search engines may index."""
+    robots = ("# Built by build.py. Every page may be crawled; the pages that must stay out of search carry noindex.\n"
+              "User-agent: *\nAllow: /\n\n"
+              f"Sitemap: {SITE_URL}sitemap.xml\n")
+    urls = "".join(f"  <url><loc>{html.escape(page_url(o))}</loc></url>\n" for o in INDEXED)
+    sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<!-- Built by build.py from INDEXED: the pages search engines may index. -->\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+    return {ROOT / "robots.txt": robots, ROOT / "sitemap.xml": sitemap}
 
 
 def report(problems: list[Problem]) -> None:
@@ -1287,6 +1307,8 @@ def main(argv: list[str] | None = None) -> int:
 
     files = planned_outputs(pages, ground, args.page, art, site)
     for path, text in files.items():
+        if path.suffix != ".html":
+            continue
         published_indexed = path.relative_to(ROOT).as_posix() in INDEXED
         if not published_indexed and 'name="robots" content="noindex"' not in text:
             sys.exit(f"build.py: {path.name} would be built without noindex; refusing")
@@ -1299,7 +1321,7 @@ def main(argv: list[str] | None = None) -> int:
         stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)
         chars, _ = measure_chars()
-        print(f"build.py --check: {blocks} blocks in {len(files) // (len(GROUNDS) + 1)} page(s) pass the readability rules; "
+        print(f"build.py --check: {blocks} blocks in {sum(p.suffix == '.html' for p in files) // (len(GROUNDS) + 1)} page(s) pass the readability rules; "
               f"reading measure about {chars:.0f} characters a line; site ground: {ground}; art: {art}.")
         if stale:
             print(f"build.py --check: {len(stale)} built file(s) are out of date or missing. Run `python3 build.py`.", file=sys.stderr)
@@ -1313,7 +1335,7 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".build-") as tmp:
         staged = []
         for n, (path, text) in enumerate(files.items()):
-            temp = Path(tmp) / f"{n}.html"
+            temp = Path(tmp) / f"{n}{path.suffix}"
             temp.write_text(text, encoding="utf-8")
             staged.append((temp, path))
         for temp, path in staged:
