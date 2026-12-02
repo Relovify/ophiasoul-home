@@ -65,10 +65,12 @@ Con tus propios números, estima cuánto te cuesta hoy un proceso de negocio y c
 
 field personas: Personas que operan el proceso | 20
 field horas: Horas a la semana de cada persona en el proceso | 12
-field costo: Costo por hora con prestaciones (MXN) | 300 | Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.
+%% D-20261202-12: a dashboard; money in pesos or US dollars. `{cur}` shows the currency picked.
+currency: Moneda | MXN | USD
+field costo: Costo por hora con prestaciones ({cur}) | 300 | Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.
 field parte: Parte del tiempo que se devolvería (%) | 25 | Usa una cifra conservadora. El Anteproyecto Operativo de IA la mide.
 field errores: Errores al mes en el proceso | 120 | Retrabajos, devoluciones, multas.
-field costoerror: Costo promedio de cada error (MXN) | 2000
+field costoerror: Costo promedio de cada error ({cur}) | 2000
 field evitados: Parte de los errores que se evitaría (%) | 30
 
 result horas: Horas devueltas al mes
@@ -78,6 +80,7 @@ result horasanio: Horas devueltas al año
 result mes: Total al mes
 result anio: Total al año
 weeks: Equivale a {n} semanas de trabajo de una persona
+of: de
 
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 ^ [Condiciones](condiciones#calculadora)

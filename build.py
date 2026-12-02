@@ -122,6 +122,18 @@ CALC_FIELDS = {
     "costoerror": 'min="0" step="50" inputmode="decimal"',
     "evitados": 'min="0" max="100" step="1" inputmode="numeric"',
 }
+# The levers of the dashboard (D-20261202-12: «a dashboard with dials and levers and colors»): each field is a slider
+# and a box for the exact number. The slider's range only; the box takes any number, and the slider grows to fit it.
+CALC_RANGES = {
+    "personas": (1, 200, 1),
+    "horas": (0, 40, 0.5),
+    "costo": (0, 2000, 10),
+    "parte": (0, 100, 1),
+    "errores": (0, 1000, 1),
+    "costoerror": (0, 20000, 50),
+    "evitados": (0, 100, 1),
+}
+CURRENCIES = ("MXN", "USD")   # D-20261202-12: money in pesos or in US dollars; the numbers are the visitor's own
 CALC_RESULTS = ("horas", "valor", "errores", "horasanio", "mes", "anio")
 CALC_TOTALS = ("mes", "anio")
 
@@ -133,7 +145,7 @@ OPTION_KEYS = ("id", "long", "art")   # art=gears: the gear train behind a light
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:|currency:|of:)")
 
 
 class Problem:
@@ -267,6 +279,13 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
             i += 1
         elif line.startswith("weeks:"):
             items.append({"type": "weeks", "text": line[6:].strip()})
+            i += 1
+        elif line.startswith("currency:"):   # the calculator's money switch: `currency: Moneda | MXN | USD`, the first is the default
+            parts = [x.strip() for x in line[9:].split("|")]
+            items.append({"type": "currency", "text": parts[0], "codes": [c for c in parts[1:] if c]})
+            i += 1
+        elif line.startswith("of:"):         # the word between two numbers on a dial: `of: de` → «240 h de 960 h»
+            items.append({"type": "of", "text": line[3:].strip()})
             i += 1
         elif line.startswith("field ") or line.startswith("result "):
             kind, rest = line.split(" ", 1)
@@ -820,7 +839,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
         t = it["type"]
         if t in ("title", "label"):
             continue
-        if t in ("field", "result", "weeks"):
+        if t in ("field", "result", "weeks", "currency", "of"):
             if not calc_done:
                 calc_done = True
                 seen_calc = True
@@ -863,29 +882,60 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
             parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
 
     if seen_calc:
-        # the notes around the calculator ride inside its card: the first small note above the fields, the rest below
+        # The calculator as a dashboard (D-20261202-12): sliders as levers, two dials, a colour bar and large totals.
+        # The same arithmetic as before, in assets/site.js. The notes around it ride inside its card: the first small
+        # note above the levers, the rest below.
+        cur = next((it for it in items if it["type"] == "currency"), None)
+        codes = (cur or {}).get("codes") or list(CURRENCIES)
+        of_word = next((it["text"] for it in items if it["type"] == "of"), "")
+        cur_span = f'<span class="cur">{codes[0]}</span>'
+        lab = {f["id"]: inline(f["label"], ext).replace("{cur}", cur_span) for f in fields}
+        res = {r["id"]: inline(r["label"], ext) for r in results}
+
         f_html = ""
         for f in fields:
             fid = html.escape(f["id"], quote=True)
+            lo, hi, step = CALC_RANGES.get(f["id"], (0, 100, 1))
             hint = f'<span class="hint" id="h-f-{fid}">{inline(f["hint"], ext)}</span>' if f.get("hint") else ""
             described = f' aria-describedby="h-f-{fid}"' if f.get("hint") else ""
-            f_html += (f'<div class="field"><label for="f-{fid}">{inline(f["label"], ext)}</label>'
-                       f'<input id="f-{fid}" type="number" {CALC_FIELDS.get(f["id"], "")} value="{html.escape(f["value"], quote=True)}"{described}>{hint}</div>')
-        r_html = ""
-        for r in results:
-            rid = html.escape(r["id"], quote=True)
-            cls = "res total" if r["id"] in CALC_TOTALS else "res"
-            extra = '<span class="k" id="r-semanas"></span>' if r["id"] == "horasanio" else ""
-            r_html += f'<div class="{cls}"><span class="k">{inline(r["label"], ext)}</span> <span class="v" id="r-{rid}">0</span>{extra}</div>'
+            val = html.escape(f["value"], quote=True)
+            f_html += (f'<div class="lever"><label id="l-f-{fid}" for="f-{fid}">{lab[f["id"]]}</label>'
+                       f'<div class="lever-row"><input class="slider" id="s-{fid}" type="range" min="{lo:g}" max="{hi:g}" step="{step:g}" value="{val}" aria-labelledby="l-f-{fid}"{described}>'
+                       f'<input class="num" id="f-{fid}" type="number" {CALC_FIELDS.get(f["id"], "")} value="{val}"{described}></div>{hint}</div>')
+
+        switch = ""
+        if cur and len(codes) > 1:
+            radios = "".join(f'<label class="seg"><input type="radio" name="moneda" value="{html.escape(c, quote=True)}"{" checked" if n == 0 else ""}><span>{html.escape(c)}</span></label>'
+                             for n, c in enumerate(codes))
+            switch = (f'<fieldset class="cur-switch"><legend>{inline(cur["text"], ext)}</legend>{radios}</fieldset>')
+
+        def dial(gid: str, result_id: str, sub_id: str) -> str:
+            # a half dial: three faint colour bands on the track, the value arc in teal over them; the number inside
+            track = "".join(f'<path class="band b{n}" pathLength="100" stroke-dasharray="{33.34:g} 100" stroke-dashoffset="{-33.33 * n:.2f}" d="M12 62A50 50 0 0 1 112 62"/>' for n in range(3))
+            return (f'<figure class="dial" id="g-{gid}"><svg viewBox="0 0 124 70" aria-hidden="true" focusable="false">{track}'
+                    f'<path class="arc" pathLength="100" stroke-dasharray="0 100" d="M12 62A50 50 0 0 1 112 62"/></svg>'
+                    f'<span class="dial-v" id="r-{result_id}">0</span><span class="dial-sub" id="{sub_id}"></span>'
+                    f'<figcaption>{res[result_id]}</figcaption></figure>')
+
+        out = (f'<div class="dash-out" aria-live="polite">'
+               f'<div class="totals"><div class="big total"><span class="k">{res["mes"]}</span> <span class="v" id="r-mes">0</span></div>'
+               f'<div class="big total"><span class="k">{res["anio"]}</span> <span class="v" id="r-anio">0</span></div></div>'
+               f'<div class="dials">{dial("horas", "horas", "d-horas")}{dial("errores", "errores", "d-errores")}</div>'
+               f'<div class="split-bar"><div class="bar-track" aria-hidden="true"><i class="seg-a"></i><i class="seg-b"></i></div>'
+               f'<div class="legend"><span class="lg a"><i aria-hidden="true"></i><span class="k">{res["valor"]}</span> <span class="v" id="r-valor">0</span></span>'
+               f'<span class="lg b"><i aria-hidden="true"></i><span class="k">{res["errores"]}</span> <span class="v" id="r-errores2">0</span></span></div></div>'
+               f'<p class="year-line"><span class="k">{res["horasanio"]}</span> <span class="v" id="r-horasanio">0</span> <span class="k" id="r-semanas"></span></p>'
+               f'</div>')
         index = parts.index("__CALC__")
         before, after = parts[:index], parts[index + 1:]
         note_top = ""
         if before and before[-1].startswith('<p class="small">'):
             note_top = before.pop()
         note_bottom = "".join(after)
-        calc = (f'<div class="calc" data-weeks="{html.escape(weeks, quote=True)}">{note_top}'
-                f'<div class="fields">{f_html}</div>'
-                f'<div class="results" aria-live="polite">{r_html}</div>{note_bottom}</div>')
+        calc = (f'<div class="calc dash" data-weeks="{html.escape(weeks, quote=True)}" data-of="{html.escape(of_word, quote=True)}" '
+                f'data-cur="{html.escape(codes[0], quote=True)}">'
+                f'<div class="dash-head">{note_top}{switch}</div>'
+                f'<div class="levers">{f_html}</div>{out}<div class="dash-foot">{note_bottom}</div></div>')
         parts = before + [calc]
     return "\n      ".join(parts)
 

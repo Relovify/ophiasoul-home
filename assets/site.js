@@ -1,7 +1,7 @@
 /* Ophiasoul site script. Three small jobs, all bound with addEventListener (no inline handlers):
    1. the header shows from the second screen on (the progress is drawn per screen, from the memory graph);
    2. printing opens every collapsed section, then closes them again;
-   3. the returned-hours calculator, which works in the browser and sends nothing. */
+   3. the returned-hours calculator, a dashboard that works in the browser and sends nothing. */
 (function () {
   'use strict';
 
@@ -36,11 +36,17 @@
     reopened = [];
   });
 
-  /* 3. calculator */
+  /* 3. the calculator as a dashboard (D-20261202-12): each lever is a slider and a box for the exact number, kept
+        in step; two dials, a colour bar and the totals follow. The arithmetic is the same as before:
+        hours a year = people x hours a week x 48 weeks x share returned; a month is a twelfth of that. */
   var calcBox = document.querySelector('.calc');
   if (calcBox) {
-    var mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
-    var num = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
+    var locale = document.documentElement.lang === 'en' ? 'en-US' : 'es-MX';
+    var currency = calcBox.getAttribute('data-cur') || 'MXN';
+    var ofWord = calcBox.getAttribute('data-of') || '';
+    var money = function () { return new Intl.NumberFormat(locale, { style: 'currency', currency: currency, maximumFractionDigits: 0 }); };
+    var fmtMoney = money();
+    var num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     var val = function (id) {
       var el = document.getElementById(id);
       var x = el ? parseFloat(el.value) : NaN;
@@ -49,23 +55,66 @@
     var pct = function (id) { return Math.min(val(id), 100) / 100; };
     var round100 = function (x) { return Math.round(x / 100) * 100; };
     var put = function (id, text) { var el = document.getElementById(id); if (el) { el.textContent = text; } };
+    var fill = function (slider) {
+      var lo = parseFloat(slider.min) || 0, hi = parseFloat(slider.max) || 100, v = parseFloat(slider.value) || 0;
+      slider.style.setProperty('--p', (hi > lo ? Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * 100 : 0) + '%');
+    };
+    var dial = function (gid, share) {
+      var arc = calcBox.querySelector('#g-' + gid + ' .arc');
+      if (arc) { arc.setAttribute('stroke-dasharray', (Math.max(0, Math.min(1, share)) * 100).toFixed(2) + ' 100'); }
+    };
     var calc = function () {
+      var team = val('f-personas') * val('f-horas') * 4;          // the process's hours a month (4 weeks)
       var horasAnio = val('f-personas') * val('f-horas') * 48 * pct('f-parte');
       var horas = horasAnio / 12;
       var valor = horas * val('f-costo');
       var errores = val('f-errores') * val('f-costoerror') * pct('f-evitados');
       var mes = valor + errores;
       put('r-horas', num.format(Math.round(horas)) + ' h');
-      put('r-valor', mxn.format(round100(valor)));
-      put('r-errores', mxn.format(round100(errores)));
+      put('d-horas', ofWord ? ofWord + ' ' + num.format(Math.round(team)) + ' h' : '');
+      put('r-valor', fmtMoney.format(round100(valor)));
+      put('r-errores', fmtMoney.format(round100(errores)));
+      put('r-errores2', fmtMoney.format(round100(errores)));
+      put('d-errores', ofWord ? num.format(Math.round(val('f-errores') * pct('f-evitados'))) + ' ' + ofWord + ' ' + num.format(val('f-errores')) : '');
       put('r-horasanio', num.format(Math.round(horasAnio)) + ' h');
       put('r-semanas', (calcBox.getAttribute('data-weeks') || '').replace('{n}', num.format(Math.round(horasAnio / 40))));
-      put('r-mes', mxn.format(round100(mes)));
-      put('r-anio', mxn.format(round100(mes * 12)));
+      put('r-mes', fmtMoney.format(round100(mes)));
+      put('r-anio', fmtMoney.format(round100(mes * 12)));
+      dial('horas', pct('f-parte'));
+      dial('errores', pct('f-evitados'));
+      var a = mes > 0 ? valor / mes * 100 : 0;
+      calcBox.style.setProperty('--share-a', a.toFixed(2) + '%');
+      calcBox.style.setProperty('--share-b', (mes > 0 ? 100 - a : 0).toFixed(2) + '%');
     };
     calcBox.addEventListener('input', function (e) {
-      if (e.target && e.target.matches('input')) { calc(); }
+      var t = e.target;
+      if (!t || !t.matches('input')) { return; }
+      if (t.classList.contains('slider')) {
+        var box = document.getElementById('f-' + t.id.slice(2));
+        if (box) { box.value = t.value; }
+        fill(t);
+      } else if (t.classList.contains('num')) {
+        var slider = document.getElementById('s-' + t.id.slice(2));
+        var x = parseFloat(t.value);
+        if (slider && isFinite(x)) {
+          if (x > parseFloat(slider.max)) { slider.max = String(x); }   // the slider grows to the number typed
+          slider.value = String(x);
+          fill(slider);
+        }
+      }
+      if (t.type !== 'radio') { calc(); }
     });
+    calcBox.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.type === 'radio' && t.checked) {
+        currency = t.value;
+        fmtMoney = money();
+        calcBox.setAttribute('data-cur', currency);
+        Array.prototype.forEach.call(calcBox.querySelectorAll('.cur'), function (c) { c.textContent = currency; });
+        calc();
+      }
+    });
+    Array.prototype.forEach.call(calcBox.querySelectorAll('.slider'), fill);
     calc();
   }
 })();

@@ -65,10 +65,12 @@ With your own numbers, estimate what a business process costs you today and what
 
 field personas: People who run the process | 20
 field horas: Hours a week each person spends on the process | 12
-field costo: Cost per hour with benefits (MXN) | 300 | Approximation: gross monthly salary × 1.35 ÷ 173 hours.
+%% D-20261202-12: a dashboard; money in pesos or US dollars. `{cur}` shows the currency picked.
+currency: Currency | MXN | USD
+field costo: Cost per hour with benefits ({cur}) | 300 | Approximation: gross monthly salary × 1.35 ÷ 173 hours.
 field parte: Share of that time that would come back (%) | 25 | Use a conservative figure. The AI Operating Blueprint measures it.
 field errores: Errors a month in the process | 120 | Rework, returns, fines.
-field costoerror: Average cost of each error (MXN) | 2000
+field costoerror: Average cost of each error ({cur}) | 2000
 field evitados: Share of the errors that would be avoided (%) | 30
 
 result horas: Hours returned a month
@@ -78,6 +80,7 @@ result horasanio: Hours returned a year
 result mes: Total a month
 result anio: Total a year
 weeks: Equal to {n} working weeks of one person
+of: of
 
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 ^ [Conditions](conditions#calculator)
