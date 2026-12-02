@@ -39,6 +39,7 @@ GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidi
 # brand-assets/ophiasoul/ref/ophiasoul-glyph-metal.png (2048 px): the drawing is kept, only the margin changes.
 # The files before this (img-74f46da066.png, img-06a2a52f6e.png) filled about 80 %.
 MARK = "img-1e10bae4b7.png"       # ophiasoul-glyph-metal-480 at 86 % fill, transparent
+MARK_MASK = "hero-metal-mask.png"  # binary alpha from MARK; made by tools/make_hero_mask.py
 MARK_SM = "img-66d46b2fa2.png"    # the same mark at 240 px, for phones at 1x (Taste TS-OPH-26)
 CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # The carousel's background art, cut out by tools/make_gears.py from the ratified A40 source
@@ -1032,7 +1033,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
     hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
-    # A home hero and its CSS alpha mask must use the identical PNG at every density.
+    # A home hero keeps the original 480 px grid at every density to align with its hard-edged CSS mask.
     hero_sources = "" if is_home else f' srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px"'
     lang = meta["lang"]
     body_blocks = [b for b in page["blocks"] if b["kind"] != "footer"]
@@ -1336,7 +1337,7 @@ def main(argv: list[str] | None = None) -> int:
     art = site.get("art", "off")
     if art not in ART_VALUES:
         sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
-    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / MARK_SM, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
+    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / MARK_MASK, ASSETS / MARK_SM, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
                    *(ASSETS / f for f in SEASONS.get(season_on(site), ()))):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")

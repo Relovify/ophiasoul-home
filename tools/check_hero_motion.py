@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline hero checks. Pixel calculations do not replace browser screenshots."""
 from pathlib import Path
+from collections import Counter
 import re
 import struct
 import unittest
@@ -128,15 +129,20 @@ def sheen(ground):
 
 
 class HeroMotionChecks(unittest.TestCase):
-    def test_image_and_mask_share_source_on_all_home_pages(self):
-        mask = re.search(r"(?<!-)mask-image: url\((img-[\w]+\.png)\);", CSS)[1]
+    def test_original_image_and_hard_mask_align_on_all_home_pages(self):
+        mask = re.search(r"(?<!-)mask-image: url\(([\w-]+\.png)\);", CSS)[1]
+        self.assertNotEqual(mask, "img-1e10bae4b7.png")
         self.assertIn(f"-webkit-mask-image: url({mask});", CSS)
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             for language in ("", "en/"):
                 file = ROOT / prefix / language / "index.html"
-                image = re.search(r'<div class="cover-mark">(<img[^>]+>)<span class="mark mark-sheen"', file.read_text())[1]
+                page = file.read_text()
+                stylesheet = re.search(r'<link rel="stylesheet" href="([^"]+)"', page)[1]
+                self.assertEqual((file.parent / stylesheet).resolve(), ROOT / "assets/site.css")
+                self.assertNotIn(mask, page)
+                image = re.search(r'<div class="cover-mark">(<img[^>]+>)<span class="mark mark-sheen"', page)[1]
                 source = re.search(r' src="([^"]+)"', image)[1]
-                self.assertEqual((file.parent / source).resolve(), ROOT / "assets" / mask)
+                self.assertEqual((file.parent / source).resolve(), ROOT / "assets/img-1e10bae4b7.png")
                 self.assertNotIn("srcset", image)
                 self.assertIn('width="480" height="480"', image)
         for prefix in ("", "-webkit-"):
@@ -144,6 +150,20 @@ class HeroMotionChecks(unittest.TestCase):
                 self.assertIn(f"{prefix}mask-{prop}: {value};", CSS)
         self.assertIn("mask-mode: alpha;", CSS)
         self.assertIn("object-fit: contain; object-position: center;", CSS)
+
+    def test_mask_has_only_thresholded_alpha_on_the_original_pixel_grid(self):
+        source = ROOT / "assets/img-1e10bae4b7.png"
+        mask = ROOT / "assets" / re.search(r"(?<!-)mask-image: url\(([\w-]+\.png)\);", CSS)[1]
+        source_size = struct.unpack_from(">II", source.read_bytes(), 16)
+        mask_size = struct.unpack_from(">II", mask.read_bytes(), 16)
+        self.assertEqual(source_size, (480, 480))
+        self.assertEqual(mask_size, source_size)
+        original = png_pixels(source)
+        alpha = [pixel[3] for pixel in png_pixels(mask)]
+        self.assertEqual(alpha, [255 if pixel[3] >= 128 else 0 for pixel in original])
+        counts = Counter(alpha)
+        self.assertEqual(set(counts), {0, 255})
+        print(f"\nMask and source: {mask_size[0]} x {mask_size[1]}; alpha counts: {dict(sorted(counts.items()))}; other = 0.")
 
     def test_hero_has_no_ground_layer_and_only_allowed_animation_properties(self):
         hero = CSS.split("/* Hero motion", 1)[1].split(".cover-text > h1", 1)[0]

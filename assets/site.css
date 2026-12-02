@@ -347,7 +347,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
    and 3 s hidden rest. Layer opacity peaks at 1; the gold gradient peaks at 0.72 alpha.
    Light keeps multiply: the band cannot lighten a glyph pixel, including its core.
    Dark/mix use soft-light and a warm #F3DFA0 core, never white or silver.
-   Image and mask share the same PNG, centred and contained in the same square box.
+   The mask thresholds the original PNG's alpha at 128 to exclude its soft halo.
+   Image and mask share the same pixel grid, centred and contained in the same square box.
    Only transform, opacity and filter animate. The wrapper moves image and mask together.
    The image keeps its layout box and paints at its final position on frame one.
    Reduced motion hides the band, rests the image filter and removes animation/transition. */
@@ -365,11 +366,11 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .slide.cover .cover-mark:has(> .mark-sheen) > img.mark {
     animation: hero-metal-pulse 6s ease-in-out infinite;
   }
-  @supports (mask-image: url("img-1e10bae4b7.png")) or (-webkit-mask-image: url("img-1e10bae4b7.png")) {
+  @supports (mask-image: url("hero-metal-mask.png")) or (-webkit-mask-image: url("hero-metal-mask.png")) {
     .slide.cover .mark-sheen {
       display: block; overflow: hidden; mix-blend-mode: var(--hero-sheen-blend);
-      -webkit-mask-image: url(img-1e10bae4b7.png);
-      mask-image: url(img-1e10bae4b7.png);
+      -webkit-mask-image: url(hero-metal-mask.png);
+      mask-image: url(hero-metal-mask.png);
       -webkit-mask-size: contain; mask-size: contain;
       -webkit-mask-position: center; mask-position: center;
       -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; mask-mode: alpha;
