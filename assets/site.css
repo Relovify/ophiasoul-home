@@ -48,7 +48,6 @@
   --frame-radius: 12px;
   --page-pad: 16px;
   --mark-shadow: drop-shadow(0 10px 22px rgba(21, 23, 47, 0.18));
-  --hero-glow: #B79A56;
   --hero-sheen-blend: multiply;
   --hero-sheen-edge: 183, 154, 86;
   --hero-sheen-shoulder: 243, 223, 160;
@@ -138,7 +137,6 @@
     --frame-radius: 0px;
     --page-pad: 0px;
     --mark-shadow: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
-    --hero-glow: #D8C58D;
     --hero-sheen-blend: soft-light;
     --hero-sheen-edge: 216, 197, 141;
     --hero-sheen-shoulder: 243, 223, 160;
@@ -341,21 +339,21 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .slide.cover .cover-mark { order: 0; position: relative; isolation: isolate; }
 .mark { display: block; width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; filter: var(--mark-shadow); }   /* the 240 px mark floor */
 /* Hero motion, home covers only: three independent layers, no entrance or layout change.
-   Glow: a radial gold layer behind the glyph breathes 0 -> 0.45 -> 0 in 5 s from load;
-   0.30 shoulders at 20%/80% make the first breath visible without a long pause.
+   Pulse: only the image's pixels brighten and warm over 6 s, ease-in-out, from load.
+   Brightness/saturation: 1/1 at 0%/100%, 1.18/1.12 at 20%/80%, 1.22/1.14 at 50%.
    Float: the wrapper moves 0 -> -2 px (18%) -> -4 px (50%) -> 0 over 6.6 s,
-   ease-in-out, alternating direction each cycle; its phase differs from the glow.
-   Shine: the round-3 masked 16% band starts at 0.6 s; each 7 s cycle has a 4 s pass
+   ease-in-out, alternating direction each cycle; its phase differs from the pulse.
+   Shine: the alpha-masked 16% band starts at 0.6 s; each 7 s cycle has a 4 s pass
    and 3 s hidden rest. Layer opacity peaks at 1; the gold gradient peaks at 0.72 alpha.
    Light keeps multiply: the band cannot lighten a glyph pixel, including its core.
    Dark/mix use soft-light and a warm #F3DFA0 core, never white or silver.
-   Only transform and opacity animate, on the wrapper and its layers. The image keeps
-   its layout box and paints at its final position on frame one. The CTA stays still.
-   Reduced motion hides glow and band and removes every hero animation and transition. */
-.slide.cover .cover-mark:has(> .mark-sheen)::after {
-  content: ""; display: none; position: absolute; top: 0; left: 0; z-index: -1;
-  width: min(100%, 240px); aspect-ratio: 1; pointer-events: none; opacity: 0;
-  background: radial-gradient(closest-side, var(--hero-glow) 35%, transparent 100%);
+   Image and mask share the same PNG, centred and contained in the same square box.
+   Only transform, opacity and filter animate. The wrapper moves image and mask together.
+   The image keeps its layout box and paints at its final position on frame one.
+   Reduced motion hides the band, rests the image filter and removes animation/transition. */
+.slide.cover .cover-mark:has(> .mark-sheen)::before { content: none; }
+.slide.cover .cover-mark:has(> .mark-sheen) > img.mark {
+  object-fit: contain; object-position: center; filter: brightness(1) saturate(1);
 }
 .slide.cover .mark-sheen {
   display: none; position: absolute; top: 0; left: 0; filter: none; pointer-events: none;
@@ -364,14 +362,17 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .slide.cover .cover-mark:has(> .mark-sheen) {
     animation: hero-glyph-float 6.6s ease-in-out infinite alternate;
   }
-  .slide.cover .cover-mark:has(> .mark-sheen)::after {
-    display: block; animation: hero-gold-glow 5s ease-in-out infinite;
+  .slide.cover .cover-mark:has(> .mark-sheen) > img.mark {
+    animation: hero-metal-pulse 6s ease-in-out infinite;
   }
   @supports (mask-image: url("img-1e10bae4b7.png")) or (-webkit-mask-image: url("img-1e10bae4b7.png")) {
     .slide.cover .mark-sheen {
       display: block; overflow: hidden; mix-blend-mode: var(--hero-sheen-blend);
-      -webkit-mask: url(img-1e10bae4b7.png) center / contain no-repeat;
-      mask: url(img-1e10bae4b7.png) center / contain no-repeat;
+      -webkit-mask-image: url(img-1e10bae4b7.png);
+      mask-image: url(img-1e10bae4b7.png);
+      -webkit-mask-size: contain; mask-size: contain;
+      -webkit-mask-position: center; mask-position: center;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; mask-mode: alpha;
     }
     .slide.cover .mark-sheen::after {
       content: ""; position: absolute; inset: 0;
@@ -383,10 +384,10 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
     }
   }
 }
-@keyframes hero-gold-glow {
-  0%, 100% { opacity: 0; }
-  20%, 80% { opacity: 0.30; }
-  50% { opacity: 0.45; }
+@keyframes hero-metal-pulse {
+  0%, 100% { filter: brightness(1) saturate(1); }
+  20%, 80% { filter: brightness(1.18) saturate(1.12); }
+  50% { filter: brightness(1.22) saturate(1.14); }
 }
 @keyframes hero-glyph-float {
   0%, 100% { transform: translateY(0); }
@@ -616,7 +617,6 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .cover-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center; }
   .cover-mark { order: 0; justify-self: center; }
   [data-layout="screens"] .mark { width: min(100%, 440px); height: auto; aspect-ratio: 1; }
-  [data-layout="screens"] .slide.cover .cover-mark:has(> .mark-sheen)::after { width: min(100%, 440px); }
   [data-layout="screens"] .close-grid .mark { width: min(100%, 360px); }
   .stack { gap: 28px; }
   .art-gears { width: min(42%, 540px); }   /* beside the text column, behind the symbol */
@@ -643,7 +643,9 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: reduce) {
   .slide.cover, .slide.cover::before, .slide.cover::after,
   .slide.cover *, .slide.cover *::before, .slide.cover *::after { animation: none; transition: none; }
-  .slide.cover .mark-sheen, .slide.cover .cover-mark:has(> .mark-sheen)::after { display: none; }
+  .slide.cover .mark-sheen { display: none; }
+  .slide.cover .cover-mark:has(> .mark-sheen) { transform: none; }
+  .slide.cover .cover-mark:has(> .mark-sheen) > img.mark { filter: brightness(1) saturate(1); }
   .header-ready .bar, .header-ready.bar-on .bar, .header-ready .bar:focus-within, details.fold > summary::before, .dial .arc, .cta { transition: none; }
   .cta:hover, .cta:active { transform: none; }
 }
