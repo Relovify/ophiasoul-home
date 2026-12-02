@@ -48,6 +48,11 @@
   --frame-radius: 12px;
   --page-pad: 16px;
   --mark-shadow: drop-shadow(0 10px 22px rgba(21, 23, 47, 0.18));
+  --hero-glow: #B79A56;
+  --hero-sheen-blend: multiply;
+  --hero-sheen-edge: 183, 154, 86;
+  --hero-sheen-shoulder: 243, 223, 160;
+  --hero-sheen-core: 255, 244, 214;
   --bar-mark-shadow: drop-shadow(0 2px 4px rgba(21, 23, 47, 0.18));   /* the small header mark */
   --select-bg: #D8C58D;
   --select-ink: #15172F;
@@ -133,6 +138,11 @@
     --frame-radius: 0px;
     --page-pad: 0px;
     --mark-shadow: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+    --hero-glow: #D8C58D;
+    --hero-sheen-blend: soft-light;
+    --hero-sheen-edge: 216, 197, 141;
+    --hero-sheen-shoulder: 243, 223, 160;
+    --hero-sheen-core: 243, 223, 160;
     --select-bg: #D4C98F;
     --select-ink: #0B0B17;
     /* paper grain, level 1: ivory specks at the carousel's opacity; the carousel's 0.28 frequency is for a
@@ -330,43 +340,63 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .cover-mark { order: -1; }
 .slide.cover .cover-mark { order: 0; position: relative; isolation: isolate; }
 .mark { display: block; width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; filter: var(--mark-shadow); }   /* the 240 px mark floor */
-/* Hero motion: only the warm-gold band translates and fades inside the fixed glyph mask.
-   Each 9 s ease-in-out cycle has a 5.58 s pass and a 3.42 s rest at zero opacity.
-   The 16% band spans about 19% of the glyph; its thin #FFF4D6 core peaks at 0.60 alpha.
-   Dark/mix use soft-light with #F3DFA0 shoulders: warm channels brighten the gold.
-   Light uses a gold multiply tint with #B79A56 edges: the core shines against its
-   deeper shoulders, and neither sampled gold tone loses contrast against the ground.
-   The isolated wrapper keeps blending local; the image and its halo stay still.
-   Reduced motion hides the highlight and removes every hero animation and transition. */
+/* Hero motion, home covers only: three independent layers, no entrance or layout change.
+   Glow: a radial gold layer behind the glyph breathes 0 -> 0.45 -> 0 in 5 s from load;
+   0.30 shoulders at 20%/80% make the first breath visible without a long pause.
+   Float: the wrapper moves 0 -> -2 px (18%) -> -4 px (50%) -> 0 over 6.6 s,
+   ease-in-out, alternating direction each cycle; its phase differs from the glow.
+   Shine: the round-3 masked 16% band starts at 0.6 s; each 7 s cycle has a 4 s pass
+   and 3 s hidden rest. Layer opacity peaks at 1; the gold gradient peaks at 0.72 alpha.
+   Light keeps multiply: the band cannot lighten a glyph pixel, including its core.
+   Dark/mix use soft-light and a warm #F3DFA0 core, never white or silver.
+   Only transform and opacity animate, on the wrapper and its layers. The image keeps
+   its layout box and paints at its final position on frame one. The CTA stays still.
+   Reduced motion hides glow and band and removes every hero animation and transition. */
+.slide.cover .cover-mark:has(> .mark-sheen)::after {
+  content: ""; display: none; position: absolute; top: 0; left: 0; z-index: -1;
+  width: min(100%, 240px); aspect-ratio: 1; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, var(--hero-glow) 35%, transparent 100%);
+}
 .slide.cover .mark-sheen {
-  --sheen-blend: multiply; --sheen-edge: 183, 154, 86;
   display: none; position: absolute; top: 0; left: 0; filter: none; pointer-events: none;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
+  .slide.cover .cover-mark:has(> .mark-sheen) {
+    animation: hero-glyph-float 6.6s ease-in-out infinite alternate;
+  }
+  .slide.cover .cover-mark:has(> .mark-sheen)::after {
+    display: block; animation: hero-gold-glow 5s ease-in-out infinite;
+  }
   @supports (mask-image: url("img-1e10bae4b7.png")) or (-webkit-mask-image: url("img-1e10bae4b7.png")) {
-    :root[data-ground="dark"] .slide.cover .mark-sheen,
-    :root[data-ground="mix"] .slide.cover .mark-sheen {
-      --sheen-blend: soft-light; --sheen-edge: 243, 223, 160;
-    }
     .slide.cover .mark-sheen {
-      display: block; overflow: hidden; mix-blend-mode: var(--sheen-blend);
+      display: block; overflow: hidden; mix-blend-mode: var(--hero-sheen-blend);
       -webkit-mask: url(img-1e10bae4b7.png) center / contain no-repeat;
       mask: url(img-1e10bae4b7.png) center / contain no-repeat;
     }
     .slide.cover .mark-sheen::after {
       content: ""; position: absolute; inset: 0;
-      background: linear-gradient(90deg, rgba(var(--sheen-edge), 0) 42%, rgba(var(--sheen-edge), 0.60) 45%,
-        rgba(243, 223, 160, 0.60) 48.5%, rgba(255, 244, 214, 0.60) 49.5%, rgba(255, 244, 214, 0.60) 50.5%,
-        rgba(243, 223, 160, 0.60) 51.5%, rgba(var(--sheen-edge), 0.60) 55%, rgba(var(--sheen-edge), 0) 58%);
-      transform: translateX(-100%); opacity: 0; will-change: transform, opacity;
-      animation: hero-metal-sweep 9s ease-in-out infinite;
+      background: linear-gradient(90deg, rgba(var(--hero-sheen-edge), 0) 42%, rgba(var(--hero-sheen-edge), 0.72) 45%,
+        rgba(var(--hero-sheen-shoulder), 0.72) 48.5%, rgba(var(--hero-sheen-core), 0.72) 49.5%, rgba(var(--hero-sheen-core), 0.72) 50.5%,
+        rgba(var(--hero-sheen-shoulder), 0.72) 51.5%, rgba(var(--hero-sheen-edge), 0.72) 55%, rgba(var(--hero-sheen-edge), 0) 58%);
+      transform: translateX(-60%); opacity: 0; will-change: transform, opacity;
+      animation: hero-metal-sweep 7s ease-in-out 0.6s infinite;
     }
   }
 }
+@keyframes hero-gold-glow {
+  0%, 100% { opacity: 0; }
+  20%, 80% { opacity: 0.30; }
+  50% { opacity: 0.45; }
+}
+@keyframes hero-glyph-float {
+  0%, 100% { transform: translateY(0); }
+  18% { transform: translateY(-2px); }
+  50% { transform: translateY(-4px); }
+}
 @keyframes hero-metal-sweep {
-  0% { transform: translateX(-100%); opacity: 0; }
-  6%, 58% { opacity: 1; }
-  62%, 100% { transform: translateX(100%); opacity: 0; }
+  0% { transform: translateX(-60%); opacity: 0; }
+  6%, 51% { opacity: 1; }
+  57.142857%, 100% { transform: translateX(60%); opacity: 0; }
 }
 .cover-text > h1 { margin-bottom: 20px; }
 .cover-text .card { max-width: var(--measure); }
@@ -586,6 +616,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .cover-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center; }
   .cover-mark { order: 0; justify-self: center; }
   [data-layout="screens"] .mark { width: min(100%, 440px); height: auto; aspect-ratio: 1; }
+  [data-layout="screens"] .slide.cover .cover-mark:has(> .mark-sheen)::after { width: min(100%, 440px); }
   [data-layout="screens"] .close-grid .mark { width: min(100%, 360px); }
   .stack { gap: 28px; }
   .art-gears { width: min(42%, 540px); }   /* beside the text column, behind the symbol */
@@ -612,7 +643,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: reduce) {
   .slide.cover, .slide.cover::before, .slide.cover::after,
   .slide.cover *, .slide.cover *::before, .slide.cover *::after { animation: none; transition: none; }
-  .slide.cover .mark-sheen { display: none; }
+  .slide.cover .mark-sheen, .slide.cover .cover-mark:has(> .mark-sheen)::after { display: none; }
   .header-ready .bar, .header-ready.bar-on .bar, .header-ready .bar:focus-within, details.fold > summary::before, .dial .arc, .cta { transition: none; }
   .cta:hover, .cta:active { transform: none; }
 }
