@@ -24,6 +24,14 @@
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
   follow();
+  root.classList.add('header-ready');
+
+  var skip = document.querySelector('.skip-link');
+  if (skip) {
+    skip.addEventListener('click', function () {
+      document.getElementById('main-content').focus({ preventScroll: true });
+    });
+  }
 
   /* the season's icons leave on their own after the last day (content/_site.txt season-until), even on a page that
      was built before that day; the end of the day in Mexico City */
@@ -61,7 +69,7 @@
       var x = el ? parseFloat(el.value) : NaN;
       return isFinite(x) && x > 0 ? x : 0;
     };
-    var pct = function (id) { return Math.min(val(id), 100) / 100; };
+    var pct = function (id) { return val(id) / 100; };
     var round100 = function (x) { return Math.round(x / 100) * 100; };
     var put = function (id, text) { var el = document.getElementById(id); if (el) { el.textContent = text; } };
     var fill = function (slider) {
@@ -72,7 +80,19 @@
       var arc = calcBox.querySelector('#g-' + gid + ' .arc');
       if (arc) { arc.setAttribute('stroke-dasharray', (Math.max(0, Math.min(1, share)) * 100).toFixed(2) + ' 100'); }
     };
+    var validate = function (input) {
+      var valid = input.validity.valid;
+      input.setAttribute('aria-invalid', String(!valid));
+      document.getElementById('e-' + input.id).textContent = valid ? '' : input.validationMessage;
+      return valid;
+    };
     var calc = function () {
+      var valid = true;
+      Array.prototype.forEach.call(calcBox.querySelectorAll('.num'), function (input) {
+        if (!validate(input)) { valid = false; }
+      });
+      calcBox.querySelector('.dash-out').hidden = !valid;
+      if (!valid) { return; }
       var team = val('f-personas') * val('f-horas') * 4;          // the process's hours a month (4 weeks)
       var horasAnio = val('f-personas') * val('f-horas') * 48 * pct('f-parte');
       var horas = horasAnio / 12;
@@ -105,8 +125,9 @@
       } else if (t.classList.contains('num')) {
         var slider = document.getElementById('s-' + t.id.slice(2));
         var x = parseFloat(t.value);
-        if (slider && isFinite(x)) {
-          if (x > parseFloat(slider.max)) { slider.max = String(x); }   // the slider grows to the number typed
+        if (slider && validate(t) && isFinite(x)) {
+          if (!t.hasAttribute('max') && x > parseFloat(slider.max)) { slider.max = String(x); }
+          if (x < parseFloat(slider.min)) { slider.min = String(x); }
           slider.value = String(x);
           fill(slider);
         }
@@ -142,5 +163,8 @@
     });
     Array.prototype.forEach.call(calcBox.querySelectorAll('.slider'), fill);
     calc();
+    // The server-rendered example remains read-only if any initialization step above fails.
+    Array.prototype.forEach.call(calcBox.querySelectorAll('input'), function (input) { input.disabled = false; });
+    Array.prototype.forEach.call(calcBox.querySelectorAll('.calc-edit-hint'), function (hint) { hint.hidden = false; });
   }
 })();

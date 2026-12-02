@@ -60,6 +60,16 @@
   --dial-mid: #EADDB8;      /* a gold wash */
   --dial-high: #EDCFC0;     /* a warm wash */
   --flag-edge: rgba(21, 23, 47, 0.28);   /* the hairline round a drawn flag */
+  --flag-white: #FFFFFF;
+  --flag-mx-green: #006847;
+  --flag-mx-red: #CE1126;
+  --flag-mx-emblem: #8C6A2F;
+  --flag-mx-wreath: #3F7D3A;
+  --flag-us-red: #B22234;
+  --flag-us-blue: #3C3B6E;
+  --mask-solid: #000;
+  --mask-clear: transparent;
+  --error: #9B2C2C;
   /* the carousel's art (content/_site.txt `art: on`), kept faint; on light the gears are a one-colour engraving */
   --gears: url(art-gears-light.webp);
   --gears-opacity: 0.52;     /* «Más vibra» (James, 2026-11-29): the engraving reads at a glance, still under the text's weight */
@@ -134,6 +144,7 @@
     --ml-node: #D4C98F;
     --ml-path: #D4C98F;     /* moon gold, as the carousel's path */
     --ml-faint: 0.42;       /* a step above the carousel's 0.34, for the same reason */
+    --error: #EDCFC0;
     color-scheme: dark;
   }
 }
@@ -160,6 +171,10 @@ body {
 body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; background-image: var(--grain); }
 ::selection { background: var(--select-bg); color: var(--select-ink); }
 [hidden] { display: none !important; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 10; max-width: calc(100% - 16px);
+  padding: 8px 16px; color: var(--link); background: var(--ground); transform: translateY(calc(-100% - 16px)); }
+.skip-link:focus { transform: none; outline: 2px solid var(--focus); outline-offset: 3px; }
+main:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .frame {
   max-width: 90rem;
@@ -175,9 +190,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events
       over the top of the page (the negative margin), so the first screen stays the brand composition; the script adds
       .bar-on to <html> once the first screen is half gone. Without the script the header simply shows. ── */
 .bar { position: sticky; top: 0; z-index: 5; height: var(--bar-h); margin-bottom: calc(-1 * var(--bar-h)); background-color: var(--ground); }
-.js .bar { opacity: 0; visibility: hidden; transform: translateY(-6px);
+.header-ready .bar { opacity: 0; visibility: hidden; transform: translateY(-6px);
   transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1), transform 240ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 240ms; }
-.js.bar-on .bar { opacity: 1; visibility: visible; transform: none;
+.header-ready.bar-on .bar, .header-ready .bar:focus-within { opacity: 1; visibility: visible; transform: none;
   transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1), transform 240ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s; }
 .bar .wrap { height: 100%; }
 .bar-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 100%; padding: 0; border-bottom: 1px solid var(--line); }
@@ -220,13 +235,14 @@ a.wordmark { padding-block: 6px; margin-block: -6px; }   /* a 44 px touch target
 [data-layout="document"] .slide + .slide { padding-top: 0; }
 
 .split, .stack { display: grid; gap: 18px; }
+.split, .stack, .cover-grid, .cover-text { min-width: 0; }
 .stack > .body { max-width: none; }
 .stack > .body > p, .stack > .body > .card { max-width: var(--measure); }
 .body { max-width: var(--measure); min-width: 0; }
 .body > :last-child, .cover-text > :last-child, .card > :last-child, .fold-body > :last-child { margin-bottom: 0; }
 
 h1, h2, h3, p, ul, ol, dl { margin: 0; }
-h1, h2 { font-weight: 300; letter-spacing: 0.04em; text-wrap: balance; }
+h1, h2 { font-weight: 300; letter-spacing: 0.04em; text-wrap: balance; min-width: 0; overflow-wrap: break-word; }
 h1 { font-size: var(--fs-title); line-height: 1.25; color: var(--head-1); }
 h2 { font-size: var(--fs-subhead); line-height: 1.3; color: var(--head-2); }
 [data-layout="screens"] h2.statement { color: var(--head-1); }
@@ -288,10 +304,13 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2), var(--rim-3)) border-box;
   color: var(--cta-label); text-decoration: none; text-wrap: balance; text-align: center;
   font: 500 var(--fs-label)/1.3 var(--font); letter-spacing: 0.08em; text-transform: uppercase;
+  transition: transform 120ms ease-out;
 }
 .cta:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
-/* pressed: the rim turns over (dark to light), from the same three values; no motion */
-.cta:active { background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-3), var(--rim-2), var(--rim-1)) border-box; }
+@media (hover: hover) and (pointer: fine) { .cta:hover { transform: translateY(-1px); } }
+/* pressed: the rim turns over and the control moves down without changing layout */
+.cta:active { transform: translateY(1px); background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-3), var(--rim-2), var(--rim-1)) border-box; }
+@media (max-width: 619px) { .slide .action > .cta { display: block; width: 100%; } }
 /* the label never wraps past two lines: under 400 px the button shows its short label, when it has one */
 .cta-short { display: none; }
 /* The seasonal icon sits outside the text's padding and never takes space in the button's layout. */
@@ -309,6 +328,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* ── cover ── */
 .cover-grid { display: grid; gap: 28px; }
 .cover-mark { order: -1; }
+.slide.cover .cover-mark { order: 0; }
 .mark { display: block; width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; filter: var(--mark-shadow); }   /* the 240 px mark floor */
 .cover-text > h1 { margin-bottom: 20px; }
 .cover-text .card { max-width: var(--measure); }
@@ -357,6 +377,10 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* a lever: the label, then the slider and the box for the exact number side by side */
 .lever { display: grid; gap: 8px; min-width: 0; align-content: start; }
 .lever label { font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink); }
+.field-error { color: var(--error); font-size: var(--fs-caption); }
+.field-error:empty { display: none; }
+.lever .num[aria-invalid="true"] { border-color: var(--error); }
+.calc input:disabled, .calc input:disabled + span { cursor: not-allowed; }
 .lever-row { display: grid; grid-template-columns: minmax(0, 1fr) 5.25rem; gap: 12px; align-items: center; }
 /* a focused lever never hides under the header and the phone's sticky totals */
 .lever input { scroll-margin-top: calc(var(--bar-h) + 7.5rem); scroll-margin-bottom: 16px; }
@@ -420,6 +444,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .foot .wrap { display: grid; gap: 10px; justify-items: start; }
 .foot p { margin: 0; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.foot-identity { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .link-row { display: flex; flex-wrap: wrap; gap: 4px 28px; }   /* links side by side in a block: a gap, never a dot */
 @media (max-width: 619px), (pointer: coarse) { .link-row a, .link-line a { display: inline-flex; align-items: center; min-height: 44px; } }
 /* a link at the end of a footnote: a 44 px tall target without moving the lines (the padding overlaps the leading) */
@@ -450,8 +475,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .art-gears {
   top: 0; right: 0; width: min(64%, 300px); aspect-ratio: 599 / 711;   /* above the text on a phone or tablet, never under it */
   background: var(--gears) right top / contain no-repeat; opacity: var(--gears-opacity);
-  -webkit-mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, var(--mask-solid) 55%, var(--mask-clear) 100%);
+  mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, var(--mask-solid) 55%, var(--mask-clear) 100%);
 }
 /* the layers stand 40 px off the screen's foot, so the last plane ends whole and never on the band change (Taste TS-OPH-5) */
 :root { --ml-lift: 40px; }
@@ -459,6 +484,9 @@ svg.memory { left: 0; bottom: var(--ml-lift); width: var(--ml-w); height: auto; 
 /* the layers never sit under text: a screen that carries them keeps their height free at its foot */
 :root { --ml-w: clamp(132px, 36vw, 300px); }
 [data-layout="screens"] .slide.layered, [data-layout="document"] .slide.layered { padding-bottom: calc(var(--ml-w) * 0.96 + 8px + var(--ml-lift)); }
+@media (max-width: 939.98px) {
+  .slide.cover .art-gears { top: auto; bottom: calc(var(--ml-w) * 0.96 + 8px + var(--ml-lift)); height: 240px; aspect-ratio: auto; }
+}
 .ml-faint { opacity: var(--ml-faint); }
 .ml-plane { fill: var(--ml-path); fill-opacity: 0.04; stroke: var(--ml-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ml-edge { stroke: var(--ml-line); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
@@ -474,8 +502,8 @@ svg.memory { left: 0; bottom: var(--ml-lift); width: var(--ml-w); height: auto; 
 @media (min-width: 1200px) {
   .slide.geared { padding-top: clamp(48px, 8vh, 96px); }
   .slide.geared .art-gears { top: 50%; right: 2%; width: min(30%, 400px); transform: translateY(-50%);
-    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 60% 50%, #000 50%, transparent 100%);
-    mask-image: radial-gradient(ellipse 70% 70% at 60% 50%, #000 50%, transparent 100%); }
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 60% 50%, var(--mask-solid) 50%, var(--mask-clear) 100%);
+    mask-image: radial-gradient(ellipse 70% 70% at 60% 50%, var(--mask-solid) 50%, var(--mask-clear) 100%); }
 }
 /* the close, as the carousel's: the symbol beside the closing text, over the gears */
 .close-grid .cover-text > h2 { margin-bottom: 18px; }
@@ -544,7 +572,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .bar, .js.bar-on .bar, details.fold > summary::before, .dial .arc { transition: none; }
+  .header-ready .bar, .header-ready.bar-on .bar, .header-ready .bar:focus-within, details.fold > summary::before, .dial .arc, .cta { transition: none; }
+  .cta:hover, .cta:active { transform: none; }
 }
 
 /* ── print: always the light kit; pagination only beyond that ── */
@@ -553,9 +582,9 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { padding: 0.45in; }
   .frame { overflow: visible; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-  .bar, .js .bar { position: static; height: auto; margin: 0; opacity: 1; visibility: visible; transform: none; }
+  .bar, .header-ready .bar { position: static; height: auto; margin: 0; opacity: 1; visibility: visible; transform: none; }
   .bar-row { padding: 18px 0 12px; }
-  .bar-end, svg.ml-prog { display: none; }
+  .skip-link, .bar-end, svg.ml-prog { display: none; }
   .slide, [data-layout="screens"] .slide { min-height: 0; display: block; padding-block: 26px; }
   .split { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .split > .body:only-child { grid-column: 1; }

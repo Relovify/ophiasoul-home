@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import math
 import posixpath
 import re
 import shutil
@@ -110,15 +111,15 @@ LANG_NAMES = {"es": ("ES", "Español", "Idioma"), "en": ("EN", "English", "Langu
 # show as two letters on Windows. A 3:2 box; the name of the language is read out (visually hidden text).
 FLAGS = {
     "es": ('<svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'
-           '<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#FFFFFF"/>'
-           '<rect x="20" width="10" height="20" fill="#CE1126"/>'
-           '<circle cx="15" cy="10" r="3.2" fill="#8C6A2F"/><path d="M12.3 11.6q2.7 2.4 5.4 0" stroke="#3F7D3A" '
+           '<rect width="10" height="20" fill="var(--flag-mx-green)"/><rect x="10" width="10" height="20" fill="var(--flag-white)"/>'
+           '<rect x="20" width="10" height="20" fill="var(--flag-mx-red)"/>'
+           '<circle cx="15" cy="10" r="3.2" fill="var(--flag-mx-emblem)"/><path d="M12.3 11.6q2.7 2.4 5.4 0" stroke="var(--flag-mx-wreath)" '
            'stroke-width="1.1" fill="none"/></svg>'),
     "en": ('<svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'
-           '<rect width="30" height="20" fill="#FFFFFF"/>'
-           + "".join(f'<rect y="{i * 20 / 13 * 2:.3f}" width="30" height="{20 / 13:.3f}" fill="#B22234"/>' for i in range(7))
-           + '<rect width="12" height="10.77" fill="#3C3B6E"/>'
-           + "".join(f'<circle cx="{x}" cy="{y}" r="0.7" fill="#FFFFFF"/>' for y in (2.2, 5.4, 8.6) for x in (2, 5, 8, 11) if not (y == 5.4 and x == 11))
+           '<rect width="30" height="20" fill="var(--flag-white)"/>'
+           + "".join(f'<rect y="{i * 20 / 13 * 2:.3f}" width="30" height="{20 / 13:.3f}" fill="var(--flag-us-red)"/>' for i in range(7))
+           + '<rect width="12" height="10.77" fill="var(--flag-us-blue)"/>'
+           + "".join(f'<circle cx="{x}" cy="{y}" r="0.7" fill="var(--flag-white)"/>' for y in (2.2, 5.4, 8.6) for x in (2, 5, 8, 11) if not (y == 5.4 and x == 11))
            + '</svg>'),
 }
 # The only pages search engines may index, and only as published (never the previews). Every other page keeps
@@ -434,14 +435,12 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
         out.append(Problem(name, "", "structure", f"`scope:` is `{meta['scope']}`; use small letters, digits, hyphens and `/`"))
     if meta.get("gate") and meta["gate"] not in GATES:
         out.append(Problem(name, "", "structure", f"`gate:` is `{meta['gate']}`; use one of: {', '.join(GATES)}"))
-    if meta.get("output") in INDEXED:
+    if meta.get("output") in INDEXED or meta.get("description"):
         desc = meta.get("description", "")
         if not desc:
             out.append(Problem(name, "", "structure", "this page is indexed by search engines and needs `description:`, one sentence that is already on the page or ratified"))
         elif len(sentences(desc)) != 1 or words(desc) > LIMITS["sentence_words"]:
             out.append(Problem(name, "", "structure", f"`description:` must be one sentence of at most {LIMITS['sentence_words']} words"))
-    elif meta.get("description"):
-        out.append(Problem(name, "", "structure", f"`description:` is only for the indexed pages ({', '.join(INDEXED)}); this page keeps noindex"))
     if meta.get("register") and meta["register"] not in REGISTERS:
         out.append(Problem(name, "", "structure", f"`register:` is `{meta['register']}`; the only register with its own limits is: {', '.join(REGISTERS)}"))
     legal = meta.get("register") == "legal"
@@ -862,7 +861,33 @@ def render_cta(label: str, href: str, icon: str, classes: str = "") -> str:
     return f'<a class="cta{classes}" href="{html.escape(href, quote=True)}">{label}{icon}</a>'
 
 
-def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "") -> str:
+def calculator_initial(fields: list[dict], currency: str, lang: str, of_word: str, weeks: str) -> dict:
+    """Render the same example as site.js before any script or editable control is available."""
+    values = {f["id"]: float(f["value"]) for f in fields}
+    pct = lambda key: min(100, max(0, values[key])) / 100
+    rounded = lambda value: math.floor(value + 0.5)  # JavaScript Math.round for nonnegative values
+    number = lambda value: f"{rounded(value):,}"
+    symbol = {("es", "MXN"): "$", ("en", "MXN"): "MX$", ("es", "USD"): "USD\u00a0", ("en", "USD"): "$"}[(lang, currency)]
+    money = lambda value: symbol + number(rounded(value / 100) * 100)
+    team = values["personas"] * values["horas"] * 4
+    annual_hours = team * 12 * pct("parte")
+    hours = annual_hours / 12
+    value = hours * values["costo"]
+    errors = values["errores"] * values["costoerror"] * pct("evitados")
+    month = value + errors
+    return {
+        "horas": number(hours) + " h", "valor": money(value), "errores": money(errors),
+        "horasanio": number(annual_hours) + " h", "mes": money(month), "anio": money(month * 12),
+        "d-horas": f"{of_word} {number(team)} h" if of_word else "",
+        "d-errores": f'{number(values["errores"] * pct("evitados"))} {of_word} {number(values["errores"])}' if of_word else "",
+        "semanas": weeks.replace("{n}", number(annual_hours / 40)),
+        "arc-horas": pct("parte") * 100, "arc-errores": pct("evitados") * 100,
+        "share-a": value / month * 100 if month else 0,
+        "share-b": errors / month * 100 if month else 0,
+    }
+
+
+def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es") -> str:
     parts: list[str] = []
     fields = [it for it in items if it["type"] == "field"]
     results = [it for it in items if it["type"] == "result"]
@@ -919,7 +944,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             else:
                 parts.append('<p class="action">' + render_cta(inline(it["text"], ext), href, cta_icon) + '</p>')
         elif t == "fold":
-            inner = render_items(it["items"], ext, assets, kind, cta_icon)
+            inner = render_items(it["items"], ext, assets, kind, cta_icon, lang)
             parts.append(f'<details class="fold"><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
         elif t == "pill":
             parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
@@ -934,21 +959,24 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
         cur_span = f'<span class="cur">{codes[0]}</span>'
         lab = {f["id"]: inline(f["label"], ext).replace("{cur}", cur_span) for f in fields}
         res = {r["id"]: inline(r["label"], ext) for r in results}
+        initial = calculator_initial(fields, codes[0], lang, of_word, weeks)
 
         f_html = ""
         for f in fields:
             fid = html.escape(f["id"], quote=True)
             lo, hi, step = CALC_RANGES.get(f["id"], (0, 100, 1))
             hint = f'<span class="hint" id="h-f-{fid}">{inline(f["hint"], ext)}</span>' if f.get("hint") else ""
-            described = f' aria-describedby="h-f-{fid}"' if f.get("hint") else ""
+            described = f' aria-describedby="{"h-f-" + fid + " " if f.get("hint") else ""}e-f-{fid}"'
             val = html.escape(f["value"], quote=True)
+            fill = max(0, min(1, (float(f["value"]) - lo) / (hi - lo))) * 100
             f_html += (f'<div class="lever"><label id="l-f-{fid}" for="f-{fid}">{lab[f["id"]]}</label>'
-                       f'<div class="lever-row"><input class="slider" id="s-{fid}" type="range" min="{lo:g}" max="{hi:g}" step="{step:g}" value="{val}" aria-labelledby="l-f-{fid}"{described}>'
-                       f'<input class="num" id="f-{fid}" type="number" {CALC_FIELDS.get(f["id"], "")} value="{val}"{described}></div>{hint}</div>')
+                       f'<div class="lever-row"><input class="slider" id="s-{fid}" type="range" min="{lo:g}" max="{hi:g}" step="{step:g}" value="{val}" style="--p: {fill:.2f}%" aria-labelledby="l-f-{fid}"{described} disabled>'
+                       f'<input class="num" id="f-{fid}" type="number" {CALC_FIELDS.get(f["id"], "")} value="{val}"{described} required disabled></div>{hint}'
+                       f'<span class="field-error" id="e-f-{fid}" aria-live="polite"></span></div>')
 
         switch = ""
         if cur and len(codes) > 1:
-            radios = "".join(f'<label class="seg"><input type="radio" name="moneda" value="{html.escape(c, quote=True)}"{" checked" if n == 0 else ""}><span>{html.escape(c)}</span></label>'
+            radios = "".join(f'<label class="seg"><input type="radio" name="moneda" value="{html.escape(c, quote=True)}"{" checked" if n == 0 else ""} disabled><span>{html.escape(c)}</span></label>'
                              for n, c in enumerate(codes))
             switch = (f'<fieldset class="cur-switch"><legend>{inline(cur["text"], ext)}</legend>{radios}</fieldset>')
 
@@ -956,27 +984,29 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             # a half dial: three faint colour bands on the track, the value arc in teal over them; the number inside
             track = "".join(f'<path class="band b{n}" pathLength="100" stroke-dasharray="{33.34:g} 100" stroke-dashoffset="{-33.33 * n:.2f}" d="M12 62A50 50 0 0 1 112 62"/>' for n in range(3))
             return (f'<figure class="dial" id="g-{gid}"><svg viewBox="0 0 124 70" aria-hidden="true" focusable="false">{track}'
-                    f'<path class="arc" pathLength="100" stroke-dasharray="0 100" d="M12 62A50 50 0 0 1 112 62"/></svg>'
-                    f'<span class="dial-v" id="r-{result_id}">0</span><span class="dial-sub" id="{sub_id}"></span>'
+                    f'<path class="arc" pathLength="100" stroke-dasharray="{initial["arc-" + gid]:.2f} 100" d="M12 62A50 50 0 0 1 112 62"/></svg>'
+                    f'<span class="dial-v" id="r-{result_id}">{initial[result_id]}</span><span class="dial-sub" id="{sub_id}">{html.escape(initial[sub_id])}</span>'
                     f'<figcaption>{res[result_id]}</figcaption></figure>')
 
         out = (f'<div class="dash-out">'
-               f'<div class="totals" aria-live="polite"><div class="big total"><span class="k">{res["mes"]}</span> <span class="v" id="r-mes">0</span></div>'
-               f'<div class="big total"><span class="k">{res["anio"]}</span> <span class="v" id="r-anio">0</span></div></div>'
+               f'<div class="totals" aria-live="polite"><div class="big total"><span class="k">{res["mes"]}</span> <span class="v" id="r-mes">{initial["mes"]}</span></div>'
+               f'<div class="big total"><span class="k">{res["anio"]}</span> <span class="v" id="r-anio">{initial["anio"]}</span></div></div>'
                f'<div class="dials">{dial("horas", "horas", "d-horas")}{dial("errores", "errores", "d-errores")}</div>'
                f'<div class="split-bar"><div class="bar-track" aria-hidden="true"><i class="seg-a"></i><i class="seg-b"></i></div>'
-               f'<div class="legend"><span class="lg a"><i aria-hidden="true"></i><span class="k">{res["valor"]}</span> <span class="v" id="r-valor">0</span></span>'
-               f'<span class="lg b"><i aria-hidden="true"></i><span class="k">{res["errores"]}</span> <span class="v" id="r-errores2">0</span></span></div></div>'
-               f'<p class="year-line"><span class="k">{res["horasanio"]}</span> <span class="v" id="r-horasanio">0</span> <span class="k" id="r-semanas"></span></p>'
+               f'<div class="legend"><span class="lg a"><i aria-hidden="true"></i><span class="k">{res["valor"]}</span> <span class="v" id="r-valor">{initial["valor"]}</span></span>'
+               f'<span class="lg b"><i aria-hidden="true"></i><span class="k">{res["errores"]}</span> <span class="v" id="r-errores2">{initial["errores"]}</span></span></div></div>'
+               f'<p class="year-line"><span class="k">{res["horasanio"]}</span> <span class="v" id="r-horasanio">{initial["horasanio"]}</span> <span class="k" id="r-semanas">{html.escape(initial["semanas"])}</span></p>'
                f'</div>')
         index = parts.index("__CALC__")
         before, after = parts[:index], parts[index + 1:]
         note_top = ""
         if before and before[-1].startswith('<p class="small">'):
             note_top = before.pop()
+            # Keep the existing example label visible. Offer editing only after initialization succeeds.
+            note_top = re.sub(r'(?<=\.) (.+)(</p>)$', r' <span class="calc-edit-hint" hidden>\1</span>\2', note_top, count=1)
         note_bottom = "".join(after)
         calc = (f'<div class="calc dash" data-weeks="{html.escape(weeks, quote=True)}" data-of="{html.escape(of_word, quote=True)}" '
-                f'data-cur="{html.escape(codes[0], quote=True)}">'
+                f'data-cur="{html.escape(codes[0], quote=True)}" style="--share-a: {initial["share-a"]:.2f}%; --share-b: {initial["share-b"]:.2f}%">'
                 f'<div class="dash-head">{note_top}{switch}</div>'
                 f'<div class="levers">{f_html}</div>{out}<div class="dash-foot">{note_bottom}</div></div>')
         parts = before + [calc]
@@ -1024,7 +1054,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 head += f'<p class="label">{inline(label["text"], ext)}</p>\n        <hr class="tick" aria-hidden="true">\n        '
             head += f'<h1 id="h-{sid}">{inline(title["text"], ext)}</h1>' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            rest = render_items(items, ext, assets, "cover", cta_icon)
+            rest = render_items(items, ext, assets, "cover", cta_icon, lang)
             sections.append(
                 f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named} data-slide>\n'
                 + gears + memory +
@@ -1036,7 +1066,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             statement = ' class="statement"' if title and "*" in title["text"] else ""
             h2 = f'<h2 id="h-{sid}"{statement}>{inline(title["text"], ext)}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            rest = render_items(items, ext, assets, kind, cta_icon)
+            rest = render_items(items, ext, assets, kind, cta_icon, lang)
             shape = "stack" if kind in WIDE else "split"
             if art == "on" and kind == "close":
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
@@ -1054,6 +1084,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             if it["type"] == "para" and LINK_RE.sub("", it["text"]).strip() == "" and len(LINK_RE.findall(it["text"])) > 1:
                 # a line of links only: set apart by a gap, never joined by a middle dot
                 rows.append('<p class="foot-links">' + "".join(inline(f"[{a}]({h})", ext) for a, h in LINK_RE.findall(it["text"])) + "</p>")
+            elif it["type"] == "para" and it["text"].startswith("Ophiasoul · "):
+                brand, entity = it["text"].split(" · ", 1)
+                rows.append(f'<p class="foot-identity"><span>{inline(brand, ext)}</span><span>{inline(entity, ext)}</span></p>')
             elif it["type"] == "para":
                 rows.append(f"<p>{inline(it['text'], ext)}</p>")
             elif it["type"] == "pill":
@@ -1096,11 +1129,13 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         hreflang = (f'\n<link rel="alternate" hreflang="es" href="{url_of(es_out)}">'
                     f'\n<link rel="alternate" hreflang="en" href="{url_of(en_out)}">'
                     f'\n<link rel="alternate" hreflang="x-default" href="{url_of(es_out)}">')
-    if indexed:
-        desc = html.escape(meta.get("description", ""), quote=True)
-        url = SITE_URL + ((here + "/" if here else "") if is_home else meta["output"][:-5])
-        og_title = html.escape(meta["title"], quote=True)
-        robots = (f'<meta name="description" content="{desc}">\n'
+    # Reuse the page's existing hero line when no separate description has been supplied.
+    # Sharing metadata does not grant permission to index a page or its previews.
+    hero_line = next(it["text"] for b in body_blocks for it in b["items"] if it["type"] == "title")
+    desc = html.escape(meta.get("description") or plain(hero_line), quote=True)
+    url = SITE_URL + ((here + "/" if here else "") if is_home else meta["output"][:-5])
+    og_title = html.escape(meta["title"], quote=True)
+    robots = (f'<meta name="description" content="{desc}">\n'
                   f'<meta property="og:type" content="website">\n'
                   f'<meta property="og:site_name" content="Ophiasoul">\n'
                   f'<meta property="og:locale" content="{"es_MX" if lang == "es" else "en_US"}">\n'
@@ -1118,8 +1153,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                      f'<meta property="og:image:alt" content="Ophiasoul">\n'
                      f'<meta name="twitter:card" content="summary">\n') +
                   f'<link rel="canonical" href="{url}">' + hreflang)
-    else:
-        robots = '<meta name="robots" content="noindex">'
+    if not indexed:
+        robots = '<meta name="robots" content="noindex">\n' + robots
     gate = f" . gate: {meta['gate']}" if meta.get("gate") else ""
     title_text = html.escape(meta["title"], quote=False)
     joined = "\n\n  ".join(sections)
@@ -1135,10 +1170,10 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 {robots}
 <link rel="icon" type="image/png" href="{favicon}">
 <link rel="stylesheet" href="{assets}site.css">
-<script>document.documentElement.classList.add("js")</script>
 <script src="{assets}site.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">{"Saltar al contenido principal" if lang == "es" else "Skip to main content"}</a>
 <div class="frame">
   <header class="bar">
     <div class="wrap">
@@ -1146,7 +1181,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
   {joined}
   </main>
 
