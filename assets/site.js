@@ -25,6 +25,14 @@
   window.addEventListener('resize', queue);
   follow();
 
+  /* the season's band leaves on its own after its last day (content/_site.txt season-until), even on a page that
+     was built before that day; the end of the day in Mexico City */
+  var season = document.querySelector('.season[data-until]');
+  if (season) {
+    var until = Date.parse(season.getAttribute('data-until') + 'T23:59:59-06:00');
+    if (isFinite(until) && Date.now() > until) { season.parentNode.removeChild(season); }
+  }
+
   /* 2. print with every collapsed section open */
   var reopened = [];
   window.addEventListener('beforeprint', function () {

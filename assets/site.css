@@ -395,6 +395,14 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .year-line .k { color: var(--ink-2-card); }
 .year-line #r-semanas { display: block; }
 
+/* ── the season (content/_site.txt `season:`; D-20261202-11, until 2027-01-06): a quiet band of the approved
+      Christmas art before the footer. The two ends of the banner (gear trains and garland) fade into the page's
+      own ground; nothing over them, no text. Decorative: aria-hidden, gone in print. ── */
+.season { height: clamp(84px, 13vw, 176px); border-top: 1px solid var(--hairline); background-color: var(--ground);
+  background-repeat: no-repeat; background-size: auto 100%; background-position: left center, right center; }
+.season-christmas { background-image: url(season-christmas-left.webp), url(season-christmas-right.webp); }
+@media print { .season { display: none; } }
+
 /* ── footer: a short accent line, then the legal name ── */
 .foot { padding: 44px 0 48px; border-top: 1px solid var(--hairline); font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2); }
 .foot .wrap { display: grid; gap: 10px; justify-items: start; }

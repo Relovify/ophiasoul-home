@@ -44,6 +44,26 @@ CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # (brand-assets/ophiasoul/inbox/ophiasoul-carousel-bg-sunburst-r2-A.png, sha256 51de2f0b0b542744…). No redraw.
 GEARS = ("art-gears-light.webp", "art-gears-dark.webp", "art-gears-light-450.webp", "art-gears-dark-450.webp")   # 450 px: phones (TS-OPH-26)
 ART_VALUES = ("on", "off")
+# The season's look (content/_site.txt `season:` and `season-until:`). Christmas: a quiet band of the approved art
+# (brand-assets/ophiasoul/inbox/ophiasoul-banner-linkedin-6x1-christmas-final-wide.png, cut by tools/make_season.py)
+# between the last screen and the footer, and the season's share image (from
+# ophiasoul-banner-master-3x1-christmas-final.png). D-20261202-11: Christmas art for every brand website until
+# 2027-01-06. After `season-until` the build leaves it out, and the page's script hides a band built before.
+SEASONS = {"christmas": ("season-christmas-left.webp", "season-christmas-right.webp", "season-christmas-share.jpg")}
+
+
+def season_on(site: dict, today: "date | None" = None) -> str:
+    """The season to show today, or ''. `season: off` (or no line) turns it off."""
+    from datetime import date
+    name = site.get("season", "off").strip()
+    if name not in SEASONS:
+        return ""
+    until = site.get("season-until", "").strip()
+    try:
+        end = date.fromisoformat(until)
+    except ValueError:
+        return ""
+    return name if (today or date.today()) <= end else ""
 KINDS = ("cover", "text", "note", "steps", "calculator", "close", "footer")
 NEEDS_TITLE = ("cover", "text", "steps", "calculator", "close")
 LAYOUTS = ("screens", "document")
@@ -1025,6 +1045,10 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" loading="lazy" decoding="async" alt=""><b>{inline(it["text"], ext)}</b></span>')
         foot = ('<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
+    season = season_on(site)
+    if season and foot:
+        until = html.escape(site.get("season-until", ""), quote=True)
+        foot = f'<div class="season season-{season}" data-until="{until}" aria-hidden="true"></div>\n  ' + foot
 
     # the header: the mark and the name (the home link), the language switch, and the call to action on every page
     brand_inner = (f'<img class="bar-mark" width="32" height="32" src="{assets}{MARK}" alt="">'
@@ -1073,11 +1097,16 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                   f'<meta property="og:title" content="{og_title}">\n'
                   f'<meta property="og:description" content="{desc}">\n'
                   f'<meta property="og:url" content="{url}">\n'
-                  f'<meta property="og:image" content="{SITE_URL}assets/{MARK}">\n'
-                  f'<meta property="og:image:width" content="480">\n'
-                  f'<meta property="og:image:height" content="480">\n'
-                  f'<meta property="og:image:alt" content="Ophiasoul">\n'
-                  f'<meta name="twitter:card" content="summary">\n'
+                  + (f'<meta property="og:image" content="{SITE_URL}assets/{SEASONS[season][2]}">\n'
+                     f'<meta property="og:image:width" content="1200">\n'
+                     f'<meta property="og:image:height" content="630">\n'
+                     f'<meta property="og:image:alt" content="Ophiasoul">\n'
+                     f'<meta name="twitter:card" content="summary_large_image">\n' if season else
+                     f'<meta property="og:image" content="{SITE_URL}assets/{MARK}">\n'
+                     f'<meta property="og:image:width" content="480">\n'
+                     f'<meta property="og:image:height" content="480">\n'
+                     f'<meta property="og:image:alt" content="Ophiasoul">\n'
+                     f'<meta name="twitter:card" content="summary">\n') +
                   f'<link rel="canonical" href="{url}">' + hreflang)
     else:
         robots = '<meta name="robots" content="noindex">'
@@ -1239,7 +1268,8 @@ def main(argv: list[str] | None = None) -> int:
     art = site.get("art", "off")
     if art not in ART_VALUES:
         sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
-    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / MARK_SM, ASSETS / CHIP, *(ASSETS / g for g in GEARS)):
+    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / MARK_SM, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
+                   *(ASSETS / f for f in SEASONS.get(season_on(site), ()))):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")
 
@@ -1247,6 +1277,11 @@ def main(argv: list[str] | None = None) -> int:
     if problems:
         report(problems)
         return 1
+    if site.get("season", "off").strip() in SEASONS and not season_on(site):
+        notes.append(f"the season `{site['season']}` ended on {site.get('season-until', '?')} (or its date is unreadable): "
+                     "the pages are built without it. Set `season: off` in content/_site.txt.")
+    elif season_on(site):
+        notes.append(f"the season `{season_on(site)}` shows until {site['season-until']} (content/_site.txt)")
     for note in notes:
         print(f"build.py: note: {note}")
 
