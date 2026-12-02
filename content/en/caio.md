@@ -15,8 +15,8 @@ label: AI systems leadership and design
 
 ^^ The 4 months run from your first payment and your IT team's approval of access.
 
->> [Book a 30-minute call](mailto:gtm@ophiasoul.ai?subject=30-minute%20call)
->>short: Book a call
+%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
+>> [Book a call](booking:)
 
 ! We deliver systems that work.
 
@@ -95,8 +95,8 @@ Free, with no sign-up.
 
 On the call we look at your process and, if it makes sense, agree when to start.
 
->> [Book a 30-minute call with James](mailto:gtm@ophiasoul.ai?subject=30-minute%20call)
->>short: Book a call
+%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
+>> [Book a call](booking:)
 
 ^ The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 

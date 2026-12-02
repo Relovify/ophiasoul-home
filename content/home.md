@@ -68,9 +68,8 @@ Sin costo y sin registro.
 
 Hablemos del proceso que más horas le cuesta a tu equipo.
 
->> [Agendar una llamada de 30 minutos con Jaime](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
-%% PLACEHOLDER (GR-154, OS3): the phone label below awaits James's words. Candidates in the build note; nothing ships until he writes it.
->>short: Agendar una llamada
+%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
+>> [Agendar llamada](booking:)
 
 ^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 

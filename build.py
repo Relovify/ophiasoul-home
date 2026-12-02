@@ -589,7 +589,7 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
             return found
 
         for href in links(flat):
-            if re.match(r"^(mailto:|https://)", href):
+            if re.match(r"^(mailto:|https://)", href) or href == BOOKING:
                 continue
             if href.startswith("#"):
                 if href[1:] not in anchors.get(name, set()):
@@ -740,7 +740,9 @@ def inline(text: str, link_ext: str) -> str:
 
     def link(m: re.Match) -> str:
         label, href = m.group(1), html.unescape(m.group(2))
-        if not re.match(r"^(mailto:|https://|#)", href):
+        if href == BOOKING:
+            href = BOOKING_HREF
+        elif not re.match(r"^(mailto:|https://|#)", href):
             href = href_for(href, link_ext)
         return f'<a href="{html.escape(href, quote=True)}">{label}</a>'
 
@@ -757,6 +759,16 @@ def target_key(base_dir: str, target: str) -> str:
     if p in (".", "index"):
         return ""
     return p[:-len("/index")] if p.endswith("/index") else p
+
+
+# `booking:` as a link address is the booking calendar: `booking-url:` in content/_site.txt, one value for the whole
+# site. While that line is empty (the calendar is not set up yet) it falls back to `header-cta-<lang>-href`, the e-mail.
+BOOKING = "booking:"
+BOOKING_HREF = ""   # render_page sets it for the page's language
+
+
+def booking_href(site: dict, lang: str) -> str:
+    return site.get("booking-url", "").strip() or site.get(f"header-cta-{lang}-href", "")
 
 
 LINK_DIR = ""   # the folder of the page being rendered ("" or "en"); render_page sets it, links are relative to it
@@ -820,7 +832,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
             paras = "".join(f"<p>{inline(p, ext)}</p>" for p in it["paras"])
             parts.append(f'<div class="card">{paras}</div>')
         elif t == "button":
-            href = html.escape(it["href"], quote=True)
+            href = html.escape(BOOKING_HREF if it["href"] == BOOKING else it["href"], quote=True)
             if it.get("short"):
                 # under 400 px the short label shows instead, so the label never wraps past two lines
                 label = (f'<span class="cta-full">{inline(it["text"], ext)}</span>'
@@ -864,8 +876,9 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
 
 def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None,
                 known: set | None = None) -> str:
-    global LINK_DIR
+    global LINK_DIR, BOOKING_HREF
     site = site or {}
+    BOOKING_HREF = booking_href(site, page["meta"].get("lang", "es"))
     meta = page["meta"]
     ext = ".html" if preview else ""
     here = posixpath.dirname(meta["output"])          # "" or "en"
@@ -949,7 +962,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
               f'<span class="lang-on" aria-current="page" lang="{lang}" title="{word}">{code}</span>'
               f'<a class="lang-to" href="{href_to(alt_key, ext, here)}" lang="{other}" hreflang="{other}" title="{o_word}">{o_code}</a></nav>')
     cta_text, cta_short, cta_href = (site.get(f"header-cta-{lang}", ""), site.get(f"header-cta-{lang}-short", ""),
-                                     site.get(f"header-cta-{lang}-href", ""))
+                                     booking_href(site, lang))
     head_cta = ""
     if cta_text and cta_href:
         label = html.escape(cta_text, quote=False)

@@ -65,8 +65,8 @@ Free, with no sign-up.
 
 Let's talk about the process that costs your team the most hours.
 
->> [Book a 30-minute call with James](mailto:gtm@ophiasoul.ai?subject=30-minute%20call)
->>short: Book a call
+%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
+>> [Book a call](booking:)
 
 ^ The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 

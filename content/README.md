@@ -83,6 +83,7 @@ A `screens` page (the home page and `/caio`) must end, before its footer, in a `
 | `! words` | A large line (a statement). |
 | `^ words` | Small print. |
 | `>> [Words on the button](address)` | The button. |
+| `>> [Agendar llamada](booking:)` | The booking button: `booking:` is the address in `_site.txt` (`booking-url:`, or the e-mail while that is empty). |
 | `>>short: Fewer words` | Right under a `>>` line: the label that button shows on screens under 400 px wide, so the label never wraps past two lines. |
 | `[Link](address) [Link](address)` | In the footer, a line of links only: they sit side by side with a gap, never joined by a dot. |
 | `%% a note` | A note for editors. It is never shown and never built. |
@@ -130,9 +131,9 @@ English pages live in `content/en/` and are built to `en/` (`ophiasoul.ai/en/`, 
 
 The English pages keep `noindex` until James approves their text and they are added to `INDEXED`. Once both twins are indexed, the build writes the `hreflang` links between them by itself.
 
-## The header button
+## The header button and the booking calendar
 
-The header carries the call to action on every page. Its label, its label under 480 px and its address are lines in `_site.txt` (`header-cta-es`, `header-cta-es-short`, `header-cta-es-href`, and the same with `en`).
+The header carries the call to action on every page. Its label and its label under 480 px are lines in `_site.txt` (`header-cta-es`, `header-cta-es-short`, and the same with `en`). Every booking button, the header's included, goes to one address: `booking-url:` in `_site.txt`. While that line is empty, they open the e-mail in `header-cta-es-href` / `header-cta-en-href`.
 
 ## The gears on a reading screen
 

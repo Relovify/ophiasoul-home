@@ -15,9 +15,8 @@ label: Dirección y diseño de sistemas de IA
 
 ^^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
 
->> [Agendar una llamada de 30 minutos con Jaime](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
-%% PLACEHOLDER (GR-154, OS3): the phone label below awaits James's words. Candidates in the build note; nothing ships until he writes it.
->>short: Agendar una llamada
+%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
+>> [Agendar llamada](booking:)
 
 ! Entregamos sistemas que funcionan.
 
@@ -96,9 +95,8 @@ Sin costo y sin registro.
 
 En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 
->> [Agendar una llamada de 30 minutos con Jaime](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
-%% PLACEHOLDER (GR-154, OS3): the phone label below awaits James's words. Candidates in the build note; nothing ships until he writes it.
->>short: Agendar una llamada
+%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
+>> [Agendar llamada](booking:)
 
 ^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 

@@ -20,12 +20,22 @@ dark-ruling: D-20261129-06
 
 art: on
 
-# The call to action in the header, on every page and at every scroll position (James, 2026-12-01, branch
-# design/redesign-2026-12-01; not ruled yet). One line each: the label, the label under 480 px (so it stays on one
-# line beside the name), and the address. The address is the page buttons' own: the e-mail for the 30-minute call.
-header-cta-es: Agendar una llamada
+# The call to action in the header, on every page and at every scroll position (D-20261202-01). One line each: the
+# label, the label under 480 px (so it stays on one line beside the mark; «Agendar», ruled R2 of D-20261202-01) and
+# the e-mail the button opens while there is no booking calendar. The label is «Agendar llamada» / "Book a call",
+# with no name and no minutes (D-20261202-12).
+header-cta-es: Agendar llamada
 header-cta-es-short: Agendar
-header-cta-es-href: mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos
+header-cta-es-href: mailto:gtm@ophiasoul.ai?subject=Agendar%20llamada
 header-cta-en: Book a call
 header-cta-en-short: Book a call
-header-cta-en-href: mailto:gtm@ophiasoul.ai?subject=30-minute%20call
+header-cta-en-href: mailto:gtm@ophiasoul.ai?subject=Book%20a%20call
+
+# The booking calendar: the one address of every «Agendar llamada» / "Book a call" button, the header's included
+# (a content file writes it as `>> [Agendar llamada](booking:)`). D-20261202-12: the button takes people to a
+# booking calendar in LeadConnector.
+# TODO (D-20261202-12): the calendar does not exist yet. When James has set it up, paste its public link after
+# `booking-url:` (https only, and no `#` in it: this file reads `#` as the start of a note), rebuild, and delete the
+# line «El botón abre un correo…» / "The button opens an email…" under each button. While the line is empty, every
+# button opens the e-mail above, as today.
+booking-url:
