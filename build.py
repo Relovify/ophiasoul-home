@@ -88,6 +88,22 @@ META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register", "
 # content/en/ and are built to en/. They keep noindex until they are added to INDEXED.
 LANG_HOME = {"es": "index.html", "en": "en/index.html"}
 LANG_NAMES = {"es": ("ES", "Español", "Idioma"), "en": ("EN", "English", "Language")}
+# The language switch shows flags (James, D-20261202-12: «like a flag, so it's more visual»; the Mexican flag for
+# Spanish, the American flag for English, as he asked in R2 of D-20261202-01). Drawn here, not emoji: emoji flags
+# show as two letters on Windows. A 3:2 box; the name of the language is read out (visually hidden text).
+FLAGS = {
+    "es": ('<svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'
+           '<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#FFFFFF"/>'
+           '<rect x="20" width="10" height="20" fill="#CE1126"/>'
+           '<circle cx="15" cy="10" r="3.2" fill="#8C6A2F"/><path d="M12.3 11.6q2.7 2.4 5.4 0" stroke="#3F7D3A" '
+           'stroke-width="1.1" fill="none"/></svg>'),
+    "en": ('<svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'
+           '<rect width="30" height="20" fill="#FFFFFF"/>'
+           + "".join(f'<rect y="{i * 20 / 13 * 2:.3f}" width="30" height="{20 / 13:.3f}" fill="#B22234"/>' for i in range(7))
+           + '<rect width="12" height="10.77" fill="#3C3B6E"/>'
+           + "".join(f'<circle cx="{x}" cy="{y}" r="0.7" fill="#FFFFFF"/>' for y in (2.2, 5.4, 8.6) for x in (2, 5, 8, 11) if not (y == 5.4 and x == 11))
+           + '</svg>'),
+}
 # The only pages search engines may index, and only as published (never the previews). Every other page keeps
 # `noindex`, /solicitud included. An indexed page needs `description:`, one sentence already on the page or ratified.
 INDEXED = ("index.html", "caio.html")
@@ -959,8 +975,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     o_code, o_word, _ = LANG_NAMES[other]
     # the switch shows only when the other language exists in this build (an English hold removes content/en/)
     switch = "" if known is not None and alt_key not in known else (f'<nav class="lang" aria-label="{group}">'
-              f'<span class="lang-on" aria-current="page" lang="{lang}" title="{word}">{code}</span>'
-              f'<a class="lang-to" href="{href_to(alt_key, ext, here)}" lang="{other}" hreflang="{other}" title="{o_word}">{o_code}</a></nav>')
+              f'<span class="lang-on" aria-current="page" lang="{lang}" title="{word}">{FLAGS[lang]}<span class="vh">{word}</span></span>'
+              f'<a class="lang-to" href="{href_to(alt_key, ext, here)}" lang="{other}" hreflang="{other}" title="{o_word}">{FLAGS[other]}<span class="vh">{o_word}</span></a></nav>')
     cta_text, cta_short, cta_href = (site.get(f"header-cta-{lang}", ""), site.get(f"header-cta-{lang}-short", ""),
                                      booking_href(site, lang))
     head_cta = ""
