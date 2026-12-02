@@ -879,6 +879,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
             continue
         if t == "para":
             cls = {"small": "small", "terms": "small terms", "statement": "statement-line"}.get(it["style"], "")
+            if LINK_RE.fullmatch(it["text"].strip()):
+                cls = (cls + " link-line").strip()   # a line that is one link: a full tap target on a phone
             attr = f' class="{cls}"' if cls else ""
             parts.append(f"<p{attr}>{inline(it['text'], ext)}</p>")
         elif t == "subhead":

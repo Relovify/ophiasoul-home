@@ -378,6 +378,11 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .dial-v { margin-top: -1.9em; font: 400 var(--fs-h3)/1.2 var(--font-data); font-variant-numeric: tabular-nums lining-nums; color: var(--head-1); }
 .dial-sub { min-height: 1.5em; font: 400 var(--fs-caption)/1.5 var(--font-data); color: var(--ink-2-card); }
 .dial figcaption { font-size: var(--fs-caption); line-height: 1.5; color: var(--ink); text-wrap: balance; }
+/* a narrow phone: one dial a row, so the number sits inside its arc */
+@media (max-width: 439.98px) {
+  .dials { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .dial svg { max-width: 200px; }
+}
 /* the colour bar: what the month's total is made of */
 .split-bar { display: grid; gap: 10px; }
 .bar-track { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--band); box-shadow: inset 0 0 0 1px var(--field-line); }
@@ -409,7 +414,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .foot p { margin: 0; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .link-row { display: flex; flex-wrap: wrap; gap: 4px 28px; }   /* links side by side in a block: a gap, never a dot */
-@media (max-width: 619px), (pointer: coarse) { .link-row a { display: inline-flex; align-items: center; min-height: 44px; } }   /* links set apart by a gap, never a middle dot */
+@media (max-width: 619px), (pointer: coarse) { .link-row a, .link-line a { display: inline-flex; align-items: center; min-height: 44px; } }   /* links set apart by a gap, never a middle dot */
 /* on a phone each footer link is a 44 px tap target, 8 px from the next (Taste TS-OPH-2) */
 @media (max-width: 619px), (pointer: coarse) {
   .foot-links { gap: 8px 24px; }
