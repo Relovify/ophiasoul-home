@@ -15,10 +15,6 @@ label: Dirección y diseño de sistemas de IA
 
 ^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
 
-> Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
->
-> Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito.
-
 >> [Agendar una llamada de 30 minutos](mailto:gtm@ophiasoul.ai?subject=Llamada%20de%2030%20minutos)
 %% PLACEHOLDER (GR-154, OS3): the phone label below awaits James's words. Candidates in the build note; nothing ships until he writes it.
 >>short: Agendar una llamada
@@ -105,6 +101,9 @@ En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 >>short: Agendar una llamada
 
 ^ El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
+
+%% G2 of the deploy-go page: the guarantee is a footnote by the button, never in the hero; the words and their pairing as D-20261129-04 rules.
+^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito.
 
 ¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](https://ophiasoul.ai/solicitud)
 
