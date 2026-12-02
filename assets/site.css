@@ -48,6 +48,7 @@
   --frame-radius: 12px;
   --page-pad: 16px;
   --mark-shadow: drop-shadow(0 10px 22px rgba(21, 23, 47, 0.18));
+  --bar-mark-shadow: drop-shadow(0 2px 4px rgba(21, 23, 47, 0.18));   /* the small header mark */
   --select-bg: #D8C58D;
   --select-ink: #15172F;
   --rim-1: #D8C58D;         /* the CTA's 2 px gold gradient rim, light to dark */
@@ -82,7 +83,7 @@
   --lh-read: 1.7;           /* line height of every reading-text rule; build.py --check refuses a value outside 1.65–1.8 */
 
   --gutter: clamp(20px, 6vw, 72px);
-  --bar-h: 5.75rem;         /* rem, so the bar grows with the reader's text size; holds the 44 px header button */
+  --bar-h: 5.25rem;         /* rem, so the bar grows with the reader's text size; holds the 44 px header button */
 }
 
 @media screen {
@@ -167,17 +168,17 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events
 
 /* ── header row: the name, one gold hairline, the segmented progress rule (the only counter, carousel SPEC S2) ── */
 .bar { position: sticky; top: 0; z-index: 5; min-height: var(--bar-h); background-color: var(--ground); }
-.bar-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+.bar-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .wordmark {
   display: inline-flex; align-items: center; gap: 10px; min-width: 0;
   font: 300 1.1875rem/1.2 var(--font);   /* 19 px header title, beside the mark (KIT.md light lane) */
   letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); text-decoration: none;
 }
 a.wordmark { padding-block: 6px; margin-block: -6px; }   /* a 44 px touch target */
-.bar-mark { display: block; flex: none; width: 32px; height: 32px; filter: drop-shadow(0 2px 4px rgba(21, 23, 47, 0.18)); }
+.bar-mark { display: block; flex: none; width: 32px; height: 32px; filter: var(--bar-mark-shadow); }
 .bar-end { display: flex; align-items: center; gap: 10px; flex: none; }
 /* the language switch: the current language in ink over a teal rule, the other one a link */
-.lang { display: flex; align-items: center; font: 500 var(--fs-caption)/1 var(--font); letter-spacing: 0.08em; }
+.lang { display: flex; align-items: center; font: 500 var(--fs-caption)/1 var(--font); letter-spacing: 0.04em; }
 .lang-on, .lang-to { display: inline-grid; place-items: center; min-width: 36px; min-height: 44px; }
 .lang-on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-text); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .lang-to { color: var(--link); text-decoration: none; }
@@ -372,12 +373,12 @@ svg.memory { left: 0; bottom: 0; width: var(--ml-w); height: auto; }
   background: radial-gradient(closest-side, var(--ground) 60%, transparent 100%);
 }
 /* with the art, the progress is drawn as the memory path: nodes on one thin line, the way done in the accent */
-[data-art="on"] .progress { gap: 0; justify-content: space-between; align-items: center; position: relative; height: 14px; padding-top: 4px; }
+[data-art="on"] .progress { gap: 0; justify-content: space-between; align-items: center; position: relative; height: 12px; padding-top: 4px; }
 [data-art="on"] .progress::before, [data-art="on"] .progress::after {
   content: ""; position: absolute; left: 3px; top: calc(50% + 2px); height: 1px; transform: translateY(-50%);
 }
 [data-art="on"] .progress::before { right: 3px; background: var(--step-off); }
-[data-art="on"] .progress::after { width: calc((100% - 6px) * var(--done-n, 0)); background: var(--step-on); height: 2px; }
+[data-art="on"] .progress::after { width: calc(100% - 6px); transform: translateY(-50%) scaleX(var(--done-n, 0)); transform-origin: left center; background: var(--step-on); height: 2px; }
 [data-art="on"] .progress i {
   flex: none; position: relative; z-index: 1; width: 6px; height: 6px; border-radius: 50%;
   background: var(--ground); box-shadow: inset 0 0 0 1px var(--step-off);
@@ -385,7 +386,7 @@ svg.memory { left: 0; bottom: 0; width: var(--ml-w); height: auto; }
 [data-art="on"] .progress i.on { background: var(--step-on); box-shadow: none; }
 /* the screen you are on: a ring around its node, the graph's open end (no glow) */
 [data-art="on"] .progress i.now { outline: 1px solid var(--step-on); outline-offset: 2px; }
-[data-art="on"] .progress::after { transition: width 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+[data-art="on"] .progress::after { transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1); }
 
 /* ── from tablet up ── */
 @media (min-width: 620px) {
