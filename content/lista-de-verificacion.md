@@ -104,7 +104,7 @@ Si una respuesta solo aparece en una presentación comercial y no en el contrato
 == 10 · note ==
 Esta lista no sustituye la revisión de tu área legal.
 
-Ophiasoul. No asesoramos desde fuera. Entregamos sistemas que funcionan.
+Ophiasoul. Entregamos sistemas que funcionan.
 
 == 11 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

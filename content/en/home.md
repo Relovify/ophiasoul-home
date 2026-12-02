@@ -15,7 +15,7 @@ alt: index.html
 ! Be there for your people.
 
 == 02 · text · id=direccion · long=allowed ==
-## We don't advise from the outside. We build *systems that work.*
+## We deliver *systems that work.*
 
 Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
 
@@ -26,7 +26,7 @@ An outside advisor holds no place in your organization and only gives recommenda
 [AI Systems Leadership and Design](caio)
 
 == 03 · text · id=personas ==
-## First the person, *then the process.*
+## First, we augment the person, *then the process.*
 
 We bring every person through the transition, not only the process.
 

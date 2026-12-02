@@ -15,7 +15,7 @@ description: Ophiasoul asume la dirección de inteligencia artificial de tu empr
 ! Estar presente para los tuyos.
 
 == 02 · text · id=direccion · long=allowed ==
-## No asesoramos desde fuera. Entregamos *sistemas que funcionan.*
+## Entregamos *sistemas que funcionan.*
 
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
 
@@ -29,7 +29,7 @@ En inglés, a este papel se le llama Chief AI Officer fraccional.
 [Dirección Operativa de IA](caio)
 
 == 03 · text · id=personas ==
-## Primero la persona, *luego el proceso.*
+## Primero potenciamos a la persona, *luego el proceso.*
 
 Acompañamos a todas las personas en la transición, no solo al proceso.
 

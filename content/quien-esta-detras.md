@@ -76,7 +76,7 @@ En 2024, después de décadas dirigiendo operaciones, Jaime volvió a UT Austin,
 - Piloto de planeador con licencia de la FAA desde 1992.
 
 == 08 · text · id=hilo ==
-## Cómo se une todo: *primero la persona, luego el proceso.*
+## Cómo se une todo: *primero potenciamos a la persona, luego el proceso.*
 
 Jaime construyó tecnología antes de que tuviera nombre, dirigió operaciones desde dentro y volvió a estudiar cuando llegó la IA.
 
@@ -87,7 +87,7 @@ Por eso Ophiasoul trabaja dentro de tu operación y empieza por las personas: qu
 [Dirección Operativa de IA](caio)
 
 == 09 · note ==
-Ophiasoul. No asesoramos desde fuera. Entregamos sistemas que funcionan.
+Ophiasoul. Entregamos sistemas que funcionan.
 
 == 10 · footer ==
 %% The legal name stays, as on every page and in the privacy notice (the responsible party). The body names no city and no «oficinas»; card F1 of the review page asks James to confirm this or pick another option.

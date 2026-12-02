@@ -19,7 +19,7 @@ label: Dirección y diseño de sistemas de IA
 %% PLACEHOLDER (GR-154, OS3): the phone label below awaits James's words. Candidates in the build note; nothing ships until he writes it.
 >>short: Agendar una llamada
 
-! No asesoramos desde fuera. Entregamos sistemas que funcionan.
+! Entregamos sistemas que funcionan.
 
 == 02 · text · id=partida ==
 ## El punto de partida

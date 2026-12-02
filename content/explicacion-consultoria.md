@@ -71,7 +71,7 @@ Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la líne
 Un director de inteligencia artificial de tiempo completo cuesta más de lo que una empresa mediana puede sostener cuando no es, ella misma, una empresa de IA.
 
 == 07 · note ==
-Ophiasoul. No asesoramos desde fuera. Entregamos sistemas que funcionan.
+Ophiasoul. Entregamos sistemas que funcionan.
 
 == 08 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

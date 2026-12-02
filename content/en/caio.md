@@ -18,7 +18,7 @@ label: AI systems leadership and design
 >> [Book a 30-minute call](mailto:gtm@ophiasoul.ai?subject=30-minute%20call)
 >>short: Book a call
 
-! We don't advise from the outside. We build systems that work.
+! We deliver systems that work.
 
 == 02 · text · id=partida ==
 ## Where most companies start
