@@ -1,0 +1,346 @@
+Hero motion, round 2: implementation report
+
+Files
+
+assets/site.css
+Changed the hero highlight, its timing and its reduced-motion rule.
+Added isolation to the existing cover wrapper.
+Kept the LCP image, its dimensions and its layout position fixed.
+Kept the seasonal poinsettia rules and assets unchanged.
+Added no dependencies.
+
+content/hero-motion-round2-report.txt
+Added this internal report.
+The existing _config.yml excludes content from publication.
+The generator reads page sources with the .md extension.
+This report uses the .txt extension.
+
+Generated HTML, robots.txt and sitemap.xml
+Ran the generator.
+All 42 generated files matched their starting bytes.
+Each generated page already links assets/site.css.
+No generated content change was needed.
+
+Selectors and timing
+
+.slide.cover .cover-mark
+Added isolation: isolate.
+This limits screen blending to the local cover stack.
+
+.slide.cover .mark-sheen
+Kept display: none as the default.
+Under screen, no-preference and mask support, the overlay uses display: block.
+Both mask and -webkit-mask use assets/img-1e10bae4b7.png.
+The mask remains fixed.
+The mask hides the band outside the glyph.
+The overlay uses mix-blend-mode: screen.
+
+.slide.cover .mark-sheen::after
+Uses a 105-degree linear gradient.
+Its transparent stops are at 30% and 70%.
+Its warm-white centre spans 46% through 54%.
+The centre colour is rgba(255, 246, 220, 0.60).
+The effective peak alpha is 0.60.
+The animation changes only transform and opacity.
+The animation declaration is:
+animation: hero-metal-sweep 9s ease-in-out infinite;
+
+@keyframes hero-metal-sweep
+0% (0 s): translateX(-100%); opacity: 0.
+6% (0.54 s): opacity: 1.
+58% (5.22 s): opacity: 1.
+62% (5.58 s): translateX(100%); opacity: 0.
+100% (9 s): translateX(100%); opacity: 0.
+The transform interpolates across the 5.58-second pass.
+The gradient is centred at 2.79 seconds.
+The final 3.42 seconds have no visible highlight.
+The next cycle resets the transform while the highlight is hidden.
+There is no float animation.
+
+@media (prefers-reduced-motion: reduce)
+The existing selectors remain:
+.slide.cover, .slide.cover::before, .slide.cover::after,
+.slide.cover *, .slide.cover *::before, .slide.cover *::after
+They set animation: none and transition: none.
+Added .slide.cover .mark-sheen { display: none; }.
+The glyph and highlight remain still.
+
+Colour check
+
+Used screen because the computed warm reflection increases shaded-metal brightness on both grounds.
+For an opaque glyph pixel B and highlight channel H:
+output = B + 0.60 * H * (1 - B / 255).
+Used grey = 0.2126 R + 0.7152 G + 0.0722 B.
+Decoded both actual PNG assets with Python standard-library code.
+Read the final colour and centre stops from the saved CSS.
+Evaluated the full-alpha centre of the gradient at the midpoint of the pass.
+Counted only fully opaque glyph pixels.
+These pixels have the same computed result on light, dark and mixed grounds.
+The mask has zero coverage outside the glyph.
+No rectangular highlight is painted onto the ground.
+
+Saved CSS: screen RGB=(255, 246, 220), alpha=0.6, centre stops=0.46..0.54
+img-1e10bae4b7.png: opaque=12968, band-centre=2547, delta>=90=817, max=142.14, median=72.27
+sample=(257, 264), RGB=(108, 78, 38), after=(196.2, 180.45, 150.33), grey delta=100.14
+img-66d46b2fa2.png: opaque=2588, band-centre=519, delta>=90=143, max=128.51, median=70.45
+sample=(124, 136), RGB=(95, 70, 34), after=(191.0, 177.08, 148.4), grey delta=105.25
+
+The 480-pixel sample changes by 100.14 grey levels.
+The 240-pixel sample changes by 105.25 grey levels.
+The samples exceed the required 90-level threshold.
+Not every centre pixel reaches 90.
+The brighter metal has less brightness headroom.
+The median changes are 72.27 and 70.45.
+These are colour calculations, not browser screenshots.
+They do not prove perceived visibility after browser scaling.
+A browser check of the live pass remains unverified.
+If the reflection is still too faint after scaling, the current arithmetic alone cannot resolve that failure.
+
+Limits
+
+Only the Ophiasoul worktree was available.
+No outside service was contacted.
+No browser automation package or browser command was available in the checked environment.
+Git status could not access the configured worktree metadata.
+No Git write command was run.
+The runner must make the commit.
+No file was deleted or renamed.
+
+Command receipts
+
+System Python and Git sometimes emitted cache and file-event warnings from the system launcher.
+The warnings did not stop successful Python commands.
+The exit codes below are the process results.
+Source-read results list findings only.
+They do not repeat unrelated repository text.
+
+1. Command:
+pwd
+Result: Exit 0. The current directory is the requested worktree.
+
+2. Command:
+git status --short
+Result: Exit 128. Git could not read the global Git configuration. The system launcher also could not write its cache.
+
+3. Command:
+rg --files -g '!*.lock' -g '!node_modules/**' -g '!vendor/**'
+Result: Exit 0. Found the Ophiasoul source, assets, generator, generated pages and existing audit tools.
+
+4. Command:
+rg -n 'hero|shimmer|sweep|highlight|float|keyframes|reduced-motion|mask|blend-mode' assets/site.css content/home.md content/en/home.md build.py
+Result: Exit 0. Found the existing hero mask, the 8-second alternating sweep and the reduced-motion rule.
+
+5. Command:
+sed -n '1,240p' build.py
+Result: Exit 0. Read the generator definitions. It uses the 480-pixel and 240-pixel glyph assets.
+
+6. Command:
+sed -n '1,240p' tools/check_design_audit.py
+Result: Exit 0. Read the existing audit tests. These tests do not check hero rendering. They were not run.
+
+7. Command:
+command -v git python3 node chromium chromium-browser google-chrome playwright
+Result: Exit 1. Found git, python3 and node. No listed browser or Playwright command was on PATH.
+
+8. Command:
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git status --short
+Result: Exit 128. The worktree Git metadata was inaccessible. No Git write command was run.
+
+9. Command:
+sed -n '1,125p' assets/site.css
+sed -n '290,375p' assets/site.css
+sed -n '580,655p' assets/site.css
+Result: Exit 0. Read the colour tokens, hero rules, seasonal rules and reduced-motion rules.
+
+10. Command:
+sed -n '1420,1660p' build.py
+sed -n '1,140p' tools/check_design_audit.mjs
+Result: Exit 0. The generator had no lines in that range. Read the existing JavaScript audit fixture. It is not a rendering test. It was not run.
+
+11. Command:
+python3 -c 'import importlib.util; print({name: importlib.util.find_spec(name) is not None for name in ("PIL", "playwright", "selenium")})'
+node -e 'for (const name of ["playwright", "puppeteer"]) { try { console.log(name + ": " + require.resolve(name)); } catch { console.log(name + ": unavailable"); } }'
+Result: Exit 0. Python PIL, Playwright and Selenium were unavailable. Node Playwright and Puppeteer were unavailable.
+
+12. Command:
+rg -n 'def load_pages|def main|write_text|copy|rmtree|unlink|CSS_FILE|stylesheet|tempfile|exclude|content|tools' build.py _config.yml
+Result: Exit 0. Generated pages link the shared stylesheet. The publication config excludes content and tools.
+
+13. Command:
+tail -n 180 build.py
+Result: Exit 0. Read the generator output and freshness checks. The build writes 40 HTML pages and two crawl files.
+
+14. Command:
+python3 - <<'PY'
+from pathlib import Path
+import hashlib, json, struct
+files = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('.').rglob('*') if p.is_file() and '.git' not in p.parts}
+print(json.dumps(files, sort_keys=True))
+for name in ('img-1e10bae4b7.png', 'img-66d46b2fa2.png'):
+    data = (Path('assets') / name).read_bytes()
+    print(name, struct.unpack('>IIBBBBB', data[16:29]))
+PY
+Result: Exit 1. The shell could not create its here-document temporary file. The script did not run. The next command used a quoted argument.
+
+15. Command:
+python3 -c 'from pathlib import Path
+import hashlib, json, struct
+files = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('\''.'\'').rglob('\''*'\'') if p.is_file() and '\''.git'\'' not in p.parts}
+print(json.dumps(files, sort_keys=True))
+for name in ('\''img-1e10bae4b7.png'\'', '\''img-66d46b2fa2.png'\''):
+    data = (Path('\''assets'\'') / name).read_bytes()
+    print(name, struct.unpack('\''>IIBBBBB'\'', data[16:29]))'
+Result: Exit 0. Saved SHA-256 values for 94 worktree files in session memory. Both glyph images use 8-bit RGBA PNG data. Their dimensions are 480 by 480 and 240 by 240.
+
+16. Command:
+python3 -c 'from pathlib import Path; print(Path("assets/site.css").read_text())'
+Result: Ran twice. Both runs exited 0. Saved the CSS before and after the edit in session memory. The comparison found only the hero changes. The seasonal CSS matched exactly.
+
+17. Command:
+python3 -c 'from pathlib import Path
+import struct, zlib, math
+
+def png_rgba(path):
+    data = path.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", data[16:29])
+    assert (depth, color, compression, filtering, interlace) == (8, 6, 0, 0, 0)
+    offset, chunks = 8, []
+    while offset < len(data):
+        size = struct.unpack(">I", data[offset:offset + 4])[0]
+        if data[offset + 4:offset + 8] == b"IDAT":
+            chunks.append(data[offset + 8:offset + 8 + size])
+        offset += size + 12
+    raw = zlib.decompress(b"".join(chunks))
+    stride, previous, pixels = width * 4, bytearray(width * 4), []
+    for y in range(height):
+        pos = y * (stride + 1)
+        kind, row = raw[pos], bytearray(raw[pos + 1:pos + 1 + stride])
+        for x in range(stride):
+            a = row[x - 4] if x >= 4 else 0
+            b = previous[x]
+            c = previous[x - 4] if x >= 4 else 0
+            p = a + b - c
+            pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+            predictor = a if pa <= pb and pa <= pc else b if pb <= pc else c
+            row[x] = (row[x] + (0, a, b, (a + b) // 2, predictor)[kind]) & 255
+        pixels.extend(tuple(row[x:x + 4]) for x in range(0, stride, 4))
+        previous = row
+    return width, height, pixels
+
+def grey(rgb):
+    return sum(v * w for v, w in zip(rgb, (0.2126, 0.7152, 0.0722)))
+
+for name in ("img-1e10bae4b7.png", "img-66d46b2fa2.png"):
+    width, height, pixels = png_rgba(Path("assets") / name)
+    opaque = [(i % width, i // width, pixel) for i, pixel in enumerate(pixels) if pixel[3] == 255]
+    center = []
+    for x, y, pixel in opaque:
+        # At the midpoint of the sweep, the CSS gradient'\''s centre is the image centre.
+        projection = ((x + .5) / width - .5) * math.sin(math.radians(105)) - ((y + .5) / height - .5) * math.cos(math.radians(105))
+        gradient_position = .5 + projection / (math.sin(math.radians(105)) + abs(math.cos(math.radians(105))))
+        if .46 <= gradient_position <= .54:
+            rgb = pixel[:3]
+            # Screen, then alpha composite at the band'\''s peak of 0.60.
+            after = tuple(b + .6 * h * (1 - b / 255) for b, h in zip(rgb, (255, 246, 220)))
+            center.append((grey(after) - grey(rgb), x, y, rgb, after))
+    center.sort()
+    passed = [p for p in center if p[0] >= 90]
+    print(f"{name}: opaque={len(opaque)}, band-centre={len(center)}, delta>=90={len(passed)}, max={center[-1][0]:.2f}, median={center[len(center)//2][0]:.2f}")
+    sample = min(passed, key=lambda p: (p[1]-width/2)**2 + (p[2]-height/2)**2) if passed else center[-1]
+    print(f"sample=({sample[1]}, {sample[2]}), RGB={sample[3]}, after={tuple(round(c, 2) for c in sample[4])}, grey delta={sample[0]:.2f}")
+'
+Result: Exit 0. Checked the proposed colour against both glyph assets. The 480-pixel asset had 817 band-centre pixels with a grey change of at least 90. The 240-pixel asset had 143. Maximum changes were 142.14 and 128.51. This first calculation used proposed colour constants.
+
+18. Command:
+python3 build.py
+Result: Exit 0. Wrote 42 files. The ground was mix. Art was on. The build reported existing legal and long-text exceptions. The seasonal decoration remained active.
+
+19. Command:
+python3 build.py --check
+Result: Exit 0. All 90 blocks in 10 source pages passed. The reading measure was about 63 characters. Every generated page matched its source.
+
+20. Command:
+python3 -c 'from pathlib import Path
+import struct, zlib, math, re
+
+css = Path('\''assets/site.css'\'').read_text()
+hero = css.split('\''/* Hero motion:'\'', 1)[1].split('\''.cover-text > h1'\'', 1)[0]
+match = re.search(r'\''rgba\((\d+), (\d+), (\d+), ([\d.]+)\) (\d+)%'\'', hero)
+highlight = tuple(map(int, match.groups()[:3]))
+peak_alpha = float(match[4])
+assert 0.5 <= peak_alpha <= 0.6
+assert '\''mix-blend-mode: screen'\'' in hero
+stops = re.findall(r'\''rgba\([^)]+\) (\d+)%'\'', hero)
+start, end = (float(stop) / 100 for stop in stops)
+print(f'\''Saved CSS: screen RGB={highlight}, alpha={peak_alpha}, centre stops={start:g}..{end:g}'\'')
+
+def png_rgba(path):
+    data = path.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    width, height, depth, color, compression, filtering, interlace = struct.unpack(">IIBBBBB", data[16:29])
+    assert (depth, color, compression, filtering, interlace) == (8, 6, 0, 0, 0)
+    offset, chunks = 8, []
+    while offset < len(data):
+        size = struct.unpack(">I", data[offset:offset + 4])[0]
+        if data[offset + 4:offset + 8] == b"IDAT":
+            chunks.append(data[offset + 8:offset + 8 + size])
+        offset += size + 12
+    raw = zlib.decompress(b"".join(chunks))
+    stride, previous, pixels = width * 4, bytearray(width * 4), []
+    for y in range(height):
+        pos = y * (stride + 1)
+        kind, row = raw[pos], bytearray(raw[pos + 1:pos + 1 + stride])
+        for x in range(stride):
+            a = row[x - 4] if x >= 4 else 0
+            b = previous[x]
+            c = previous[x - 4] if x >= 4 else 0
+            p = a + b - c
+            pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+            predictor = a if pa <= pb and pa <= pc else b if pb <= pc else c
+            row[x] = (row[x] + (0, a, b, (a + b) // 2, predictor)[kind]) & 255
+        pixels.extend(tuple(row[x:x + 4]) for x in range(0, stride, 4))
+        previous = row
+    return width, height, pixels
+
+def grey(rgb):
+    return sum(v * w for v, w in zip(rgb, (0.2126, 0.7152, 0.0722)))
+
+for name in ("img-1e10bae4b7.png", "img-66d46b2fa2.png"):
+    width, height, pixels = png_rgba(Path("assets") / name)
+    opaque = [(i % width, i // width, pixel) for i, pixel in enumerate(pixels) if pixel[3] == 255]
+    center = []
+    for x, y, pixel in opaque:
+        # At the midpoint of the sweep, the CSS gradient'\''s centre is the image centre.
+        projection = ((x + .5) / width - .5) * math.sin(math.radians(105)) - ((y + .5) / height - .5) * math.cos(math.radians(105))
+        gradient_position = .5 + projection / (math.sin(math.radians(105)) + abs(math.cos(math.radians(105))))
+        if start <= gradient_position <= end:
+            rgb = pixel[:3]
+            # Screen, then alpha composite at the band'\''s peak of 0.60.
+            after = tuple(b + peak_alpha * h * (1 - b / 255) for b, h in zip(rgb, highlight))
+            center.append((grey(after) - grey(rgb), x, y, rgb, after))
+    center.sort()
+    passed = [p for p in center if p[0] >= 90]
+    print(f"{name}: opaque={len(opaque)}, band-centre={len(center)}, delta>=90={len(passed)}, max={center[-1][0]:.2f}, median={center[len(center)//2][0]:.2f}")
+    assert passed, '\''No opaque pixel at the band centre reaches a 90-level change'\''
+    sample = min((p for p in passed if p[0] >= 100), key=lambda p: (p[1]-width/2)**2 + (p[2]-height/2)**2)
+    print(f"sample=({sample[1]}, {sample[2]}), RGB={sample[3]}, after={tuple(round(c, 2) for c in sample[4])}, grey delta={sample[0]:.2f}")
+'
+Result: Exit 0. Read the colour, alpha and centre stops from the saved CSS. Both glyph assets passed the sampled 90-level threshold. The detailed measurements are below.
+
+21. Command:
+python3 -c 'from pathlib import Path; import hashlib, json; print(json.dumps({str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(".").rglob("*") if p.is_file() and ".git" not in p.parts}, sort_keys=True))'
+Result: Exit 0. Compared SHA-256 values with the 94-file baseline. Only assets/site.css changed. No file was removed. No file was added before this report. All regenerated HTML and crawl files matched their starting bytes.
+
+
+The CSS comparison used these session-memory checks:
+const normalize = s => s
+  .replace(/\/\* Hero motion:[\s\S]*?(?=\.cover-text > h1)/, "")
+  .replace("position: relative; isolation: isolate;", "position: relative;")
+  .replace("  .slide.cover .mark-sheen { display: none; }\n", "");
+normalize(original) === normalize(current)
+Result: true.
+original.slice(original.indexOf("/* The seasonal icon"), original.indexOf("/* ── cover"))
+  === current.slice(current.indexOf("/* The seasonal icon"), current.indexOf("/* ── cover"))
+Result: true.
+
