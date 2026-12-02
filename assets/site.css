@@ -231,10 +231,13 @@ li, dd, dt { text-wrap: pretty; }
 b, strong { font-weight: 500; }
 .small { font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2); }
 .card .small, .calc .small { color: var(--ink-2-card); }
+/* terms and legal notes are read, not skimmed: the body ink, not the hint ink (Taste TS-OPH-7; both inks ruled in D-20261113-18) */
+.small.terms, .card .small.terms, .calc .small.terms { color: var(--ink); }
 .label { font: 500 var(--fs-label)/1.5 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); text-wrap: balance; margin-bottom: 14px; }
 .tick { width: 48px; height: 1px; border: 0; margin: 0 0 22px; background: var(--hairline); }
 
 a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }   /* a link answers the pointer: a thicker line, no motion (Taste TS-OPH-3) */
 a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
 .cta:focus-visible { border-radius: 999px; }
 .wordmark:hover { color: var(--ink); }
@@ -320,6 +323,11 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .foot .wrap { display: grid; gap: 10px; justify-items: start; }
 .foot p { margin: 0; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }   /* links set apart by a gap, never a middle dot */
+/* on a phone each footer link is a 44 px tap target, 8 px from the next (Taste TS-OPH-2) */
+@media (max-width: 619px), (pointer: coarse) {
+  .foot-links { gap: 8px 24px; }
+  .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 .accent-line { display: block; width: 48px; height: 2px; background: var(--accent-line); margin-bottom: 10px; }
 .pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; border: 1px solid var(--hairline); border-radius: 999px; padding: 5px 12px; background: var(--card); color: var(--ink); }
 .pill img.chip { width: 28px; height: 28px; border-radius: 6px; display: block; }
@@ -344,10 +352,12 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   -webkit-mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, #000 55%, transparent 100%);
   mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, #000 55%, transparent 100%);
 }
-svg.memory { left: 0; bottom: 0; width: var(--ml-w); height: auto; }
+/* the layers stand 40 px off the screen's foot, so the last plane ends whole and never on the band change (Taste TS-OPH-5) */
+:root { --ml-lift: 40px; }
+svg.memory { left: 0; bottom: var(--ml-lift); width: var(--ml-w); height: auto; }
 /* the layers never sit under text: a screen that carries them keeps their height free at its foot */
 :root { --ml-w: clamp(132px, 36vw, 300px); }
-[data-layout="screens"] .slide.layered, [data-layout="document"] .slide.layered { padding-bottom: calc(var(--ml-w) * 0.96 + 8px); }
+[data-layout="screens"] .slide.layered, [data-layout="document"] .slide.layered { padding-bottom: calc(var(--ml-w) * 0.96 + 8px + var(--ml-lift)); }
 .ml-faint { opacity: var(--ml-faint); }
 .ml-plane { fill: var(--ml-path); fill-opacity: 0.04; stroke: var(--ml-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ml-edge { stroke: var(--ml-line); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
@@ -383,7 +393,7 @@ svg.memory { left: 0; bottom: 0; width: var(--ml-w); height: auto; }
 svg.ml-prog {
   position: absolute; z-index: 0; pointer-events: none; overflow: visible;
   left: calc(var(--ml-w) * 0.4702);
-  bottom: calc(var(--ml-w) * 0.2369 - var(--mp-amp)); height: calc(2 * var(--mp-amp));
+  bottom: calc(var(--ml-lift) + var(--ml-w) * 0.2369 - var(--mp-amp)); height: calc(2 * var(--mp-amp));
   width: calc(100% - var(--ml-w) * 0.4702 - var(--gutter)); fill: none; stroke-linecap: round;
 }
 svg.ml-prog path { vector-effect: non-scaling-stroke; }
@@ -451,4 +461,10 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   details.fold > summary::before { display: none; }
   details.fold::details-content { display: block; content-visibility: visible; height: auto; }
   .fold-body { padding-left: 0; }
+}
+
+/* ── phones: the gears from a 450 px file instead of the 599 px one (Taste TS-OPH-26) ── */
+@media (max-width: 619px) {
+  :root { --gears: url(art-gears-light-450.webp); }
+  :root[data-ground="dark"], :root[data-ground="mix"] .slide.cover, :root[data-ground="mix"] .slide.close { --gears: url(art-gears-dark-450.webp); }
 }

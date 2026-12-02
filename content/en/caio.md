@@ -13,7 +13,7 @@ alt: caio.html
 label: AI systems leadership and design
 # Your foundational AI process *in production in four months,* with embedded AI leadership.
 
-^ The 4 months run from your first payment and your IT team's approval of access.
+^^ The 4 months run from your first payment and your IT team's approval of access.
 
 >> [Book a 30-minute call](mailto:gtm@ophiasoul.ai?subject=30-minute%20call)
 >>short: Book a call
@@ -79,7 +79,7 @@ result mes: Total a month
 result anio: Total a year
 weeks: Equal to {n} working weeks of one person
 
-^ This is an estimate with your assumptions, not a promise of results. The AI Operating Blueprint measures the real baseline of one process in two weeks. The year counts 48 working weeks (4 a month); a working week is 40 hours.
+^^ This is an estimate with your assumptions, not a promise of results. The AI Operating Blueprint measures the real baseline of one process in two weeks. The year counts 48 working weeks (4 a month); a working week is 40 hours.
 
 == 07 · text · id=lista ==
 ## A checklist for your AI vendor
@@ -101,7 +101,7 @@ On the call we look at your process and, if it makes sense, agree when to start.
 ^ The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 
 %% E3 of D-20261202-01: the guarantee is a footnote by the button, never in the hero.
-^ If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing.
+^^ If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing.
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

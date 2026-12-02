@@ -147,7 +147,7 @@ GitHub, que aloja el sitio, puede registrar datos técnicos de tu visita, como t
 
 Publicamos cualquier cambio en esta página, con su fecha. Si un cambio afecta las finalidades o requiere tu consentimiento, también te lo comunicamos antes de aplicarlo, por el medio que usaste para contactarnos.
 
-^ Este aviso se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, publicada en el Diario Oficial de la Federación el 20 de marzo de 2025.
+^^ Este aviso se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, publicada en el Diario Oficial de la Federación el 20 de marzo de 2025.
 
 == 14 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

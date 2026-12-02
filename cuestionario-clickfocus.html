@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF9F5">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Capacidad de ingeniería · Ophiasoul</title>
@@ -33,7 +34,7 @@ body{margin:0;background:var(--band);color:var(--ink);font-family:"Albert Sans",
 h1{font-weight:300;font-size:clamp(30px,7vw,43px);line-height:1.2;letter-spacing:.01em;margin:0 0 20px;text-wrap:balance;color:var(--head)}
 h1 span{display:block;color:var(--gold-d);font-size:.72em;line-height:1.3;margin-top:6px}
 h2{font-weight:300;font-size:clamp(24px,5.4vw,34px);line-height:1.3;margin:0 0 14px;text-wrap:balance;color:var(--head)}
-[tabindex="-1"]:focus{outline:none}
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
 p{margin:0 0 14px;max-width:32rem}
 .q{font-weight:300;font-size:clamp(21px,4.8vw,27px);line-height:1.45;margin:0 0 18px;max-width:34em;color:var(--head)}
 .mark{width:96px;height:96px;margin:0 0 18px;filter:drop-shadow(0 10px 22px rgba(21,23,47,.18))}
@@ -80,6 +81,9 @@ a{color:var(--link)}
 @media screen and (min-width:940px){
 :root[data-ground="mix"] .card.end::before{content:"";position:absolute;top:72px;right:0;z-index:-1;width:clamp(0px,calc(100% - 46rem - 72px),460px);aspect-ratio:599/711;pointer-events:none;background:url(assets/art-gears-dark.webp) right top/contain no-repeat;opacity:.58;-webkit-mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%)}
 }
+/* Taste TS-OPH-3 and TS-OPH-2: a link answers the pointer; on a phone a footer link is a 44 px tap target */
+a:hover{text-decoration-thickness:2px}
+@media (max-width:619px),(pointer:coarse){.foot a{display:inline-flex;align-items:center;min-height:44px}}
 </style>
 </head>
 <body>

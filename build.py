@@ -34,10 +34,11 @@ PREVIEW = ROOT / "preview"
 
 GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidian, the reading screens light
 MARK = "img-74f46da066.png"       # ophiasoul-glyph-metal-480, transparent
+MARK_SM = "img-06a2a52f6e.png"    # the same mark at 240 px, for phones at 1x (Taste TS-OPH-26)
 CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # The carousel's background art, cut out by tools/make_gears.py from the ratified A40 source
 # (brand-assets/ophiasoul/inbox/ophiasoul-carousel-bg-sunburst-r2-A.png, sha256 51de2f0b0b542744…). No redraw.
-GEARS = ("art-gears-light.webp", "art-gears-dark.webp")
+GEARS = ("art-gears-light.webp", "art-gears-dark.webp", "art-gears-light-450.webp", "art-gears-dark-450.webp")   # 450 px: phones (TS-OPH-26)
 ART_VALUES = ("on", "off")
 KINDS = ("cover", "text", "note", "steps", "calculator", "close", "footer")
 NEEDS_TITLE = ("cover", "text", "steps", "calculator", "close")
@@ -112,7 +113,7 @@ OPTION_KEYS = ("id", "long", "art")   # art=gears: the gear train behind a light
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:)")
 
 
 class Problem:
@@ -293,6 +294,9 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
                 items.append({"type": "pairs", "pairs": pairs})
             else:
                 items.append({"type": "list", "ordered": ordered, "entries": entries})
+        elif line.startswith("^^ "):   # terms and legal notes: small, in the body ink (Taste TS-OPH-7)
+            text, i = gather(i)
+            items.append({"type": "para", "text": text[3:].strip(), "style": "terms"})
         elif line.startswith("^ "):
             text, i = gather(i)
             items.append({"type": "para", "text": text[2:].strip(), "style": "small"})
@@ -790,7 +794,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
                 parts.append("__CALC__")
             continue
         if t == "para":
-            cls = {"small": "small", "statement": "statement-line"}.get(it["style"], "")
+            cls = {"small": "small", "terms": "small terms", "statement": "statement-line"}.get(it["style"], "")
             attr = f' class="{cls}"' if cls else ""
             parts.append(f"<p{attr}>{inline(it['text'], ext)}</p>")
         elif t == "subhead":
@@ -894,7 +898,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
-                f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" alt=""></div>\n'
+                f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px" alt=""></div>\n'
                 f'    </div>\n  </section>')
         else:
             statement = ' class="statement"' if title and "*" in title["text"] else ""
@@ -904,7 +908,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             shape = "stack" if kind in WIDE else "split"
             if art == "on" and kind == "close":
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
-                         f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" alt=""></div>\n    </div>\n')
+                         f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></div>\n    </div>\n')
             else:
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
             sections.append(
@@ -921,7 +925,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             elif it["type"] == "para":
                 rows.append(f"<p>{inline(it['text'], ext)}</p>")
             elif it["type"] == "pill":
-                rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
+                rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" loading="lazy" decoding="async" alt=""><b>{inline(it["text"], ext)}</b></span>')
         foot = ('<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
 
@@ -991,6 +995,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 <!-- brand: ophiasoul . scope: {meta['scope']} . tier: public{gate} . {lane} -->
 <!-- Built by build.py from content/{page['name']}.md. Edit that file, then run `python3 build.py`; never edit this one. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FBF9F5">
 {robots}
 <link rel="icon" type="image/png" href="{favicon}">
 <link rel="stylesheet" href="{assets}site.css">
@@ -1137,7 +1142,7 @@ def main(argv: list[str] | None = None) -> int:
     art = site.get("art", "off")
     if art not in ART_VALUES:
         sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
-    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / CHIP, *(ASSETS / g for g in GEARS)):
+    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / MARK_SM, ASSETS / CHIP, *(ASSETS / g for g in GEARS)):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")
 

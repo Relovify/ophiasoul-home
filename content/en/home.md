@@ -42,7 +42,7 @@ That leaves us more time for what matters.
 - By the end of month 4 at the latest :: In production, with a named owner on your side.
 - 60 days later :: We read the agreed metric.
 
-^ The 4 months run from your first payment and your IT team's approval of access.
+^^ The 4 months run from your first payment and your IT team's approval of access.
 
 > If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
 

@@ -45,7 +45,7 @@ Así nos queda más tiempo para lo que importa.
 - A más tardar al cierre del mes 4 :: En producción, con un responsable nombrado de tu lado.
 - 60 días después :: Lectura de la métrica acordada.
 
-^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
+^^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
 
 > Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
 
