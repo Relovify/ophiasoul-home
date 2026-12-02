@@ -330,24 +330,34 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .cover-mark { order: -1; }
 .slide.cover .cover-mark { order: 0; position: relative; isolation: isolate; }
 .mark { display: block; width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; filter: var(--mark-shadow); }   /* the 240 px mark floor */
-/* Hero motion: only the warm-white band translates and fades inside the fixed glyph mask.
+/* Hero motion: only the warm-gold band translates and fades inside the fixed glyph mask.
    Each 9 s ease-in-out cycle has a 5.58 s pass and a 3.42 s rest at zero opacity.
-   The band peaks at 0.60 alpha; screen brightens the shaded metal on either ground.
+   The 16% band spans about 19% of the glyph; its thin #FFF4D6 core peaks at 0.60 alpha.
+   Dark/mix use soft-light with #F3DFA0 shoulders: warm channels brighten the gold.
+   Light uses a gold multiply tint with #B79A56 edges: the core shines against its
+   deeper shoulders, and neither sampled gold tone loses contrast against the ground.
    The isolated wrapper keeps blending local; the image and its halo stay still.
    Reduced motion hides the highlight and removes every hero animation and transition. */
 .slide.cover .mark-sheen {
+  --sheen-blend: multiply; --sheen-edge: 183, 154, 86;
   display: none; position: absolute; top: 0; left: 0; filter: none; pointer-events: none;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (mask-image: url("img-1e10bae4b7.png")) or (-webkit-mask-image: url("img-1e10bae4b7.png")) {
+    :root[data-ground="dark"] .slide.cover .mark-sheen,
+    :root[data-ground="mix"] .slide.cover .mark-sheen {
+      --sheen-blend: soft-light; --sheen-edge: 243, 223, 160;
+    }
     .slide.cover .mark-sheen {
-      display: block; overflow: hidden; mix-blend-mode: screen;
+      display: block; overflow: hidden; mix-blend-mode: var(--sheen-blend);
       -webkit-mask: url(img-1e10bae4b7.png) center / contain no-repeat;
       mask: url(img-1e10bae4b7.png) center / contain no-repeat;
     }
     .slide.cover .mark-sheen::after {
       content: ""; position: absolute; inset: 0;
-      background: linear-gradient(105deg, transparent 30%, rgba(255, 246, 220, 0.60) 46%, rgba(255, 246, 220, 0.60) 54%, transparent 70%);
+      background: linear-gradient(90deg, rgba(var(--sheen-edge), 0) 42%, rgba(var(--sheen-edge), 0.60) 45%,
+        rgba(243, 223, 160, 0.60) 48.5%, rgba(255, 244, 214, 0.60) 49.5%, rgba(255, 244, 214, 0.60) 50.5%,
+        rgba(243, 223, 160, 0.60) 51.5%, rgba(var(--sheen-edge), 0.60) 55%, rgba(var(--sheen-edge), 0) 58%);
       transform: translateX(-100%); opacity: 0; will-change: transform, opacity;
       animation: hero-metal-sweep 9s ease-in-out infinite;
     }
