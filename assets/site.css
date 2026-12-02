@@ -178,7 +178,7 @@ a.wordmark { padding-block: 6px; margin-block: -6px; }   /* a 44 px touch target
 .bar-mark { display: block; flex: none; width: 32px; height: 32px; filter: var(--bar-mark-shadow); }
 .bar-end { display: flex; align-items: center; gap: 10px; flex: none; }
 /* the language switch: the current language in ink over a teal rule, the other one a link */
-.lang { display: flex; align-items: center; font: 500 var(--fs-caption)/1 var(--font); letter-spacing: 0.04em; }
+.lang { display: flex; align-items: center; font: 500 var(--fs-caption)/1 var(--font); }
 .lang-on, .lang-to { display: inline-grid; place-items: center; min-width: 36px; min-height: 44px; }
 .lang-on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-text); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .lang-to { color: var(--link); text-decoration: none; }
