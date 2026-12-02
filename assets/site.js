@@ -1,7 +1,8 @@
-/* Ophiasoul site script. Three small jobs, all bound with addEventListener (no inline handlers):
+/* Ophiasoul site script. UI and optional motion, bound with addEventListener (no inline handlers):
    1. the header shows from the second screen on (the progress is drawn per screen, from the memory graph);
    2. printing opens every collapsed section, then closes them again;
-   3. the returned-hours calculator, a dashboard that works in the browser and sends nothing. */
+   3. the returned-hours calculator, a dashboard that works in the browser and sends nothing;
+   4. once-only reveals, divider drawing, button light and calculator counts. */
 (function () {
   'use strict';
 
@@ -10,6 +11,9 @@
         for long) */
   var first = document.querySelector('[data-slide]');
   var root = document.documentElement;
+  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var canMove = function () { return !!motionQuery && !motionQuery.matches; };
+  var finishCounts = function () {};
   var queued = false;
   function follow() {
     queued = false;
@@ -51,6 +55,78 @@
     reopened = [];
   });
 
+  /* Only below-view content opts in. Missing APIs or a reduced-motion preference leave it visible.
+     The cover, its approved animation and the seasonal decoration are never motion targets. */
+  var revealObserver;
+  function startMotion() {
+    if (!canMove() || !window.IntersectionObserver) { return; }
+    try {
+      revealObserver = new window.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+            entry.target.classList.add('motion-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      Array.prototype.forEach.call(document.querySelectorAll('.slide:not(.cover)'), function (section) {
+        var stagger = 0;
+        Array.prototype.forEach.call(section.querySelectorAll('h2, h3, .card, ol.steps > li'), function (el) {
+          if (el.closest('.card') && !el.matches('.card')) { return; }
+          if (el.getBoundingClientRect().top < window.innerHeight || el.classList.contains('motion-visible')) { return; }
+          el.style.setProperty('--motion-delay', stagger++ * 75 + 'ms');
+          el.classList.add('motion-reveal');
+          revealObserver.observe(el);
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.tick, [data-layout="document"] .slide + .slide > .wrap, .foot'), function (el) {
+        if (el.closest('.cover') || el.getBoundingClientRect().top < window.innerHeight || el.classList.contains('motion-visible')) { return; }
+        el.classList.add(el.matches('.tick') ? 'motion-line' : 'motion-divider');
+        revealObserver.observe(el);
+      });
+      root.classList.add('js-motion');
+    } catch (error) {
+      root.classList.remove('js-motion');
+      if (revealObserver) { revealObserver.disconnect(); }
+    }
+  }
+  startMotion();
+  if (motionQuery) {
+    var motionChanged = function () {
+      if (!canMove()) {
+        root.classList.remove('js-motion');
+        if (revealObserver) { revealObserver.disconnect(); }
+        Array.prototype.forEach.call(document.querySelectorAll('.motion-reveal, .motion-line, .motion-divider'), function (el) {
+          el.classList.add('motion-visible');
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.motion-shining'), function (el) { el.classList.remove('motion-shining'); });
+        finishCounts();
+      } else { startMotion(); }
+    };
+    if (motionQuery.addEventListener) { motionQuery.addEventListener('change', motionChanged); }
+    else if (motionQuery.addListener) { motionQuery.addListener(motionChanged); }
+  }
+  document.addEventListener('focusin', function (event) {
+    var el = event.target.closest('.motion-reveal');
+    if (el) {
+      el.classList.add('motion-visible');
+      if (revealObserver) { revealObserver.unobserve(el); }
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.cta'), function (button) {
+    var shine = document.createElement('span');
+    shine.className = 'button-shine';
+    shine.setAttribute('aria-hidden', 'true');
+    button.appendChild(shine);
+    function glint() {
+      if (canMove() && root.classList.contains('js-motion')) { button.classList.add('motion-shining'); }
+    }
+    button.addEventListener('pointerenter', function (event) { if (event.pointerType !== 'touch') { glint(); } });
+    button.addEventListener('pointerdown', glint);
+    button.addEventListener('focus', function () { if (button.matches(':focus-visible')) { glint(); } });
+    shine.addEventListener('animationend', function () { button.classList.remove('motion-shining'); });
+  });
+
   /* 3. the calculator as a dashboard (D-20261202-12): each lever is a slider and a box for the exact number, kept
         in step; two dials, a colour bar and the totals follow. The arithmetic is the same as before:
         hours a year = people x hours a week x 48 weeks x share returned; a month is a twelfth of that. */
@@ -72,6 +148,41 @@
     var pct = function (id) { return val(id) / 100; };
     var round100 = function (x) { return Math.round(x / 100) * 100; };
     var put = function (id, text) { var el = document.getElementById(id); if (el) { el.textContent = text; } };
+    var counts = {};
+    var count = function (id, value, format) {
+      var digits = document.getElementById(id);
+      if (!digits) { return; }
+      var finalValue = document.getElementById('final-' + id);
+      var text = format(value);
+      if (finalValue && finalValue.textContent !== text) { finalValue.textContent = text; }
+      var state = counts[id];
+      if (state && state.target === value && state.text === text) { return; }
+      if (state && state.frame) { window.cancelAnimationFrame(state.frame); }
+      var old = state ? state.value : value;
+      state = counts[id] = { value: old, target: value, text: text, frame: 0 };
+      function finish() { state.value = value; state.frame = 0; digits.textContent = text; }
+      state.finish = finish;
+      if (!canMove() || !finalValue || old === value) { finish(); return; }
+      var start;
+      function step(now) {
+        if (start === undefined) { start = now; }
+        var progress = Math.min(1, (now - start) / 600);
+        state.value = old + (value - old) * (1 - Math.pow(1 - progress, 3));
+        digits.textContent = format(state.value);
+        if (progress < 1) { state.frame = window.requestAnimationFrame(step); }
+        else { finish(); }
+      }
+      state.frame = window.requestAnimationFrame(step);
+    };
+    finishCounts = function () {
+      Object.keys(counts).forEach(function (id) {
+        if (counts[id].frame) { window.cancelAnimationFrame(counts[id].frame); }
+        counts[id].finish();
+      });
+    };
+    window.addEventListener('beforeprint', finishCounts);
+    var hoursText = function (value) { return num.format(Math.round(value)) + ' h'; };
+    var moneyText = function (value) { return fmtMoney.format(Math.round(value)); };
     var fill = function (slider) {
       var lo = parseFloat(slider.min) || 0, hi = parseFloat(slider.max) || 100, v = parseFloat(slider.value) || 0;
       slider.style.setProperty('--p', (hi > lo ? Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * 100 : 0) + '%');
@@ -99,16 +210,18 @@
       var valor = horas * val('f-costo');
       var errores = val('f-errores') * val('f-costoerror') * pct('f-evitados');
       var mes = valor + errores;
-      put('r-horas', num.format(Math.round(horas)) + ' h');
+      count('r-horas', Math.round(horas), hoursText);
       put('d-horas', ofWord ? ofWord + ' ' + num.format(Math.round(team)) + ' h' : '');
-      put('r-valor', fmtMoney.format(round100(valor)));
-      put('r-errores', fmtMoney.format(round100(errores)));
-      put('r-errores2', fmtMoney.format(round100(errores)));
+      count('r-valor', round100(valor), moneyText);
+      count('r-errores', round100(errores), moneyText);
+      count('r-errores2', round100(errores), moneyText);
       put('d-errores', ofWord ? num.format(Math.round(val('f-errores') * pct('f-evitados'))) + ' ' + ofWord + ' ' + num.format(val('f-errores')) : '');
-      put('r-horasanio', num.format(Math.round(horasAnio)) + ' h');
-      put('r-semanas', (calcBox.getAttribute('data-weeks') || '').replace('{n}', num.format(Math.round(horasAnio / 40))));
-      put('r-mes', fmtMoney.format(round100(mes)));
-      put('r-anio', fmtMoney.format(round100(mes * 12)));
+      count('r-horasanio', Math.round(horasAnio), hoursText);
+      count('r-semanas', Math.round(horasAnio / 40), function (value) {
+        return (calcBox.getAttribute('data-weeks') || '').replace('{n}', num.format(Math.round(value)));
+      });
+      count('r-mes', round100(mes), moneyText);
+      count('r-anio', round100(mes * 12), moneyText);
       dial('horas', pct('f-parte'));
       dial('errores', pct('f-evitados'));
       var a = mes > 0 ? valor / mes * 100 : 0;

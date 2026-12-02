@@ -981,22 +981,30 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
                              for n, c in enumerate(codes))
             switch = (f'<fieldset class="cur-switch"><legend>{inline(cur["text"], ext)}</legend>{radios}</fieldset>')
 
+        def count_value(result_id: str, value: str, classes: str) -> str:
+            # The final text reserves the box and is the only screen-reader value.
+            # Visible digits overlay it without changing layout during a count.
+            value = html.escape(value)
+            return (f'<span class="{classes} count-value">'
+                    f'<span class="count-final" id="final-r-{result_id}" aria-live="polite" aria-atomic="true">{value}</span>'
+                    f'<span class="count-digits" aria-hidden="true" id="r-{result_id}">{value}</span></span>')
+
         def dial(gid: str, result_id: str, sub_id: str) -> str:
             # a half dial: three faint colour bands on the track, the value arc in teal over them; the number inside
             track = "".join(f'<path class="band b{n}" pathLength="100" stroke-dasharray="{33.34:g} 100" stroke-dashoffset="{-33.33 * n:.2f}" d="M12 62A50 50 0 0 1 112 62"/>' for n in range(3))
             return (f'<figure class="dial" id="g-{gid}"><svg viewBox="0 0 124 70" aria-hidden="true" focusable="false">{track}'
                     f'<path class="arc" pathLength="100" stroke-dasharray="{initial["arc-" + gid]:.2f} 100" d="M12 62A50 50 0 0 1 112 62"/></svg>'
-                    f'<span class="dial-v" id="r-{result_id}">{initial[result_id]}</span><span class="dial-sub" id="{sub_id}">{html.escape(initial[sub_id])}</span>'
+                    f'{count_value(result_id, initial[result_id], "dial-v")}<span class="dial-sub" id="{sub_id}">{html.escape(initial[sub_id])}</span>'
                     f'<figcaption>{res[result_id]}</figcaption></figure>')
 
         out = (f'<div class="dash-out">'
-               f'<div class="totals" aria-live="polite"><div class="big total"><span class="k">{res["mes"]}</span> <span class="v" id="r-mes">{initial["mes"]}</span></div>'
-               f'<div class="big total"><span class="k">{res["anio"]}</span> <span class="v" id="r-anio">{initial["anio"]}</span></div></div>'
+               f'<div class="totals"><div class="big total"><span class="k">{res["mes"]}</span> {count_value("mes", initial["mes"], "v")}</div>'
+               f'<div class="big total"><span class="k">{res["anio"]}</span> {count_value("anio", initial["anio"], "v")}</div></div>'
                f'<div class="dials">{dial("horas", "horas", "d-horas")}{dial("errores", "errores", "d-errores")}</div>'
                f'<div class="split-bar"><div class="bar-track" aria-hidden="true"><i class="seg-a"></i><i class="seg-b"></i></div>'
-               f'<div class="legend"><span class="lg a"><i aria-hidden="true"></i><span class="k">{res["valor"]}</span> <span class="v" id="r-valor">{initial["valor"]}</span></span>'
-               f'<span class="lg b"><i aria-hidden="true"></i><span class="k">{res["errores"]}</span> <span class="v" id="r-errores2">{initial["errores"]}</span></span></div></div>'
-               f'<p class="year-line"><span class="k">{res["horasanio"]}</span> <span class="v" id="r-horasanio">{initial["horasanio"]}</span> <span class="k" id="r-semanas">{html.escape(initial["semanas"])}</span></p>'
+               f'<div class="legend"><span class="lg a"><i aria-hidden="true"></i><span class="k">{res["valor"]}</span> {count_value("valor", initial["valor"], "v")}</span>'
+               f'<span class="lg b"><i aria-hidden="true"></i><span class="k">{res["errores"]}</span> {count_value("errores2", initial["errores"], "v")}</span></div></div>'
+               f'<p class="year-line"><span class="k">{res["horasanio"]}</span> {count_value("horasanio", initial["horasanio"], "v")} {count_value("semanas", initial["semanas"], "k count-weeks")}</p>'
                f'</div>')
         index = parts.index("__CALC__")
         before, after = parts[:index], parts[index + 1:]

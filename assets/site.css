@@ -483,7 +483,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .dial .b0 { stroke: var(--dial-low); }
 .dial .b1 { stroke: var(--dial-mid); }
 .dial .b2 { stroke: var(--dial-high); }
-.dial .arc { stroke: var(--cta-fill); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+.dial .arc { stroke: var(--cta-fill); stroke-width: 7; stroke-linecap: round; }
 .dial-v { margin-top: -1.9em; font: 400 var(--fs-h3)/1.2 var(--font-data); font-variant-numeric: tabular-nums lining-nums; color: var(--head-1); }
 .dial-sub { min-height: 1.5em; font: 400 var(--fs-caption)/1.5 var(--font-data); color: var(--ink-2-card); }
 .dial figcaption { font-size: var(--fs-caption); line-height: 1.5; color: var(--ink); text-wrap: balance; }
@@ -507,7 +507,10 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .lg .v, .year-line .v { font-family: var(--font-data); font-variant-numeric: tabular-nums lining-nums; color: var(--head-1); }
 .year-line { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-read); }
 .year-line .k { color: var(--ink-2-card); }
-.year-line #r-semanas { display: block; }
+.year-line .count-weeks { display: block; }
+.count-value { position: relative; display: inline-block; }
+.count-final { opacity: 0; } /* accessible final value; reserves the final layout box from first paint */
+.count-digits { position: absolute; inset: 0; overflow: hidden; }
 
 /* ── footer: a short accent line, then the legal name ── */
 .foot { padding: 44px 0 48px; border-top: 1px solid var(--hairline); font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2); }
@@ -641,7 +644,44 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   :root { --page-pad: 8px; }
 }
 
+/* Site motion: only the script can opt in, after checking the preference and viewport.
+   The continuous frame has no separate corners. Its border and the cover stay unchanged. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.js-motion .motion-reveal {
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 600ms ease-out var(--motion-delay, 0ms), transform 600ms ease-out var(--motion-delay, 0ms);
+  }
+  html.js-motion .motion-reveal.motion-visible { opacity: 1; transform: none; }
+  html.js-motion .motion-reveal:focus-within { opacity: 1; transform: none; transition: none; }
+  html.js-motion .motion-line { transform: scaleX(0); opacity: 0; transform-origin: center; transition: transform 800ms ease-out, opacity 800ms ease-out; }
+  html.js-motion .motion-divider { position: relative; border-top-color: transparent; }
+  html.js-motion .motion-divider::before {
+    content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px;
+    background: var(--hairline); transform: scaleX(0); opacity: 0; transform-origin: center;
+    transition: transform 800ms ease-out, opacity 800ms ease-out;
+  }
+  html.js-motion .motion-line.motion-visible, html.js-motion .motion-divider.motion-visible::before { transform: scaleX(1); opacity: 1; }
+  html.js-motion .motion-shining > .button-shine::after { animation: button-glint 600ms ease-out; }
+}
+/* Clip only the light. The seasonal icon keeps its existing position outside the button. */
+.button-shine { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.button-shine::after {
+  --button-glint-edge: rgba(var(--hero-sheen-edge), 0.3);
+  --button-glint-core: rgba(var(--hero-sheen-core), 0.65);
+  content: ""; position: absolute; inset: 0; opacity: 0; transform: translateX(-110%);
+  background: linear-gradient(110deg, transparent 44%, var(--button-glint-edge) 48%, var(--button-glint-core) 50%, var(--button-glint-edge) 52%, transparent 56%);
+}
+@keyframes button-glint {
+  0% { transform: translateX(-110%); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateX(110%); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html.js-motion .motion-reveal, html.js-motion .motion-line,
+  html.js-motion .motion-divider::before { opacity: 1; transform: none; animation: none; transition: none; }
+  .button-shine::after { opacity: 0; animation: none; transition: none; }
+  .count-digits { animation: none; transition: none; } /* the preference listener finishes every count immediately */
   .slide.cover, .slide.cover::before, .slide.cover::after,
   .slide.cover *, .slide.cover *::before, .slide.cover *::after { animation: none; transition: none; }
   .slide.cover .mark-sheen { display: none; }
