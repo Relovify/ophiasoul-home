@@ -93,6 +93,6 @@ Ophiasoul. Entregamos sistemas que funcionan.
 %% The legal name stays, as on every page and in the privacy notice (the responsible party). The body names no city and no «oficinas»; card F1 of the review page asks James to confirm this or pick another option.
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección Operativa de IA](caio)
 
 pill: reLovify

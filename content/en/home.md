@@ -42,9 +42,10 @@ That leaves us more time for what matters.
 - By the end of month 4 at the latest :: In production, with a named owner on your side.
 - 60 days later :: We read the agreed metric.
 
-^^ The 4 months run from your first payment and your IT team's approval of access.
-
+%% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 > If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
+
+^ [Conditions](conditions)
 
 == 06 · text · id=nombre ==
 ## What stays in your name
@@ -73,6 +74,6 @@ Let's talk about the process that costs your team the most hours.
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice (in Spanish)](../aviso-de-privacidad) [AI Systems Leadership and Design](caio)
+[Privacy notice (in Spanish)](../aviso-de-privacidad) [Conditions](conditions) [AI Systems Leadership and Design](caio)
 
 pill: reLovify

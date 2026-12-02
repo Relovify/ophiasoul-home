@@ -102,13 +102,14 @@ Si una respuesta solo aparece en una presentación comercial y no en el contrato
 **Una buena respuesta:** Te dan la información que tu aviso de privacidad necesita (qué datos, para qué finalidades, quién los recibe) y te dicen si hay decisiones automatizadas, para que las personas puedan ejercer su derecho de oposición.
 
 == 10 · note ==
-Esta lista no sustituye la revisión de tu área legal.
-
+%% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 Ophiasoul. Entregamos sistemas que funcionan.
+
+^ [Condiciones](condiciones#lista)
 
 == 11 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección Operativa de IA](caio)
 
 pill: reLovify

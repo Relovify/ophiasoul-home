@@ -13,7 +13,7 @@ alt: caio.html
 label: AI systems leadership and design
 # Your foundational AI process *in production in four months,* with embedded AI leadership.
 
-^^ The 4 months run from your first payment and your IT team's approval of access.
+%% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
 >> [Book a call](booking:)
@@ -79,7 +79,8 @@ result mes: Total a month
 result anio: Total a year
 weeks: Equal to {n} working weeks of one person
 
-^^ This is an estimate with your assumptions, not a promise of results. The AI Operating Blueprint measures the real baseline of one process in two weeks. The year counts 48 working weeks (4 a month); a working week is 40 hours.
+%% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
+^ [Conditions](conditions#calculator)
 
 == 07 · text · id=lista ==
 ## A checklist for your AI vendor
@@ -101,11 +102,12 @@ On the call we look at your process and, if it makes sense, agree when to start.
 ^ The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 
 %% E3 of D-20261202-01: the guarantee is a footnote by the button, never in the hero.
-^^ If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing.
+%% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
+^^ If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. [Conditions](conditions#guarantee)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice (in Spanish)](../aviso-de-privacidad)
+[Privacy notice (in Spanish)](../aviso-de-privacidad) [Conditions](conditions)
 
 pill: reLovify

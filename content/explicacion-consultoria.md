@@ -40,10 +40,9 @@ En inglés, a este papel se le llama Chief AI Officer fraccional.
 
 Tu proceso con IA funcionando en 4 meses, con una estrategia clara para lo que sigue.
 
-^^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
-
 %% The guarantee is a small footnote, never a headline (James's E3 note on D-20261202-01).
-^^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito.
+%% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
+^^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. [Condiciones](condiciones)
 
 == 05 · text · id=cuando ==
 ## Cuándo conviene *trabajar así.*
@@ -76,6 +75,6 @@ Ophiasoul. Entregamos sistemas que funcionan.
 == 08 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio) [Quién está detrás](quien-esta-detras)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección Operativa de IA](caio) [Quién está detrás](quien-esta-detras)
 
 pill: reLovify

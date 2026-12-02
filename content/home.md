@@ -45,9 +45,10 @@ Así nos queda más tiempo para lo que importa.
 - A más tardar al cierre del mes 4 :: En producción, con un responsable nombrado de tu lado.
 - 60 días después :: Lectura de la métrica acordada.
 
-^^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
-
+%% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 > Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
+
+^ [Condiciones](condiciones)
 
 == 06 · text · id=nombre ==
 ## Lo que queda a tu nombre
@@ -76,6 +77,6 @@ Hablemos del proceso que más horas le cuesta a tu equipo.
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio) [Quién está detrás](quien-esta-detras) [Cómo trabajamos](explicacion-consultoria)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección Operativa de IA](caio) [Quién está detrás](quien-esta-detras) [Cómo trabajamos](explicacion-consultoria)
 
 pill: reLovify
