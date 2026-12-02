@@ -706,6 +706,25 @@ def memory_layers(n: int = 0) -> str:
 
 
 
+def memory_progress(n: int, total: int) -> str:
+    """The progress as the carousel draws it (brand-assets/_tools/carousel_build.py memory_layers(), James 2026-11-16,
+    version 3; asked for the site by James, D-20261202-01): from the memory path's last gold dot the screens' steps run
+    on across the foot of the screen, one node per screen, zigzagging up and down; the steps done (up to this screen)
+    in the accent blue, the steps ahead faint gold. One drawing per screen, so it never moves: nothing to animate.
+    Drawn in a box stretched to the screen's width (preserveAspectRatio none); strokes and the round dots keep their
+    size (non-scaling stroke). The stylesheet places the box at the last gold dot (.ml-prog)."""
+    pts = [(0.0, 1.0)] + [(float(i), 2.0 if i % 2 else 0.0) for i in range(1, total + 1)]
+    parts = []
+    for i in range(total):
+        cls = "mp-on" if i + 1 <= n else "mp-off"
+        parts.append(f'<path class="{cls}" d="M{pts[i][0]:g} {pts[i][1]:g}L{pts[i + 1][0]:g} {pts[i + 1][1]:g}"/>')
+    for i in range(1, total + 1):
+        cls = "mp-dot-now" if i == n else ("mp-dot-on" if i < n else "mp-dot-off")
+        parts.append(f'<path class="{cls}" d="M{pts[i][0]:g} {pts[i][1]:g}h0"/>')
+    return (f'<svg class="ml-prog" aria-hidden="true" focusable="false" viewBox="0 0 {total} 2" preserveAspectRatio="none">'
+            + "".join(parts) + "</svg>")
+
+
 def inline(text: str, link_ext: str) -> str:
     """Escape, then apply the three inline marks: **strong**, *key phrase*, [link](address)."""
     out = html.escape(text, quote=False)
@@ -857,6 +876,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         label = next((it for it in items if it["type"] == "label"), None)
         layers = art == "on" and (meta["layout"] == "screens" or kind in ("cover", "close"))
         memory = f'    {memory_layers(len(sections))}\n' if layers else ""
+        if layers and meta["layout"] == "screens" and kind != "close":   # the carousel's close carries no progress
+            memory += f'    {memory_progress(len(sections) + 1, len(body_blocks))}\n'
+
         geared = art == "on" and kind not in ("cover", "close") and block["options"].get("art") == "gears"
         gears = '    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" and (kind in ("cover", "close") or geared) else ""
         if kind == "cover":
@@ -926,7 +948,6 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         head_cta = f'<a class="cta cta-head{" has-short" if cta_short else ""}" href="{html.escape(cta_href, quote=True)}">{label}</a>'
     bar_end = f'<div class="bar-end">{switch}{head_cta}</div>'
 
-    segments = "".join("<i></i>" for _ in body_blocks)
     lane = "lane: light" if ground == "light" else f"ground: {ground}"
     indexed = not preview and meta["output"] in INDEXED
     hreflang = ""
@@ -971,6 +992,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 {robots}
 <link rel="icon" type="image/png" href="{favicon}">
 <link rel="stylesheet" href="{assets}site.css">
+<script>document.documentElement.classList.add("js")</script>
 <script src="{assets}site.js" defer></script>
 </head>
 <body>
@@ -978,7 +1000,6 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
   <header class="bar">
     <div class="wrap">
       <div class="bar-row">{name_tag}{bar_end}</div>
-      <div class="progress" aria-hidden="true">{segments}</div>
     </div>
   </header>
 

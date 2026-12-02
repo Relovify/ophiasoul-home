@@ -15,10 +15,6 @@ label: AI systems leadership and design
 
 ^ The 4 months run from your first payment and your IT team's approval of access.
 
-> If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
->
-> Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing.
-
 >> [Book a 30-minute call](mailto:gtm@ophiasoul.ai?subject=30-minute%20call)
 >>short: Book a call
 
@@ -32,11 +28,11 @@ In many companies, AI already lives in pilots, in personal accounts and in trial
 Trying it is easy. The hard part is a real business process that runs every day, with an owner on your side and your data in your company's name.
 
 == 03 · text · id=direccion · long=allowed ==
-## What the AI Operating Retainer is
+## What AI Systems Leadership and Design is
 
 Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
 
-James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment within the AI Operating Retainer, the AI roadmap and a monthly report on what is in use and the hours it returns.
+James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment within AI Systems Leadership and Design, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
 == 04 · steps · id=recorrido · art=gears ==
 ## How it works
@@ -103,6 +99,9 @@ On the call we look at your process and, if it makes sense, agree when to start.
 >>short: Book a call
 
 ^ The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
+
+%% E3 of D-20261202-01: the guarantee is a footnote by the button, never in the hero.
+^ If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing.
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

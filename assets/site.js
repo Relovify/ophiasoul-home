@@ -1,38 +1,18 @@
 /* Ophiasoul site script. Three small jobs, all bound with addEventListener (no inline handlers):
-   1. the segmented progress rule follows the section on screen (it is the only counter);
+   1. the header shows from the second screen on (the progress is drawn per screen, from the memory graph);
    2. printing opens every collapsed section, then closes them again;
    3. the returned-hours calculator, which works in the browser and sends nothing. */
 (function () {
   'use strict';
 
-  /* 1. progress */
-  var slides = Array.prototype.slice.call(document.querySelectorAll('[data-slide]'));
-  var segments = Array.prototype.slice.call(document.querySelectorAll('.progress i'));
-  var bar = document.querySelector('.bar');
-  var current = -1;
+  /* 1. the header shows from the second screen on (D-20261202-01): once the first screen is half gone */
+  var first = document.querySelector('[data-slide]');
+  var root = document.documentElement;
   var queued = false;
-
   function follow() {
     queued = false;
-    if (!slides.length) { return; }
-    var line = (bar ? bar.offsetHeight : 0) + window.innerHeight * 0.35;
-    var index = 0;
-    for (var i = 0; i < slides.length; i++) {
-      if (slides[i].getBoundingClientRect().top <= line) { index = i; }
-    }
-    var doc = document.documentElement;
-    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) { index = slides.length - 1; }
-    if (index === current) { return; }
-    current = index;
-    for (var s = 0; s < segments.length; s++) {
-      segments[s].classList.toggle('on', s <= index);
-      segments[s].classList.toggle('now', s === index);
-    }
-    /* drawn as the memory path, the line runs in the accent up to the current node */
-    var rule = segments.length ? segments[0].parentNode : null;
-    if (rule && segments.length > 1) {
-      rule.style.setProperty('--done-n', (index / (segments.length - 1)).toFixed(4));
-    }
+    var on = !first || first.getBoundingClientRect().bottom < window.innerHeight * 0.5;
+    root.classList.toggle('bar-on', on);
   }
   function queue() {
     if (queued) { return; }
