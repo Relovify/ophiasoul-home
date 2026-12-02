@@ -714,16 +714,17 @@ def memory_progress(n: int, total: int) -> str:
     """The progress as the carousel draws it (brand-assets/_tools/carousel_build.py memory_layers(), James 2026-11-16,
     version 3; asked for the site by James, D-20261202-01): from the memory path's last gold dot the screens' steps run
     on across the foot of the screen, one node per screen, zigzagging up and down; the steps done (up to this screen)
-    in the accent blue, the steps ahead faint gold. One drawing per screen, so it never moves: nothing to animate.
+    in the accent blue. The steps ahead are not drawn: the path shows only as it is walked (James, 2026-12-02T05:59Z,
+    "just the blue highlight progress as it goes"). The box keeps the full width, so the done steps keep their place.
+    One drawing per screen, so it never moves: nothing to animate.
     Drawn in a box stretched to the screen's width (preserveAspectRatio none); strokes and the round dots keep their
     size (non-scaling stroke). The stylesheet places the box at the last gold dot (.ml-prog)."""
     pts = [(0.0, 1.0)] + [(float(i), 2.0 if i % 2 else 0.0) for i in range(1, total + 1)]
     parts = []
-    for i in range(total):
-        cls = "mp-on" if i + 1 <= n else "mp-off"
-        parts.append(f'<path class="{cls}" d="M{pts[i][0]:g} {pts[i][1]:g}L{pts[i + 1][0]:g} {pts[i + 1][1]:g}"/>')
-    for i in range(1, total + 1):
-        cls = "mp-dot-now" if i == n else ("mp-dot-on" if i < n else "mp-dot-off")
+    for i in range(min(n, total)):
+        parts.append(f'<path class="mp-on" d="M{pts[i][0]:g} {pts[i][1]:g}L{pts[i + 1][0]:g} {pts[i + 1][1]:g}"/>')
+    for i in range(1, min(n, total) + 1):
+        cls = "mp-dot-now" if i == n else "mp-dot-on"
         parts.append(f'<path class="{cls}" d="M{pts[i][0]:g} {pts[i][1]:g}h0"/>')
     return (f'<svg class="ml-prog" aria-hidden="true" focusable="false" viewBox="0 0 {total} 2" preserveAspectRatio="none">'
             + "".join(parts) + "</svg>")

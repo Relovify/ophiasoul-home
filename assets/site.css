@@ -387,7 +387,7 @@ svg.memory { left: 0; bottom: var(--ml-lift); width: var(--ml-w); height: auto; 
   background: radial-gradient(closest-side, var(--ground) 60%, transparent 100%);
 }
 /* the progress, as the carousel draws it (D-20261202-01): from the memory path's last gold dot the steps run on across
-   the foot of the screen, one node per screen, zigzagging; done up to this screen in the accent blue, ahead faint gold.
+   the foot of the screen, one node per screen, zigzagging; done up to this screen in the accent blue; the steps ahead are not drawn (James, 2026-12-02).
    The box starts at that dot (221, 1239 on the 470-wide drawing, anchored bottom left) and ends at the gutter. */
 :root { --mp-amp: calc(var(--ml-w) * 0.0277); }   /* the carousel's ±13 px, on the drawing's scale */
 svg.ml-prog {
@@ -398,10 +398,8 @@ svg.ml-prog {
 }
 svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .mp-on { stroke: var(--step-on); stroke-width: 2.2px; }
-.mp-off { stroke: var(--ml-path); stroke-width: 1.2px; stroke-opacity: 0.4; }
 .mp-dot-on, .mp-dot-now { stroke: var(--step-on); stroke-width: 7px; }
 .mp-dot-now { stroke-width: 9px; }   /* this screen: the largest node */
-.mp-dot-off { stroke: var(--ml-path); stroke-width: 5px; stroke-opacity: 0.45; }
 
 /* ── from tablet up ── */
 @media (min-width: 620px) {
