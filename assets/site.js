@@ -145,7 +145,7 @@
               if (!input) { return; }
               var value = input.value;
               ['min', 'max', 'step'].forEach(function (attr) {
-                if (input.hasAttribute(attr)) {
+                if (input.hasAttribute(attr) && input.getAttribute(attr) !== 'any') {
                   input.setAttribute(attr, String(Number((parseFloat(input.getAttribute(attr)) * factor).toFixed(8))));
                 }
               });

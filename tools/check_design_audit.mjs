@@ -100,6 +100,61 @@ for (const lang of ['es', 'en']) {
     f.currency('MXN');
     assert.equal(f.result('mes'), lang === 'es' ? '$35,700' : 'MX$35,700');
   });
+  for (const [id, currency, value, month, year, sliderStep] of [
+    ['costo', 'MXN', '161', 35900, 430900, '10'],
+    ['costoerror', 'MXN', '525', 36000, 431600, '50'],
+    ['costo', 'USD', '10.25', 2200, 26600, '0.5'],
+    ['costoerror', 'USD', '25.25', 1800, 21500, '2.5'],
+  ]) {
+    check(`${lang}: ${currency} ${value} in ${id} keeps exact amounts and visible results`, () => {
+      const f = fixture(lang); f.run();
+      f.currency(currency);
+      f.set('f-' + id, value);
+      const number = f.elements.get('f-' + id), slider = f.elements.get('s-' + id);
+      const money = new Intl.NumberFormat(lang === 'es' ? 'es-MX' : 'en-US', {
+        style: 'currency', currency, maximumFractionDigits: 0,
+      });
+      assert.equal(number.getAttribute('aria-invalid'), 'false');
+      assert.equal(f.elements.get('e-f-' + id).textContent, '');
+      assert.equal(f.output.hidden, false);
+      assert.equal(number.value, value);
+      assert.equal(number.step, 'any');
+      assert.equal(slider.step, sliderStep);
+      assert.equal(f.result('mes'), money.format(month));
+      assert.equal(f.result('anio'), money.format(year));
+
+      f.currency(currency === 'MXN' ? 'USD' : 'MXN');
+      assert.equal(number.step, 'any');
+      assert.equal(f.output.hidden, false);
+      f.currency(currency);
+      assert.equal(number.step, 'any');
+      assert.equal(slider.step, sliderStep);
+      assert.equal(number.value, value);
+      assert.equal(f.output.hidden, false);
+      assert.equal(f.result('mes'), money.format(month));
+      assert.equal(f.result('anio'), money.format(year));
+    });
+  }
+  check(lang + ': money rejects missing and negative amounts and accepts zero in both currencies', () => {
+    for (const currency of ['MXN', 'USD']) {
+      for (const id of ['costo', 'costoerror']) {
+        const f = fixture(lang); f.run();
+        f.currency(currency);
+        const number = f.elements.get('f-' + id);
+        assert.equal(number.min, '0');
+        for (const value of ['', '-0.01', 'invalid']) {
+          f.set('f-' + id, value);
+          assert.equal(number.getAttribute('aria-invalid'), 'true');
+          assert(f.elements.get('e-f-' + id).textContent);
+          assert.equal(f.output.hidden, true);
+        }
+        f.set('f-' + id, '0');
+        assert.equal(number.getAttribute('aria-invalid'), 'false');
+        assert.equal(f.elements.get('e-f-' + id).textContent, '');
+        assert.equal(f.output.hidden, false);
+      }
+    }
+  });
   for (const id of ['parte', 'evitados']) {
     check(lang + ': ' + id + ' rejects 150 without clamping and recovers', () => {
       const f = fixture(lang); f.run();

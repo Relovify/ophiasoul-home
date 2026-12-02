@@ -134,10 +134,10 @@ DARK_RULING_RE = re.compile(r"^D-\d{8}-\d{2}$")
 CALC_FIELDS = {
     "personas": 'min="0" step="1" inputmode="numeric"',
     "horas": 'min="0" step="0.5" inputmode="decimal"',
-    "costo": 'min="0" step="10" inputmode="decimal"',
+    "costo": 'min="0" step="any" inputmode="decimal"',
     "parte": 'min="0" max="100" step="1" inputmode="numeric"',
     "errores": 'min="0" step="1" inputmode="numeric"',
-    "costoerror": 'min="0" step="50" inputmode="decimal"',
+    "costoerror": 'min="0" step="any" inputmode="decimal"',
     "evitados": 'min="0" max="100" step="1" inputmode="numeric"',
 }
 # The levers of the dashboard (D-20261202-12: «a dashboard with dials and levers and colors»): each field is a slider
