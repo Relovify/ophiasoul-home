@@ -1,7 +1,7 @@
 ---
 output: en/caio.html
 lang: en
-title: AI systems leadership and design
+title: AI systems leadership and design · Ophiasoul
 layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
@@ -32,11 +32,11 @@ In many companies, AI already lives in pilots, in personal accounts and in trial
 Trying it is easy. The hard part is a real business process that runs every day, with an owner on your side and your data in your company's name.
 
 == 03 · text · id=direccion · long=allowed ==
-## What AI Operating Leadership is
+## What the AI Operating Retainer is
 
 Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
 
-James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment within AI Operating Leadership, the AI roadmap and a monthly report on what is in use and the hours it returns.
+James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment within the AI Operating Retainer, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
 == 04 · steps · id=recorrido · art=gears ==
 ## How it works

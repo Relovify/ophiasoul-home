@@ -47,7 +47,7 @@ Así nos queda más tiempo para lo que importa.
 
 ^ Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
 
-> Si por causas nuestras tu proceso de negocio no está en producción en 4 meses, el mes siguiente no se te factura.
+> Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
 
 == 06 · text · id=nombre ==
 ## Lo que queda a tu nombre

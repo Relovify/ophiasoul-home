@@ -17,16 +17,16 @@ label: Quién está detrás
 == 02 · text · id=operacion ==
 ## Más de quince años operando *su propia empresa.*
 
-Desde 2007 Jaime fundó y dirige un centro de oficinas equipadas en San Pedro Garza García. Ha atendido a más de 1,000 empresas y hoy tiene 150 clientes corporativos recurrentes, entre ellos armadoras globales.
+En 2007 Jaime fundó un centro de oficinas equipadas en San Pedro Garza García, y desde entonces lo dirige. Ha atendido a más de 1,000 empresas, y entre sus inquilinos ha habido armadoras globales.
 
-Él mismo construyó la tecnología con la que opera el edificio.
+Él mismo construyó la tecnología del edificio.
 
 == 03 · text · id=planta ==
 ## El arranque de una planta, *de la firma a la producción.*
 
 En 2023, como gerente de abastecimiento para América, apoyó desde Monterrey el arranque de la planta más grande de una multinacional de capital nórdico. Estuvo desde la firma del arrendamiento hasta la producción completa y las metas de costo.
 
-La cadena de suministro que ayudó a configurar ahorra decenas de millones de dólares al año.
+Propuso las configuraciones de proveedores. El proyecto alcanzó decenas de millones de dólares al año en ahorros de la cadena de suministro.
 
 == 04 · text · id=tecnologia ==
 ## En la tecnología *antes de que tuviera nombre.*

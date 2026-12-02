@@ -23,7 +23,7 @@ Ophiasoul steps in as your fractional Chief AI Officer, leading the transformati
 
 An outside advisor holds no place in your organization and only gives recommendations. A full-time Chief AI Officer costs more than a mid-sized company can carry when it is not itself an AI company. Ophiasoul works inside your company for a few months, as part of the team, without the long-term commitment or the cost of a full-time hire.
 
-[AI Operating Leadership](caio)
+[AI Operating Retainer](caio)
 
 == 03 · text · id=personas ==
 ## First the person, *then the process.*
@@ -44,7 +44,7 @@ That leaves us more time for what matters.
 
 ^ The 4 months run from your first payment and your IT team's approval of access.
 
-> If, for reasons on our side, your business process is not in production in 4 months, you are not billed for the following month.
+> If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
 
 == 06 · text · id=nombre ==
 ## What stays in your name
@@ -73,6 +73,6 @@ Let's talk about the process that costs your team the most hours.
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice (in Spanish)](../aviso-de-privacidad) [AI Operating Leadership](caio)
+[Privacy notice (in Spanish)](../aviso-de-privacidad) [AI Operating Retainer](caio)
 
 pill: reLovify
