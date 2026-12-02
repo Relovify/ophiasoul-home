@@ -22,7 +22,8 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 def main(argv: list[str]) -> int:
     page = argv[0] if argv else "lista-de-verificacion.html"
-    out = Path(argv[1]) if len(argv) > 1 else ROOT / (Path(page).stem + ".pdf")
+    default_name = "ophiasoul-lista-de-verificacion.pdf" if Path(page).name == "lista-de-verificacion.html" else Path(page).stem + ".pdf"
+    out = Path(argv[1]) if len(argv) > 1 else ROOT / default_name
     src = ROOT / page
     if not src.is_file():
         sys.exit(f"make_pdf.py: no built page {page}; run python3 build.py first")

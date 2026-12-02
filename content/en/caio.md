@@ -63,15 +63,22 @@ With your own numbers, estimate what a business process costs you today and what
 
 ^ Example values. Replace them with your company's.
 
-field personas: People who run the process | 20
-field horas: Hours a week each person spends on the process | 12
+%% Planning example, not a statistical average: a Mexican company with 120 employees; 30 run this process.
+%% A 40-hour working week; 8 hours per week on the process; the calculation uses 48 working weeks per year.
+%% Assumed administrative/operations salary: MXN 20,000 gross per month; estimated benefits add 35%.
+%% Cost basis: 20,000 × 1.35 ÷ 173 paid hours per month = MXN 156/hour, rounded to MXN 160/hour.
+%% Operating assumptions: 40 errors per month; MXN 500 per error (about 3 rework hours plus minor expenses).
+%% Assumed recovery: 20% of time and 25% of errors; validate against actual process data.
+%% Fixed illustrative exchange rate: 20 MXN per USD; the switch converts both costs in assets/site.js, with no live quote.
+field personas: People who run the process | 30
+field horas: Hours a week each person spends on the process | 8
 %% D-20261202-12: a dashboard; money in pesos or US dollars. `{cur}` shows the currency picked.
 currency: Currency | MXN | USD
-field costo: Cost per hour with benefits ({cur}) | 300 | Approximation: gross monthly salary × 1.35 ÷ 173 hours.
-field parte: Share of that time that would come back (%) | 25 | Use a conservative figure. The AI Operating Blueprint measures it.
-field errores: Errors a month in the process | 120 | Rework, returns, fines.
-field costoerror: Average cost of each error ({cur}) | 2000
-field evitados: Share of the errors that would be avoided (%) | 30
+field costo: Cost per hour with benefits ({cur}) | 160 | Approximation: gross monthly salary × 1.35 ÷ 173 hours.
+field parte: Share of that time that would come back (%) | 20 | Use a conservative figure. The AI Operating Blueprint measures it.
+field errores: Errors a month in the process | 40 | Rework, returns, fines.
+field costoerror: Average cost of each error ({cur}) | 500
+field evitados: Share of the errors that would be avoided (%) | 25
 
 result horas: Hours returned a month
 result valor: Value of those hours a month
@@ -92,7 +99,7 @@ The questions to ask any AI vendor about your company's data: training, retentio
 
 Free, with no sign-up.
 
-[See the checklist (in Spanish)](../lista-de-verificacion) [Download the PDF (in Spanish)](lista-de-verificacion.pdf)
+[See the checklist (in Spanish)](../lista-de-verificacion) [Download the PDF (in Spanish)](ophiasoul-lista-de-verificacion.pdf)
 
 == 08 · close · id=agenda ==
 ## Next step

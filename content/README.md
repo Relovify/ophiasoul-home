@@ -155,7 +155,7 @@ Every condition, footnote of a promise or disclaimer lives in `condiciones.md` (
 
 ## The checklist PDF
 
-`lista-de-verificacion.pdf` is the checklist page printed by headless Chrome. After any change to `lista-de-verificacion.md`:
+`ophiasoul-lista-de-verificacion.pdf` is the checklist page printed by headless Chrome. After any change to `lista-de-verificacion.md`:
 
 ```bash
 cd ~/Code/reLovify/ophiasoul-home && python3 build.py && python3 tools/make_pdf.py
@@ -163,4 +163,4 @@ cd ~/Code/reLovify/ophiasoul-home && python3 build.py && python3 tools/make_pdf.
 
 ## The season
 
-`season: christmas` and `season-until: 2027-01-06` in `_site.txt` show the Christmas band before the footer and the Christmas share image. `season: off` turns it off; after `season-until` the build leaves it out by itself. `tools/make_season.py` cuts the art from the approved brand files.
+`season: christmas` and `season-until: 2027-01-06` in `_site.txt` show a poinsettia on every call-to-action button and the Christmas share image. `season: off` turns it off; after `season-until` the build leaves it out by itself, and the page removes icons from earlier builds at the end of that day in Mexico City. `tools/make_season.py` cuts the share image from the approved brand file.

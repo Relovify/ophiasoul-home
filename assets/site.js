@@ -25,13 +25,12 @@
   window.addEventListener('resize', queue);
   follow();
 
-  /* the season's band leaves on its own after its last day (content/_site.txt season-until), even on a page that
+  /* the season's icons leave on their own after the last day (content/_site.txt season-until), even on a page that
      was built before that day; the end of the day in Mexico City */
-  var season = document.querySelector('.season[data-until]');
-  if (season) {
+  Array.prototype.forEach.call(document.querySelectorAll('.cta-season[data-until]'), function (season) {
     var until = Date.parse(season.getAttribute('data-until') + 'T23:59:59-06:00');
     if (isFinite(until) && Date.now() > until) { season.parentNode.removeChild(season); }
-  }
+  });
 
   /* 2. print with every collapsed section open */
   var reopened = [];
@@ -51,6 +50,8 @@
   if (calcBox) {
     var locale = document.documentElement.lang === 'en' ? 'en-US' : 'es-MX';
     var currency = calcBox.getAttribute('data-cur') || 'MXN';
+    // Illustrative planning rate, not a live quote. Keep the assumptions beside both content/caio.md calculators in sync.
+    var mxnPerUsd = 20;
     var ofWord = calcBox.getAttribute('data-of') || '';
     var money = function () { return new Intl.NumberFormat(locale, { style: 'currency', currency: currency, maximumFractionDigits: 0 }); };
     var fmtMoney = money();
@@ -115,6 +116,23 @@
     calcBox.addEventListener('change', function (e) {
       var t = e.target;
       if (t && t.type === 'radio' && t.checked) {
+        if (t.value !== currency) {
+          var factor = t.value === 'USD' ? 1 / mxnPerUsd : mxnPerUsd;
+          ['costo', 'costoerror'].forEach(function (id) {
+            ['f-', 's-'].forEach(function (prefix) {
+              var input = document.getElementById(prefix + id);
+              if (!input) { return; }
+              var value = input.value;
+              ['min', 'max', 'step'].forEach(function (attr) {
+                if (input.hasAttribute(attr)) {
+                  input.setAttribute(attr, String(Number((parseFloat(input.getAttribute(attr)) * factor).toFixed(8))));
+                }
+              });
+              input.value = value === '' ? '' : String(Number((parseFloat(value) * factor).toFixed(8)));
+              if (prefix === 's-') { fill(input); }
+            });
+          });
+        }
         currency = t.value;
         fmtMoney = money();
         calcBox.setAttribute('data-cur', currency);

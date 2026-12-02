@@ -283,6 +283,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* the ruled primary call to action: brand colour fill, 2 px gold gradient rim, no glow */
 .action { margin: 22px 0 14px; }
 .cta {
+  position: relative;
   display: inline-block; padding: 13px 24px; border-radius: 999px; border: 2px solid transparent;
   background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2), var(--rim-3)) border-box;
   color: var(--cta-label); text-decoration: none; text-wrap: balance; text-align: center;
@@ -293,6 +294,13 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .cta:active { background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-3), var(--rim-2), var(--rim-1)) border-box; }
 /* the label never wraps past two lines: under 400 px the button shows its short label, when it has one */
 .cta-short { display: none; }
+/* The seasonal icon sits outside the text's padding and never takes space in the button's layout. */
+.cta-season { position: absolute; top: 0; right: 0; height: 44px; width: auto; max-width: none;
+  transform: translate(35%, -25%); pointer-events: none; }
+.cta-head .cta-season { transform: translate(55%, -10%); }   /* clear the narrower padding and stay in the sticky header's viewport */
+.cta:focus-visible .cta-season { visibility: hidden; }   /* leave the entire focus outline clear */
+@media (max-width: 619px) { .cta-season { height: 34px; } }
+@media print { .cta-season { display: none; } }
 @media (max-width: 399.98px) {
   .cta.has-short .cta-full { display: none; }
   .cta.has-short .cta-short { display: inline; }
@@ -406,14 +414,6 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .year-line { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-read); }
 .year-line .k { color: var(--ink-2-card); }
 .year-line #r-semanas { display: block; }
-
-/* ── the season (content/_site.txt `season:`; D-20261202-11, until 2027-01-06): a quiet band of the approved
-      Christmas art before the footer. The two ends of the banner (gear trains and garland) fade into the page's
-      own ground; nothing over them, no text. Decorative: aria-hidden, gone in print. ── */
-.season { filter: saturate(0.8); height: clamp(84px, 13vw, 176px); border-top: 1px solid var(--hairline); background-color: var(--ground);
-  background-repeat: no-repeat; background-size: auto 100%; background-position: left center, right center; }
-.season-christmas { background-image: url(season-christmas-left.webp), url(season-christmas-right.webp); }
-@media print { .season { display: none; } }
 
 /* ── footer: a short accent line, then the legal name ── */
 .foot { padding: 44px 0 48px; border-top: 1px solid var(--hairline); font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2); }

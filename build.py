@@ -44,12 +44,9 @@ CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # (brand-assets/ophiasoul/inbox/ophiasoul-carousel-bg-sunburst-r2-A.png, sha256 51de2f0b0b542744…). No redraw.
 GEARS = ("art-gears-light.webp", "art-gears-dark.webp", "art-gears-light-450.webp", "art-gears-dark-450.webp")   # 450 px: phones (TS-OPH-26)
 ART_VALUES = ("on", "off")
-# The season's look (content/_site.txt `season:` and `season-until:`). Christmas: a quiet band of the approved art
-# (brand-assets/ophiasoul/inbox/ophiasoul-banner-linkedin-6x1-christmas-final-wide.png, cut by tools/make_season.py)
-# between the last screen and the footer, and the season's share image (from
-# ophiasoul-banner-master-3x1-christmas-final.png). D-20261202-11: Christmas art for every brand website until
-# 2027-01-06. After `season-until` the build leaves it out, and the page's script hides a band built before.
-SEASONS = {"christmas": ("season-christmas-left.webp", "season-christmas-right.webp", "season-christmas-share.jpg")}
+# The season decorates every CTA and keeps its share image for link previews. After `season-until` the build
+# leaves both out; the page's script removes icons from pages built before the cutoff.
+SEASONS = {"christmas": ("poinsettia-cta.webp", "season-christmas-share.jpg")}
 
 
 def season_on(site: dict, today: "date | None" = None) -> str:
@@ -805,7 +802,7 @@ def inline(text: str, link_ext: str) -> str:
         if href == BOOKING:
             href = BOOKING_HREF
         elif href.endswith(".pdf") and not re.match(r"^(mailto:|https://)", href):
-            # a printable file at the top of the site (as lista-de-verificacion.pdf, made by tools/make_pdf.py)
+            # a printable file at the top of the site (as ophiasoul-lista-de-verificacion.pdf, made by tools/make_pdf.py)
             return f'<a class="file" href="{html.escape(UP + href, quote=True)}" download>{label}</a>'
         elif not re.match(r"^(mailto:|https://|#)", href):
             href = href_for(href, link_ext)
@@ -861,7 +858,11 @@ def href_for(target: str, link_ext: str) -> str:
     return href_to(target_key(LINK_DIR, target), link_ext, LINK_DIR) + sep + fragment
 
 
-def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
+def render_cta(label: str, href: str, icon: str, classes: str = "") -> str:
+    return f'<a class="cta{classes}" href="{html.escape(href, quote=True)}">{label}{icon}</a>'
+
+
+def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "") -> str:
     parts: list[str] = []
     fields = [it for it in items if it["type"] == "field"]
     results = [it for it in items if it["type"] == "result"]
@@ -909,16 +910,16 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str) -> str:
             paras = "".join(f"<p>{inline(p, ext)}</p>" for p in it["paras"])
             parts.append(f'<div class="card">{paras}</div>')
         elif t == "button":
-            href = html.escape(BOOKING_HREF if it["href"] == BOOKING else it["href"], quote=True)
+            href = BOOKING_HREF if it["href"] == BOOKING else it["href"]
             if it.get("short"):
                 # under 400 px the short label shows instead, so the label never wraps past two lines
                 label = (f'<span class="cta-full">{inline(it["text"], ext)}</span>'
                          f'<span class="cta-short">{inline(it["short"], ext)}</span>')
-                parts.append(f'<p class="action"><a class="cta has-short" href="{href}">{label}</a></p>')
+                parts.append('<p class="action">' + render_cta(label, href, cta_icon, " has-short") + '</p>')
             else:
-                parts.append(f'<p class="action"><a class="cta" href="{href}">{inline(it["text"], ext)}</a></p>')
+                parts.append('<p class="action">' + render_cta(inline(it["text"], ext), href, cta_icon) + '</p>')
         elif t == "fold":
-            inner = render_items(it["items"], ext, assets, kind)
+            inner = render_items(it["items"], ext, assets, kind, cta_icon)
             parts.append(f'<details class="fold"><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
         elif t == "pill":
             parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
@@ -993,6 +994,10 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     LINK_DIR = here
     up = "../" * ((here.count("/") + 1 if here else 0) + (2 if preview else 0))
     assets = up + "assets/"
+    season = season_on(site)
+    until = html.escape(site.get("season-until", ""), quote=True)
+    cta_icon = (f'<img class="cta-season" src="{assets}{SEASONS[season][0]}" width="100" height="128" '
+                f'alt="" aria-hidden="true" data-until="{until}">' if season else "")
     UP = up
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
@@ -1019,7 +1024,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 head += f'<p class="label">{inline(label["text"], ext)}</p>\n        <hr class="tick" aria-hidden="true">\n        '
             head += f'<h1 id="h-{sid}">{inline(title["text"], ext)}</h1>' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            rest = render_items(items, ext, assets, "cover")
+            rest = render_items(items, ext, assets, "cover", cta_icon)
             sections.append(
                 f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named} data-slide>\n'
                 + gears + memory +
@@ -1031,7 +1036,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             statement = ' class="statement"' if title and "*" in title["text"] else ""
             h2 = f'<h2 id="h-{sid}"{statement}>{inline(title["text"], ext)}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            rest = render_items(items, ext, assets, kind)
+            rest = render_items(items, ext, assets, kind, cta_icon)
             shape = "stack" if kind in WIDE else "split"
             if art == "on" and kind == "close":
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
@@ -1055,11 +1060,6 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" loading="lazy" decoding="async" alt=""><b>{inline(it["text"], ext)}</b></span>')
         foot = ('<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
-    season = season_on(site)
-    if season and foot and meta.get("register") != "legal":   # the privacy notice stays plain
-        until = html.escape(site.get("season-until", ""), quote=True)
-        foot = f'<div class="season season-{season}" data-until="{until}" aria-hidden="true"></div>\n  ' + foot
-
     # the header: the mark and the name (the home link), the language switch, and the call to action on every page
     brand_inner = (f'<img class="bar-mark" width="32" height="32" src="{assets}{MARK}" alt="">'
                    f'<span class="wordmark-text">Ophiasoul</span>')
@@ -1082,7 +1082,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         if cta_short:
             label = (f'<span class="cta-full">{label}</span>'
                      f'<span class="cta-short">{html.escape(cta_short, quote=False)}</span>')
-        head_cta = f'<a class="cta cta-head{" has-short" if cta_short else ""}" href="{html.escape(cta_href, quote=True)}">{label}</a>'
+        head_cta = render_cta(label, cta_href, cta_icon, " cta-head" + (" has-short" if cta_short else ""))
     bar_end = f'<div class="bar-end">{switch}{head_cta}</div>'
 
     lane = "lane: light" if ground == "light" else f"ground: {ground}"
@@ -1107,7 +1107,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                   f'<meta property="og:title" content="{og_title}">\n'
                   f'<meta property="og:description" content="{desc}">\n'
                   f'<meta property="og:url" content="{url}">\n'
-                  + (f'<meta property="og:image" content="{SITE_URL}assets/{SEASONS[season][2]}">\n'
+                  + (f'<meta property="og:image" content="{SITE_URL}assets/{SEASONS[season][1]}">\n'
                      f'<meta property="og:image:width" content="1200">\n'
                      f'<meta property="og:image:height" content="630">\n'
                      f'<meta property="og:image:alt" content="Ophiasoul">\n'

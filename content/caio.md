@@ -63,15 +63,22 @@ Con tus propios números, estima cuánto te cuesta hoy un proceso de negocio y c
 
 ^ Valores de ejemplo. Cámbialos por los de tu empresa.
 
-field personas: Personas que operan el proceso | 20
-field horas: Horas a la semana de cada persona en el proceso | 12
+%% Ejemplo de planeación, no promedio estadístico: empresa mexicana de 120 empleados; 30 operan este proceso.
+%% Jornada de 40 horas; 8 horas por semana en el proceso; el cálculo usa 48 semanas al año.
+%% Salario administrativo/operativo supuesto: 20,000 MXN brutos al mes; prestaciones estimadas de 35%.
+%% Base del costo: 20,000 × 1.35 ÷ 173 horas pagadas al mes = 156 MXN/h; redondeado a 160 MXN/h.
+%% Supuestos de operación: 40 errores al mes; 500 MXN por error (unas 3 horas de retrabajo más gastos menores).
+%% Devolución supuesta: 20% del tiempo y 25% de los errores; validar con datos reales del proceso.
+%% Cambio ilustrativo fijo: 20 MXN por USD; el selector convierte ambos costos en assets/site.js, sin cotización en vivo.
+field personas: Personas que operan el proceso | 30
+field horas: Horas a la semana de cada persona en el proceso | 8
 %% D-20261202-12: a dashboard; money in pesos or US dollars. `{cur}` shows the currency picked.
 currency: Moneda | MXN | USD
-field costo: Costo por hora con prestaciones ({cur}) | 300 | Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.
-field parte: Parte del tiempo que se devolvería (%) | 25 | Usa una cifra conservadora. El Anteproyecto Operativo de IA la mide.
-field errores: Errores al mes en el proceso | 120 | Retrabajos, devoluciones, multas.
-field costoerror: Costo promedio de cada error ({cur}) | 2000
-field evitados: Parte de los errores que se evitaría (%) | 30
+field costo: Costo por hora con prestaciones ({cur}) | 160 | Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.
+field parte: Parte del tiempo que se devolvería (%) | 20 | Usa una cifra conservadora. El Anteproyecto Operativo de IA la mide.
+field errores: Errores al mes en el proceso | 40 | Retrabajos, devoluciones, multas.
+field costoerror: Costo promedio de cada error ({cur}) | 500
+field evitados: Parte de los errores que se evitaría (%) | 25
 
 result horas: Horas devueltas al mes
 result valor: Valor de esas horas al mes
@@ -92,7 +99,7 @@ Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos d
 
 Sin costo y sin registro.
 
-[Ver la lista de verificación](lista-de-verificacion) [Descargar PDF](lista-de-verificacion.pdf)
+[Ver la lista de verificación](lista-de-verificacion) [Descargar PDF](ophiasoul-lista-de-verificacion.pdf)
 
 == 08 · close · id=agenda ==
 ## Siguiente paso

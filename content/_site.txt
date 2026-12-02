@@ -38,12 +38,12 @@ header-cta-en-href: mailto:gtm@ophiasoul.ai?subject=Book%20a%20call
 # `booking-url:` (https only, and no `#` in it: this file reads `#` as the start of a note; the build refuses any
 # other address) and rebuild. The build then drops the line «El botón abre un correo…» / "The button opens an
 # email…" (written `^? ` in the content files). While the line is empty, every button opens the e-mail above, as today.
-booking-url:
+booking-url: https://api.leadconnectorhq.com/widget/booking/agdDX19nxSQ31Vs6bDrG
 
 # The season's look (D-20261202-11: Christmas art for every brand website, Ophiasoul included, until 2027-01-06).
-# season: christmas   a quiet band of the approved Christmas art between the last screen and the footer, and the
+# season: christmas   a small poinsettia on every call-to-action button, and the
 #                     season's share image for link previews. The dark first and last screens stay as ruled.
 # season: off         no season. This is the one switch: set it to off after 2027-01-06 and rebuild. The build
-#                     leaves the season out by itself after `season-until`, and the page hides a band built earlier.
+#                     leaves the season out by itself after `season-until`, and the page hides icons built earlier.
 season: christmas
 season-until: 2027-01-06
