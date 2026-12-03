@@ -1202,6 +1202,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             elif it["type"] == "para":
                 rows.append(f"<p>{inline(it['text'], ext)}</p>")
             elif it["type"] == "pill":
+                rows.append("<p>© 2026 Ophiasoul. " + ("All rights reserved." if lang == "en" else "Todos los derechos reservados.") + "</p>")
                 rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" loading="lazy" decoding="async" alt=""><b>{inline(it["text"], ext)}</b></span>')
         foot = ('<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
