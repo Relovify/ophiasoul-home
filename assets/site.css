@@ -654,7 +654,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   html.js-motion .motion-reveal.motion-visible { opacity: 1; transform: none; }
   html.js-motion .motion-reveal:focus-within { opacity: 1; transform: none; transition: none; }
   html.js-motion .motion-line { transform: scaleX(0); opacity: 0; transform-origin: center; transition: transform 800ms ease-out, opacity 800ms ease-out; }
-  html.js-motion .motion-divider { position: relative; border-top-color: transparent; }
+  html.js-motion .motion-divider,
+  html.js-motion .slide + .slide > .wrap.motion-divider { position: relative; border-top-color: transparent; }
   html.js-motion .motion-divider::before {
     content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px;
     background: var(--hairline); transform: scaleX(0); opacity: 0; transform-origin: center;
