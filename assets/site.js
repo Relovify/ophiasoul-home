@@ -209,30 +209,28 @@
   var calcBox = document.querySelector('.calc');
   if (calcBox) {
     var english = document.documentElement.lang === 'en';
-    var locale = english ? 'en-US' : 'es-MX';
-    var currency = english ? 'USD' : 'MXN';
     var model = JSON.parse(calcBox.getAttribute('data-model'));
+    var locale = model.locale;
+    var currency = model.currency;
     var radios = Array.prototype.slice.call(calcBox.querySelectorAll('input[name="company-segment"]'));
     var segment = 'mid', people = [], costs = [], included = [];
     var num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     var decimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
     var money = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
     var hourlyMoney = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: english ? 2 : 0, maximumFractionDigits: english ? 2 : 0 });
-    var converted = function (mxn) { return english ? mxn / model.rate : mxn; };
-    var canonical = function (value) { return english ? value * model.rate : value; };
     var el = function (id) { return document.getElementById(id); };
     var put = function (id, text) { el(id).textContent = text; };
     var hoursText = function (value) { return num.format(value) + ' h'; };
     var sample = function () {
       var company = model.companies[segment];
-      put('company-sample', model.sample.replace('{staff}', num.format(company.staff))
-        .replace('{sales}', model.sales[segment])
+      put('company-sample', model.sampleLine.replace('{staff}', num.format(company.staff))
+        .replace('{sales}', company.salesText)
         .replace('{frontline}', num.format(company.frontline)) + (segment === 'micro' ? ' ' + model.microLimit : ''));
       el('mid-definition').hidden = segment !== 'mid';
     };
     var bounds = function (i) {
       var company = model.companies[segment], cost = el('f-cost-' + i);
-      var step = Number(cost.getAttribute('data-step')), value = converted(company.costs[i]);
+      var step = Number(cost.getAttribute('data-step')), value = company.costPerHour[i];
       el('f-people-' + i).max = Math.max(2, company.people[i] * 3);
       cost.min = Math.floor(value * 0.25 / step) * step;
       cost.max = Math.ceil(value * 3 / step) * step;
@@ -243,17 +241,17 @@
         bounds(i);
         var cost = el('f-cost-' + i);
         people[i] = Number(el('f-people-' + i).value);
-        // The range can start between steps. Keep its exact MXN default until the visitor moves it.
+        // The range can start between steps. Keep its exact dataset default until the visitor moves it.
         costs[i] = Number(cost.value) === Number(cost.getAttribute('data-display'))
-          ? Number(cost.getAttribute('data-mxn')) : canonical(Number(cost.value));
-        cost.setAttribute('data-mxn', costs[i]);
+          ? Number(cost.getAttribute('data-cost')) : Number(cost.value);
+        cost.setAttribute('data-cost', costs[i]);
         cost.setAttribute('data-display', cost.value);
         included[i] = el('include-' + i).checked;
       });
     };
     var bubble = function (name, i) {
       var input = el('f-' + name + '-' + i), isCost = name === 'cost';
-      var text = isCost ? hourlyMoney.format(converted(costs[i])) : decimals.format(people[i]);
+      var text = isCost ? hourlyMoney.format(costs[i]) : decimals.format(people[i]);
       put('value-f-' + name + '-' + i, text);
       input.setAttribute('aria-valuetext', text + ' ' + (isCost ? currency + ' ' + model.costUnit : model.peopleUnit));
       var progress = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
@@ -264,10 +262,10 @@
       var team = 0, totals = { technicalHours: 0, technicalValue: 0, savedHours: 0, savedValue: 0, annualValue: 0 };
       var rows = [];
       model.departments.forEach(function (department, i) {
-        var hours = included[i] ? people[i] * model.hours : 0;
-        var row = { repetitive: hours * department[1], saved: hours * department[2] };
-        row.technicalValue = row.repetitive * converted(costs[i]);
-        row.savedValue = row.saved * converted(costs[i]);
+        var hours = included[i] ? people[i] * model.hoursPerMonth : 0;
+        var row = { repetitive: hours * department.automationScore, saved: hours * department.firstYearRate };
+        row.technicalValue = row.repetitive * costs[i];
+        row.savedValue = row.saved * costs[i];
         rows.push(row);
         team += hours;
         totals.technicalHours += row.repetitive;
@@ -316,8 +314,8 @@
         cost.step = 'any';
         bounds(i);
         el('f-people-' + i).value = String(company.people[i]);
-        cost.value = String(converted(company.costs[i]));
-        cost.setAttribute('data-mxn', company.costs[i]);
+        cost.value = String(company.costPerHour[i]);
+        cost.setAttribute('data-cost', company.costPerHour[i]);
         cost.setAttribute('data-display', cost.value);
         el('include-' + i).checked = true;
       });
@@ -329,7 +327,7 @@
       input.step = String(step);
       input.value = String(Math.max(Number(input.min), Math.min(Number(input.max), Math.round(value / step) * step)));
       // Invalidate the exact default even if an edit lands on its displayed number.
-      input.setAttribute('data-mxn', canonical(Number(input.value)));
+      input.setAttribute('data-cost', Number(input.value));
       input.setAttribute('data-display', input.value);
     };
     calcBox.addEventListener('input', function (event) {

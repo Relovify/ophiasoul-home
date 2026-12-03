@@ -132,28 +132,25 @@ SITE_URL = "https://ophiasoul.ai/"
 READING_RULES = ("body", ".small", "h3", ".field label", ".hint", ".res .k", ".foot")
 DARK_RULING_RE = re.compile(r"^D-\d{8}-\d{2}$")
 
-# Sample companies and assumptions shared with the browser through data-model.
-MXN_PER_USD = 18.9643  # Banxico FIX average, November 2026; no live quote.
-HOURS_PER_MONTH = 195.3
-CALC_DEPARTMENTS = (
-    ("management", 0.37, 0.07), ("admin", 0.60, 0.07), ("sales", 0.49, 0.07),
-    ("service", 0.57, 0.14), ("operations", 0.37, 0.07), ("hr", 0.45, 0.07), ("it", 0.47, 0.07),
-)
-CALC_COMPANIES = {
-    "micro": {"people": [1, 1, 2, 0.5, 0.5, 0, 0], "costs": [355, 66, 92, 66, 66, 85, 82],
-              "frontline": 3, "staff": 8, "salesMxn": 4_000_000},
-    "small": {"people": [2, 2, 3, 1, 1, 0.5, 0.5], "costs": [595, 87, 133, 66, 82, 123, 118],
-              "frontline": 10, "staff": 20, "salesMxn": 35_000_000},
-    "mid": {"people": [15, 13, 20, 7, 15, 4, 7], "costs": [365, 116, 176, 75, 109, 163, 156],
-            "frontline": 139, "staff": 220, "salesMxn": round(25_000_000 * MXN_PER_USD, 2)},
-    "enterprise": {"people": [126, 108, 162, 54, 126, 36, 54], "costs": [438, 139, 210, 89, 131, 194, 186],
-                   "frontline": 1134, "staff": 1800, "salesMxn": round(200_000_000 * MXN_PER_USD, 2)},
-}
-CALC_LABELS = ("segment", "micro", "small", "mid", "enterprise", "sample", "micro-limit", "mid-definition",
-               "people-unit", "cost-unit", "people-hint", "cost-hint", "include", "decrease", "increase", "team-hours", "rate",
-               "department", "people", "cost", "repetitive", "saved", "technical", "technical-note",
-               "realistic", "realistic-note", "month-hours", "month-value", "year-value",
-               *(d[0] for d in CALC_DEPARTMENTS))
+# Only UI keys live here. Each page reads its own market dataset.
+CALCULATOR_LOCALES = {"es": "es-MX", "en": "en-US"}
+CALC_DEPARTMENT_KEYS = ("management", "admin", "sales", "service", "operations", "hr", "it")
+CALC_LABELS = ("segment", "people-unit", "cost-unit", "people-hint", "cost-hint", "include",
+               "decrease", "increase", "team-hours", "department", "people", "cost", "repetitive",
+               "saved", "technical", "realistic", "month-hours", "month-value", "year-value",
+               *CALC_DEPARTMENT_KEYS)
+
+
+def calculator_data_path(lang: str) -> Path:
+    return CONTENT / "data" / f"calculator-{CALCULATOR_LOCALES[lang]}.json"
+
+
+def load_calculator_data(lang: str) -> dict:
+    path = calculator_data_path(lang)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data["locale"] != CALCULATOR_LOCALES[lang] or data["status"] not in ("final", "placeholder"):
+        raise ValueError(f"{path.relative_to(ROOT)}: invalid locale or status")
+    return data
 
 # A block header: `== 03 · text ==`, with options after the kind: `== 03 · text · id=nombre · long=allowed ==`.
 # The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
@@ -898,15 +895,14 @@ def render_cta(label: str, href: str, icon: str, classes: str = "") -> str:
     return f'<a class="cta{classes}" href="{html.escape(href, quote=True)}">{label}{icon}</a>'
 
 
-def calculator_totals(people: list[float], costs: list[float], currency: str = "MXN") -> dict:
-    """Sum unrounded department values; costs are always supplied in MXN."""
+def calculator_totals(people: list[float], costs: list[float], dataset: dict) -> dict:
+    """Sum unrounded department values in the dataset's currency."""
     rows = []
-    for people_count, cost, (_, score, first_year) in zip(people, costs, CALC_DEPARTMENTS):
-        repetitive = people_count * HOURS_PER_MONTH * score
-        saved = people_count * HOURS_PER_MONTH * first_year
-        hourly = cost / MXN_PER_USD if currency == "USD" else cost
+    for people_count, cost, department in zip(people, costs, dataset["departments"]):
+        repetitive = people_count * dataset["hoursPerMonth"] * department["automationScore"]
+        saved = people_count * dataset["hoursPerMonth"] * department["firstYearRate"]
         rows.append({"repetitive": repetitive, "saved": saved,
-                     "technicalValue": repetitive * hourly, "savedValue": saved * hourly})
+                     "technicalValue": repetitive * cost, "savedValue": saved * cost})
     saved_value = math.fsum(row["savedValue"] for row in rows)
     return {"rows": rows, "technicalHours": math.fsum(row["repetitive"] for row in rows),
             "technicalValue": math.fsum(row["technicalValue"] for row in rows),
@@ -926,33 +922,30 @@ def calculator_icon(paths: str, viewbox: str = "0 0 32 32") -> str:
 
 def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     labels = {it["id"]: it["text"] for it in items if it["type"] == "calc-label"}
+    dataset = load_calculator_data(lang)
+    labels.update({"mid-definition": dataset["midDefinition"], "rate": dataset["rateLine"],
+                   "realistic-note": dataset["realisticNote"], "technical-note": dataset["technicalNote"]})
     label = lambda key: html.escape(labels[key])
-    currency = "USD" if lang == "en" else "MXN"
-    convert = lambda mxn: mxn / MXN_PER_USD if lang == "en" else mxn
+    currency = dataset["currency"]
     money = lambda value: "$" + calculator_number(value)
     hours = lambda value: calculator_number(round(value, 1)) + " h"
-    company = CALC_COMPANIES["mid"]
-    initial = calculator_totals(company["people"], company["costs"], currency)
-    sales = ({"micro": "about $0.2 million", "small": "about $1.8 million",
-              "mid": "$25 million", "enterprise": "$200 million"} if lang == "en" else
-             {"micro": "unos $4 millones", "small": "unos $35 millones",
-              "mid": "$474 millones", "enterprise": "$3,793 millones"})
-    model = {"rate": MXN_PER_USD, "hours": HOURS_PER_MONTH, "companies": CALC_COMPANIES,
-             "departments": CALC_DEPARTMENTS, "sample": labels["sample"],
-             "microLimit": labels["micro-limit"], "sales": sales,
-             "peopleUnit": labels["people-unit"], "costUnit": labels["cost-unit"]}
+    company = dataset["companies"]["mid"]
+    initial = calculator_totals(company["people"], company["costPerHour"], dataset)
+    model = {**dataset, "peopleUnit": labels["people-unit"], "costUnit": labels["cost-unit"]}
     data = html.escape(json.dumps(model, ensure_ascii=False, separators=(",", ":")), quote=True)
     options = []
-    for index, (key, sample_company) in enumerate(CALC_COMPANIES.items()):
+    for index, segment in enumerate(dataset["segments"]):
+        key = segment["key"]
+        sample_company = dataset["companies"][key]
         height = 9 + index * 5
         windows = "".join(f'<path d="M{x} {y}h2"/>' for y in range(28 - height + 4, 26, 4) for x in (11, 19))
         building = calculator_icon(f'<path d="M7 28V{28 - height}h18v{height}M4 28h24M14 28v-5h4v5"/>{windows}')
         options.append(f'<label class="company-option"><input type="radio" name="company-segment" '
                        f'id="segment-{key}" value="{key}"{" checked" if key == "mid" else ""} '
                        f'autocomplete="off" disabled><span class="company-face">{building}'
-                       f'<b>{label(key)}</b><span>{calculator_number(sample_company["staff"])} {label("people-unit")}</span></span></label>')
-    sample = labels["sample"].replace("{staff}", calculator_number(company["staff"])).replace(
-        "{sales}", sales["mid"]).replace("{frontline}", calculator_number(company["frontline"]))
+                       f'<b>{html.escape(segment["label"])}</b><span>{calculator_number(sample_company["staff"])} {label("people-unit")}</span></span></label>')
+    sample = dataset["sampleLine"].replace("{staff}", calculator_number(company["staff"])).replace(
+        "{sales}", company["salesText"]).replace("{frontline}", calculator_number(company["frontline"]))
     head = (f'<div class="dash-head"><h3 id="segment-label">{label("segment")}</h3>'
             f'<div class="company-picker" role="radiogroup" aria-labelledby="segment-label">{"".join(options)}</div>'
             f'<p id="company-sample" class="small">{html.escape(sample)}</p>'
@@ -968,10 +961,11 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         '<rect x="4" y="5" width="24" height="18" rx="2"/><path d="M12 28h8M16 23v5M12 11l-3 3 3 3m8-6 3 3-3 3"/>',
     )
     cards, bars, accessible = [], [], []
-    for index, (key, score, first_year) in enumerate(CALC_DEPARTMENTS):
+    for index, department in enumerate(dataset["departments"]):
+        key = department["key"]
         row = initial["rows"][index]
         controls = []
-        for name, value in (("people", company["people"][index]), ("cost", convert(company["costs"][index]))):
+        for name, value in (("people", company["people"][index]), ("cost", company["costPerHour"][index])):
             fid = f"f-{name}-{index}"
             is_cost = name == "cost"
             step = (0.5 if lang == "en" else 5) if is_cost else 0.5
@@ -981,7 +975,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             shown = (("$" + f"{round(value, 2):,.2f}" if lang == "en" else money(value)) if is_cost else f"{value:g}")
             caption = label(name) + (f" ({currency})" if is_cost else "")
             display_value = round(value, 2) if is_cost else round(value, 1)
-            canonical = f' data-mxn="{company["costs"][index]}" data-display="{display_value}"' if is_cost else ""
+            canonical = f' data-cost="{company["costPerHour"][index]}" data-display="{display_value}"' if is_cost else ""
             slider = (f'<input class="slider {name}-input" id="{fid}" type="range" min="{minimum:g}" max="{maximum:g}" '
                       f'step="{"any" if is_cost else "0.5"}" data-step="{step:g}" value="{display_value}"{canonical} '
                       f'aria-labelledby="dept-{key} label-{fid}" aria-describedby="hint-{name}" '
@@ -1025,7 +1019,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                  f'{result("savedHours", label("month-hours"))}'
                  f'{result("annualValue", label("year-value") + f" ({currency})", True)}</dl>'
                  f'<div class="department-shares">{"".join(bars)}</div></div>')
-    team_hours = round(math.fsum(company["people"]) * HOURS_PER_MONTH, 1)
+    team_hours = round(math.fsum(company["people"]) * dataset["hoursPerMonth"], 1)
     technical = (f'<div class="estimate technical" aria-labelledby="technical-title">'
                  f'<h3 id="technical-title">{label("technical")}</h3><p class="small">{label("technical-note")}</p>'
                  f'<dl>{result("technicalHours", label("month-hours"))}'
@@ -1046,7 +1040,10 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                f'<span id="summary-hours">{hours(initial["savedHours"])}</span></strong>'
                f'<span>{"a month" if lang == "en" else "al mes"}</span>'
                f'<a href="#calculator-results">{breakdown}</a></div>')
-    return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{head}'
+    notice = ('<p class="small terms" role="note" data-calculator-placeholder>'
+              'Placeholder figures. United States data is in preparation.</p>'
+              if dataset["status"] == "placeholder" else "")
+    return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
             f'<div class="dash-out" id="calculator-results" tabindex="-1">{realistic}{technical}</div>'
             f'<div class="department-controls"><div class="department-hints">{hints}</div>'
             f'<div class="department-grid">{"".join(cards)}</div></div>{summary}'
@@ -1114,7 +1111,23 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
 
     if seen_calc:
-        parts[parts.index("__CALC__")] = render_calculator(items, ext, lang)
+        calc_index = parts.index("__CALC__")
+        parts[calc_index] = render_calculator(items, ext, lang)
+        dataset = load_calculator_data(lang)
+        note = dataset["noteUnderCalculator"] + f' [{dataset["sourcesLinkLabel"]}](#{dataset["sourcesId"]})'
+        parts.insert(calc_index + 1, f'<p class="small">{inline(note, ext)}</p>')
+        source_lines = []
+        previous_group = None
+        for source in dataset["sources"]:
+            group = source.get("group", 0)
+            if previous_group is not None and group != previous_group:
+                source_lines.append("")
+            source_lines.append(f'- [{source["title"]}]({source["url"]})')
+            previous_group = group
+        errors = []
+        source_items = parse_body(source_lines, "", errors)
+        fold = {"type": "fold", "id": dataset["sourcesId"], "summary": dataset["sourcesLinkLabel"], "items": source_items}
+        parts.append(render_items([fold], ext, assets, kind, cta_icon, lang))
     return "\n      ".join(parts)
 
 
@@ -1486,6 +1499,8 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true",
                       help="check the text and whether the built pages are current; write nothing")
+    parser.add_argument("--require-final", action="store_true",
+                        help="fail if any calculator dataset still has placeholder figures")
     mode.add_argument("--renumber", action="store_true",
                       help="rewrite the block numbers in content/*.md to match the order of the blocks; build nothing")
     mode.add_argument("--list", action="store_true",
@@ -1505,6 +1520,14 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_renumber(pages)
     if args.list:
         return cmd_list(pages, args.page)
+
+    placeholders = [calculator_data_path(lang) for lang in CALCULATOR_LOCALES
+                    if load_calculator_data(lang)["status"] == "placeholder"]
+    for path in placeholders:
+        print(f"build.py: warning: {path.relative_to(ROOT)} contains placeholder calculator figures.")
+    if args.require_final and placeholders:
+        print("build.py: --require-final failed: every calculator dataset must have status final.", file=sys.stderr)
+        return 1
 
     site = parse_site()
     ground = args.ground or site.get("ground", "light")

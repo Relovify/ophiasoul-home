@@ -135,7 +135,7 @@ class DesignAuditChecks(unittest.TestCase):
                 else:
                     self.assertEqual(control["step"], "any")
                     self.assertEqual(control["data-step"], "0.5" if currency == "USD" else "5")
-                    self.assertIn("data-mxn", control)
+                    self.assertIn("data-cost", control)
             self.assertIn('class="headline-results" aria-live="polite" aria-atomic="true"', source)
             self.assertIn('<dl class="sr-only exact-results">', source)
 
@@ -187,15 +187,15 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertRegex(source, f'<details class="fold" id="{anchor}"><summary>')
 
     def test_initial_results_match_business_examples_and_zero(self):
-        company = build.CALC_COMPANIES["mid"]
-        mxn = build.calculator_totals(company["people"], company["costs"])
-        usd = build.calculator_totals(company["people"], company["costs"], "USD")
-        self.assertEqual(usd["savedHours"], mxn["savedHours"])
-        self.assertAlmostEqual(usd["savedValue"], mxn["savedValue"] / 18.9643)
-        self.assertAlmostEqual(usd["annualValue"], usd["savedValue"] * 12)
-        zero = build.calculator_totals([0] * 7, company["costs"])
-        self.assertTrue(all(zero[key] == 0 for key in ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualValue")))
-        self.assertAlmostEqual(mxn["rows"][3]["saved"], 7 * 195.3 * 0.14)
+        for lang in ("es", "en"):
+            dataset = build.load_calculator_data(lang)
+            company = dataset["companies"]["mid"]
+            totals = build.calculator_totals(company["people"], company["costPerHour"], dataset)
+            self.assertAlmostEqual(totals["annualValue"], totals["savedValue"] * 12)
+            zero = build.calculator_totals([0] * 7, company["costPerHour"], dataset)
+            self.assertTrue(all(zero[key] == 0 for key in ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualValue")))
+            self.assertAlmostEqual(totals["rows"][3]["saved"],
+                                   company["people"][3] * dataset["hoursPerMonth"] * dataset["departments"][3]["firstYearRate"])
 
 
 if __name__ == "__main__":

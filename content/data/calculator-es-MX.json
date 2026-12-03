@@ -1,0 +1,310 @@
+{
+  "locale": "es-MX",
+  "currency": "MXN",
+  "status": "final",
+  "hoursPerMonth": 195.3,
+  "hoursBasis": "195.3 horas productivas por persona al mes, basadas en la semana legal de 48 horas vigente en 2026.",
+  "departments": [
+    {
+      "key": "management",
+      "automationScore": 0.37,
+      "firstYearRate": 0.07
+    },
+    {
+      "key": "admin",
+      "automationScore": 0.6,
+      "firstYearRate": 0.07
+    },
+    {
+      "key": "sales",
+      "automationScore": 0.49,
+      "firstYearRate": 0.07
+    },
+    {
+      "key": "service",
+      "automationScore": 0.57,
+      "firstYearRate": 0.14
+    },
+    {
+      "key": "operations",
+      "automationScore": 0.37,
+      "firstYearRate": 0.07
+    },
+    {
+      "key": "hr",
+      "automationScore": 0.45,
+      "firstYearRate": 0.07
+    },
+    {
+      "key": "it",
+      "automationScore": 0.47,
+      "firstYearRate": 0.07
+    }
+  ],
+  "segments": [
+    {
+      "key": "micro",
+      "label": "Micro",
+      "boundary": "Definición de trabajo del ejemplo: 8 personas; ventas anuales de unos $4 millones."
+    },
+    {
+      "key": "small",
+      "label": "Pequeña",
+      "boundary": "Definición de trabajo del ejemplo: 20 personas; ventas anuales de unos $35 millones."
+    },
+    {
+      "key": "mid",
+      "label": "Mediana",
+      "boundary": "Por empresa mediana entendemos ventas de unos MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones."
+    },
+    {
+      "key": "enterprise",
+      "label": "Grande",
+      "boundary": "Definición de trabajo del ejemplo: 1,800 personas; ventas anuales de $3,793 millones."
+    }
+  ],
+  "companies": {
+    "micro": {
+      "people": [
+        1,
+        1,
+        2,
+        0.5,
+        0.5,
+        0,
+        0
+      ],
+      "costPerHour": [
+        355,
+        66,
+        92,
+        66,
+        66,
+        85,
+        82
+      ],
+      "frontline": 3,
+      "staff": 8,
+      "sales": 4000000,
+      "salesText": "unos $4 millones"
+    },
+    "small": {
+      "people": [
+        2,
+        2,
+        3,
+        1,
+        1,
+        0.5,
+        0.5
+      ],
+      "costPerHour": [
+        595,
+        87,
+        133,
+        66,
+        82,
+        123,
+        118
+      ],
+      "frontline": 10,
+      "staff": 20,
+      "sales": 35000000,
+      "salesText": "unos $35 millones"
+    },
+    "mid": {
+      "people": [
+        15,
+        13,
+        20,
+        7,
+        15,
+        4,
+        7
+      ],
+      "costPerHour": [
+        365,
+        116,
+        176,
+        75,
+        109,
+        163,
+        156
+      ],
+      "frontline": 139,
+      "staff": 220,
+      "sales": 474107500.0,
+      "salesText": "$474 millones"
+    },
+    "enterprise": {
+      "people": [
+        126,
+        108,
+        162,
+        54,
+        126,
+        36,
+        54
+      ],
+      "costPerHour": [
+        438,
+        139,
+        210,
+        89,
+        131,
+        194,
+        186
+      ],
+      "frontline": 1134,
+      "staff": 1800,
+      "sales": 3792860000.0,
+      "salesText": "$3,793 millones"
+    }
+  },
+  "sampleLine": "Empresa de ejemplo: {staff} personas; ventas anuales de {sales}. Excluimos del cálculo a {frontline} personas de primera línea.",
+  "microLimit": "Las ventas del ejemplo corresponden al límite oficial de la microempresa.",
+  "midDefinition": "Por empresa mediana entendemos ventas de unos MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
+  "realisticNote": "7% de las horas de cada área, 14% en atención al cliente, según estudios con mediciones.",
+  "technicalNote": "Techo técnico según la OIT (2025). No es una promesa.",
+  "rateLine": "Montos en pesos mexicanos (MXN).",
+  "noteUnderCalculator": "Las cifras son ejemplos ilustrativos, construidos con fuentes públicas (Censos Económicos 2024 del INEGI, las leyes laborales y de seguridad social vigentes en 2026, Banxico y la OIT 2025). No son mediciones de tu empresa.",
+  "sourcesLinkLabel": "Fuentes",
+  "sourcesId": "fuentes",
+  "sources": [
+    {
+      "title": "Acuerdo por el que se establece la estratificación de las micro, pequeñas y medianas empresas. Secretaría de Economía, DOF, 2009.",
+      "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5096849",
+      "group": 0
+    },
+    {
+      "title": "Comunicado de prensa 79/25, Censos Económicos 2024, resultados definitivos. INEGI, 2025.",
+      "url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/ce/CE2024_def.pdf",
+      "group": 0
+    },
+    {
+      "title": "Censos Económicos 2024, presentación de resultados definitivos. INEGI, 2025.",
+      "url": "https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/ce2024_presenta.pdf",
+      "group": 0
+    },
+    {
+      "title": "Censos Económicos 2024, resumen de resultados oportunos, cifras preliminares (table RONACE24_04). INEGI, 2025.",
+      "url": "https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/889463921837.pdf",
+      "group": 0
+    },
+    {
+      "title": "Comunicado 71/25, Estadísticas a propósito del Día de las mipymes. INEGI, 2025.",
+      "url": "https://www.inegi.org.mx/contenidos/saladeprensa/aproposito/2025/EAP_MIPYMES_25.pdf",
+      "group": 0
+    },
+    {
+      "title": "Micro, pymes y grandes empresas, infografía CE2024. INEGI, 2025.",
+      "url": "https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/rd_infmpmg_ce24.pdf",
+      "group": 0
+    },
+    {
+      "title": "SAIC histórico, documento metodológico CE2024 (definition of J000A Remuneraciones). INEGI, 2025.",
+      "url": "https://inegi.org.mx/contenidos/app/saic/saic_historico_metodologico_ce2024.pdf",
+      "group": 0
+    },
+    {
+      "title": "Ley Federal del Trabajo, last reform DOF 14-05-2026. Cámara de Diputados, 2026.",
+      "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf",
+      "group": 1
+    },
+    {
+      "title": "Ley del Seguro Social, last reform DOF 15-01-2026. Cámara de Diputados, 2026.",
+      "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf",
+      "group": 1
+    },
+    {
+      "title": "Ley del INFONAVIT, last reform DOF 21-02-2025. Cámara de Diputados, 2025.",
+      "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LIFNVT.pdf",
+      "group": 1
+    },
+    {
+      "title": "Comunicado 1/26, Unidad de Medida y Actualización 2026. INEGI, 2026.",
+      "url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.pdf",
+      "group": 1
+    },
+    {
+      "title": "Resolución del Consejo de Representantes de la CONASAMI, salarios mínimos 2026. DOF, 2025.",
+      "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5775534",
+      "group": 1
+    },
+    {
+      "title": "Boletín 583/2026, Puestos de trabajo afiliados al IMSS, octubre 2026. IMSS, 2026.",
+      "url": "https://www.imss.gob.mx/node/112977",
+      "group": 1
+    },
+    {
+      "title": "Aspectos relevantes cesantía y vejez (2023–2030 employer CEAV table). BDO México, 2024.",
+      "url": "https://www.bdomexico.com/getmedia/4c374b01-0e04-4493-86a1-4a4b86da5c65/Aspectos_Relevantes_Cesantia_Vejez_Paola_Segundo_Navarro_2024.pdf",
+      "group": 1
+    },
+    {
+      "title": "Tasas del ISN por entidad federativa 2026. El Contribuyente, 2026.",
+      "url": "https://www.elcontribuyente.mx/impuesto-sobre-nominas/",
+      "group": 2
+    },
+    {
+      "title": "Incremento al Impuesto sobre Nómina en la CDMX para 2025. Forvis Mazars México, 2025.",
+      "url": "https://www.forvismazars.com/mx/es/insights/forvis-mazars-en-mexico-lideres-de-opinion/tax-alert/incremento-al-impuesto-sobre-nomina-en-cdmx-2025",
+      "group": 2
+    },
+    {
+      "title": "Guía Salarial Buk 2026. Buk México, 2026.",
+      "url": "https://info.buk.mx/hubfs/2023/Descargable/Research%20-%20Estudios/Guia-Salarialbuk_2026_20_abril.pdf",
+      "group": 2
+    },
+    {
+      "title": "Sueldos de Servicio al cliente en México. Indeed México, updated 22 Nov 2026.",
+      "url": "https://mx.indeed.com/career/agente-de-servicio-al-cliente/salaries",
+      "group": 2
+    },
+    {
+      "title": "Tipo de cambio para solventar obligaciones denominadas en dólares (FIX), daily series. Banco de México, 2025–2026.",
+      "url": "https://www.banxico.org.mx/tipcamb/tipCamMIAction.do?idioma=sp",
+      "group": 2
+    },
+    {
+      "title": "2025 CHRO Benchmarking data brief. SHRM, 2025.",
+      "url": "https://www.shrm.org/content/dam/en/shrm/topics-tools/research/chro-benchmarking-data-brief.pdf",
+      "group": 2
+    },
+    {
+      "title": "Metric of the month: finance FTEs per $1B in revenue (APQC data). CFO.com, 2019.",
+      "url": "https://www.cfo.com/news/metric-of-the-month-finance-ftes-per-1b-in-revenue/658277/",
+      "group": 2
+    },
+    {
+      "title": "OEWS featured data, major occupational groups as a percentage of total employment, May 2024. US Bureau of Labor Statistics, 2025.",
+      "url": "https://www.bls.gov/oes/current/featured_data.htm",
+      "group": 3
+    },
+    {
+      "title": "Generative AI and Jobs: A Refined Global Index of Occupational Exposure, ILO Working Paper 140. ILO, 2025.",
+      "url": "https://www.ilo.org/sites/default/files/2025-05/WP140_web.pdf",
+      "group": 3
+    },
+    {
+      "title": "The Impact of Generative AI on Work Productivity. Federal Reserve Bank of St. Louis, 2025.",
+      "url": "https://www.stlouisfed.org/on-the-economy/2025/feb/impact-generative-ai-work-productivity",
+      "group": 3
+    },
+    {
+      "title": "Does generative AI save time at work? FRED Blog, Federal Reserve Bank of St. Louis, 2026.",
+      "url": "https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work/",
+      "group": 3
+    },
+    {
+      "title": "Large Language Models, Small Labor Market Effects (BFI WP 2025-56). Humlum and Vestergaard, University of Chicago BFI, 2025.",
+      "url": "https://bfi.uchicago.edu/wp-content/uploads/2025/04/BFI_WP_2025-56-3.pdf",
+      "group": 3
+    },
+    {
+      "title": "Generative AI at Work (NBER w31161). Brynjolfsson, Li and Raymond, NBER, 2023.",
+      "url": "https://www.nber.org/papers/w31161",
+      "group": 3
+    }
+  ]
+}

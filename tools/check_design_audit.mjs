@@ -148,8 +148,8 @@ for (const lang of ['es', 'en']) {
       f.model.departments.forEach((d, i) => {
         const people = f.elements.get('f-people-' + i), cost = f.elements.get('f-cost-' + i);
         assert.equal(Number(people.max), Math.max(2, 3 * company.people[i]));
-        assert.equal(Number(cost.value), company.costs[i] / (lang === 'en' ? f.model.rate : 1));
-        assert.equal(Number(cost.getAttribute('data-mxn')), company.costs[i]);
+        assert.equal(Number(cost.value), company.costPerHour[i]);
+        assert.equal(Number(cost.getAttribute('data-cost')), company.costPerHour[i]);
         assert.equal(cost.step, 'any', 'default can sit between currency steps');
         assert(!people.disabled && !cost.disabled);
         assert.equal(f.elements.get('include-' + i).getAttribute('aria-checked'), 'true');
@@ -183,7 +183,7 @@ for (const lang of ['es', 'en']) {
       assert.equal(f.elements.get('value-f-cost-0').textContent, new Intl.NumberFormat(locale, {
         style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: lang === 'en' ? 2 : 0,
         maximumFractionDigits: lang === 'en' ? 2 : 0,
-      }).format(Number(f.elements.get('f-cost-0').getAttribute('data-mxn')) / (lang === 'en' ? f.model.rate : 1)));
+      }).format(Number(f.elements.get('f-cost-0').getAttribute('data-cost'))));
     }
     f.intersect(false); assert(bar.hidden);
     for (const available of [false, 'broken']) {
@@ -200,8 +200,8 @@ for (const lang of ['es', 'en']) {
     assert(f.elements.get('department-0').classList.contains('is-excluded'));
     assert(f.elements.get('share-0').hidden);
     assert.equal(f.elements.get('row-money-0').textContent, money(0));
-    const saved = company.people.reduce((sum, n, i) => sum + (i ? n * 195.3 * f.model.departments[i][2] * company.costs[i] : 0), 0);
-    assert.equal(f.result('savedValue'), money(saved / (lang === 'en' ? f.model.rate : 1)));
+    const saved = company.people.reduce((sum, n, i) => sum + (i ? n * f.model.hoursPerMonth * f.model.departments[i].firstYearRate * company.costPerHour[i] : 0), 0);
+    assert.equal(f.result('savedValue'), money(saved));
     f.include(0, true); assert.equal(f.result('savedValue'), before);
     for (let i = 0; i < 7; i++) f.include(i, false);
     assert.equal(f.result('savedValue'), money(0));
@@ -246,7 +246,7 @@ for (const lang of ['es', 'en']) {
     const company = f.model.companies.small;
     company.people.forEach((n, i) => {
       f.elements.get('f-people-' + i).value = String(n);
-      f.elements.get('f-cost-' + i).value = String(company.costs[i] / (lang === 'en' ? f.model.rate : 1));
+      f.elements.get('f-cost-' + i).value = String(company.costPerHour[i]);
     });
     f.elements.get('f-people-0').value = '2.5';
     f.elements.get('f-cost-0').value = lang === 'en' ? '40' : '600';
@@ -256,12 +256,12 @@ for (const lang of ['es', 'en']) {
     let savedHours = 0, savedValue = 0, technicalHours = 0, technicalValue = 0, team = 0;
     company.people.forEach((n, i) => {
       const people = i === 3 ? 0 : i === 0 ? 2.5 : n;
-      const hourly = i === 0 ? (lang === 'en' ? 40 : 600) : company.costs[i] / (lang === 'en' ? f.model.rate : 1);
-      team += people * 195.3;
-      savedHours += people * 195.3 * f.model.departments[i][2];
-      savedValue += people * 195.3 * f.model.departments[i][2] * hourly;
-      technicalHours += people * 195.3 * f.model.departments[i][1];
-      technicalValue += people * 195.3 * f.model.departments[i][1] * hourly;
+      const hourly = i === 0 ? (lang === 'en' ? 40 : 600) : company.costPerHour[i];
+      team += people * f.model.hoursPerMonth;
+      savedHours += people * f.model.hoursPerMonth * f.model.departments[i].firstYearRate;
+      savedValue += people * f.model.hoursPerMonth * f.model.departments[i].firstYearRate * hourly;
+      technicalHours += people * f.model.hoursPerMonth * f.model.departments[i].automationScore;
+      technicalValue += people * f.model.hoursPerMonth * f.model.departments[i].automationScore * hourly;
     });
     assert.equal(f.result('savedHours'), hours(savedHours));
     assert.equal(f.result('savedValue'), money(savedValue));
@@ -271,7 +271,7 @@ for (const lang of ['es', 'en']) {
     assert.equal(f.elements.get('technical-meter').max, team);
     assert.equal(f.elements.get('include-3').getAttribute('aria-checked'), 'false');
     assert(f.elements.get('share-3').hidden && f.elements.get('f-people-3').disabled);
-    assert(f.elements.get('company-sample').textContent.includes(f.model.sales.small));
+    assert(f.elements.get('company-sample').textContent.includes(f.model.companies.small.salesText));
     assert.equal(Number(f.elements.get('f-people-0').max), 6);
     const values = keys.map(key => f.result(key));
     f.emit('pageshow', { persisted: true });
