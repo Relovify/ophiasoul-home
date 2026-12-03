@@ -302,11 +302,14 @@ ol.steps + .card { margin-top: 24px; }
 /* Static evidence shares the timeline's metal line and nodes, without its motion hooks. */
 .review-evidence { display: grid; gap: 24px 32px; margin: 28px 0 0; align-items: start; }
 .review-evidence > .evidence-flow { margin: 0 0 0 4px; min-width: 0; }
-.review-evidence > img { display: block; width: 100%; max-width: 34rem; height: auto;
+.evidence-zoom { display: block; min-width: 0; max-width: 34rem; }
+.evidence-zoom > img { display: block; width: 100%; height: auto;
   border: 1px solid var(--hairline); border-radius: 12px; }
+.evidence-zoom-text { display: inline-flex; align-items: center; min-height: 44px; max-width: 34rem; justify-self: start; }
 .review-evidence > figcaption { grid-column: 1 / -1; max-width: var(--measure); }
 @media (min-width: 940px) {
   .review-evidence { grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); }
+  .evidence-zoom-text { grid-column: 2; }
 }
 .when { font-weight: 500; color: var(--accent-text); }
 

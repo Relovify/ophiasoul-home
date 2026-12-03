@@ -37,7 +37,7 @@ We prepare every person for the transition, not only the process.
 
 That leaves us more time for what matters.
 
-%% DRAFT: the eight labels, alt text and evidence caption require the founder's approval.
+%% DRAFT: the eight labels, alt text, evidence caption and link text require the founder's approval.
 1. Audit
 2. Triage
 3. Review page with cards
@@ -48,6 +48,7 @@ That leaves us more time for what matters.
 8. Go to deploy
 
 evidence-alt: A card from our review page: the question about the Ophiasoul home page text, with three possible answers: yes, change it, or no. Branch names and identifiers are hidden.
+evidence-zoom: View the card at full size
 evidence-caption: Our own work, on our own sites: the loop we used to audit, decide and ship the changes to this site, and a real card from the review page.
 
 == 05 · steps · id=recorrido · art=gears · screens=1 ==

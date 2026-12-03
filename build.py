@@ -164,7 +164,7 @@ OPTION_KEYS = ("id", "long", "art", "screens", "evidence")   # screens=1|2: desk
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:|currency:|of:|evidence-(?:alt|caption):)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:|currency:|of:|evidence-(?:alt|zoom|caption):)")
 
 
 class Problem:
@@ -293,7 +293,7 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
         elif line.startswith("label:"):
             items.append({"type": "label", "text": line[6:].strip()})
             i += 1
-        elif line.startswith(("evidence-alt:", "evidence-caption:")):
+        elif line.startswith(("evidence-alt:", "evidence-zoom:", "evidence-caption:")):
             text, i = gather(i)
             key, value = text.split(":", 1)
             items.append({"type": key, "text": value.strip()})
@@ -492,17 +492,17 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                 out.append(Problem(name, number, "structure", "`screens=1` or `screens=2` is only for a section in a screens layout"))
             elif key == "evidence" and (value != "review-loop" or kind != "text"):
                 out.append(Problem(name, number, "structure", "`evidence=review-loop` is only for a `text` block"))
-        evidence_fields = [it for it in items if it["type"] in ("evidence-alt", "evidence-caption")]
+        evidence_fields = [it for it in items if it["type"] in ("evidence-alt", "evidence-zoom", "evidence-caption")]
         if options.get("evidence") == "review-loop":
             lists = [it for it in items if it["type"] == "list"]
             if len(lists) != 1 or not lists[0]["ordered"] or len(lists[0]["entries"]) != 8:
                 out.append(Problem(name, number, "structure", "`evidence=review-loop` needs one ordered list of eight labels"))
-            for field in ("evidence-alt", "evidence-caption"):
+            for field in ("evidence-alt", "evidence-zoom", "evidence-caption"):
                 values = [it["text"] for it in evidence_fields if it["type"] == field]
                 if len(values) != 1 or not values[0]:
                     out.append(Problem(name, number, "structure", f"`evidence=review-loop` needs one nonempty `{field}:` line"))
         elif evidence_fields:
-            out.append(Problem(name, number, "structure", "`evidence-alt:` and `evidence-caption:` need `evidence=review-loop`"))
+            out.append(Problem(name, number, "structure", "`evidence-alt:`, `evidence-zoom:` and `evidence-caption:` need `evidence=review-loop`"))
         if options.get("id"):
             if options["id"] in seen_ids:
                 out.append(Problem(name, number, "structure", f"`id={options['id']}` names two blocks on this page; a name is used once"))
@@ -605,9 +605,9 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                         check_text_unit(para, "a card paragraph", number, out, name, lim)
                         if not folded:
                             shown += words(para)
-                elif t in ("evidence-alt", "evidence-caption"):
+                elif t in ("evidence-alt", "evidence-zoom", "evidence-caption"):
                     check_text_unit(it["text"], t, number, out, name, lim)
-                    if t == "evidence-caption" and not folded:
+                    if t in ("evidence-zoom", "evidence-caption") and not folded:
                         prose += words(it["text"])
                         shown += words(it["text"])
                 elif t in ("title", "subhead", "label"):
@@ -1050,12 +1050,15 @@ def review_evidence(items: list[dict], ext: str, assets: str) -> str:
     """One static figure: the review loop and the dispatcher's captured card."""
     labels = next(it["entries"] for it in items if it["type"] == "list")
     alt = next(it["text"] for it in items if it["type"] == "evidence-alt")
+    zoom = next(it["text"] for it in items if it["type"] == "evidence-zoom")
     caption = next(it["text"] for it in items if it["type"] == "evidence-caption")
     flow = "".join(f'<li>{inline(label, ext)}</li>' for label in labels)
     return ('<figure class="review-evidence">'
             f'<ol class="evidence-flow" role="list">{flow}</ol>'
+            f'<a class="evidence-zoom" href="{assets}evidence-review-card.webp" aria-hidden="true" tabindex="-1">'
             f'<img src="{assets}evidence-review-card.webp" width="1456" height="1489" '
-            f'loading="lazy" decoding="async" alt="{html.escape(alt, quote=True)}">'
+            f'loading="lazy" decoding="async" alt="{html.escape(alt, quote=True)}"></a>'
+            f'<a class="evidence-zoom-text" href="{assets}evidence-review-card.webp">{inline(zoom, ext)}</a>'
             f'<figcaption class="small">{inline(caption, ext)}</figcaption></figure>')
 
 
@@ -1167,7 +1170,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
             evidence = block["options"].get("evidence") == "review-loop"
-            body_items = [it for it in items if it["type"] not in ("list", "evidence-alt", "evidence-caption")] if evidence else items
+            body_items = [it for it in items if it["type"] not in ("list", "evidence-alt", "evidence-zoom", "evidence-caption")] if evidence else items
             rest = render_items(body_items, ext, assets, kind, cta_icon, lang)
             if evidence:
                 rest += '\n      ' + review_evidence(items, ext, assets)

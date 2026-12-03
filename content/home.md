@@ -40,7 +40,7 @@ Preparamos a todas las personas para la transición, no solo el proceso.
 
 Así nos queda más tiempo para lo que importa.
 
-%% BORRADOR: las ocho etiquetas, el texto alternativo y el pie de la evidencia requieren la aprobación del fundador.
+%% BORRADOR: las ocho etiquetas, el texto alternativo, el pie de la evidencia y el texto del enlace requieren la aprobación del fundador.
 1. Auditoría
 2. Clasificación
 3. Página de revisión con tarjetas
@@ -51,6 +51,7 @@ Así nos queda más tiempo para lo que importa.
 8. Visto bueno para publicar
 
 evidence-alt: Tarjeta de nuestra página de revisión, en inglés: la pregunta sobre el texto de la portada de Ophiasoul, con tres respuestas posibles: sí, cambiarlo o no. Los nombres de ramas e identificadores están ocultos.
+evidence-zoom: Ver la tarjeta en tamaño completo
 evidence-caption: Nuestro propio trabajo, en nuestros propios sitios: el ciclo con el que auditamos, decidimos y publicamos los cambios de este sitio, y una tarjeta real de la página de revisión.
 
 == 05 · steps · id=recorrido · art=gears · screens=1 ==
