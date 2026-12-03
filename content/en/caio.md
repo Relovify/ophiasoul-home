@@ -69,7 +69,7 @@ calc micro: Micro
 calc small: Small
 calc mid: Mid-market
 calc enterprise: Enterprise
-calc sample: Sample company: {staff} people; annual sales about {sales}. We leave {frontline} front-line staff out of the calculation.
+calc sample: Sample company: {staff} people; annual sales {sales}. We leave {frontline} front-line staff out of the calculation.
 calc micro-limit: The sample sales equal the official micro-company limit.
 calc mid-definition: By mid-sized we mean USD 5–100 million in annual sales. Mexico's official «mediana» (medium) class ends at about USD 13 million (MXN 250 million).
 calc department: Department

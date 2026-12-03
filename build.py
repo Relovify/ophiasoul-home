@@ -930,9 +930,14 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     initial = calculator_totals(company["people"], company["costs"])
     currency = next(it for it in items if it["type"] == "currency")
     money = lambda value: "MXN\u00a0" + calculator_number(value)
+    sales = ({"micro": "about MXN 4 million", "small": "about MXN 35 million (USD 1.9 million)",
+              "mid": "USD 25 million (MXN 474 million)", "enterprise": "USD 200 million (MXN 3,793 million)"}
+             if lang == "en" else
+             {"micro": "unos MXN 4 millones", "small": "unos MXN 35 millones (USD 1.9 millones)",
+              "mid": "USD 25 millones (MXN 474 millones)", "enterprise": "USD 200 millones (MXN 3,793 millones)"})
     model = {"rate": MXN_PER_USD, "hours": HOURS_PER_MONTH, "companies": CALC_COMPANIES,
              "departments": CALC_DEPARTMENTS, "sample": labels["sample"],
-             "microLimit": labels["micro-limit"]}
+             "microLimit": labels["micro-limit"], "sales": sales}
     data = html.escape(json.dumps(model, ensure_ascii=False, separators=(",", ":")), quote=True)
     options = "".join(f'<option value="{key}"{" selected" if key == "mid" else ""}>{label(key)}</option>'
                       for key in CALC_COMPANIES)
@@ -940,7 +945,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                      f'{" checked" if code == "MXN" else ""} disabled><span>{code}</span></label>'
                      for code in CURRENCIES)
     sample = labels["sample"].replace("{staff}", calculator_number(company["staff"])).replace(
-        "{sales}", money(company["salesMxn"])).replace("{frontline}", calculator_number(company["frontline"]))
+        "{sales}", sales["mid"]).replace("{frontline}", calculator_number(company["frontline"]))
     head = (f'<div class="dash-head"><label for="company-segment">{label("segment")}</label>'
             f'<select id="company-segment" disabled>{options}</select>'
             f'<p id="company-sample" class="small">{html.escape(sample)}</p>'
@@ -980,7 +985,8 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                         f'stroke-dashoffset="{-33.33 * n:.2f}" d="M12 62A50 50 0 0 1 112 62"/>' for n in range(3))
         return (f'<figure class="dial" id="g-{key}"><svg viewBox="0 0 124 70" aria-hidden="true" focusable="false">{track}'
                 f'<path class="arc" pathLength="100" stroke-dasharray="{share * 100:.2f} 100" d="M12 62A50 50 0 0 1 112 62"/></svg>'
-                f'{count_value(key, calculator_number(value) + " h", "dial-v")}<figcaption>{label("month-hours")}</figcaption></figure>')
+                f'{count_value(key, calculator_number(value) + " h", "dial-v")}<figcaption>{label("month-hours")}'
+                f'<br><span class="small">{"of the team&#x27;s office hours" if lang == "en" else "de las horas de oficina del equipo"}</span></figcaption></figure>')
 
     team_hours = sum(company["people"]) * HOURS_PER_MONTH
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'

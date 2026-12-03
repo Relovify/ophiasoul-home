@@ -131,6 +131,22 @@ class DesignAuditChecks(unittest.TestCase):
             source = (ROOT / page["meta"]["output"]).read_text()
             self.assertIn('<p class="foot-identity"><span>Ophiasoul</span><span>Oficinas Valle, S.A. de C.V.</span></p>', source)
 
+    def test_calculator_captions_sales_and_source_targets_without_javascript(self):
+        for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+            for file, anchor, caption, sales in (
+                ("caio.html", "fuentes", "de las horas de oficina del equipo", "USD 25 millones (MXN 474 millones)"),
+                ("en/caio.html", "sources", "of the team&#x27;s office hours", "USD 25 million (MXN 474 million)"),
+            ):
+                with self.subTest(page=prefix + file):
+                    source = (ROOT / (prefix + file)).read_text()
+                    dials = re.findall(r'<figure class="dial".*?</figure>', source, re.S)
+                    self.assertEqual(len(dials), 2)
+                    for dial in dials:
+                        self.assertIn(f'<br><span class="small">{caption}</span></figcaption>', dial)
+                    self.assertIn(sales, source)
+                    self.assertIn(f'href="#{anchor}"', source)
+                    self.assertRegex(source, f'<details class="fold" id="{anchor}"><summary>')
+
     def test_initial_results_match_business_examples_and_zero(self):
         company = build.CALC_COMPANIES["mid"]
         mxn = build.calculator_totals(company["people"], company["costs"])

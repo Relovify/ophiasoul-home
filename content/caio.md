@@ -69,7 +69,7 @@ calc micro: Micro
 calc small: Pequeña
 calc mid: Mediana
 calc enterprise: Grande
-calc sample: Empresa de ejemplo: {staff} personas; ventas anuales de unos {sales}. Excluimos del cálculo a {frontline} personas de primera línea.
+calc sample: Empresa de ejemplo: {staff} personas; ventas anuales de {sales}. Excluimos del cálculo a {frontline} personas de primera línea.
 calc micro-limit: Las ventas del ejemplo corresponden al límite oficial de la microempresa.
 calc mid-definition: Por empresa mediana entendemos ventas de USD 5 a 100 millones al año. La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
 calc department: Área

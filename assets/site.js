@@ -213,7 +213,7 @@
     var model = JSON.parse(calcBox.getAttribute('data-model'));
     var mxnPerUsd = model.rate; // Banxico FIX average, November 2026; no live quote.
     var segment = document.getElementById('company-segment');
-    var costs = model.companies[segment.value].costs.slice();
+    var people = [], costs = [], costDisplays = [];
     var num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     var put = function (id, text) { var el = document.getElementById(id); if (el) { el.textContent = text; } };
     var counts = {};
@@ -252,6 +252,13 @@
     var hoursText = function (value) { return num.format(Math.round(value)) + ' h'; };
     var moneyText = function (value) { return currency + '\u00a0' + num.format(Math.round(value)); };
     var converted = function (mxn) { return currency === 'USD' ? mxn / mxnPerUsd : mxn; };
+    var rememberCost = function (input, i) {
+      costDisplays[i] = { value: input.value, currency: currency };
+    };
+    var showCost = function (input, i) {
+      input.value = converted(costs[i]).toFixed(currency === 'USD' ? 2 : 0);
+      rememberCost(input, i);
+    };
     var dial = function (id, share) {
       var arc = calcBox.querySelector('#g-' + id + ' .arc');
       if (arc) { arc.setAttribute('stroke-dasharray', (Math.max(0, Math.min(1, share)) * 100).toFixed(2) + ' 100'); }
@@ -265,23 +272,23 @@
     var sample = function () {
       var company = model.companies[segment.value];
       put('company-sample', model.sample.replace('{staff}', num.format(company.staff))
-        .replace('{sales}', moneyText(converted(company.salesMxn)))
+        .replace('{sales}', model.sales[segment.value])
         .replace('{frontline}', num.format(company.frontline)) + (segment.value === 'micro' ? ' ' + model.microLimit : ''));
       document.getElementById('mid-definition').hidden = segment.value !== 'mid';
     };
     var calc = function () {
       var valid = true, team = 0, technicalHours = 0, technicalValue = 0, savedHours = 0, savedValue = 0;
       model.departments.forEach(function (department, i) {
-        var people = document.getElementById('f-people-' + i);
+        var peopleInput = document.getElementById('f-people-' + i);
         var cost = document.getElementById('f-cost-' + i);
-        var peopleValid = validate(people), costValid = validate(cost);
+        var peopleValid = validate(peopleInput), costValid = validate(cost);
         if (!peopleValid || !costValid) {
           valid = false;
           put('row-repetitive-' + i, '—');
           put('row-saved-' + i, '—');
           return;
         }
-        var hours = Number(people.value) * model.hours;
+        var hours = people[i] * model.hours;
         var repetitive = hours * department[1], saved = hours * department[2];
         var hourly = converted(costs[i]);
         team += hours;
@@ -308,6 +315,9 @@
       if (t.classList.contains('cost-input') && validate(t)) {
         var index = Number(t.id.slice('f-cost-'.length));
         costs[index] = Number(t.value) * (currency === 'USD' ? mxnPerUsd : 1);
+        rememberCost(t, index);
+      } else if (t.classList.contains('people-input')) {
+        people[Number(t.id.slice('f-people-'.length))] = Number(t.value);
       }
       calc();
     });
@@ -315,10 +325,11 @@
       var t = e.target;
       if (t === segment) {
         var company = model.companies[segment.value];
+        people = company.people.slice();
         costs = company.costs.slice();
         model.departments.forEach(function (department, i) {
           document.getElementById('f-people-' + i).value = String(company.people[i]);
-          document.getElementById('f-cost-' + i).value = String(converted(costs[i]));
+          showCost(document.getElementById('f-cost-' + i), i);
         });
         sample();
         calc();
@@ -328,16 +339,60 @@
         calcBox.setAttribute('data-cur', currency);
         model.departments.forEach(function (department, i) {
           var input = document.getElementById('f-cost-' + i);
-          if (validate(input)) { input.value = String(converted(costs[i])); }
+          if (validate(input)) { showCost(input, i); }
         });
         Array.prototype.forEach.call(calcBox.querySelectorAll('.cur'), function (c) { c.textContent = currency; });
         sample();
         calc();
       }
     });
-    sample();
-    calc();
+    var restore = function () {
+      Array.prototype.forEach.call(calcBox.querySelectorAll('input[name="moneda"]'), function (radio) {
+        if (radio.checked) { currency = radio.value; }
+      });
+      calcBox.setAttribute('data-cur', currency);
+      model.departments.forEach(function (department, i) {
+        people[i] = Number(document.getElementById('f-people-' + i).value);
+        var input = document.getElementById('f-cost-' + i);
+        if (!validate(input)) { return; }
+        var display = costDisplays[i];
+        // An unchanged rounded display must not replace the full-precision MXN cache.
+        if (!display || display.value !== input.value || display.currency !== currency) {
+          costs[i] = Number(input.value) * (currency === 'USD' ? mxnPerUsd : 1);
+        }
+        showCost(input, i);
+      });
+      Array.prototype.forEach.call(calcBox.querySelectorAll('.cur'), function (c) { c.textContent = currency; });
+      sample();
+      calc();
+      finishCounts();
+    };
     // Keep the built example read-only if initialization fails.
     Array.prototype.forEach.call(calcBox.querySelectorAll('input, select'), function (input) { input.disabled = false; });
+    restore();
+    window.addEventListener('load', restore);
+    window.addEventListener('pageshow', restore);
+
+    var sourcesId = locale === 'en-US' ? 'sources' : 'fuentes';
+    var sources = document.getElementById(sourcesId);
+    if (sources) {
+      var openSources = function () {
+        sources.open = true;
+        sources.querySelector('summary').focus();
+      };
+      var followSourcesHash = function () {
+        if (window.location.hash === '#' + sourcesId) { openSources(); }
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('a[href="#' + sourcesId + '"]'), function (link) {
+        link.addEventListener('click', function (event) {
+          event.preventDefault();
+          window.location.hash = '#' + sourcesId;
+          openSources();
+        });
+      });
+      window.addEventListener('hashchange', followSourcesHash);
+      window.addEventListener('pageshow', followSourcesHash);
+      followSourcesHash();
+    }
   }
 })();

@@ -49,6 +49,12 @@ function fixture(lang = 'es', fail = '', reduced = null) {
   elements.set(segment.id, segment);
   elements.set('mid-definition', { hidden: false });
   elements.set('company-sample', { textContent: '' });
+  const sourcesId = lang === 'en' ? 'sources' : 'fuentes';
+  const summary = { focus() { doc.activeElement = summary; } };
+  const sources = { open: false, querySelector: selector => selector === 'summary' ? summary : null };
+  const linkHandlers = {};
+  const sourcesLink = { addEventListener: (event, handler) => { linkHandlers[event] = handler; } };
+  elements.set(sourcesId, sources);
   const currencyLabels = [{ textContent: 'MXN' }];
   const output = { hidden: false }, handlers = {};
   const calcAttrs = attrs(source.match(/<div class="calc dash sample-calc"([^>]+)>/)[1]);
@@ -57,14 +63,14 @@ function fixture(lang = 'es', fail = '', reduced = null) {
     setAttribute: (key, value) => { calcAttrs[key] = value; },
     style: { setProperty() {} },
     addEventListener: (event, handler) => { handlers[event] = handler; },
-    querySelectorAll: selector => selector === 'input, select' ? [...controls, segment] : selector === '.cur' ? currencyLabels : [],
+    querySelectorAll: selector => selector === 'input, select' ? [...controls, segment] : selector === '.cur' ? currencyLabels : selector === 'input[name="moneda"]' ? controls.filter(c => c.type === 'radio') : [],
     querySelector: selector => selector === '.dash-out' ? output : { setAttribute() {} },
   };
   const html = { lang, classList: classes('') }, windowHandlers = {};
   const frames = new Map();
   let frameId = 0, preferenceChanged;
   const preference = { matches: reduced, addEventListener: (event, handler) => { preferenceChanged = handler; } };
-  const win = { scrollY: 0, innerHeight: 900, addEventListener: (event, handler) => { windowHandlers[event] = handler; }, requestAnimationFrame: fn => fn() };
+  const win = { location: { hash: '' }, scrollY: 0, innerHeight: 900, addEventListener: (event, handler) => { (windowHandlers[event] ??= []).push(handler); }, requestAnimationFrame: fn => fn() };
   if (reduced !== null) {
     win.matchMedia = () => preference;
     win.requestAnimationFrame = fn => { frames.set(++frameId, fn); return frameId; };
@@ -79,21 +85,24 @@ function fixture(lang = 'es', fail = '', reduced = null) {
     } : null,
     querySelectorAll(selector) {
       if (selector.includes(':has(')) throw new SyntaxError('Unsupported selector');
+      if (selector === 'a[href="#' + sourcesId + '"]') return [sourcesLink];
       return [];
     },
   };
   const context = { document: doc, window: win, Intl: fail === 'calculator' ? { NumberFormat() { throw Error('formatter unavailable'); } } : Intl };
   return {
-    controls, segment, elements, output, html, win, frames, currencyLabels,
+    controls, segment, elements, output, html, win, frames, currencyLabels, sources, summary, doc,
     run() { runInNewContext(script, context, { filename: fileURLToPath(new URL('assets/site.js', root)) }); },
     set(id, value) { const target = elements.get(id); target.value = value; handlers.input({ target }); },
     select(value) { segment.value = value; handlers.change({ target: segment }); },
-    scroll(y) { win.scrollY = y; windowHandlers.scroll(); },
-    currency(code) { const target = controls.find(c => c.type === 'radio' && c.value === code); target.checked = true; handlers.change({ target }); },
+    scroll(y) { win.scrollY = y; this.emit('scroll'); },
+    currency(code) { const target = controls.find(c => c.type === 'radio' && c.value === code); controls.filter(c => c.type === 'radio').forEach(c => { c.checked = c === target; }); handlers.change({ target }); },
     result(id) { return elements.get('r-' + id).textContent; },
     frame(time) { const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(time)); },
     reduce(on) { preference.matches = on; preferenceChanged(); },
-    print() { windowHandlers.beforeprint(); },
+    emit(event) { windowHandlers[event].forEach(fn => fn()); },
+    clickSources() { let prevented = false; linkHandlers.click({ preventDefault() { prevented = true; } }); assert(prevented); },
+    print() { this.emit('beforeprint'); },
   };
 }
 
@@ -113,6 +122,68 @@ const expected = {
 for (const lang of ['es', 'en']) {
   const locale = lang === 'es' ? 'es-MX' : 'en-US';
   const money = (value, cur = 'MXN') => cur + '\u00a0' + new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(value));
+  check(lang + ': initial, load and pageshow restoration read every input in the selected currency', () => {
+    for (const event of ['initial', 'load', 'pageshow']) {
+      for (const currency of ['MXN', 'USD']) {
+        const f = fixture(lang);
+        if (event !== 'initial') f.run();
+        f.segment.value = 'small';
+        f.controls.filter(c => c.type === 'radio').forEach(c => { c.checked = c.value === currency; });
+        let technical = 0, saved = 0, savedHours = 0;
+        const scores = [0.37, 0.60, 0.49, 0.57, 0.37, 0.45, 0.47];
+        for (let i = 0; i < 7; i++) {
+          const people = i + 0.5, cost = i + 10.25, saving = i === 3 ? 0.14 : 0.07;
+          f.elements.get('f-people-' + i).value = String(people);
+          f.elements.get('f-cost-' + i).value = String(cost);
+          technical += people * 195.3 * scores[i] * cost;
+          saved += people * 195.3 * saving * cost;
+          savedHours += people * 195.3 * saving;
+        }
+        if (event === 'initial') f.run(); else f.emit(event);
+        assert.equal(f.result('technicalValue'), money(technical, currency));
+        assert.equal(f.result('savedValue'), money(saved, currency));
+        assert.equal(f.result('annualValue'), money(saved * 12, currency));
+        assert.equal(f.result('savedHours'), Math.round(savedHours).toLocaleString(locale) + ' h');
+        assert(f.currencyLabels.every(c => c.textContent === currency));
+        assert.equal(f.elements.get('mid-definition').hidden, true);
+        f.emit('pageshow');
+        assert.equal(f.result('annualValue'), money(saved * 12, currency));
+        f.currency(currency === 'USD' ? 'MXN' : 'USD');
+        f.currency(currency);
+        assert.equal(f.result('annualValue'), money(saved * 12, currency));
+      }
+    }
+  });
+  check(lang + ': sales use the exact fixed segment wording', () => {
+    const sales = lang === 'en' ? [
+      'about MXN 4 million', 'about MXN 35 million (USD 1.9 million)',
+      'USD 25 million (MXN 474 million)', 'USD 200 million (MXN 3,793 million)',
+    ] : [
+      'unos MXN 4 millones', 'unos MXN 35 millones (USD 1.9 millones)',
+      'USD 25 millones (MXN 474 millones)', 'USD 200 millones (MXN 3,793 millones)',
+    ];
+    const f = fixture(lang); f.run();
+    Object.keys(expected).forEach((segment, i) => {
+      f.select(segment);
+      const sample = f.elements.get('company-sample').textContent;
+      assert(sample.includes((lang === 'en' ? 'annual sales ' : 'ventas anuales de ') + sales[i] + '.'));
+      f.currency('USD'); assert.equal(f.elements.get('company-sample').textContent, sample);
+      f.currency('MXN'); assert.equal(f.elements.get('company-sample').textContent, sample);
+    });
+  });
+  check(lang + ': source clicks, initial hash and hash changes open the fold and focus its summary', () => {
+    const hash = lang === 'en' ? '#sources' : '#fuentes';
+    const f = fixture(lang); f.win.location.hash = hash; f.run();
+    assert(f.sources.open); assert.equal(f.doc.activeElement, f.summary);
+    for (let repeat = 0; repeat < 2; repeat++) {
+      f.sources.open = false; f.doc.activeElement = null; f.clickSources();
+      assert(f.sources.open); assert.equal(f.doc.activeElement, f.summary); assert.equal(f.win.location.hash, hash);
+    }
+    f.sources.open = false; f.doc.activeElement = null; f.emit('hashchange');
+    assert(f.sources.open); assert.equal(f.doc.activeElement, f.summary);
+    f.sources.open = false; f.doc.activeElement = null; f.win.location.hash = '#calc'; f.emit('hashchange');
+    assert.equal(f.sources.open, false); assert.equal(f.doc.activeElement, null);
+  });
   check(lang + ': defaults and all four segments match the brief', () => {
     const f = fixture(lang);
     assert(f.controls.every(c => c.disabled));
@@ -131,28 +202,29 @@ for (const lang of ['es', 'en']) {
       assert.equal(f.output.hidden, false);
     }
   });
-  check(lang + ': currencies convert costs, sample sales and all unrounded totals', () => {
+  check(lang + ': currencies round displayed costs, keep fixed sales and preserve unrounded totals', () => {
     const f = fixture(lang); f.run();
     for (const segment of Object.keys(expected)) {
       f.select(segment);
       const source = JSON.parse(readFileSync(new URL(lang === 'es' ? 'caio.html' : 'en/caio.html', root), 'utf8')
         .match(/data-model="([^"]+)"/)[1].replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&'));
       const c = source.companies[segment];
+      const sample = f.elements.get('company-sample').textContent;
       const technical = c.people.reduce((v, n, i) => v + n * 195.3 * source.departments[i][1] * c.costs[i], 0);
       const saved = c.people.reduce((v, n, i) => v + n * 195.3 * source.departments[i][2] * c.costs[i], 0);
       f.currency('USD');
       assert.equal(f.result('technicalValue'), money(technical / 18.9643, 'USD'));
       assert.equal(f.result('savedValue'), money(saved / 18.9643, 'USD'));
       assert.equal(f.result('annualValue'), money(saved * 12 / 18.9643, 'USD'));
-      assert.equal(Number(f.elements.get('f-cost-0').value), c.costs[0] / 18.9643);
-      assert(f.elements.get('company-sample').textContent.includes(money(c.salesMxn / 18.9643, 'USD')));
+      c.costs.forEach((cost, i) => assert.equal(f.elements.get('f-cost-' + i).value, (cost / 18.9643).toFixed(2)));
+      assert.equal(f.elements.get('company-sample').textContent, sample);
       assert(f.currencyLabels.every(c => c.textContent === 'USD'));
       // Segment changes must reset in the current currency.
       f.select(segment);
-      assert.equal(Number(f.elements.get('f-cost-0').value), c.costs[0] / 18.9643);
-      for (let i = 0; i < 20; i++) { f.currency('MXN'); f.currency('USD'); }
+      assert.equal(f.elements.get('f-cost-0').value, (c.costs[0] / 18.9643).toFixed(2));
+      for (let i = 0; i < 20; i++) { f.emit('pageshow'); f.currency('MXN'); f.emit('pageshow'); f.currency('USD'); }
       f.currency('MXN');
-      assert.equal(Number(f.elements.get('f-cost-0').value), c.costs[0]);
+      c.costs.forEach((cost, i) => assert.equal(f.elements.get('f-cost-' + i).value, String(cost)));
       assert.equal(f.result('savedValue'), money(expected[segment][3]));
       assert.equal(f.result('annualValue'), money(expected[segment][4]));
     }
@@ -170,7 +242,7 @@ for (const lang of ['es', 'en']) {
     assert.equal(f.result('annualValue'), final);
     f.select('mid');
     assert.equal(f.elements.get('f-people-0').value, '15');
-    assert.equal(Number(f.elements.get('f-cost-0').value), 365 / 18.9643);
+    assert.equal(f.elements.get('f-cost-0').value, (365 / 18.9643).toFixed(2));
   });
   check(lang + ': zero staff and costs are valid; invalid entries hide stale totals and recover', () => {
     const f = fixture(lang); f.run();
