@@ -106,9 +106,9 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertNotIn('<script>document.documentElement.classList.add', source)
 
     def test_calculator_starts_read_only_with_real_results(self):
-        for file, currency, monthly, yearly in (
-            ("caio.html", "MXN", "$204,135", "$2,449,624"),
-            ("en/caio.html", "USD", "$10,764", "$129,170"),
+        for file, currency, monthly, yearly, saved_hours, technical_hours in (
+            ("caio.html", "MXN", "$204,135", "$2,449,624", "1,203", "7,378"),
+            ("en/caio.html", "USD", "$31,925", "$383,098", "679", "4,160"),
         ):
             source = (ROOT / file).read_text()
             parsed = Page(source)
@@ -119,8 +119,8 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertIn(f'data-cur="{currency}"', source)
             self.assertIn(f'id="r-savedValue">{monthly}</dd>', source)
             self.assertIn(f'id="r-annualValue">{yearly}</dd>', source)
-            self.assertIn('id="r-savedHours">1,203 h</dd>', source)
-            self.assertIn('id="r-technicalHours">7,378 h</dd>', source)
+            self.assertIn(f'id="r-savedHours">{saved_hours} h</dd>', source)
+            self.assertIn(f'id="r-technicalHours">{technical_hours} h</dd>', source)
             self.assertEqual([c["value"] for c in inputs if c.get("type") == "radio" and "checked" in c], ["mid"])
             self.assertEqual(len([c for c in inputs if c.get("role") == "switch" and c.get("aria-checked") == "true"]), 7)
             ranges = [c for c in inputs if c.get("type") == "range"]
@@ -174,7 +174,7 @@ class DesignAuditChecks(unittest.TestCase):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             for file, anchor, caption, sales in (
                 ("caio.html", "fuentes", "de las horas de oficina del equipo", "$474 millones"),
-                ("en/caio.html", "sources", "of the team&#x27;s office hours", "$25 million"),
+                ("en/caio.html", "sources", "of the team&#x27;s office hours", "$50 million"),
             ):
                 with self.subTest(page=prefix + file):
                     source = (ROOT / (prefix + file)).read_text()

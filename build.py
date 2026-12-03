@@ -931,7 +931,8 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     hours = lambda value: calculator_number(round(value, 1)) + " h"
     company = dataset["companies"]["mid"]
     initial = calculator_totals(company["people"], company["costPerHour"], dataset)
-    model = {**dataset, "peopleUnit": labels["people-unit"], "costUnit": labels["cost-unit"]}
+    model = {key: value for key, value in dataset.items() if key != "sourceNotes"}
+    model.update(peopleUnit=labels["people-unit"], costUnit=labels["cost-unit"])
     data = html.escape(json.dumps(model, ensure_ascii=False, separators=(",", ":")), quote=True)
     options = []
     for index, segment in enumerate(dataset["segments"]):
@@ -940,10 +941,12 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         height = 9 + index * 5
         windows = "".join(f'<path d="M{x} {y}h2"/>' for y in range(28 - height + 4, 26, 4) for x in (11, 19))
         building = calculator_icon(f'<path d="M7 28V{28 - height}h18v{height}M4 28h24M14 28v-5h4v5"/>{windows}')
+        boundary = (f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>'
+                    if segment.get("boundary") else "")
         options.append(f'<label class="company-option"><input type="radio" name="company-segment" '
                        f'id="segment-{key}" value="{key}"{" checked" if key == "mid" else ""} '
                        f'autocomplete="off" disabled><span class="company-face">{building}'
-                       f'<b>{html.escape(segment["label"])}</b><span>{calculator_number(sample_company["staff"])} {label("people-unit")}</span></span></label>')
+                       f'<b>{html.escape(segment["label"])}</b>{boundary}<span>{calculator_number(sample_company["staff"])} {label("people-unit")}</span></span></label>')
     sample = dataset["sampleLine"].replace("{staff}", calculator_number(company["staff"])).replace(
         "{sales}", company["salesText"]).replace("{frontline}", calculator_number(company["frontline"]))
     head = (f'<div class="dash-head"><h3 id="segment-label">{label("segment")}</h3>'
@@ -1044,7 +1047,8 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
               'Placeholder figures. United States data is in preparation.</p>'
               if dataset["status"] == "placeholder" else "")
     return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
-            f'<div class="dash-out" id="calculator-results" tabindex="-1">{realistic}{technical}</div>'
+            f'<div class="dash-out" id="calculator-results" tabindex="0" role="region" '
+            f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}</div>'
             f'<div class="department-controls"><div class="department-hints">{hints}</div>'
             f'<div class="department-grid">{"".join(cards)}</div></div>{summary}'
             f'<p class="small calc-rate">{label("rate")}</p><dl class="sr-only exact-results">{"".join(accessible)}</dl></div>')

@@ -560,7 +560,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 .company-option input:checked + .company-face svg { color: var(--cta-label); }
 .company-option input:focus-visible + .company-face, .include-toggle input:focus-visible + span,
-.sample-calc button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.sample-calc button:focus-visible, #calculator-results:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .department-controls { order: 3; min-width: 0; display: grid; gap: 16px; }
 .department-hints { display: grid; gap: 8px; }
 .department-hints .hint { font-size: 0.8rem; line-height: 1.4; }

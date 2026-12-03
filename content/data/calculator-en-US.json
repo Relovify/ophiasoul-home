@@ -1,9 +1,9 @@
 {
   "locale": "en-US",
   "currency": "USD",
-  "status": "placeholder",
-  "hoursPerMonth": 195.3,
-  "hoursBasis": "PLACEHOLDER: Productive hours from the existing Mexican example; United States data is in preparation.",
+  "status": "final",
+  "hoursPerMonth": 156.5,
+  "hoursBasis": "156.5 hours worked a month per person: a 40-hour week minus paid leave (BLS Employer Costs for Employee Compensation, June 2026).",
   "departments": [
     {
       "key": "management",
@@ -44,23 +44,23 @@
   "segments": [
     {
       "key": "micro",
-      "label": "Micro",
-      "boundary": "PLACEHOLDER: Working sample definition: 8 people; annual sales about $0.2 million."
+      "label": "Micro business",
+      "boundary": "Fewer than 10 employees."
     },
     {
       "key": "small",
-      "label": "Small",
-      "boundary": "PLACEHOLDER: Working sample definition: 20 people; annual sales about $1.8 million."
+      "label": "Small business",
+      "boundary": "10 to 99 employees and under $10 million in annual revenue."
     },
     {
       "key": "mid",
-      "label": "Mid-market",
-      "boundary": "PLACEHOLDER By mid-sized we mean USD 5–100 million in annual sales. Mexico's official medium class ends at about USD 13 million."
+      "label": "Middle market",
+      "boundary": "$10 million to $1 billion in annual revenue."
     },
     {
       "key": "enterprise",
       "label": "Enterprise",
-      "boundary": "PLACEHOLDER: Working sample definition: 1,800 people; annual sales $200 million."
+      "boundary": "Over $1 billion in annual revenue."
     }
   ],
   "companies": {
@@ -75,237 +75,220 @@
         0
       ],
       "costPerHour": [
-        18.719383262234828,
-        3.4802233670633766,
-        4.85122045105804,
-        3.4802233670633766,
-        3.4802233670633766,
-        4.482105851521015,
-        4.323913880290862
+        65.47,
+        30.84,
+        40.01,
+        27.26,
+        36.31,
+        47,
+        37.37
       ],
       "frontline": 3,
       "staff": 8,
-      "sales": 210922.6283068713,
-      "salesText": "PLACEHOLDER about $0.2 million"
+      "sales": 1920000,
+      "salesText": "about $1.9 million"
     },
     "small": {
       "people": [
         2,
         2,
-        3,
+        4,
         1,
-        1,
+        2,
         0.5,
         0.5
       ],
       "costPerHour": [
-        31.37474096064711,
-        4.587567165674451,
-        7.013177391203471,
-        3.4802233670633766,
-        4.323913880290862,
-        6.485870820436293,
-        6.222217535052704
+        65.47,
+        30.84,
+        40.01,
+        27.26,
+        36.31,
+        47,
+        37.37
       ],
-      "frontline": 10,
-      "staff": 20,
-      "sales": 1845572.997685124,
-      "salesText": "PLACEHOLDER about $1.8 million"
+      "frontline": 13,
+      "staff": 25,
+      "sales": 6360000,
+      "salesText": "about $6.4 million"
     },
     "mid": {
       "people": [
-        15,
-        13,
-        20,
-        7,
-        15,
-        4,
-        7
+        11,
+        9,
+        14,
+        5,
+        10,
+        3,
+        5
       ],
       "costPerHour": [
-        19.24668983300201,
-        6.116756220899268,
-        9.280595645502338,
-        3.954799280753837,
-        5.747641621362243,
-        8.595097103505006,
-        8.225982503967982
+        75.66,
+        35.65,
+        46.24,
+        31.51,
+        41.97,
+        54.32,
+        43.19
       ],
-      "frontline": 139,
-      "staff": 220,
-      "sales": 24999999.999999996,
-      "salesText": "PLACEHOLDER $25 million"
+      "frontline": 93,
+      "staff": 150,
+      "sales": 50000000,
+      "salesText": "$50 million"
     },
     "enterprise": {
       "people": [
-        126,
-        108,
-        162,
-        54,
-        126,
-        36,
-        54
+        350,
+        300,
+        450,
+        150,
+        350,
+        100,
+        150
       ],
       "costPerHour": [
-        23.09602779960241,
-        7.329561333663778,
-        11.073437986110743,
-        4.693028479827887,
-        6.907716077050035,
-        10.22974747288326,
-        9.807902216269516
+        94.45,
+        44.5,
+        57.73,
+        39.33,
+        52.39,
+        67.82,
+        53.92
       ],
-      "frontline": 1134,
-      "staff": 1800,
-      "sales": 199999999.99999997,
-      "salesText": "PLACEHOLDER $200 million"
+      "frontline": 3150,
+      "staff": 5000,
+      "sales": 2000000000,
+      "salesText": "$2 billion"
     }
   },
-  "sampleLine": "Sample company: {staff} people; annual sales {sales}. We leave {frontline} front-line staff out of the calculation.",
-  "microLimit": "The sample sales equal the official micro-company limit.",
-  "midDefinition": "PLACEHOLDER By mid-sized we mean USD 5–100 million in annual sales. Mexico's official medium class ends at about USD 13 million.",
+  "sampleLine": "Sample company: {staff} people; annual revenue {sales}. We leave {frontline} front-line staff out of the calculation.",
+  "microLimit": "The U.S. has no single official size ladder. These segments follow common market use.",
+  "midDefinition": "Middle market means $10 million to $1 billion in annual revenue, as the National Center for the Middle Market defines it.",
   "realisticNote": "7% of each department's hours, 14% in customer service, from measured studies.",
   "technicalNote": "Technical ceiling from the ILO (2025). Not a promise.",
-  "rateLine": "Amounts in United States dollars (USD).",
-  "noteUnderCalculator": "PLACEHOLDER These figures are illustrative examples built from public sources (INEGI Economic Census 2024, the 2026 labour and social security laws, Banxico and the ILO 2025). They are not measurements of your company.",
+  "rateLine": "Amounts in U.S. dollars (USD).",
+  "noteUnderCalculator": "These figures are illustrative examples built from public U.S. sources (Census Statistics of U.S. Businesses 2022, BLS wage and employer-cost data for 2025 and 2026, and the ILO 2025). They are not measurements of your company.",
   "sourcesLinkLabel": "Sources",
   "sourcesId": "sources",
   "sources": [
     {
-      "title": "Acuerdo por el que se establece la estratificación de las micro, pequeñas y medianas empresas. Secretaría de Economía, DOF, 2009.",
-      "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5096849",
-      "group": 0
+      "title": "13 CFR 121.201, Small business size standards by NAICS industry, CFR 2026 edition. govinfo.gov, 2026.",
+      "url": "https://www.govinfo.gov/content/pkg/CFR-2026-title13-vol1/xml/CFR-2026-title13-vol1-sec121-201.xml"
     },
     {
-      "title": "Comunicado de prensa 79/25, Censos Económicos 2024, resultados definitivos. INEGI, 2025.",
-      "url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/ce/CE2024_def.pdf",
-      "group": 0
+      "title": "eCFR version history for 13 CFR part 121.",
+      "url": "https://www.ecfr.gov/api/versioner/v1/versions/title-13.json?part=121"
     },
     {
-      "title": "Censos Económicos 2024, presentación de resultados definitivos. INEGI, 2025.",
-      "url": "https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/ce2024_presenta.pdf",
-      "group": 0
+      "title": "Frequently Asked Questions About Small Business, February 2026. SBA Office of Advocacy.",
+      "url": "https://advocacy.sba.gov/wp-content/uploads/2026/02/FINAL_FAQsAboutSmallBusiness_2026_012826.pdf"
     },
     {
-      "title": "Censos Económicos 2024, resumen de resultados oportunos, cifras preliminares (table RONACE24_04). INEGI, 2025.",
-      "url": "https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/889463921837.pdf",
-      "group": 0
+      "title": "Statistics of U.S. Businesses 2022, by state, industry and enterprise employment size. US Census Bureau, 2025.",
+      "url": "https://www2.census.gov/programs-surveys/susb/tables/2022/us_state_naics_detailedsizes_2022.xlsx"
     },
     {
-      "title": "Comunicado 71/25, Estadísticas a propósito del Día de las mipymes. INEGI, 2025.",
-      "url": "https://www.inegi.org.mx/contenidos/saladeprensa/aproposito/2025/EAP_MIPYMES_25.pdf",
-      "group": 0
+      "title": "Statistics of U.S. Businesses 2022, by industry and enterprise receipts size. US Census Bureau, 2025.",
+      "url": "https://www2.census.gov/programs-surveys/susb/tables/2022/us_6digitnaics_rcptsize_2022.xlsx"
     },
     {
-      "title": "Micro, pymes y grandes empresas, infografía CE2024. INEGI, 2025.",
-      "url": "https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/rd_infmpmg_ce24.pdf",
-      "group": 0
+      "title": "Statistics of U.S. Businesses 2022, by sector and large enterprise receipts size. US Census Bureau, 2025.",
+      "url": "https://www2.census.gov/programs-surveys/susb/tables/2022/us_naicssector_large_rcptsize_2022.xlsx"
     },
     {
-      "title": "SAIC histórico, documento metodológico CE2024 (definition of J000A Remuneraciones). INEGI, 2025.",
-      "url": "https://inegi.org.mx/contenidos/app/saic/saic_historico_metodologico_ce2024.pdf",
-      "group": 0
+      "title": "Statistics of U.S. Businesses 2022, by sector and large enterprise employment size. US Census Bureau, 2025.",
+      "url": "https://www2.census.gov/programs-surveys/susb/tables/2022/us_naicssector_large_emplsize_2022.xlsx"
     },
     {
-      "title": "Ley Federal del Trabajo, last reform DOF 14-05-2026. Cámara de Diputados, 2026.",
-      "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf",
-      "group": 1
+      "title": "What is the Middle Market? National Center for the Middle Market.",
+      "url": "https://www.middlemarketcenter.org/middle-market-101/"
     },
     {
-      "title": "Ley del Seguro Social, last reform DOF 15-01-2026. Cámara de Diputados, 2026.",
-      "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf",
-      "group": 1
+      "title": "Employer Costs for Employee Compensation, June 2026 (USDL-26-1494). BLS, 2026.",
+      "url": "https://www.bls.gov/news.release/pdf/ecec.pdf"
     },
     {
-      "title": "Ley del INFONAVIT, last reform DOF 21-02-2025. Cámara de Diputados, 2025.",
-      "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LIFNVT.pdf",
-      "group": 1
+      "title": "Employer Costs for Employee Compensation, table 6. BLS, 2026.",
+      "url": "https://www.bls.gov/news.release/ecec.t06.htm"
     },
     {
-      "title": "Comunicado 1/26, Unidad de Medida y Actualización 2026. INEGI, 2026.",
-      "url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.pdf",
-      "group": 1
+      "title": "OEWS national estimates, May 2025. BLS.",
+      "url": "https://www.bls.gov/oes/current/oes_nat.htm"
     },
     {
-      "title": "Resolución del Consejo de Representantes de la CONASAMI, salarios mínimos 2026. DOF, 2025.",
-      "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5775534",
-      "group": 1
+      "title": "Paid vacations factsheet. BLS National Compensation Survey, 2026.",
+      "url": "https://www.bls.gov/ebs/factsheets/paid-vacations.htm"
     },
     {
-      "title": "Boletín 583/2026, Puestos de trabajo afiliados al IMSS, octubre 2026. IMSS, 2026.",
-      "url": "https://www.imss.gob.mx/node/112977",
-      "group": 1
-    },
-    {
-      "title": "Aspectos relevantes cesantía y vejez (2023–2030 employer CEAV table). BDO México, 2024.",
-      "url": "https://www.bdomexico.com/getmedia/4c374b01-0e04-4493-86a1-4a4b86da5c65/Aspectos_Relevantes_Cesantia_Vejez_Paola_Segundo_Navarro_2024.pdf",
-      "group": 1
-    },
-    {
-      "title": "Tasas del ISN por entidad federativa 2026. El Contribuyente, 2026.",
-      "url": "https://www.elcontribuyente.mx/impuesto-sobre-nominas/",
-      "group": 2
-    },
-    {
-      "title": "Incremento al Impuesto sobre Nómina en la CDMX para 2025. Forvis Mazars México, 2025.",
-      "url": "https://www.forvismazars.com/mx/es/insights/forvis-mazars-en-mexico-lideres-de-opinion/tax-alert/incremento-al-impuesto-sobre-nomina-en-cdmx-2025",
-      "group": 2
-    },
-    {
-      "title": "Guía Salarial Buk 2026. Buk México, 2026.",
-      "url": "https://info.buk.mx/hubfs/2023/Descargable/Research%20-%20Estudios/Guia-Salarialbuk_2026_20_abril.pdf",
-      "group": 2
-    },
-    {
-      "title": "Sueldos de Servicio al cliente en México. Indeed México, updated 22 Nov 2026.",
-      "url": "https://mx.indeed.com/career/agente-de-servicio-al-cliente/salaries",
-      "group": 2
-    },
-    {
-      "title": "Tipo de cambio para solventar obligaciones denominadas en dólares (FIX), daily series. Banco de México, 2025–2026.",
-      "url": "https://www.banxico.org.mx/tipcamb/tipCamMIAction.do?idioma=sp",
-      "group": 2
-    },
-    {
-      "title": "2025 CHRO Benchmarking data brief. SHRM, 2025.",
-      "url": "https://www.shrm.org/content/dam/en/shrm/topics-tools/research/chro-benchmarking-data-brief.pdf",
-      "group": 2
-    },
-    {
-      "title": "Metric of the month: finance FTEs per $1B in revenue (APQC data). CFO.com, 2019.",
-      "url": "https://www.cfo.com/news/metric-of-the-month-finance-ftes-per-1b-in-revenue/658277/",
-      "group": 2
-    },
-    {
-      "title": "OEWS featured data, major occupational groups as a percentage of total employment, May 2024. US Bureau of Labor Statistics, 2025.",
-      "url": "https://www.bls.gov/oes/current/featured_data.htm",
-      "group": 3
+      "title": "Employee Benefits in the United States, March 2026. BLS.",
+      "url": "https://www.bls.gov/news.release/ebs2.nr0.htm"
     },
     {
       "title": "Generative AI and Jobs: A Refined Global Index of Occupational Exposure, ILO Working Paper 140. ILO, 2025.",
-      "url": "https://www.ilo.org/sites/default/files/2025-05/WP140_web.pdf",
-      "group": 3
+      "url": "https://www.ilo.org/sites/default/files/2025-05/WP140_web.pdf"
     },
     {
       "title": "The Impact of Generative AI on Work Productivity. Federal Reserve Bank of St. Louis, 2025.",
-      "url": "https://www.stlouisfed.org/on-the-economy/2025/feb/impact-generative-ai-work-productivity",
-      "group": 3
+      "url": "https://www.stlouisfed.org/on-the-economy/2025/feb/impact-generative-ai-work-productivity"
     },
     {
       "title": "Does generative AI save time at work? FRED Blog, Federal Reserve Bank of St. Louis, 2026.",
-      "url": "https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work/",
-      "group": 3
-    },
-    {
-      "title": "Large Language Models, Small Labor Market Effects (BFI WP 2025-56). Humlum and Vestergaard, University of Chicago BFI, 2025.",
-      "url": "https://bfi.uchicago.edu/wp-content/uploads/2025/04/BFI_WP_2025-56-3.pdf",
-      "group": 3
+      "url": "https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work/"
     },
     {
       "title": "Generative AI at Work (NBER w31161). Brynjolfsson, Li and Raymond, NBER, 2023.",
-      "url": "https://www.nber.org/papers/w31161",
-      "group": 3
+      "url": "https://www.nber.org/papers/w31161"
+    },
+    {
+      "title": "Large Language Models, Small Labor Market Effects (BFI WP 2025-56). Humlum and Vestergaard, University of Chicago BFI, 2025.",
+      "url": "https://bfi.uchicago.edu/wp-content/uploads/2025/04/BFI_WP_2025-56-3.pdf"
+    },
+    {
+      "title": "2025 CHRO Benchmarking data brief. SHRM, 2025.",
+      "url": "https://www.shrm.org/content/dam/en/shrm/topics-tools/research/chro-benchmarking-data-brief.pdf"
+    },
+    {
+      "title": "Metric of the month: finance FTEs per $1B in revenue (APQC data). CFO.com, 2019.",
+      "url": "https://www.cfo.com/news/metric-of-the-month-finance-ftes-per-1b-in-revenue/658277/"
     }
   ],
-  "placeholderNote": "The placeholder hourly costs and sales were derived from the existing Mexican examples at 1 USD = 18.9643 MXN. These are not United States market data."
+  "sourceNotes": {
+    "costPerHourBasis": "Each costPerHour = BLS OEWS May 2025 median hourly wage × the BLS ECEC June 2026 occupation-group load factor × a firm-size wage multiplier × a size load adjustment. The supplied loaded costs are used as given.",
+    "medianHourlyWages": {
+      "management": 50.85,
+      "admin": 24.36,
+      "sales": 34.65,
+      "service": 21.53,
+      "operations": 28.68,
+      "hr": 36.51,
+      "it": 29.74
+    },
+    "occupationGroupLoadFactors": {
+      "management": 1.481,
+      "admin": 1.456,
+      "sales": 1.328,
+      "service": 1.456,
+      "operations": 1.456,
+      "hr": 1.481,
+      "it": 1.445
+    },
+    "allPrivateIndustryLoadFactor": {
+      "value": 1.429,
+      "basis": "$46.89 ÷ $32.82"
+    },
+    "sizeLoadAdjustments": {
+      "micro": 0.945,
+      "small": 0.945,
+      "mid": 1.005,
+      "enterprise": 1.081
+    },
+    "firmSizeWageMultipliers": {
+      "micro": 0.92,
+      "small": 0.92,
+      "mid": 1,
+      "enterprise": 1.16,
+      "confidence": "estimate, researcher's judgement, low confidence"
+    },
+    "sampleEstimates": "People per department and the sample sizes are estimates."
+  }
 }

@@ -126,8 +126,8 @@ function check(name, test) {
 const expected = {
   es: { micro: [473, 57053, 75, 9624, 115493], small: [939, 168656, 150, 28675, 344099],
     mid: [7378, 1243317, 1203, 204135, 2449624], enterprise: [60500, 12266145, 9843, 2014641, 24175687] },
-  en: { micro: [473, 3008, 75, 508, 6090], small: [939, 8893, 150, 1512, 18145],
-    mid: [7378, 65561, 1203, 10764, 129170], enterprise: [60500, 646802, 9843, 106233, 1274800] },
+  en: { micro: [379, 15090, 60, 2429, 29151], small: [887, 35313, 142, 5718, 68620],
+    mid: [4160, 193680, 679, 31925, 383098], enterprise: [134668, 7820496, 21910, 1286024, 15432287] },
 };
 const keys = ['technicalHours', 'technicalValue', 'savedHours', 'savedValue', 'annualValue'];
 for (const lang of ['es', 'en']) {
@@ -162,7 +162,7 @@ for (const lang of ['es', 'en']) {
     }
   });
   check(lang + ': sales use only the page currency', () => {
-    const sales = lang === 'en' ? ['about $0.2 million', 'about $1.8 million', '$25 million', '$200 million']
+    const sales = lang === 'en' ? ['about $1.9 million', 'about $6.4 million', '$50 million', '$2 billion']
       : ['unos $4 millones', 'unos $35 millones', '$474 millones', '$3,793 millones'];
     const f = fixture(lang); f.run();
     Object.keys(expected[lang]).forEach((segment, i) => {
@@ -235,8 +235,8 @@ for (const lang of ['es', 'en']) {
     f.key(cost.id, 'ArrowLeft'); assert.equal(Number(cost.value), moved - step);
     f.key(cost.id, 'Home'); assert.equal(Number(cost.value), Number(cost.min));
     f.key(cost.id, 'End'); assert.equal(Number(cost.value), Number(cost.max));
-    f.set(cost.id, lang === 'en' ? '10.26' : '101');
-    assert.equal(Number(cost.value), lang === 'en' ? 10.5 : 100);
+    f.set(cost.id, lang === 'en' ? '40.26' : '101');
+    assert.equal(Number(cost.value), lang === 'en' ? 40.5 : 100);
     assert.equal(f.frames.size, 0, 'calculator does not animate');
   });
   check(lang + ': persisted pageshow reads radio, switch and slider controls before recalculating', () => {

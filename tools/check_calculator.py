@@ -18,6 +18,12 @@ EXPECTED = {
     "mid": (7378, 1243317, 1203, 204135, 2449624),
     "enterprise": (60500, 12266145, 9843, 2014641, 24175687),
 }
+EXPECTED_EN = {
+    "micro": (379, 15090, 60, 2429, 29151),
+    "small": (887, 35313, 142, 5718, 68620),
+    "mid": (4160, 193680, 679, 31925, 383098),
+    "enterprise": (134668, 7820496, 21910, 1286024, 15432287),
+}
 KEYS = ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualValue")
 
 root = Path(__file__).resolve().parents[1]
@@ -29,11 +35,12 @@ EXPECTED_BY_LANG = {}
 for lang, dataset in datasets.items():
     assert dataset["locale"] == ("es-MX" if lang == "es" else "en-US")
     assert dataset["currency"] == ("MXN" if lang == "es" else "USD")
-    assert dataset["status"] == ("final" if lang == "es" else "placeholder")
+    assert dataset["status"] == "final"
     assert dataset["hoursPerMonth"] > 0 and dataset["hoursBasis"]
     assert [d["key"] for d in dataset["departments"]] == list(build.CALC_DEPARTMENT_KEYS)
     assert [s["key"] for s in dataset["segments"]] == list(EXPECTED)
-    assert len(dataset["sources"]) == 27
+    assert len(dataset["sources"]) == (27 if lang == "es" else 20)
+    assert "PLACEHOLDER" not in json.dumps(dataset) and "placeholderNote" not in dataset
     EXPECTED_BY_LANG[lang] = {}
     print(f'{dataset["locale"]} | Repetitive h/month | Technical {dataset["currency"]}/month | Saved h/month | Saved {dataset["currency"]}/month | Saved {dataset["currency"]}/year')
     for segment in dataset["segments"]:
@@ -51,20 +58,11 @@ for lang, dataset in datasets.items():
         values = (math.fsum(repetitive), technical_value, math.fsum(saved), saved_value, saved_value * 12)
         rounded = tuple(int(build.calculator_number(value).replace(",", "")) for value in values)
         EXPECTED_BY_LANG[lang][key] = rounded
-        if lang == "es":
-            assert rounded == EXPECTED[key], (key, rounded)
+        assert rounded == (EXPECTED if lang == "es" else EXPECTED_EN)[key], (lang, key, rounded)
         actual = build.calculator_totals(company["people"], company["costPerHour"], dataset)
         assert all(math.isclose(actual[field], value, rel_tol=1e-12) for field, value in zip(KEYS, values)), key
         assert math.fsum(company["people"]) + company["frontline"] == company["staff"], key
-        if dataset["status"] == "placeholder":
-            assert segment["boundary"].startswith("PLACEHOLDER")
-            assert company["salesText"].startswith("PLACEHOLDER")
         print(key, *(f"{value:,}" for value in rounded), sep=" | ")
-    if dataset["status"] == "placeholder":
-        assert dataset["midDefinition"].startswith("PLACEHOLDER")
-        assert dataset["noteUnderCalculator"].startswith("PLACEHOLDER")
-        assert "18.9643" in dataset["placeholderNote"]
-        assert "18.9643" not in json.dumps({k: v for k, v in dataset.items() if k != "placeholderNote"})
 
 # Code must not carry market assumptions, display names or source URLs.
 import ast
@@ -108,7 +106,11 @@ for lang, dataset in datasets.items():
         assert ("data-calculator-placeholder" in rendered) == (status == "placeholder")
         if status == "placeholder":
             assert rendered.index(changed["placeholderNotice"]) < rendered.index('class="dash-head"')
-print("PASS: independent datasets, exact Spanish totals, market-free code and status-driven notices.")
+    changed["segments"][0].pop("boundary")
+    with patch.object(build, "load_calculator_data", return_value=changed):
+        rendered = build.render_calculator(items, "", lang)
+    assert rendered.count('class="company-boundary"') == 3
+print("PASS: independent datasets, exact English and Spanish totals, market-free code and status-driven notices.")
 
 class Calculator(HTMLParser):
     def __init__(self, source):
@@ -141,6 +143,17 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert model["departments"] == datasets[lang]["departments"]
         assert model["hoursPerMonth"] == datasets[lang]["hoursPerMonth"]
         assert model["currency"] == currency and "rate" not in model
+        assert "sourceNotes" not in model
+        if lang == "en":
+            for note in datasets[lang]["sourceNotes"].values():
+                if isinstance(note, str):
+                    assert note not in html.unescape(source)
+        for segment in datasets[lang]["segments"]:
+            assert (f'<b>{html.escape(segment["label"])}</b>'
+                    f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>') in visible
+        results = next(a for tag, a in parsed.nodes if a.get("id") == "calculator-results")
+        assert results["tabindex"] == "0" and results["role"] == "region"
+        assert results["aria-label"] == ("Results" if lang == "en" else "Resultados")
         placeholder = datasets[lang]["status"] == "placeholder"
         assert ("data-calculator-placeholder" in visible) == placeholder
         assert ("Placeholder figures. United States data is in preparation." in visible) == placeholder
@@ -174,7 +187,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert len(re.findall(r'id="exact-(?:total-)?[\w-]+"', calculator[1].split('</dl>', 1)[0])) == 33
         sources_id = "sources" if lang == "en" else "fuentes"
         sources = source.split(f'<details class="fold" id="{sources_id}">', 1)[1].split('</details>', 1)[0]
-        assert sources.count('<li>') == 27
+        assert sources.count('<li>') == len(datasets[lang]["sources"])
         target = r'conditions(?:\.html)?#calculator' if lang == "en" else r'condiciones(?:\.html)?#calculadora'
         assert re.search(f'href="{target}"', source), filename
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
