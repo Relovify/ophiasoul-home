@@ -216,9 +216,8 @@
     var segment = 'mid', people = [], costs = [], included = [];
     var num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     var decimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-    var precise = new Intl.NumberFormat(locale, { maximumFractionDigits: 20 });
     var money = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
-    var hourlyMoney = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var hourlyMoney = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: english ? 2 : 0, maximumFractionDigits: english ? 2 : 0 });
     var converted = function (mxn) { return english ? mxn / model.rate : mxn; };
     var canonical = function (value) { return english ? value * model.rate : value; };
     var el = function (id) { return document.getElementById(id); };
@@ -280,7 +279,7 @@
         put('row-money-' + i, money.format(row.savedValue));
         put('share-money-' + i, money.format(row.savedValue));
         Object.keys(row).forEach(function (key) {
-          put('exact-' + key + '-' + i, precise.format(row[key]) + (key === 'saved' || key === 'repetitive' ? ' h' : ' ' + currency));
+          put('exact-' + key + '-' + i, key === 'saved' || key === 'repetitive' ? hoursText(row[key]) : money.format(row[key]) + ' ' + currency);
         });
         el('department-' + i).classList.toggle('is-excluded', !included[i]);
         el('include-' + i).setAttribute('aria-checked', String(included[i]));
@@ -296,8 +295,10 @@
       Object.keys(totals).forEach(function (key) {
         var isHours = key === 'technicalHours' || key === 'savedHours';
         put('r-' + key, isHours ? hoursText(totals[key]) : money.format(totals[key]));
-        put('exact-total-' + key, precise.format(totals[key]) + (isHours ? ' h' : ' ' + currency));
+        put('exact-total-' + key, isHours ? hoursText(totals[key]) : money.format(totals[key]) + ' ' + currency);
       });
+      put('summary-money', money.format(totals.savedValue));
+      put('summary-hours', hoursText(totals.savedHours));
       rows.forEach(function (row, i) {
         el('share-bar-' + i).style.width = String(totals.savedValue > 0 ? row.savedValue / totals.savedValue * 100 : 0) + '%';
       });
@@ -375,6 +376,16 @@
     readControls();
     Array.prototype.forEach.call(calcBox.querySelectorAll('input, button'), function (control) { control.disabled = false; });
     calc();
+    // No observer means no fixed bar. This does not depend on motion preferences.
+    if (window.IntersectionObserver) {
+      var summaryBar = el('calc-summary');
+      try {
+        var summaryObserver = new window.IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) { summaryBar.hidden = !entry.isIntersecting; });
+        }, { threshold: 0 });
+        summaryObserver.observe(calcBox);
+      } catch (error) { summaryBar.hidden = true; }
+    }
     window.addEventListener('pageshow', function (event) {
       if (event.persisted) { readControls(); calc(); }
     });

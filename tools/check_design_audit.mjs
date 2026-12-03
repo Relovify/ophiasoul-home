@@ -37,7 +37,7 @@ function input(attributes) {
   return el;
 }
 
-function fixture(lang = 'es', fail = '', reduced = null) {
+function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
   const source = readFileSync(new URL(lang === 'es' ? 'caio.html' : 'en/caio.html', root), 'utf8');
   const elements = new Map(), controls = [];
   for (const match of source.matchAll(/<([\w-]+)\b([^>]*)>/g)) {
@@ -74,6 +74,11 @@ function fixture(lang = 'es', fail = '', reduced = null) {
   let frameId = 0, preferenceChanged;
   const preference = { matches: reduced, addEventListener: (event, handler) => { preferenceChanged = handler; } };
   const win = { location: { hash: '' }, scrollY: 0, innerHeight: 900, addEventListener: (event, handler) => { (windowHandlers[event] ??= []).push(handler); }, requestAnimationFrame: fn => fn() };
+  let summaryCallback, summaryTarget;
+  if (observer) win.IntersectionObserver = class {
+    constructor(callback) { if (observer === 'broken') throw Error('observer unavailable'); summaryCallback = callback; }
+    observe(target) { summaryTarget = target; }
+  };
   if (reduced !== null) {
     win.matchMedia = () => preference;
     win.requestAnimationFrame = fn => { frames.set(++frameId, fn); return frameId; };
@@ -107,6 +112,7 @@ function fixture(lang = 'es', fail = '', reduced = null) {
     reduce(on) { preference.matches = on; preferenceChanged(); },
     emit(event, details = {}) { (windowHandlers[event] || []).forEach(fn => fn(details)); },
     clickSources() { let prevented = false; linkHandlers.click({ preventDefault() { prevented = true; } }); assert(prevented); },
+    intersect(isIntersecting) { assert.equal(summaryTarget, calc); summaryCallback([{ target: calc, isIntersecting }]); },
   };
 }
 
@@ -163,6 +169,27 @@ for (const lang of ['es', 'en']) {
       f.select(segment);
       assert(f.elements.get('company-sample').textContent.includes(sales[i]));
     });
+  });
+  check(lang + ': summary follows edits and observers; hidden figures use whole localized units', () => {
+    const f = fixture(lang, '', null, true); f.run();
+    const bar = f.elements.get('calc-summary');
+    assert(bar.hidden); f.intersect(true); assert(!bar.hidden);
+    for (const update of [() => {}, () => f.set('f-people-0', '2.5'), () => f.include(3, false), () => f.select('small')]) {
+      update();
+      assert.equal(f.elements.get('summary-money').textContent, f.result('savedValue'));
+      assert.equal(f.elements.get('summary-hours').textContent, f.result('savedHours'));
+      keys.forEach(key => assert.equal(f.elements.get('exact-total-' + key).textContent,
+        f.result(key) + (key.endsWith('Hours') ? '' : ' ' + currency)));
+      assert.equal(f.elements.get('value-f-cost-0').textContent, new Intl.NumberFormat(locale, {
+        style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: lang === 'en' ? 2 : 0,
+        maximumFractionDigits: lang === 'en' ? 2 : 0,
+      }).format(Number(f.elements.get('f-cost-0').getAttribute('data-mxn')) / (lang === 'en' ? f.model.rate : 1)));
+    }
+    f.intersect(false); assert(bar.hidden);
+    for (const available of [false, 'broken']) {
+      const fallback = fixture(lang, '', null, available); fallback.run();
+      assert(fallback.elements.get('calc-summary').hidden);
+    }
   });
   check(lang + ': switches exclude departments, disable levers and preserve their values', () => {
     const f = fixture(lang); f.run();

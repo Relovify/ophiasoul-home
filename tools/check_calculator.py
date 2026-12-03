@@ -3,6 +3,7 @@
 import sys
 import math
 import html
+import json
 import re
 import subprocess
 from html.parser import HTMLParser
@@ -30,7 +31,7 @@ for segment, company in build.CALC_COMPANIES.items():
     rounded = tuple(int(value + 0.5) for value in values)
     assert rounded == EXPECTED[segment], (segment, rounded)
     actual = build.calculator_totals(company["people"], company["costs"])
-    assert tuple(actual[key] for key in KEYS) == values, segment
+    assert all(math.isclose(actual[key], value, rel_tol=1e-12) for key, value in zip(KEYS, values)), segment
     assert sum(company["people"]) + company["frontline"] == company["staff"], segment
     print(segment, *(f"{value:,}" for value in rounded), sep=" | ")
 
@@ -67,6 +68,20 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)
         visible = calculator[0]
         parsed = Calculator(visible)
+        # Exchange-rate and department assumptions retain their source precision.
+        # Emitted money, hours, controls and proportional bars must not contain float noise.
+        figures = re.sub(r'data-model="[^"]*"', '', calculator[0] + calculator[1].split('</dl>', 1)[0])
+        figures = re.sub(r'<p class="small calc-rate">.*?</p>', '', figures)
+        assert not re.search(r'\d+\.\d{3,}', figures), (prefix + filename, "excess figure precision")
+        model_attr = next(a["data-model"] for tag, a in Calculator(source).nodes if "data-model" in a)
+        model = json.loads(model_attr)
+        assert all(round(c["salesMxn"], 2) == c["salesMxn"] for c in model["companies"].values())
+        hidden = calculator[1].split('</dl>', 1)[0]
+        assert not re.search(r'\d+\.\d+', hidden), (filename, "fractional screen-reader result")
+        assert visible.index('id="calculator-results"') < visible.index('class="department-controls"')
+        for name in ("people", "cost"):
+            assert visible.count(f'id="hint-{name}"') == 1
+            assert visible.count(f'aria-describedby="hint-{name}"') == 7
         assert not any(tag == "table" for tag, a in parsed.nodes), filename
         assert not any(a.get("type") in ("number", "tel") for tag, a in parsed.nodes), filename
         assert 'cur-switch' not in visible and 'name="moneda"' not in visible, filename

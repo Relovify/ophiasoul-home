@@ -145,9 +145,9 @@ CALC_COMPANIES = {
     "small": {"people": [2, 2, 3, 1, 1, 0.5, 0.5], "costs": [595, 87, 133, 66, 82, 123, 118],
               "frontline": 10, "staff": 20, "salesMxn": 35_000_000},
     "mid": {"people": [15, 13, 20, 7, 15, 4, 7], "costs": [365, 116, 176, 75, 109, 163, 156],
-            "frontline": 139, "staff": 220, "salesMxn": 25_000_000 * MXN_PER_USD},
+            "frontline": 139, "staff": 220, "salesMxn": round(25_000_000 * MXN_PER_USD, 2)},
     "enterprise": {"people": [126, 108, 162, 54, 126, 36, 54], "costs": [438, 139, 210, 89, 131, 194, 186],
-                   "frontline": 1134, "staff": 1800, "salesMxn": 200_000_000 * MXN_PER_USD},
+                   "frontline": 1134, "staff": 1800, "salesMxn": round(200_000_000 * MXN_PER_USD, 2)},
 }
 CALC_LABELS = ("segment", "micro", "small", "mid", "enterprise", "sample", "micro-limit", "mid-definition",
                "people-unit", "cost-unit", "people-hint", "cost-hint", "include", "decrease", "increase", "team-hours", "rate",
@@ -907,16 +907,16 @@ def calculator_totals(people: list[float], costs: list[float], currency: str = "
         hourly = cost / MXN_PER_USD if currency == "USD" else cost
         rows.append({"repetitive": repetitive, "saved": saved,
                      "technicalValue": repetitive * hourly, "savedValue": saved * hourly})
-    saved_value = sum(row["savedValue"] for row in rows)
-    return {"rows": rows, "technicalHours": sum(row["repetitive"] for row in rows),
-            "technicalValue": sum(row["technicalValue"] for row in rows),
-            "savedHours": sum(row["saved"] for row in rows), "savedValue": saved_value,
+    saved_value = math.fsum(row["savedValue"] for row in rows)
+    return {"rows": rows, "technicalHours": math.fsum(row["repetitive"] for row in rows),
+            "technicalValue": math.fsum(row["technicalValue"] for row in rows),
+            "savedHours": math.fsum(row["saved"] for row in rows), "savedValue": saved_value,
             "annualValue": saved_value * 12}
 
 
 def calculator_number(value: float) -> str:
     # Both es-MX and en-US group thousands with commas.
-    return f"{math.floor(value + 0.5):,}"
+    return f"{math.floor(round(value, 2) + 0.5):,}"
 
 
 def calculator_icon(paths: str, viewbox: str = "0 0 32 32") -> str:
@@ -930,7 +930,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     currency = "USD" if lang == "en" else "MXN"
     convert = lambda mxn: mxn / MXN_PER_USD if lang == "en" else mxn
     money = lambda value: "$" + calculator_number(value)
-    exact = lambda value: format(value, ",")
+    hours = lambda value: calculator_number(round(value, 1)) + " h"
     company = CALC_COMPANIES["mid"]
     initial = calculator_totals(company["people"], company["costs"], currency)
     sales = ({"micro": "about $0.2 million", "small": "about $1.8 million",
@@ -978,43 +978,43 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             minimum = math.floor(value * 0.25 / step) * step if is_cost else 0
             maximum = math.ceil(value * 3 / step) * step if is_cost else max(value * 3, 2)
             unit = label("cost-unit" if is_cost else "people-unit")
-            shown = ("$" + f"{value:,.2f}" if is_cost else f"{value:g}")
+            shown = (("$" + f"{round(value, 2):,.2f}" if lang == "en" else money(value)) if is_cost else f"{value:g}")
             caption = label(name) + (f" ({currency})" if is_cost else "")
-            canonical = f' data-mxn="{company["costs"][index]}" data-display="{value}"' if is_cost else ""
+            display_value = round(value, 2) if is_cost else round(value, 1)
+            canonical = f' data-mxn="{company["costs"][index]}" data-display="{display_value}"' if is_cost else ""
             slider = (f'<input class="slider {name}-input" id="{fid}" type="range" min="{minimum:g}" max="{maximum:g}" '
-                      f'step="{"any" if is_cost else "0.5"}" data-step="{step:g}" value="{value}"{canonical} '
-                      f'aria-labelledby="dept-{key} label-{fid}" aria-describedby="hint-{fid}" '
+                      f'step="{"any" if is_cost else "0.5"}" data-step="{step:g}" value="{display_value}"{canonical} '
+                      f'aria-labelledby="dept-{key} label-{fid}" aria-describedby="hint-{name}" '
                       f'aria-valuetext="{shown} {currency + " " if is_cost else ""}{unit}" autocomplete="off" disabled>')
             if not is_cost:
                 slider = (f'<button type="button" class="people-step" data-index="{index}" data-delta="-0.5" '
                           f'aria-label="{label("decrease")} {label(key)}" autocomplete="off" disabled>−</button>{slider}'
                           f'<button type="button" class="people-step" data-index="{index}" data-delta="0.5" '
                           f'aria-label="{label("increase")} {label(key)}" autocomplete="off" disabled>+</button>')
-            controls.append(f'<div class="department-lever"><label id="label-{fid}" for="{fid}">{caption}</label>'
+            controls.append(f'<div class="department-lever"><div class="lever-label"><label id="label-{fid}" for="{fid}">{caption}</label>'
                             f'<div class="value-bubble"><output id="value-{fid}" for="{fid}">{shown}</output> <span>{unit}</span></div>'
-                            f'<div class="{"people-track" if not is_cost else "cost-track"}">{slider}</div>'
-                            f'<p class="hint" id="hint-{fid}">{label(name + "-hint")}</p></div>')
+                            f'</div><div class="{"people-track" if not is_cost else "cost-track"}">{slider}</div></div>')
         cards.append(f'<article class="department-card" id="department-{index}" aria-labelledby="dept-{key}">'
                      f'<div class="department-head">{calculator_icon(icons[index])}<h3 id="dept-{key}">{label(key)}</h3>'
                      f'<label class="include-toggle"><input id="include-{index}" type="checkbox" role="switch" '
                      f'aria-checked="true" aria-label="{label("include")} {label(key)}" checked autocomplete="off" disabled>'
                      f'<span aria-hidden="true"></span></label></div>{"".join(controls)}'
                      f'<dl class="department-readout"><div><dt>{label("repetitive")}</dt>'
-                     f'<dd id="row-repetitive-{index}">{calculator_number(row["repetitive"])} h</dd></div>'
-                     f'<div><dt>{label("saved")}</dt><dd id="row-saved-{index}">{calculator_number(row["saved"])} h</dd></div>'
+                     f'<dd id="row-repetitive-{index}">{hours(row["repetitive"])}</dd></div>'
+                     f'<div><dt>{label("saved")}</dt><dd id="row-saved-{index}">{hours(row["saved"])}</dd></div>'
                      f'<div><dt>{label("month-value")} ({currency})</dt><dd id="row-money-{index}">{money(row["savedValue"])}</dd></div></dl></article>')
         share = row["savedValue"] / initial["savedValue"] * 100
         bars.append(f'<div class="department-share" id="share-{index}"><div class="share-caption"><span>{label(key)}</span>'
                     f'<span><span class="sr-only">{label("month-value")} ({currency}) </span>'
                     f'<span id="share-money-{index}">{money(row["savedValue"])}</span></span></div>'
-                    f'<div class="share-track" aria-hidden="true"><span id="share-bar-{index}" style="width:{share:.6f}%"></span></div></div>')
+                    f'<div class="share-track" aria-hidden="true"><span id="share-bar-{index}" style="width:{round(share, 2):.2f}%"></span></div></div>')
         for field, caption in (("repetitive", label("repetitive")), ("technicalValue", label("technical") + f" ({currency})"),
                                ("saved", label("saved")), ("savedValue", label("month-value") + f" ({currency})")):
-            unit = " h" if field in ("repetitive", "saved") else f" {currency}"
-            accessible.append(f'<div><dt>{label(key)}: {caption}</dt><dd id="exact-{field}-{index}">{exact(row[field])}{unit}</dd></div>')
+            value = hours(row[field]) if field in ("repetitive", "saved") else money(row[field]) + f" {currency}"
+            accessible.append(f'<div><dt>{label(key)}: {caption}</dt><dd id="exact-{field}-{index}">{value}</dd></div>')
 
     def result(key: str, caption: str, monetary: bool = False) -> str:
-        value = money(initial[key]) if monetary else calculator_number(initial[key]) + " h"
+        value = money(initial[key]) if monetary else hours(initial[key])
         return (f'<div class="headline-stat"><dt>{caption}</dt><dd id="r-{key}">{value}</dd></div>')
 
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
@@ -1024,21 +1024,31 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                  f'{result("savedValue", label("month-value") + f" ({currency})", True)}'
                  f'{result("annualValue", label("year-value") + f" ({currency})", True)}</dl>'
                  f'<div class="department-shares">{"".join(bars)}</div></div>')
-    team_hours = sum(company["people"]) * HOURS_PER_MONTH
+    team_hours = round(math.fsum(company["people"]) * HOURS_PER_MONTH, 1)
     technical = (f'<div class="estimate technical" aria-labelledby="technical-title">'
                  f'<h3 id="technical-title">{label("technical")}</h3><p class="small">{label("technical-note")}</p>'
                  f'<dl>{result("technicalHours", label("month-hours"))}'
                  f'{result("technicalValue", label("month-value") + f" ({currency})", True)}</dl>'
-                 f'<meter id="technical-meter" min="0" max="{team_hours}" value="{initial["technicalHours"]}" '
+                 f'<meter id="technical-meter" min="0" max="{team_hours}" value="{round(initial["technicalHours"], 1)}" '
                  f'aria-label="{label("technical")}: {label("team-hours")}"></meter>'
                  f'<p class="small">{label("team-hours")}: <span id="team-hours">{calculator_number(team_hours)} h</span></p></div>')
     for key, caption in (("technicalHours", label("technical")), ("technicalValue", label("technical") + f" ({currency})"),
                          ("savedHours", label("saved")), ("savedValue", label("month-value") + f" ({currency})"),
                          ("annualValue", label("year-value") + f" ({currency})")):
-        unit = " h" if key.endswith("Hours") else f" {currency}"
-        accessible.append(f'<div><dt>{caption}</dt><dd id="exact-total-{key}">{exact(initial[key])}{unit}</dd></div>')
+        value = hours(initial[key]) if key.endswith("Hours") else money(initial[key]) + f" {currency}"
+        accessible.append(f'<div><dt>{caption}</dt><dd id="exact-total-{key}">{value}</dd></div>')
+    hints = ''.join(f'<p class="hint" id="hint-{name}"><b>{label(name)}:</b> {label(name + "-hint")}</p>'
+                    for name in ("people", "cost"))
+    breakdown = "See the breakdown" if lang == "en" else "Ver el desglose"
+    summary = (f'<div class="calc-summary" id="calc-summary" hidden><span>{label("realistic")}</span>'
+               f'<strong><span id="summary-money">{money(initial["savedValue"])}</span> {currency} · '
+               f'<span id="summary-hours">{hours(initial["savedHours"])}</span></strong>'
+               f'<span>{"a month" if lang == "en" else "al mes"}</span>'
+               f'<a href="#calculator-results">{breakdown}</a></div>')
     return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{head}'
-            f'<div class="department-grid">{"".join(cards)}</div><div class="dash-out">{realistic}{technical}</div>'
+            f'<div class="dash-out" id="calculator-results" tabindex="-1">{realistic}{technical}</div>'
+            f'<div class="department-controls"><div class="department-hints">{hints}</div>'
+            f'<div class="department-grid">{"".join(cards)}</div></div>{summary}'
             f'<p class="small calc-rate">{label("rate")}</p><dl class="sr-only exact-results">{"".join(accessible)}</dl></div>')
 
 

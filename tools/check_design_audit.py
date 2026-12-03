@@ -126,7 +126,7 @@ class DesignAuditChecks(unittest.TestCase):
             ranges = [c for c in inputs if c.get("type") == "range"]
             self.assertEqual(len(ranges), 14)
             for control in ranges:
-                self.assertIn("hint-" + control["id"], control["aria-describedby"].split())
+                self.assertIn("hint-" + control["id"].split("-")[1], control["aria-describedby"].split())
                 self.assertIn("label-" + control["id"], control["aria-labelledby"].split())
                 self.assertTrue(control["aria-valuetext"])
                 if "people" in control["id"]:
@@ -144,7 +144,7 @@ class DesignAuditChecks(unittest.TestCase):
             for file in ("caio.html", "en/caio.html"):
                 with self.subTest(page=prefix + file):
                     source = (ROOT / (prefix + file)).read_text()
-                    calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<div class="dash-out">', 1)[0]
+                    calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)[0]
                     parsed = Page(calculator)
                     controls = parsed.elements("input") + parsed.elements("button")
                     self.assertEqual(len(controls), 39)
