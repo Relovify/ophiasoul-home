@@ -9,12 +9,14 @@ alt: en/index.html
 description: Ophiasoul asume la dirección de inteligencia artificial de tu empresa a tiempo parcial, desde dentro, con tu proceso con IA funcionando en 4 meses.
 ---
 
-== 01 · cover ==
+== 01 · cover · screens=1 ==
 # Tu tiempo *vuelve a ser tuyo.*
 
 ! Estar presente para los tuyos.
 
-== 02 · text · id=direccion · long=allowed ==
+Dirección Operativa de IA para empresas medianas: tu proceso con IA funcionando en 4 meses.
+
+== 02 · text · id=direccion · long=allowed · screens=1 ==
 ## Entregamos *sistemas que funcionan.*
 
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
@@ -28,17 +30,17 @@ En inglés, a este papel se le llama Chief AI Officer fraccional.
 
 [Dirección Operativa de IA](caio)
 
-== 03 · text · id=personas ==
+== 03 · text · id=personas · screens=1 ==
 ## Primero potenciamos a la persona, *luego el proceso.*
 
 Preparamos a todas las personas para la transición, no solo el proceso.
 
-== 04 · text · id=nosotros ==
+== 04 · text · id=nosotros · screens=1 ==
 ## Todos los días operamos nuestra propia empresa *con los sistemas que construimos.*
 
 Así nos queda más tiempo para lo que importa.
 
-== 05 · steps · id=recorrido · art=gears ==
+== 05 · steps · id=recorrido · art=gears · screens=1 ==
 ## Cómo funciona
 
 - Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
@@ -50,12 +52,12 @@ Así nos queda más tiempo para lo que importa.
 
 ^ [Condiciones](condiciones#garantia)
 
-== 06 · text · id=nombre ==
+== 06 · text · id=nombre · screens=1 ==
 ## Lo que queda a tu nombre
 
 Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
 
-== 07 · text · id=lista ==
+== 07 · text · id=lista · screens=1 ==
 ## Lista de verificación para tu proveedor de IA
 
 Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.
@@ -64,7 +66,7 @@ Sin costo y sin registro.
 
 [Ver la lista de verificación](lista-de-verificacion) [Descargar PDF](ophiasoul-lista-de-verificacion.pdf)
 
-== 08 · close · id=agenda ==
+== 08 · close · id=agenda · screens=1 ==
 ## Siguiente paso
 
 Hablemos del proceso que más horas le cuesta a tu equipo.

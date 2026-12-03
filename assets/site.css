@@ -235,8 +235,17 @@ a.wordmark { padding-block: 6px; margin-block: -6px; }   /* a 44 px touch target
 /* ── slides ── */
 .slide { padding-block: clamp(48px, 8vh, 96px); }
 [data-layout="screens"] .slide {
-  min-height: calc(100svh - 2 * var(--page-pad) - 2 * var(--frame-w));   /* the header lies over the screens */
   display: grid; align-content: center;
+}
+/* The map lives in the content block headers. em thresholds let larger default text
+   and browser zoom return to natural section heights. Every minimum can grow. */
+@media screen and (min-width: 60em) and (min-height: 45em) {
+  [data-layout="screens"] .slide[data-screens="1"] {
+    min-height: calc(100svh - 2 * var(--page-pad) - 2 * var(--frame-w));
+  }
+  [data-layout="screens"] .slide[data-screens="2"] {
+    min-height: calc(2 * (100svh - 2 * var(--page-pad) - 2 * var(--frame-w)));
+  }
 }
 [data-layout="screens"] .slide:nth-of-type(even) { background-color: var(--slide-alt); }
 [data-layout="screens"] .slide:nth-of-type(even) .card { background: var(--card-on-band); }
@@ -405,6 +414,15 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .cover-text > h1 { margin-bottom: 20px; }
 .cover-text .card { max-width: var(--measure); }
 .statement-line { font: 300 var(--fs-h3)/1.5 var(--font); color: var(--head-1); text-wrap: balance; margin: 20px 0 14px; max-width: 30ch; }
+/* Entrance belongs to the text only; the glyph keeps its independent motion.
+   No script gate, delay or hidden state. The unanimated DOM is fully visible. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-layout="screens"] .slide.cover .cover-text { animation: hero-content-enter 160ms ease-out; }
+  @keyframes hero-content-enter {
+    from { transform: translateY(4px); opacity: 0.92; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
 
 /* ── calculator ── */
 .calc { border: 1px solid var(--hairline); border-radius: 12px; background: var(--card); box-shadow: var(--card-shadow); padding: 20px; display: grid; gap: 20px; margin: 20px 0 0; }
@@ -545,7 +563,6 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* ── the carousel's art: the gears behind the cover and the close, the memory layers in the corner of every screen
       (art: on in content/_site.txt). Decorative: aria-hidden, never under the text, gone in print. ── */
 .slide { position: relative; }
-.slide.layered, .slide.cover, .slide.close { overflow: clip; }   /* the art stays inside its own screen */
 .art-gears, svg.memory { position: absolute; pointer-events: none; z-index: 0; }
 .slide > .wrap { position: relative; z-index: 1; }
 .art-gears {
@@ -677,6 +694,11 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
   .band-exit { bottom: 0; }
   /* The count overlay is screen-only; the print copy occupies the same reserved box. */
   .flow-pulse { opacity: 0; }
+}
+/* The existing band keeps its desktop screen and motion. Its mobile/text-zoom
+   height follows the content, as do the other mapped sections. */
+@media screen and (max-width: 59.999em), screen and (max-height: 44.999em) {
+  .slide.close.scroll-band, :root[data-ground="mix"] .slide.close.scroll-band { min-height: 0; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   html.js-motion .flow-pulse { animation: offer-pulse 5.4s linear infinite; animation-play-state: paused; }

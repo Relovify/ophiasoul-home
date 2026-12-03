@@ -3,7 +3,9 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import importlib.util
+import re
 import unittest
+from check_scroll_motion import rules
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("site_build", ROOT / "build.py")
@@ -25,6 +27,51 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_all_screen_sections_have_the_same_explicit_map_in_every_theme(self):
+        for page in build.load_pages(None):
+            expected = {
+                block["options"].get("id") or f'b{block["number"]}':
+                "2" if block["kind"] == "calculator" else "1"
+                for block in page["blocks"] if block["kind"] != "footer"
+            }
+            for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+                with self.subTest(page=prefix + page["meta"]["output"]):
+                    parsed = Page((ROOT / (prefix + page["meta"]["output"])).read_text())
+                    sections = parsed.elements("section")
+                    if page["meta"]["layout"] == "screens":
+                        self.assertEqual({s["id"]: s.get("data-screens") for s in sections}, expected)
+                    else:
+                        self.assertTrue(all("data-screens" not in s for s in sections))
+
+    def test_screen_minima_allow_growth_and_keep_sections_unclipped(self):
+        css = (ROOT / "assets/site.css").read_text()
+        for selector, body, context in rules(css):
+            targets = [s.strip().split()[-1] for s in selector.split(",")]
+            if not any(re.search(r"\.slide\b", target) and "::" not in target for target in targets):
+                continue
+            self.assertNotRegex(body, r"(?m)(?:^|;)\s*height\s*:")
+            self.assertNotRegex(body, r"overflow(?:-[xy])?\s*:\s*(?:hidden|clip)")
+            if 'data-screens=' in selector:
+                self.assertTrue(any("screen" in c and "min-width: 60em" in c and "min-height: 45em" in c for c in context))
+                self.assertIn("min-height:", body)
+
+    def test_hero_entrance_is_visible_without_scripts_and_screen_motion_only(self):
+        css = (ROOT / "assets/site.css").read_text()
+        entrance = re.search(r"@keyframes hero-content-enter\s*\{(.*?)\n  \}", css, re.S)[1]
+        self.assertEqual(set(re.findall(r"([\w-]+):", entrance)), {"transform", "opacity"})
+        self.assertIn("from { transform: translateY(4px); opacity: 0.92; }", entrance)
+        self.assertIn("to { transform: translateY(0); opacity: 1; }", entrance)
+        animations = [(selector, body, context) for selector, body, context in rules(css)
+                      if "animation:" in body and "hero-content-enter" in body]
+        self.assertEqual(len(animations), 1)
+        selector, body, context = animations[0]
+        self.assertEqual(selector, '[data-layout="screens"] .slide.cover .cover-text')
+        self.assertIn("160ms", body)
+        self.assertEqual(context, ("@media screen and (prefers-reduced-motion: no-preference)",))
+        for selector, body, _ in rules(css):
+            if "cover-text" in selector:
+                self.assertNotRegex(body, r"(?:opacity|visibility|display)\s*:")
+
     def test_all_generated_pages_keep_indexing_and_localized_metadata(self):
         pages = build.load_pages(None)
         count = 0

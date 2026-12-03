@@ -8,10 +8,10 @@ gate: interactive
 alt: caio.html
 ---
 
-== 01 · cover ==
+== 01 · cover · screens=1 ==
 %% DRAFT (2026-12-01): English text drafted from the ratified Spanish; the headline is the ruled English promise line (D-20261129-01). James has not approved the page. It keeps noindex until he does.
 label: AI systems leadership and design
-# Your foundational AI process *in production in four months,* with embedded AI leadership.
+# Foundational AI process, *live in four months.*
 
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 
@@ -20,32 +20,34 @@ label: AI systems leadership and design
 
 ! We deliver systems that work.
 
-== 02 · text · id=partida ==
+== 02 · text · id=partida · screens=1 ==
 ## Where most companies start
 
 In many companies, AI already lives in pilots, in personal accounts and in trials that never reached production.
 
 Trying it is easy. The hard part is a real business process that runs every day, with an owner on your side and your data in your company's name.
 
-== 03 · text · id=direccion · long=allowed ==
+== 03 · text · id=direccion · long=allowed · screens=1 ==
 ## What AI Systems Leadership and Design is
 
 Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
 
 James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment within AI Systems Leadership and Design, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
-== 04 · steps · id=recorrido · art=gears ==
+== 04 · steps · id=recorrido · art=gears · screens=1 ==
 ## How it works
 
-- Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
-- Month 1 :: Access and preparation: accounts in your company's name, security approval from your IT team and the written evaluation set.
-- Months 2 and 3 :: We build the governed deployment, with evaluations and an exportable log of every automated action.
-- End of month 3 :: A one-page memo for your board.
-- By the end of month 4 at the latest :: In production, with a named owner on your side.
-- 60 days later :: We read the agreed metric.
-- From month 4 on :: Scoped improvements, the monthly report, change management and the roadmap.
+- Before :: AI Operating Blueprint in two weeks, with a baseline and written proposal.
+- Month 1 :: Access, security and agreed evaluations.
+- Months 2 and 3 :: Build, evaluations and an exportable log.
+- End of month 3 :: Board memo.
+- End of month 4 :: In production, with an owner on your side.
+- 60 days later :: Read the agreed metric.
+- From month 4 :: Improvements, monthly report, change management and roadmap.
 
-== 05 · text · id=nombre ==
+The Blueprint delivers a written proposal or a written reason not to continue.
+
+== 05 · text · id=nombre · screens=1 ==
 ## What stays in your name
 
 - Code, accounts and data in your company's name, with exit clauses, under the three intellectual-property annexes of every proposal.
@@ -56,7 +58,7 @@ The agreed metric, what happens if it is not met and the dependencies on your si
 
 We deliver systems that we use every day to run our own company.
 
-== 06 · calculator · id=calc ==
+== 06 · calculator · id=calc · screens=2 ==
 ## What is it worth to give your team hours back?
 
 With your own numbers, estimate what a business process costs you today and what returning part of that time would be worth. Nothing you type leaves your browser.
@@ -92,7 +94,7 @@ of: of
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 ^ [Conditions](conditions#calculator)
 
-== 07 · text · id=lista ==
+== 07 · text · id=lista · screens=1 ==
 ## A checklist for your AI vendor
 
 The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
@@ -101,7 +103,7 @@ Free, with no sign-up.
 
 [See the checklist (in Spanish)](../lista-de-verificacion) [Download the PDF (in Spanish)](ophiasoul-lista-de-verificacion.pdf)
 
-== 08 · close · id=agenda ==
+== 08 · close · id=agenda · screens=1 ==
 ## Next step
 
 On the call we look at your process and, if it makes sense, agree when to start.

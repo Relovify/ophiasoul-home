@@ -160,7 +160,7 @@ CALC_TOTALS = ("mes", "anio")
 # The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
 HEADER_RE = re.compile(r"^==\s*(\d+)\s+(?:·|-|\|)\s+([a-z]+)((?:\s+(?:·|-|\|)\s+[a-z]+=[^\s·|=]+)*)\s*==\s*$")
 OPTION_RE = re.compile(r"(?:·|-|\|)\s+([a-z]+)=([^\s·|=]+)")
-OPTION_KEYS = ("id", "long", "art")   # art=gears: the gear train behind a light reading screen too
+OPTION_KEYS = ("id", "long", "art", "screens")   # screens=1|2: desktop minimum; phones keep natural height
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
@@ -484,6 +484,8 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                 out.append(Problem(name, number, "structure", f"`art={value}`: the only value is `art=gears`"))
             elif key == "art" and kind not in WIDE:
                 out.append(Problem(name, number, "structure", "`art=gears` is only for a `steps` or `calculator` block: their text leaves the right side free on a wide screen"))
+            elif key == "screens" and (value not in ("1", "2") or meta["layout"] != "screens" or kind == "footer"):
+                out.append(Problem(name, number, "structure", "`screens=1` or `screens=2` is only for a section in a screens layout"))
         if options.get("id"):
             if options["id"] in seen_ids:
                 out.append(Problem(name, number, "structure", f"`id={options['id']}` names two blocks on this page; a name is used once"))
@@ -1097,6 +1099,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     for block in body_blocks:
         kind, items = block["kind"], block["items"]
         sid = html.escape(block["options"].get("id") or f"b{block['number']}", quote=True)
+        screen_min = f' data-screens="{block["options"]["screens"]}"' if "screens" in block["options"] else ""
         title = next((it for it in items if it["type"] == "title"), None)
         label = next((it for it in items if it["type"] == "label"), None)
         layers = art == "on" and (meta["layout"] == "screens" or kind in ("cover", "close"))
@@ -1114,7 +1117,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             named = f' aria-labelledby="h-{sid}"' if title else ""
             rest = render_items(items, ext, assets, "cover", cta_icon, lang)
             sections.append(
-                f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named} data-slide>\n'
+                f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
@@ -1142,7 +1145,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                     '<span class="band-edge band-entry" aria-hidden="true"></span>'
                     '<span class="band-edge band-exit" aria-hidden="true"></span>\n') if band else ""
             sections.append(
-                f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}" id="{sid}"{named} data-slide>\n'
+                f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + tone + gears + memory + inner + '  </section>')
 
     foot = ""
