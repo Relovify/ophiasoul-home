@@ -294,10 +294,20 @@ dl.pairs { display: grid; gap: 10px; margin-bottom: 14px; }
 dl.pairs dt { font-weight: 500; color: var(--accent-text); }
 dl.pairs dd { margin: 0; }
 
-ol.steps { list-style: none; padding: 0; margin-bottom: 14px; display: grid; border-left: 1px solid var(--hairline); }
-ol.steps li { position: relative; display: grid; gap: 2px; padding: 12px 0 12px 22px; }
-ol.steps li::before { content: ""; position: absolute; left: -4px; top: 23px; width: 7px; height: 7px; border-radius: 50%; background: var(--mark); }
+ol.steps, ol.evidence-flow { list-style: none; padding: 0; margin-bottom: 14px; display: grid; border-left: 1px solid var(--hairline); }
+ol.steps li, ol.evidence-flow li { position: relative; display: grid; gap: 2px; padding: 12px 0 12px 22px; }
+ol.steps li::before, ol.evidence-flow li::before { content: ""; position: absolute; left: -4px; top: 23px; width: 7px; height: 7px; border-radius: 50%; background: var(--mark); }
 ol.steps + .card { margin-top: 24px; }
+
+/* Static evidence shares the timeline's metal line and nodes, without its motion hooks. */
+.review-evidence { display: grid; gap: 24px 32px; margin: 28px 0 0; align-items: start; }
+.review-evidence > .evidence-flow { margin: 0 0 0 4px; min-width: 0; }
+.review-evidence > img { display: block; width: 100%; max-width: 34rem; height: auto;
+  border: 1px solid var(--hairline); border-radius: 12px; }
+.review-evidence > figcaption { grid-column: 1 / -1; max-width: var(--measure); }
+@media (min-width: 940px) {
+  .review-evidence { grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); }
+}
 .when { font-weight: 500; color: var(--accent-text); }
 
 /* collapsible section for long material */

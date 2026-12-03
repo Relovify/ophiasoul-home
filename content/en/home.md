@@ -32,10 +32,23 @@ An outside advisor holds no place in your organization and only gives recommenda
 
 We prepare every person for the transition, not only the process.
 
-== 04 · text · id=nosotros · screens=1 ==
-## Every day we run our own company *on the systems we build.*
+== 04 · text · id=nosotros · screens=1 · evidence=review-loop ==
+## We run our company *on what we build.*
 
 That leaves us more time for what matters.
+
+%% DRAFT: the eight labels, alt text and evidence caption require the founder's approval.
+1. Audit
+2. Triage
+3. Review page with cards
+4. Founder's ruling
+5. Build
+6. Separate review
+7. Verification
+8. Go to deploy
+
+evidence-alt: A card from our review page: the question about the Ophiasoul home page text, with three possible answers: yes, change it, or no. Branch names and identifiers are hidden.
+evidence-caption: Our own work, on our own sites: the loop we used to audit, decide and ship the changes to this site, and a real card from the review page.
 
 == 05 · steps · id=recorrido · art=gears · screens=1 ==
 ## How it works
