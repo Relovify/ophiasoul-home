@@ -71,13 +71,20 @@
       }, { threshold: 0.15 });
       Array.prototype.forEach.call(document.querySelectorAll('.slide:not(.cover)'), function (section) {
         var stagger = 0;
+        var stepStagger = 0;
         Array.prototype.forEach.call(section.querySelectorAll('h2, h3, .card, ol.steps > li'), function (el) {
+          if (el.matches('.scroll-statement')) { return; }
           if (el.closest('.card') && !el.matches('.card')) { return; }
           if (el.getBoundingClientRect().top < window.innerHeight || el.classList.contains('motion-visible')) { return; }
-          el.style.setProperty('--motion-delay', stagger++ * 75 + 'ms');
+          el.style.setProperty('--motion-delay', el.matches('.card, ol.steps > li') ? stepStagger++ * 180 + 'ms' : stagger++ * 75 + 'ms');
           el.classList.add('motion-reveal');
           revealObserver.observe(el);
         });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.scroll-statement'), function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight || el.classList.contains('motion-visible')) { return; }
+        el.classList.add('statement-pending');
+        revealObserver.observe(el);
       });
       Array.prototype.forEach.call(document.querySelectorAll('.tick, [data-layout="document"] .slide + .slide > .wrap, .foot'), function (el) {
         if (el.closest('.cover') || el.getBoundingClientRect().top < window.innerHeight || el.classList.contains('motion-visible')) { return; }
@@ -96,7 +103,7 @@
       if (!canMove()) {
         root.classList.remove('js-motion');
         if (revealObserver) { revealObserver.disconnect(); }
-        Array.prototype.forEach.call(document.querySelectorAll('.motion-reveal, .motion-line, .motion-divider'), function (el) {
+        Array.prototype.forEach.call(document.querySelectorAll('.motion-reveal, .motion-line, .motion-divider, .scroll-statement'), function (el) {
           el.classList.add('motion-visible');
         });
         Array.prototype.forEach.call(document.querySelectorAll('.motion-shining'), function (el) { el.classList.remove('motion-shining'); });
@@ -126,6 +133,73 @@
     button.addEventListener('focus', function () { if (button.matches(':focus-visible')) { glint(); } });
     shine.addEventListener('animationend', function () { button.classList.remove('motion-shining'); });
   });
+
+  /* Loops keep their approved timing. Visibility only changes their play state. */
+  var loopTargets = document.querySelectorAll('.flow-diagram, .slide.cover .cover-mark:has(> .mark-sheen)');
+  if (loopTargets.length && window.IntersectionObserver) {
+    var loopObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { entry.target.classList.toggle('loop-in-view', entry.isIntersecting); });
+    }, { threshold: 0 });
+    Array.prototype.forEach.call(loopTargets, function (el) {
+      loopObserver.observe(el);
+    });
+  }
+
+  /* The band fades within its empty 20vh edges. Text has at least 24vh clearance.
+     CSS view timelines own supported browsers; threshold observers supply the fallback. */
+  var viewTimeline = window.CSS && window.CSS.supports('animation-timeline', 'view(block 0px)') &&
+    window.CSS.supports('animation-range', 'entry 0% exit 100%');
+  var bandTargets = document.querySelectorAll('.scroll-band, .band-edge');
+  if (bandTargets.length && !viewTimeline && window.IntersectionObserver) {
+    var thresholds = [];
+    for (var t = 0; t <= 50; t++) { thresholds.push(t / 50); }
+    var bandObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var band = entry.target.closest('.scroll-band');
+        var rect = band.getBoundingClientRect();
+        var height = window.innerHeight;
+        var opacity = Math.max(0, Math.min(1, (height - rect.top) / (height * 0.2), rect.bottom / (height * 0.2)));
+        band.style.setProperty('--band-opacity', opacity);
+      });
+    }, { threshold: thresholds });
+    Array.prototype.forEach.call(bandTargets, function (el) { bandObserver.observe(el); });
+  }
+
+  /* Links exist at first paint. A narrow reading line also works for very tall sections. */
+  var tabs = document.querySelector('.section-tabs');
+  if (tabs && window.IntersectionObserver) {
+    var tabLinks = Array.prototype.slice.call(tabs.querySelectorAll('a'));
+    var tabRow = tabs.querySelector('.section-tabs-row');
+    var tabObserver;
+    function watchTabs() {
+      if (tabObserver) { tabObserver.disconnect(); }
+      var bar = document.querySelector('.bar');
+      var top = (bar ? bar.getBoundingClientRect().height : 0) + tabs.getBoundingClientRect().height;
+      top = Math.min(top, window.innerHeight - 2);
+      tabObserver = new window.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) { return; }
+          tabLinks.forEach(function (link) {
+            if (link.getAttribute('href') === '#' + entry.target.id) {
+              link.setAttribute('aria-current', 'location');
+              if (tabRow) {
+                var item = link.getBoundingClientRect(), row = tabRow.getBoundingClientRect();
+                if (item.left < row.left) { tabRow.scrollLeft += item.left - row.left; }
+                else if (item.right > row.right) { tabRow.scrollLeft += Math.min(item.left - row.left, item.right - row.right); }
+              }
+            }
+            else { link.removeAttribute('aria-current'); }
+          });
+        });
+      }, { rootMargin: '-' + top + 'px 0px -' + Math.max(0, window.innerHeight - top - 1) + 'px 0px', threshold: 0 });
+      tabLinks.forEach(function (link) {
+        var section = document.getElementById(link.getAttribute('href').slice(1));
+        if (section) { tabObserver.observe(section); }
+      });
+    }
+    watchTabs();
+    window.addEventListener('resize', watchTabs);
+  }
 
   /* 3. the calculator as a dashboard (D-20261202-12): each lever is a slider and a box for the exact number, kept
         in step; two dials, a colour bar and the totals follow. The arithmetic is the same as before:

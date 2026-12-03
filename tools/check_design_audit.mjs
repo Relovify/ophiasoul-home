@@ -293,7 +293,7 @@ function motionFixture({ reduced = false, observer = true, broken = false } = {}
     kind, classList: classes(kind), style: { values: {}, setProperty(k, v) { this.values[k] = v; } }, handlers: {}, children: [],
     getBoundingClientRect: () => ({ top, bottom: top + 100 }),
     closest(selector) { return this.classList.contains(selector.slice(1)) ? this : null; },
-    matches(selector) { return selector === ':focus-visible' || this.classList.contains(selector.slice(1)); },
+    matches(selector) { return selector.split(',').some(s => s.trim() === ':focus-visible' || this.classList.contains(s.trim().slice(1))); },
     addEventListener(event, handler) { this.handlers[event] = handler; },
     appendChild(child) { this.children.push(child); }, setAttribute() {},
   });
@@ -328,14 +328,14 @@ function motionFixture({ reduced = false, observer = true, broken = false } = {}
     focus(el) { docHandlers.focusin({ target: el }); },
   };
 }
-check('reveals skip the cover and above-fold content; groups stagger 75 ms; entries reveal once', () => {
+check('reveals skip the cover and above-fold content; cards start their own stagger; entries reveal once', () => {
   const f = motionFixture();
   assert(f.root.classList.contains('js-motion'));
   assert(f.queries.includes('.slide:not(.cover)'));
   assert(!f.above.classList.contains('motion-reveal'));
   assert(f.below.classList.contains('motion-reveal'));
   assert.equal(f.below.style.values['--motion-delay'], '0ms');
-  assert.equal(f.card.style.values['--motion-delay'], '75ms');
+  assert.equal(f.card.style.values['--motion-delay'], '0ms');
   assert.equal(f.threshold, 0.15);
   f.enter(f.below, 0.14); assert(!f.below.classList.contains('motion-visible'));
   f.enter(f.below); assert(f.below.classList.contains('motion-visible')); assert(!f.observed.has(f.below));

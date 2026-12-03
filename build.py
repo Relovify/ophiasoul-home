@@ -1022,6 +1022,39 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
     return "\n      ".join(parts)
 
 
+def statement_words(text: str, ext: str) -> str:
+    """Wrap words without changing the wording, spacing or existing key-phrase markup."""
+    parts = []
+    index = 0
+    for part in re.split(r"(<[^>]+>)", inline(text, ext)):
+        if part.startswith("<"):
+            parts.append(part)
+            continue
+        for word in re.split(r"(\s+)", part):
+            if not word or word.isspace():
+                parts.append(word)
+            else:
+                parts.append(f'<span class="statement-word" style="--word-delay: {index * 80}ms">{word}</span>')
+                index += 1
+    return "".join(parts)
+
+
+def offer_flow(lang: str) -> str:
+    """The home page's existing offer words, in reading order, beside decorative SVG."""
+    labels = ("Anteproyecto Operativo de IA", "sistemas", "En producción") if lang == "es" else (
+        "AI Operating Blueprint", "systems", "In production")
+    return ('<div class="offer-flow" aria-labelledby="h-recorrido" role="group">'
+            '<svg class="flow-diagram" viewBox="0 0 600 48" width="600" height="48" aria-hidden="true" focusable="false">'
+            '<defs><linearGradient id="flow-metal" x1="0" y1="0" x2="0.4" y2="1">'
+            '<stop offset="0" stop-color="#75602F"/><stop offset="0.38" stop-color="#D8C58D"/>'
+            '<stop offset="0.52" stop-color="#F3DFA0"/><stop offset="0.7" stop-color="#B79A56"/>'
+            '<stop offset="1" stop-color="#75602F"/></linearGradient></defs>'
+            '<path class="flow-track" d="M100 24H500"/>'
+            + ''.join(f'<circle class="flow-node" cx="{x}" cy="24" r="9"/>' for x in (100, 300, 500))
+            + '<circle class="flow-pulse" cx="100" cy="24" r="3"/></svg>'
+            '<ol class="flow-labels">' + ''.join(f'<li>{html.escape(label)}</li>' for label in labels) + '</ol></div>')
+
+
 def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None,
                 known: set | None = None) -> str:
     global LINK_DIR, BOOKING_HREF, UP
@@ -1046,6 +1079,15 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     lang = meta["lang"]
     body_blocks = [b for b in page["blocks"] if b["kind"] != "footer"]
     footers = [b for b in page["blocks"] if b["kind"] == "footer"]
+    tab_blocks = [b for b in body_blocks if b["kind"] != "cover" and any(it["type"] == "title" for it in b["items"])]
+    tabs = ""
+    if is_home and len(tab_blocks) >= 4:
+        links = []
+        for block in tab_blocks:
+            anchor = html.escape(block["options"].get("id") or f"b{block['number']}", quote=True)
+            heading = next(it["text"] for it in block["items"] if it["type"] == "title")
+            links.append(f'<a href="#{anchor}">{html.escape(plain(heading))}</a>')
+        tabs = '<nav class="section-tabs"><div class="wrap section-tabs-row">' + ''.join(links) + '</div></nav>'
 
     sections: list[str] = []
     for block in body_blocks:
@@ -1074,20 +1116,30 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
                 f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} alt="">{hero_sheen}</div>\n'
                 f'    </div>\n  </section>')
+            if tabs:
+                sections[-1] += '\n  ' + tabs
         else:
-            statement = ' class="statement"' if title and "*" in title["text"] else ""
-            h2 = f'<h2 id="h-{sid}"{statement}>{inline(title["text"], ext)}</h2>\n      ' if title else ""
+            reveal_statement = is_home and sid == "personas" and title
+            statement = ' class="statement scroll-statement"' if reveal_statement else (' class="statement"' if title and "*" in title["text"] else "")
+            heading = statement_words(title["text"], ext) if reveal_statement else (inline(title["text"], ext) if title else "")
+            h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
             rest = render_items(items, ext, assets, kind, cta_icon, lang)
+            if is_home and sid == "recorrido":
+                rest = offer_flow(lang) + '\n      ' + rest
             shape = "stack" if kind in WIDE else "split"
             if art == "on" and kind == "close":
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
                          f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></div>\n    </div>\n')
             else:
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
+            band = is_home and kind == "close"
+            tone = ('    <div class="band-ground" aria-hidden="true"></div>'
+                    '<span class="band-edge band-entry" aria-hidden="true"></span>'
+                    '<span class="band-edge band-exit" aria-hidden="true"></span>\n') if band else ""
             sections.append(
-                f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}" id="{sid}"{named} data-slide>\n'
-                + gears + memory + inner + '  </section>')
+                f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}" id="{sid}"{named} data-slide>\n'
+                + tone + gears + memory + inner + '  </section>')
 
     foot = ""
     for block in footers:
