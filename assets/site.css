@@ -541,30 +541,31 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .year-line .k { color: var(--ink-2-card); }
 
 /* Sample-company calculator: flat cards, tactile controls and immediate readouts. */
-.calc.dash.sample-calc { grid-template-columns: minmax(0, 1fr); padding: 16px; box-shadow: none; gap: 24px; }
+.calc.dash.sample-calc { grid-template-columns: minmax(0, 1fr); padding: 16px; box-shadow: none; gap: 24px; align-content: start; }
 .sample-calc > .dash-head { grid-column: 1; order: 1; min-width: 0; }
 .sample-calc .dash-head h3 { margin: 0; }
 .sample-calc .dash-head { gap: 8px; }
-.sample-calc .dash-head .small { font-size: 0.8rem; line-height: 1.4; }
 .company-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .company-option { position: relative; min-width: 0; cursor: pointer; }
 .company-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.company-face { display: grid; justify-items: center; gap: 2px; padding: 6px; min-height: 80px; line-height: 1.2;
+.company-face { display: grid; grid-template-rows: 48px auto auto 1fr; justify-items: center; align-content: start; gap: 4px; padding: 6px; height: 100%; line-height: 1.2;
   border: 2px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--ink); text-align: center; }
-.company-face svg { width: 24px; height: 24px; color: var(--accent-text); }
+.company-face svg { width: 48px; height: 48px; align-self: end; color: var(--accent-text); }
 .company-face b { font-size: 1rem; }
 .company-face > span { font-size: var(--fs-caption); }
 .company-option input:checked + .company-face {
-  border-color: transparent; color: var(--cta-label);
+  border: 3px solid transparent; padding: 5px; color: var(--cta-label); transform: translateY(-2px);
   background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2), var(--rim-3)) border-box;
 }
 .company-option input:checked + .company-face svg { color: var(--cta-label); }
 .company-option input:focus-visible + .company-face, .include-toggle input:focus-visible + span,
 .sample-calc button:focus-visible, #calculator-results:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.department-controls { order: 3; min-width: 0; display: grid; gap: 16px; }
-.department-hints { display: grid; gap: 8px; }
-.department-hints .hint { font-size: 0.8rem; line-height: 1.4; }
-.department-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.company-summary, .calculator-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2-card); }
+.company-summary > span, .calculator-legend > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.company-summary svg, .calculator-legend svg, .department-lever svg, .department-readout svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--accent-text); }
+/* Keep the notes in the cards' flow: the sticky column cannot add space before them. */
+.department-controls { order: 3; min-width: 0; display: grid; gap: 16px; align-content: start; }
+.department-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-items: start; gap: 16px; min-width: 0; }
 .department-card { min-width: 0; padding: 8px; border: 1px solid var(--hairline); border-radius: 12px; display: grid; gap: 4px; align-content: start; }
 .department-head { display: grid; grid-template-columns: 32px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
 .department-head svg { width: 32px; height: 32px; color: var(--accent-text); }
@@ -580,10 +581,9 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .department-card.is-excluded > :not(.department-head), .department-card.is-excluded .department-head > :not(.include-toggle) { opacity: 0.55; }
 .department-lever { display: grid; gap: 2px; min-width: 0; }
 .lever-label { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 22px; }
-.department-lever label { font-size: 0.75rem; line-height: 1.2; color: var(--ink); }
+.department-lever label { display: inline-flex; align-items: center; font-size: 0.75rem; line-height: 1.2; color: var(--ink); }
 .value-bubble { flex-shrink: 0; padding: 2px 6px; background: var(--band); border: 1px solid var(--hairline); border-radius: 8px; color: var(--ink); line-height: 1.2; }
 .value-bubble output { font: 500 1rem/1.2 var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.value-bubble span { font-size: 0.75rem; }
 .people-track { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
 .people-step { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid transparent;
   background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2), var(--rim-3)) border-box;
@@ -592,7 +592,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .department-lever .slider { min-width: 0; min-height: 44px; }
 .department-readout { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; border-top: 1px solid var(--hairline); }
 .department-readout > div { flex: 1 1 0; min-width: min-content; }
-.department-readout dt { font-size: 0.7rem; line-height: 1.2; color: var(--ink-2-card); }
+.department-readout dt { display: flex; align-items: center; font-size: 0.7rem; line-height: 1.2; color: var(--ink-2-card); }
 .department-readout dd { margin: 0; font: 400 1.1rem/1.3 var(--font-data); color: var(--ink); white-space: nowrap; }
 .calc.dash.sample-calc > .dash-out { order: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; grid-column: 1;
   grid-row: auto; position: static; border: 0; padding: 0; min-width: 0; }
@@ -615,7 +615,12 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .share-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-bottom: 3px; font-size: 0.8rem; line-height: 1.2; }
 .share-track { height: 6px; border-radius: 3px; background: var(--band); overflow: hidden; }
 .share-track > span { display: block; height: 100%; background: var(--cta-fill); }
-.calc-rate { order: 4; }
+.calculator-notes { order: 6; grid-column: 1 / -1; min-width: 0; display: grid; gap: 8px; border-top: 1px solid var(--hairline); padding-top: 16px; }
+.calculator-notes, .calculator-notes p, .calculator-notes li, .calculator-notes a, .calculator-notes details.fold > summary {
+  font-size: var(--fs-caption); font-weight: 400; color: var(--ink-2-card); line-height: var(--lh-read); }
+.calculator-notes h3 { margin: 0; font-size: var(--fs-label); font-weight: 400; color: var(--ink-2-card); line-height: var(--lh-read); }
+.calculator-notes .fold { margin: 0; }
+.calculator-notes .dots { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .sample-calc .exact-results { order: 5; }
 .calc-summary { display: none; }
@@ -638,6 +643,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 @media (min-width: 700px) {
   .company-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .company-face { grid-template-rows: 64px auto auto 1fr; }
+  .company-face svg { width: 64px; height: 64px; }
   .department-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media screen and (min-width: 960px) {
@@ -646,7 +653,6 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .department-controls { grid-column: 1; grid-row: 2; }
   .calc.dash.sample-calc > .dash-out { grid-column: 2; grid-row: 2; position: sticky; top: calc(var(--bar-h) + 16px);
     max-height: calc(100dvh - var(--bar-h) - 32px); overflow-y: auto; }
-  .sample-calc > .calc-rate { grid-column: 1 / -1; }
 }
 .year-line .count-weeks { display: block; }
 .count-value { position: relative; display: inline-block; }

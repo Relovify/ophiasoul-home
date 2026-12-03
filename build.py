@@ -915,9 +915,11 @@ def calculator_number(value: float) -> str:
     return f"{math.floor(round(value, 2) + 0.5):,}"
 
 
-def calculator_icon(paths: str, viewbox: str = "0 0 32 32") -> str:
-    return (f'<svg viewBox="{viewbox}" aria-hidden="true" focusable="false" fill="none" '
-            f'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{paths}</svg>')
+def calculator_icon(paths: str, title: str, viewbox: str = "0 0 32 32") -> str:
+    name = html.escape(title, quote=True)
+    return (f'<svg viewBox="{viewbox}" role="img" aria-label="{name}" focusable="false" fill="none" '
+            f'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+            f'<title>{html.escape(title)}</title>{paths}</svg>')
 
 
 def render_calculator(items: list[dict], ext: str, lang: str) -> str:
@@ -934,25 +936,52 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     model = {key: value for key, value in dataset.items() if key != "sourceNotes"}
     model.update(peopleUnit=labels["people-unit"], costUnit=labels["cost-unit"])
     data = html.escape(json.dumps(model, ensure_ascii=False, separators=(",", ":")), quote=True)
+    glyphs = {
+        "people": '<circle cx="16" cy="9" r="4"/><path d="M7 28v-5a9 9 0 0 1 18 0v5"/>',
+        "cost": '<path d="M16 26A11 11 0 1 1 26 13M15 8v7l-5 3"/><circle cx="23" cy="23" r="7"/><path d="M23 19v8m2-6h-3a1 1 0 0 0 0 2h2a1 1 0 0 1 0 2h-3"/>',
+        "repetitive": '<path d="M6 13V7h20l-4-4M26 19v6H6l4 4M6 7l5 5m15 13-5-5"/>',
+        "saved": '<path d="M7 4h16M7 28h11M9 4v5c0 4 12 10 12 14v5M21 4v5c0 4-12 10-12 14v5M21 19l3 3 5-6"/>',
+        "month-value": '<ellipse cx="16" cy="9" rx="11" ry="5"/><path d="M5 9v14c0 7 22 7 22 0V9M5 16c0 7 22 7 22 0"/>',
+        "frontline": '<circle cx="11" cy="9" r="4"/><path d="M3 27v-5a8 8 0 0 1 13-6M20 15l9 12m0-12-9 12"/>',
+    }
+    glyph = lambda key, caption: calculator_icon(glyphs[key], caption)
+    buildings = (
+        '<path d="M16 56V40h32v16M12 40l6-8h28l6 8zM12 56h40M22 56V44h10v12M38 44h5v5h-5z"/>',
+        '<path d="M14 56V24h36v32M10 56h44M29 56V45h6v11M21 31h5v5h-5zm17 0h5v5h-5zM21 41h5v5h-5zm17 0h5v5h-5z"/>',
+        '<path d="M15 56V12h34v44M10 56h44M28 56V45h8v11"/>'
+        + ''.join(f'<path d="M{x} {y}h5"/>' for y in (20, 28, 36) for x in (22, 37)),
+        '<path d="M5 56V23h15V5h25v17h14v34M2 56h60M28 56V45h9v11"/>'
+        + ''.join(f'<path d="M{x} {y}h5"/>' for y in (13, 22, 31, 40) for x in (25, 36))
+        + '<path d="M10 31h5m-5 9h5m35-10h4m-4 10h4"/>',
+    )
     options = []
     for index, segment in enumerate(dataset["segments"]):
         key = segment["key"]
         sample_company = dataset["companies"][key]
-        height = 9 + index * 5
-        windows = "".join(f'<path d="M{x} {y}h2"/>' for y in range(28 - height + 4, 26, 4) for x in (11, 19))
-        building = calculator_icon(f'<path d="M7 28V{28 - height}h18v{height}M4 28h24M14 28v-5h4v5"/>{windows}')
+        building = calculator_icon(buildings[index], segment["label"], "0 0 64 64")
         boundary = (f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>'
                     if dataset.get("showBoundaryOnCards") is True and segment.get("boundary") else "")
         options.append(f'<label class="company-option"><input type="radio" name="company-segment" '
                        f'id="segment-{key}" value="{key}"{" checked" if key == "mid" else ""} '
                        f'autocomplete="off" disabled><span class="company-face">{building}'
-                       f'<b>{html.escape(segment["label"])}</b>{boundary}<span>{calculator_number(sample_company["staff"])} {label("people-unit")}</span></span></label>')
+                       f'<b>{html.escape(segment["label"])}</b><span>{calculator_number(sample_company["staff"])} {label("people-unit")}</span>{boundary}</span></label>')
     sample = dataset["sampleLine"].replace("{staff}", calculator_number(company["staff"])).replace(
         "{sales}", company["salesText"]).replace("{frontline}", calculator_number(company["frontline"]))
-    head = (f'<div class="dash-head"><h3 id="segment-label">{label("segment")}</h3>'
+    frontline_label = "front line excluded" if lang == "en" else "de primera línea fuera"
+    sales_label = "Sales" if lang == "en" else "Ventas"
+    head = (f'<div class="dash-head"><h3 id="segment-label" class="sr-only">{label("segment")}</h3>'
             f'<div class="company-picker" role="radiogroup" aria-labelledby="segment-label">{"".join(options)}</div>'
-            f'<p id="company-sample" class="small">{html.escape(sample)}</p>'
-            f'<p id="mid-definition" class="small">{label("mid-definition")}</p></div>')
+            f'<div class="company-summary"><span>{glyph("people", labels["people"])}'
+            f'<span id="sample-staff">{calculator_number(company["staff"])}</span></span>'
+            f'<span>{glyph("month-value", sales_label)}<span id="sample-sales">{html.escape(company["salesText"])}</span></span>'
+            f'<span>{glyph("frontline", frontline_label)}<span id="sample-frontline">{calculator_number(company["frontline"])} {frontline_label}</span></span></div>'
+            f'<p id="company-sample" class="sr-only">{html.escape(sample)}</p></div>')
+    legend_labels = (("people", "People"), ("cost", "Cost per hour"), ("repetitive", "Repetitive h"),
+                     ("saved", "Saved h"), ("month-value", "Value a month")) if lang == "en" else (
+                     ("people", "Personas"), ("cost", "Costo por hora"), ("repetitive", "Horas repetitivas"),
+                     ("saved", "Horas ahorradas"), ("month-value", "Valor al mes"))
+    legend = '<div class="calculator-legend">' + ''.join(
+        f'<span>{glyph(key, labels[key])}<span>{caption}</span></span>' for key, caption in legend_labels) + '</div>'
 
     icons = (
         '<path d="M16 5l9 5-9 5-9-5zM7 16l9 5 9-5M7 22l9 5 9-5"/>',
@@ -988,18 +1017,19 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                           f'aria-label="{label("decrease")} {label(key)}" autocomplete="off" disabled>−</button>{slider}'
                           f'<button type="button" class="people-step" data-index="{index}" data-delta="0.5" '
                           f'aria-label="{label("increase")} {label(key)}" autocomplete="off" disabled>+</button>')
-            controls.append(f'<div class="department-lever"><div class="lever-label"><label id="label-{fid}" for="{fid}">{caption}</label>'
-                            f'<div class="value-bubble"><output id="value-{fid}" for="{fid}">{shown}</output> <span>{unit}</span></div>'
+            controls.append(f'<div class="department-lever"><div class="lever-label"><label id="label-{fid}" for="{fid}">'
+                            f'{glyph(name, html.unescape(caption))}<span class="sr-only">{caption}</span></label>'
+                            f'<div class="value-bubble"><output id="value-{fid}" for="{fid}">{shown}{"/h" if is_cost else ""}</output></div>'
                             f'</div><div class="{"people-track" if not is_cost else "cost-track"}">{slider}</div></div>')
         cards.append(f'<article class="department-card" id="department-{index}" aria-labelledby="dept-{key}">'
-                     f'<div class="department-head">{calculator_icon(icons[index])}<h3 id="dept-{key}">{label(key)}</h3>'
+                     f'<div class="department-head">{calculator_icon(icons[index], labels[key])}<h3 id="dept-{key}">{label(key)}</h3>'
                      f'<label class="include-toggle"><input id="include-{index}" type="checkbox" role="switch" '
                      f'aria-checked="true" aria-label="{label("include")} {label(key)}" checked autocomplete="off" disabled>'
                      f'<span aria-hidden="true"></span></label></div>{"".join(controls)}'
-                     f'<dl class="department-readout"><div><dt>{label("repetitive")}</dt>'
+                     f'<dl class="department-readout"><div><dt>{glyph("repetitive", labels["repetitive"])}<span class="sr-only">{label("repetitive")}</span></dt>'
                      f'<dd id="row-repetitive-{index}">{hours(row["repetitive"])}</dd></div>'
-                     f'<div><dt>{label("saved")}</dt><dd id="row-saved-{index}">{hours(row["saved"])}</dd></div>'
-                     f'<div><dt>{label("month-value")} ({currency})</dt><dd id="row-money-{index}">{money(row["savedValue"])}</dd></div></dl></article>')
+                     f'<div><dt>{glyph("saved", labels["saved"])}<span class="sr-only">{label("saved")}</span></dt><dd id="row-saved-{index}">{hours(row["saved"])}</dd></div>'
+                     f'<div><dt>{glyph("month-value", labels["month-value"])}<span class="sr-only">{label("month-value")} ({currency})</span></dt><dd id="row-money-{index}">{money(row["savedValue"])}</dd></div></dl></article>')
         share = row["savedValue"] / initial["savedValue"] * 100
         bars.append(f'<div class="department-share" id="share-{index}"><div class="share-caption"><span>{label(key)}</span>'
                     f'<span><span class="sr-only">{label("month-value")} ({currency}) </span>'
@@ -1016,7 +1046,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         return (f'<div class="{classes}"><dt>{caption}</dt><dd id="r-{key}">{value}</dd></div>')
 
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
-                 f'<h3 id="realistic-title">{label("realistic")}</h3><p class="small">{label("realistic-note")}</p>'
+                 f'<h3 id="realistic-title">{label("realistic")}</h3>'
                  f'<p class="result-currency">{currency}</p><dl class="headline-results" aria-live="polite" aria-atomic="true">'
                  f'{result("savedValue", label("month-value") + f" ({currency})", True)}'
                  f'{result("savedHours", label("month-hours"))}'
@@ -1024,19 +1054,35 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                  f'<div class="department-shares">{"".join(bars)}</div></div>')
     team_hours = round(math.fsum(company["people"]) * dataset["hoursPerMonth"], 1)
     technical = (f'<div class="estimate technical" aria-labelledby="technical-title">'
-                 f'<h3 id="technical-title">{label("technical")}</h3><p class="small">{label("technical-note")}</p>'
+                 f'<h3 id="technical-title">{label("technical")}</h3>'
                  f'<dl>{result("technicalHours", label("month-hours"))}'
                  f'{result("technicalValue", label("month-value") + f" ({currency})", True)}</dl>'
                  f'<meter id="technical-meter" min="0" max="{team_hours}" value="{round(initial["technicalHours"], 1)}" '
-                 f'aria-label="{label("technical")}: {label("team-hours")}"></meter>'
-                 f'<p class="small">{label("team-hours")}: <span id="team-hours">{calculator_number(team_hours)} h</span></p></div>')
+                 f'aria-label="{label("technical")}: {label("team-hours")}"></meter></div>')
     for key, caption in (("technicalHours", label("technical")), ("technicalValue", label("technical") + f" ({currency})"),
                          ("savedHours", label("saved")), ("savedValue", label("month-value") + f" ({currency})"),
                          ("annualValue", label("year-value") + f" ({currency})")):
         value = hours(initial[key]) if key.endswith("Hours") else money(initial[key]) + f" {currency}"
         accessible.append(f'<div><dt>{caption}</dt><dd id="exact-total-{key}">{value}</dd></div>')
-    hints = ''.join(f'<p class="hint" id="hint-{name}"><b>{label(name)}:</b> {label(name + "-hint")}</p>'
+    hints = ''.join(f'<p id="hint-{name}">{label(name)}: {label(name + "-hint")}</p>'
                     for name in ("people", "cost"))
+    note = dataset["noteUnderCalculator"] + f' [{dataset["sourcesLinkLabel"]}](#{dataset["sourcesId"]})'
+    sources = ''.join(f'<li>{inline("[" + source["title"] + "](" + source["url"] + ")", ext)}</li>'
+                      for source in dataset["sources"])
+    conditions = ''.join(f'<p id="calculator-conditions">{inline(it["text"], ext)}</p>' for it in items
+                         if it["type"] == "para" and it["style"] in ("small", "terms"))
+    notes = (f'<aside class="calculator-notes" aria-labelledby="calculator-notes-title">'
+             f'<h3 id="calculator-notes-title">{"Notes and sources" if lang == "en" else "Notas y fuentes"}</h3>'
+             f'<p id="mid-definition">{label("mid-definition")}</p>'
+             f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'
+             f'<p id="realistic-note">{label("realistic-note")}</p><p id="technical-note">{label("technical-note")}</p>'
+             f'<p id="hours-basis">{html.escape(dataset["hoursBasis"])}</p>'
+             f'<p>{label("team-hours")}: <span id="team-hours">{calculator_number(team_hours)} h</span></p>'
+             f'<p id="calculator-rate">{label("rate")}</p>'
+             f'<p id="browser-note">{"Your changes stay in your browser." if lang == "en" else "Tus cambios se quedan en tu navegador."}</p>'
+             f'<p id="calculator-disclaimer">{inline(note, ext)}</p>'
+             f'<details class="fold" id="{html.escape(dataset["sourcesId"], quote=True)}"><summary>{html.escape(dataset["sourcesLinkLabel"])}</summary>'
+             f' <div class="fold-body"><ul class="dots">{sources}</ul></div></details>{conditions}</aside>')
     breakdown = "See the breakdown" if lang == "en" else "Ver el desglose"
     summary = (f'<div class="calc-summary" id="calc-summary" hidden><span>{label("realistic")}</span>'
                f'<strong><span id="summary-money">{money(initial["savedValue"])}</span> {currency} · '
@@ -1049,9 +1095,9 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
             f'<div class="dash-out" id="calculator-results" tabindex="0" role="region" '
             f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}</div>'
-            f'<div class="department-controls"><div class="department-hints">{hints}</div>'
-            f'<div class="department-grid">{"".join(cards)}</div></div>{summary}'
-            f'<p class="small calc-rate">{label("rate")}</p><dl class="sr-only exact-results">{"".join(accessible)}</dl></div>')
+            f'{summary}<div class="department-controls">{legend}'
+            f'<div class="department-grid">{"".join(cards)}</div>'
+            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{notes}</div></div>')
 
 
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es") -> str:
@@ -1069,6 +1115,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
                 seen_calc = True
                 parts.append("__CALC__")
             continue
+        if kind == "calculator" and t == "para" and it["style"] in ("small", "terms"):
+            continue  # The calculator renders its footnotes together at the end.
         if t == "para" and it.get("mail_only") and BOOKING_HREF.startswith("https://"):
             continue   # the booking calendar is set: the note about the e-mail no longer holds
         if t == "para" and not it["style"] and LINK_RE.sub("", it["text"]).strip() == "" and len(LINK_RE.findall(it["text"])) > 1:
@@ -1117,21 +1165,6 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
     if seen_calc:
         calc_index = parts.index("__CALC__")
         parts[calc_index] = render_calculator(items, ext, lang)
-        dataset = load_calculator_data(lang)
-        note = dataset["noteUnderCalculator"] + f' [{dataset["sourcesLinkLabel"]}](#{dataset["sourcesId"]})'
-        parts.insert(calc_index + 1, f'<p class="small">{inline(note, ext)}</p>')
-        source_lines = []
-        previous_group = None
-        for source in dataset["sources"]:
-            group = source.get("group", 0)
-            if previous_group is not None and group != previous_group:
-                source_lines.append("")
-            source_lines.append(f'- [{source["title"]}]({source["url"]})')
-            previous_group = group
-        errors = []
-        source_items = parse_body(source_lines, "", errors)
-        fold = {"type": "fold", "id": dataset["sourcesId"], "summary": dataset["sourcesLinkLabel"], "items": source_items}
-        parts.append(render_items([fold], ext, assets, kind, cta_icon, lang))
     return "\n      ".join(parts)
 
 

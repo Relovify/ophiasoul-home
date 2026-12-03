@@ -165,6 +165,20 @@ class DesignAuditChecks(unittest.TestCase):
                 self.assertEqual(re.findall(r'id="r-([^"]+)"', headline),
                                  ["savedValue", "savedHours", "annualValue"])
 
+    def test_calculator_notes_use_quiet_type_and_cards_do_not_stretch(self):
+        css_rules = {selector: body for selector, body, context in rules((ROOT / "assets/site.css").read_text()) if not context}
+        note_text = css_rules[".calculator-notes, .calculator-notes p, .calculator-notes li, .calculator-notes a, .calculator-notes details.fold > summary"]
+        for declaration in ("font-size: var(--fs-caption)", "font-weight: 400", "color: var(--ink-2-card)",
+                            "line-height: var(--lh-read)"):
+            self.assertIn(declaration, note_text)
+        heading = css_rules[".calculator-notes h3"]
+        self.assertIn("font-size: var(--fs-label)", heading)
+        self.assertIn("font-weight: 400", heading)
+        self.assertIn("color: var(--ink-2-card)", heading)
+        self.assertIn("align-content: start", css_rules[".department-controls"])
+        self.assertIn("align-items: start", css_rules[".department-grid"])
+        self.assertIn("grid-auto-rows: max-content", css_rules[".department-grid"])
+
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):
             source = (ROOT / page["meta"]["output"]).read_text()

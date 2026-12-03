@@ -159,6 +159,13 @@ for (const lang of ['es', 'en']) {
       for (let i = 0; i < 20; i++) f.emit('pageshow', { persisted: true });
       assertTotals(f, segment);
       assert.equal(f.elements.get('mid-definition').hidden, segment !== 'mid');
+      assert.equal(f.elements.get('micro-limit').hidden, segment !== 'micro');
+      assert.equal(f.elements.get('sample-staff').textContent, new Intl.NumberFormat(locale).format(company.staff));
+      assert.equal(f.elements.get('sample-sales').textContent, company.salesText);
+      assert.equal(f.elements.get('sample-frontline').textContent,
+        new Intl.NumberFormat(locale).format(company.frontline) + (lang === 'en' ? ' front line excluded' : ' de primera línea fuera'));
+      assert.equal(f.elements.get('company-sample').textContent, f.model.sampleLine.replace('{staff}', new Intl.NumberFormat(locale).format(company.staff))
+        .replace('{sales}', company.salesText).replace('{frontline}', new Intl.NumberFormat(locale).format(company.frontline)));
     }
   });
   check(lang + ': sales use only the page currency', () => {
@@ -183,7 +190,7 @@ for (const lang of ['es', 'en']) {
       assert.equal(f.elements.get('value-f-cost-0').textContent, new Intl.NumberFormat(locale, {
         style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: lang === 'en' ? 2 : 0,
         maximumFractionDigits: lang === 'en' ? 2 : 0,
-      }).format(Number(f.elements.get('f-cost-0').getAttribute('data-cost'))));
+      }).format(Number(f.elements.get('f-cost-0').getAttribute('data-cost'))) + '/h');
     }
     f.intersect(false); assert(bar.hidden);
     for (const available of [false, 'broken']) {

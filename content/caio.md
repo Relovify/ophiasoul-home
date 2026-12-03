@@ -61,7 +61,7 @@ Entregamos sistemas que usamos todos los días para operar nuestra propia empres
 == 06 · calculator · id=calc · screens=2 ==
 ## ¿Cuánto vale devolverle horas a tu equipo?
 
-Elige una empresa de ejemplo. Cambia las personas y el costo por hora de cada área por tus propios números. Tus cambios se quedan en tu navegador.
+Elige una empresa de ejemplo y ajusta cada área.
 
 calc segment: Segmento
 calc people-unit: personas
@@ -77,7 +77,7 @@ calc people: Personas
 calc cost: Costo por hora con prestaciones
 calc repetitive: Horas repetitivas al mes
 calc saved: Horas ahorradas al mes el primer año
-calc technical: Técnicamente automatizable
+calc technical: Técnicamente automatizable (techo)
 calc realistic: Realista el primer año
 calc month-hours: Horas al mes
 calc month-value: Valor al mes

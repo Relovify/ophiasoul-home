@@ -61,7 +61,7 @@ We deliver systems that we use every day to run our own company.
 == 06 · calculator · id=calc · screens=2 ==
 ## What is it worth to give your team hours back?
 
-Pick a sample company. Replace each department's people and hourly cost with your own numbers. Your changes stay in your browser.
+Pick a sample company and adjust each department.
 
 calc segment: Segment
 calc people-unit: people
@@ -77,7 +77,7 @@ calc people: People
 calc cost: Loaded cost per hour
 calc repetitive: Repetitive hours a month
 calc saved: First-year saved hours a month
-calc technical: Technically automatable
+calc technical: Technically automatable (ceiling)
 calc realistic: Realistic first year
 calc month-hours: Hours a month
 calc month-value: Value a month

@@ -123,10 +123,26 @@ class Calculator(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.nodes = []
+        self.paths = []
+        self.stack = []
+        self.text = []
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
-        self.nodes.append((tag, dict(attrs)))
+        node = (tag, dict(attrs))
+        self.nodes.append(node)
+        self.paths.append(tuple(self.stack))
+        if tag not in ("input", "img", "br", "meta", "link", "hr"):
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        self.text.append((data, tuple(self.stack)))
 
 root = Path(__file__).resolve().parents[1]
 for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
@@ -136,11 +152,12 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
     ):
         source = (root / (prefix + filename)).read_text()
         calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)
-        visible = calculator[0]
-        parsed = Calculator(visible)
+        controls_source = calculator[0]
+        visible = controls_source + calculator[1].split('</section>', 1)[0]
+        parsed = Calculator('<div class="calc dash sample-calc"' + visible)
         # Dataset assumptions retain their source precision.
         # Emitted money, hours, controls and proportional bars must not contain float noise.
-        figures = re.sub(r'data-model="[^"]*"', '', calculator[0] + calculator[1].split('</dl>', 1)[0])
+        figures = re.sub(r'data-model="[^"]*"', '', controls_source + calculator[1].split('</dl>', 1)[0])
         figures = re.sub(r'data-cost="[^"]*"', '', figures)
         figures = re.sub(r'<p class="small calc-rate">.*?</p>', '', figures)
         assert not re.search(r'\d+\.\d{3,}', figures), (prefix + filename, "excess figure precision")
@@ -161,7 +178,9 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         for segment in datasets[lang]["segments"]:
             boundary = (f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>'
                         if datasets[lang]["showBoundaryOnCards"] else "")
-            assert f'<b>{html.escape(segment["label"])}</b>{boundary}' in visible
+            staff = build.calculator_number(datasets[lang]["companies"][segment["key"]]["staff"])
+            unit = "people" if lang == "en" else "personas"
+            assert f'<b>{html.escape(segment["label"])}</b><span>{staff} {unit}</span>{boundary}' in visible
         results = next(a for tag, a in parsed.nodes if a.get("id") == "calculator-results")
         assert results["tabindex"] == "0" and results["role"] == "region"
         assert results["aria-label"] == ("Results" if lang == "en" else "Resultados")
@@ -178,7 +197,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert not any(a.get("type") in ("number", "tel") for tag, a in parsed.nodes), filename
         assert 'cur-switch' not in visible and 'name="moneda"' not in visible, filename
         assert 'data-cur="' + currency + '"' in visible, filename
-        text = re.sub(r'data-model="[^"]*"', '', visible)
+        text = re.sub(r'data-model="[^"]*"', '', controls_source)
         text = re.sub(r'<p class="small calc-rate">.*?</p>', '', text)
         other = "MXN" if lang == "en" else "USD"
         assert other not in html.unescape(text), filename
@@ -201,7 +220,46 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert sources.count('<li>') == len(datasets[lang]["sources"])
         target = r'conditions(?:\.html)?#calculator' if lang == "en" else r'condiciones(?:\.html)?#calculadora'
         assert re.search(f'href="{target}"', source), filename
+        # All notes belong to one final block, including the linked source list.
+        is_notes = lambda path: any("calculator-notes" in a.get("class", "").split() for _, a in path)
+        notes = [(tag, a) for tag, a in parsed.nodes if "calculator-notes" in a.get("class", "").split()]
+        assert len(notes) == 1
+        note_ids = {"mid-definition", "micro-limit", "hint-people", "hint-cost", "realistic-note",
+                    "technical-note", "hours-basis", "team-hours", "calculator-rate", "browser-note",
+                    "calculator-disclaimer", "calculator-conditions", sources_id}
+        for note_id in note_ids:
+            matches = [path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == note_id]
+            assert len(matches) == 1 and is_notes(matches[0]), (filename, note_id)
+        inside = " ".join("".join(t for t, path in parsed.text if is_notes(path)).split())
+        outside = " ".join("".join(t for t, path in parsed.text if not is_notes(path)).split())
+        for key in ("midDefinition", "microLimit", "realisticNote", "technicalNote", "hoursBasis", "rateLine", "noteUnderCalculator"):
+            note_text = " ".join(datasets[lang][key].split())
+            assert note_text in inside and note_text not in outside, (filename, key)
+        for phrase in ("Office staff in this area, not the front line.", "Salary plus benefits and payroll taxes, per hour.",
+                       "Your changes stay in your browser.") if lang == "en" else (
+                       "Personal de oficina en esta área, sin la primera línea.", "Sueldo más prestaciones e impuestos sobre nómina, por hora.",
+                       "Tus cambios se quedan en tu navegador."):
+            assert phrase in inside and phrase not in outside, (filename, phrase)
+        notes_index = next(i for i, (_, a) in enumerate(parsed.nodes) if a.get("class") == "calculator-notes")
+        assert parsed.paths[notes_index][-1][1].get("class") == "department-controls", filename
+        assert all(is_notes(path) for path in parsed.paths[notes_index + 1:]), filename
+        assert 'id="company-sample" class="sr-only"' in visible
+        assert 'id="segment-label" class="sr-only"' in visible
+        assert 'class="calculator-legend"' in visible
+        assert ('Technically automatable (ceiling)' if lang == "en" else 'Técnicamente automatizable (techo)') in outside
+        # Every calculator SVG exposes its full name and native tooltip.
+        icons = [a for tag, a in parsed.nodes if tag == "svg"]
+        assert len(icons) == 54, (filename, len(icons))
+        for icon in icons:
+            assert icon.get("role") == "img" and icon.get("aria-label", "").strip()
+            assert "aria-hidden" not in icon
+            assert any(t == icon["aria-label"] and path[-1][0] == "title" and path[-2][1] is icon
+                       for t, path in parsed.text if len(path) > 1), (filename, icon)
+        for index in range(7):
+            assert f'id="value-f-people-{index}" for="f-people-{index}">{datasets[lang]["companies"]["mid"]["people"][index]:g}</output>' in visible
+            assert re.search(f'id="value-f-cost-{index}"[^>]*>\\$[\\d,.]+/h</output>', visible)
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
+print("PASS: every footnote is inside the final notes block; all 54 calculator icons have names and titles.")
 
 # This runs the actual site script against controls changed without input/change events.
 subprocess.run(["node", "tools/check_design_audit.mjs"], cwd=root, check=True)

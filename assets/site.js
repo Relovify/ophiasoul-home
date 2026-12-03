@@ -230,8 +230,12 @@
       var company = model.companies[segment];
       put('company-sample', model.sampleLine.replace('{staff}', num.format(company.staff))
         .replace('{sales}', company.salesText)
-        .replace('{frontline}', num.format(company.frontline)) + (segment === 'micro' ? ' ' + model.microLimit : ''));
+        .replace('{frontline}', num.format(company.frontline)));
+      put('sample-staff', num.format(company.staff));
+      put('sample-sales', company.salesText);
+      put('sample-frontline', num.format(company.frontline) + (english ? ' front line excluded' : ' de primera línea fuera'));
       el('mid-definition').hidden = segment !== 'mid';
+      el('micro-limit').hidden = segment !== 'micro';
     };
     var bounds = function (i) {
       var company = model.companies[segment], cost = el('f-cost-' + i);
@@ -257,7 +261,7 @@
     var bubble = function (name, i) {
       var input = el('f-' + name + '-' + i), isCost = name === 'cost';
       var text = isCost ? hourlyMoney.format(costs[i]) : decimals.format(people[i]);
-      put('value-f-' + name + '-' + i, text);
+      put('value-f-' + name + '-' + i, text + (isCost ? '/h' : ''));
       input.setAttribute('aria-valuetext', text + ' ' + (isCost ? currency + ' ' + model.costUnit : model.peopleUnit));
       var progress = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
       input.style.setProperty('--p', String(Math.max(0, Math.min(1, progress)) * 100) + '%');
