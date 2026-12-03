@@ -220,18 +220,27 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert sources.count('<li>') == len(datasets[lang]["sources"])
         target = r'conditions(?:\.html)?#calculator' if lang == "en" else r'condiciones(?:\.html)?#calculadora'
         assert re.search(f'href="{target}"', source), filename
-        # All notes belong to one final block, including the linked source list.
+        # The live team-hours caption stays under the meter; notes share one final block.
+        caption = "Team office hours a month" if lang == "en" else "Horas de oficina del equipo al mes"
+        team_hours = math.fsum(datasets[lang]["companies"]["mid"]["people"]) * datasets[lang]["hoursPerMonth"]
+        assert (f'</meter><p class="technical-caption">{caption}: '
+                f'<span id="team-hours">{build.calculator_number(team_hours)} h</span></p></div>') in visible, filename
+        team_paths = [path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == "team-hours"]
+        assert len(team_paths) == 1 and any("technical" in a.get("class", "").split() for _, a in team_paths[0]), filename
+        assert 'class="result-currency"' not in visible, filename
+        assert f'<dt>{"Value a month" if lang == "en" else "Valor al mes"} ({currency})</dt>' in visible, filename
         is_notes = lambda path: any("calculator-notes" in a.get("class", "").split() for _, a in path)
         notes = [(tag, a) for tag, a in parsed.nodes if "calculator-notes" in a.get("class", "").split()]
         assert len(notes) == 1
         note_ids = {"mid-definition", "micro-limit", "hint-people", "hint-cost", "realistic-note",
-                    "technical-note", "hours-basis", "team-hours", "calculator-rate", "browser-note",
+                    "technical-note", "hours-basis", "calculator-rate", "browser-note",
                     "calculator-disclaimer", "calculator-conditions", sources_id}
         for note_id in note_ids:
             matches = [path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == note_id]
             assert len(matches) == 1 and is_notes(matches[0]), (filename, note_id)
         inside = " ".join("".join(t for t, path in parsed.text if is_notes(path)).split())
         outside = " ".join("".join(t for t, path in parsed.text if not is_notes(path)).split())
+        assert caption in outside and caption not in inside, filename
         for key in ("midDefinition", "microLimit", "realisticNote", "technicalNote", "hoursBasis", "rateLine", "noteUnderCalculator"):
             note_text = " ".join(datasets[lang][key].split())
             assert note_text in inside and note_text not in outside, (filename, key)

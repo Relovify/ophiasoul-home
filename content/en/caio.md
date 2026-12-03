@@ -71,7 +71,7 @@ calc cost-hint: Salary plus benefits and payroll taxes, per hour.
 calc include: Include
 calc decrease: Decrease people in
 calc increase: Increase people in
-calc team-hours: of the team's office hours
+calc team-hours: Team office hours a month
 calc department: Department
 calc people: People
 calc cost: Loaded cost per hour

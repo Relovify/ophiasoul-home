@@ -187,8 +187,8 @@ class DesignAuditChecks(unittest.TestCase):
     def test_calculator_captions_sales_and_source_targets_without_javascript(self):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             for file, anchor, caption, sales in (
-                ("caio.html", "fuentes", "de las horas de oficina del equipo", "$474 millones"),
-                ("en/caio.html", "sources", "of the team&#x27;s office hours", "$50 million"),
+                ("caio.html", "fuentes", "Horas de oficina del equipo al mes", "$474 millones"),
+                ("en/caio.html", "sources", "Team office hours a month", "$50 million"),
             ):
                 with self.subTest(page=prefix + file):
                     source = (ROOT / (prefix + file)).read_text()

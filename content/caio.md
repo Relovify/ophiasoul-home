@@ -71,7 +71,7 @@ calc cost-hint: Sueldo más prestaciones e impuestos sobre nómina, por hora.
 calc include: Incluir
 calc decrease: Disminuir personas en
 calc increase: Aumentar personas en
-calc team-hours: de las horas de oficina del equipo
+calc team-hours: Horas de oficina del equipo al mes
 calc department: Área
 calc people: Personas
 calc cost: Costo por hora con prestaciones

@@ -1047,7 +1047,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
 
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
                  f'<h3 id="realistic-title">{label("realistic")}</h3>'
-                 f'<p class="result-currency">{currency}</p><dl class="headline-results" aria-live="polite" aria-atomic="true">'
+                 f'<dl class="headline-results" aria-live="polite" aria-atomic="true">'
                  f'{result("savedValue", label("month-value") + f" ({currency})", True)}'
                  f'{result("savedHours", label("month-hours"))}'
                  f'{result("annualValue", label("year-value") + f" ({currency})", True)}</dl>'
@@ -1058,7 +1058,9 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                  f'<dl>{result("technicalHours", label("month-hours"))}'
                  f'{result("technicalValue", label("month-value") + f" ({currency})", True)}</dl>'
                  f'<meter id="technical-meter" min="0" max="{team_hours}" value="{round(initial["technicalHours"], 1)}" '
-                 f'aria-label="{label("technical")}: {label("team-hours")}"></meter></div>')
+                 f'aria-label="{label("technical")}: {label("team-hours")}"></meter>'
+                 f'<p class="technical-caption">{label("team-hours")}: '
+                 f'<span id="team-hours">{calculator_number(team_hours)} h</span></p></div>')
     for key, caption in (("technicalHours", label("technical")), ("technicalValue", label("technical") + f" ({currency})"),
                          ("savedHours", label("saved")), ("savedValue", label("month-value") + f" ({currency})"),
                          ("annualValue", label("year-value") + f" ({currency})")):
@@ -1077,7 +1079,6 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
              f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'
              f'<p id="realistic-note">{label("realistic-note")}</p><p id="technical-note">{label("technical-note")}</p>'
              f'<p id="hours-basis">{html.escape(dataset["hoursBasis"])}</p>'
-             f'<p>{label("team-hours")}: <span id="team-hours">{calculator_number(team_hours)} h</span></p>'
              f'<p id="calculator-rate">{label("rate")}</p>'
              f'<p id="browser-note">{"Your changes stay in your browser." if lang == "en" else "Tus cambios se quedan en tu navegador."}</p>'
              f'<p id="calculator-disclaimer">{inline(note, ext)}</p>'
