@@ -141,7 +141,7 @@ The header carries the call to action on every page. Its label and its label und
 
 `art=gears` in a `steps` or `calculator` block's header (`== 05 · steps · id=recorrido · art=gears ==`) puts the gear engraving behind that light screen too: above the text on a phone, beside it on a wide screen, never under it.
 
-Use `evidence=review-loop` on a `text` block for one evidence figure under its title and body. Add one numbered list of eight labels, then `evidence-alt: words` and `evidence-caption: words`. The figure shows the static flow beside `assets/evidence-review-card.webp` on desktop and stacks them on phones. Keep the copy in the page's language and mark drafts with `%%`; the dispatcher supplies the image, so its absence does not block a build.
+Use `evidence=review-loop` on a `text` block for one evidence figure under its title and body. Add one numbered list of eight labels, then `evidence-alt: words`, `evidence-zoom: words` (the text of the link to the full-size card) and `evidence-caption: words`. The figure shows the static flow beside `assets/evidence-review-card.webp` on desktop and stacks them on phones. Keep the copy in the page's language and mark drafts with `%%`; the dispatcher supplies the image, so its absence does not block a build.
 
 ## Search engines
 

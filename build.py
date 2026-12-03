@@ -1055,9 +1055,8 @@ def review_evidence(items: list[dict], ext: str, assets: str) -> str:
     flow = "".join(f'<li>{inline(label, ext)}</li>' for label in labels)
     return ('<figure class="review-evidence">'
             f'<ol class="evidence-flow" role="list">{flow}</ol>'
-            f'<a class="evidence-zoom" href="{assets}evidence-review-card.webp" aria-hidden="true" tabindex="-1">'
-            f'<img src="{assets}evidence-review-card.webp" width="1456" height="1489" '
-            f'loading="lazy" decoding="async" alt="{html.escape(alt, quote=True)}"></a>'
+            f'<img class="evidence-zoom" src="{assets}evidence-review-card.webp" width="1456" height="1489" '
+            f'loading="lazy" decoding="async" alt="{html.escape(alt, quote=True)}">'
             f'<a class="evidence-zoom-text" href="{assets}evidence-review-card.webp">{inline(zoom, ext)}</a>'
             f'<figcaption class="small">{inline(caption, ext)}</figcaption></figure>')
 
