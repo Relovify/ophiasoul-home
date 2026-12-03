@@ -30,7 +30,7 @@ Funcionando significa que el proceso acordado está en uso real en tu operación
 
 Es una estimación con tus supuestos, no una promesa de resultado. El Anteproyecto Operativo de IA mide la línea base real de un proceso en dos semanas.
 
-El año se calcula con 48 semanas laborables (4 por mes); una semana de trabajo equivale a 40 horas.
+Cada persona cuenta 195.3 horas productivas al mes, según la jornada legal de 48 horas vigente en 2026. Las cifras son de empresas de ejemplo construidas con fuentes públicas, no mediciones de tu empresa.
 
 == 05 · text · id=lista ==
 ## La lista de verificación
