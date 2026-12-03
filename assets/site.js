@@ -135,7 +135,11 @@
   });
 
   /* Loops keep their approved timing. Visibility only changes their play state. */
-  var loopTargets = document.querySelectorAll('.flow-diagram, .slide.cover .cover-mark:has(> .mark-sheen)');
+  var loopTargets = Array.prototype.filter.call(document.querySelectorAll('.flow-diagram, .slide.cover .cover-mark'), function (el) {
+    return el.matches('.flow-diagram') || Array.prototype.some.call(el.children, function (child) {
+      return child.classList.contains('mark-sheen');
+    });
+  });
   if (loopTargets.length && window.IntersectionObserver) {
     var loopObserver = new window.IntersectionObserver(function (entries) {
       entries.forEach(function (entry) { entry.target.classList.toggle('loop-in-view', entry.isIntersecting); });

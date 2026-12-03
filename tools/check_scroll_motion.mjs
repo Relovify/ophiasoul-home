@@ -7,7 +7,7 @@ const script = readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8
 function node(names = '', top = 1200, height = 100) {
   const classes = new Set(names.split(' '));
   return {
-    id: '', attrs: {}, rect: { top, bottom: top + height, height },
+    id: '', attrs: {}, children: [], rect: { top, bottom: top + height, height },
     classList: {
       contains: c => classes.has(c), add: c => classes.add(c), remove: c => classes.delete(c),
       toggle: (c, on) => on ? classes.add(c) : classes.delete(c),
@@ -24,6 +24,8 @@ function node(names = '', top = 1200, height = 100) {
 function fixture({ reduced = false, observers = true, timeline = false, statementTop = 1200 } = {}) {
   const root = node(), heading = node(), statement = node('scroll-statement', statementTop);
   const steps = [node('step'), node('step'), node('step')], diagram = node('flow-diagram'), hero = node('cover-mark');
+  hero.children = [node('mark-sheen')];
+  const staticHero = node('cover-mark');
   const band = node('scroll-band', 1400, 3000), entry = node('band-edge'), exit = node('band-edge');
   entry.parent = exit.parent = band;
   const tabs = node('section-tabs', 0, 48), bar = node('bar', 0, 64);
@@ -52,16 +54,17 @@ function fixture({ reduced = false, observers = true, timeline = false, statemen
     getElementById: id => sections.find(s => s.id === id),
     querySelector: s => s === '.section-tabs' ? tabs : s === '.bar' ? bar : null,
     querySelectorAll(s) {
+      if (s.includes(':has(')) throw new SyntaxError('Unsupported selector');
       if (s === '.slide:not(.cover)') return [{ querySelectorAll: () => [heading, statement, ...steps] }];
       if (s === '.scroll-statement') return [statement];
-      if (s.startsWith('.flow-diagram,')) return [diagram, hero];
+      if (s.startsWith('.flow-diagram,')) return [diagram, hero, staticHero];
       if (s === '.scroll-band, .band-edge') return [band, entry, exit];
       if (s.startsWith('.motion-reveal,')) return [heading, statement, ...steps];
       return [];
     },
   };
   runInNewContext(script, { document: doc, window: win });
-  return { root, steps, statement, band, entry, exit, hero, diagram, tabs, row, links, sections, win, observed,
+  return { root, steps, statement, band, entry, exit, hero, staticHero, diagram, tabs, row, links, sections, win, observed,
     reveal: observed.find(o => o.options.threshold === .15),
     loops: observed.find(o => o.targets.has(diagram)),
     tone: observed.find(o => o.targets.has(entry)),
@@ -90,6 +93,7 @@ check('three steps use 180 ms spacing; statement reveals once after 15% entry', 
 
 check('flow and approved hero loops pause when they leave the viewport', () => {
   const f = fixture();
+  assert(!f.loops.targets.has(f.staticHero), 'marks without a direct sheen child stay unobserved');
   for (const target of [f.diagram, f.hero]) {
     assert(!target.classList.contains('loop-in-view'));
     f.loops.emit(target);

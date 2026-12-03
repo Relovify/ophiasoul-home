@@ -69,6 +69,66 @@ def contrast(a, b):
 
 
 class ScrollMotionChecks(unittest.TestCase):
+    def test_band_ground_wins_screen_cascade_on_every_generated_theme(self):
+        # Resolve the simple section background selectors in this sheet, including specificity.
+        # This is an offline cascade check, not a browser rendering measurement.
+        for prefix, ground in (('', 'mix'), ('preview/light/', 'light'),
+                               ('preview/dark/', 'dark'), ('preview/mix/', 'mix')):
+            for lang in ('', 'en/'):
+                page = Page((ROOT / prefix / lang / 'index.html').read_text())
+                root = next(n for n in page.nodes if n['tag'] == 'html')
+                self.assertEqual(root['attrs']['data-ground'], ground)
+                band = page.with_class('scroll-band')[0]
+                classes = set(band['attrs']['class'].split())
+                siblings = [n for n in page.nodes if n['tag'] == band['tag'] and
+                            n['parents'] and n['parents'][-1] is band['parents'][-1]]
+                candidates = []
+                for order, (selectors, body, context) in enumerate(rules(CSS)):
+                    if any(c.startswith('@media') and c != '@media screen' for c in context):
+                        continue
+                    declarations = re.findall(r'(?:^|;)\s*background(?:-color)?:\s*([^;]+)', body)
+                    if not declarations:
+                        continue
+                    for selector in selectors.split(','):
+                        selector = selector.strip()
+                        compound = selector.split()[-1]
+                        if not re.fullmatch(r'(?:\.[\w-]+)+(?::nth-of-type\(even\))?', compound):
+                            continue
+                        if not set(re.findall(r'\.([\w-]+)', compound)) <= classes:
+                            continue
+                        if ':nth-of-type(even)' in compound and (siblings.index(band) + 1) % 2:
+                            continue
+                        theme = re.search(r'\[data-ground="([^"]+)"\]', selector)
+                        if theme and theme[1] != ground:
+                            continue
+                        layout = re.search(r'\[data-layout="([^"]+)"\]', selector)
+                        if layout and not any(n['attrs'].get('data-layout') == layout[1] for n in band['parents']):
+                            continue
+                        specificity = len(re.findall(r'\.[\w-]+|\[[^]]+\]|:(?!:)[\w-]+', selector))
+                        candidates.append((specificity, order, declarations[-1]))
+                self.assertEqual(max(candidates)[2], '#FBF9F5', prefix + lang)
+                print(f'{prefix}{lang}index.html: screen band ground #FBF9F5 at overlay opacity 0.')
+
+    def test_connector_uses_non_degenerate_user_space_gradient(self):
+        self.assertIn('stroke: url(#flow-track-metal)',
+                      next(body for sel, body, _ in rules(CSS) if sel == '.flow-track'))
+        for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
+            for lang in ('', 'en/'):
+                page = Page((ROOT / prefix / lang / 'index.html').read_text())
+                gradient = next(n for n in page.nodes if n['attrs'].get('id') == 'flow-track-metal')
+                attrs = gradient['attrs']
+                self.assertEqual(attrs['gradientunits'], 'userSpaceOnUse')
+                self.assertEqual([float(attrs[k]) for k in ('x1', 'y1', 'x2', 'y2')], [100, 24, 500, 24])
+                self.assertEqual(page.with_class('flow-track')[0]['attrs']['d'], 'M100 24H500')
+                stops = [n for n in page.nodes if n['tag'] == 'stop' and gradient in n['parents']]
+                self.assertEqual([float(n['attrs']['offset']) for n in stops], [0, .38, .52, .7, 1])
+                for stop in stops:
+                    self.assertRegex(stop['attrs']['stop-color'], r'^#[0-9A-F]{6}$')
+                    self.assertEqual(stop['attrs'].get('stop-opacity', '1'), '1')
+                # Both gaps between the three radius-9 nodes lie inside the opaque gradient extent.
+                for start, end in ((109, 291), (309, 491)):
+                    self.assertTrue(float(attrs['x1']) <= start < end <= float(attrs['x2']))
+
     def test_home_markup_keeps_words_and_has_one_band_and_seven_real_tabs(self):
         for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
             for lang in ('', 'en/'):

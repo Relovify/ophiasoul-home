@@ -1048,6 +1048,10 @@ def offer_flow(lang: str) -> str:
             '<defs><linearGradient id="flow-metal" x1="0" y1="0" x2="0.4" y2="1">'
             '<stop offset="0" stop-color="#75602F"/><stop offset="0.38" stop-color="#D8C58D"/>'
             '<stop offset="0.52" stop-color="#F3DFA0"/><stop offset="0.7" stop-color="#B79A56"/>'
+            '<stop offset="1" stop-color="#75602F"/></linearGradient>'
+            '<linearGradient id="flow-track-metal" gradientUnits="userSpaceOnUse" x1="100" y1="24" x2="500" y2="24">'
+            '<stop offset="0" stop-color="#75602F"/><stop offset="0.38" stop-color="#D8C58D"/>'
+            '<stop offset="0.52" stop-color="#F3DFA0"/><stop offset="0.7" stop-color="#B79A56"/>'
             '<stop offset="1" stop-color="#75602F"/></linearGradient></defs>'
             '<path class="flow-track" d="M100 24H500"/>'
             + ''.join(f'<circle class="flow-node" cx="{x}" cy="24" r="9"/>' for x in (100, 300, 500))

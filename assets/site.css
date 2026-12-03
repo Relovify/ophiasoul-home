@@ -650,7 +650,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 /* Scroll additions: the home offer, one statement, one tone band and section links. */
 .offer-flow { max-width: 44rem; margin: 0 0 28px; }
 .flow-diagram { display: block; width: 100%; height: auto; }
-.flow-track { fill: none; stroke: url(#flow-metal); stroke-width: 1.5; }
+.flow-track { fill: none; stroke: url(#flow-track-metal); stroke-width: 1.5; }
 .flow-node { fill: url(#flow-metal); stroke: #75602F; stroke-width: 1; }
 .flow-pulse { fill: #F3DFA0; transform: translateX(400px); }
 .flow-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0;
@@ -666,7 +666,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
 
 @media screen {
-  .slide.close.scroll-band {
+  .slide.close.scroll-band, :root[data-ground="mix"] .slide.close.scroll-band {
     min-height: 100vh; background: #FBF9F5; color: var(--ink);
     padding-top: calc(24vh + 48px);
     padding-bottom: calc(24vh + var(--ml-w) * 0.96 + 8px + var(--ml-lift));

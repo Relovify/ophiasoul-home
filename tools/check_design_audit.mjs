@@ -73,7 +73,10 @@ function fixture(lang = 'es', fail = '', reduced = null) {
     querySelector: selector => selector === '.calc' ? calc : selector === '[data-slide]' ? {
       getBoundingClientRect() { if (fail === 'header') throw Error('controller unavailable'); return { bottom: 900 - win.scrollY }; },
     } : null,
-    querySelectorAll: () => [],
+    querySelectorAll(selector) {
+      if (selector.includes(':has(')) throw new SyntaxError('Unsupported selector');
+      return [];
+    },
   };
   const context = { document: doc, window: win, Intl: fail === 'calculator' ? { NumberFormat() { throw Error('formatter unavailable'); } } : Intl };
   return {
@@ -97,6 +100,14 @@ function check(name, test) {
 }
 
 for (const lang of ['es', 'en']) {
+  check(lang + ': calculator initializes and recalculates without :has() support or hero motion', () => {
+    const f = fixture(lang); f.run();
+    assert(f.controls.every(c => !c.disabled));
+    assert.equal(f.result('horas'), '192 h');
+    f.set('f-parte', '40');
+    assert.equal(f.result('horas'), '384 h');
+    assert.equal(f.output.hidden, false);
+  });
   check(lang + ': defaults, initialization and currency round trip', () => {
     const f = fixture(lang);
     assert(f.controls.every(c => c.disabled));
