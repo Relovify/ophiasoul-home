@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import math
 import posixpath
 import re
@@ -131,30 +132,28 @@ SITE_URL = "https://ophiasoul.ai/"
 READING_RULES = ("body", ".small", "h3", ".field label", ".hint", ".res .k", ".foot")
 DARK_RULING_RE = re.compile(r"^D-\d{8}-\d{2}$")
 
-# Calculator inputs: the arithmetic lives in assets/site.js, keyed by these ids.
-CALC_FIELDS = {
-    "personas": 'min="0" step="1" inputmode="numeric"',
-    "horas": 'min="0" step="0.5" inputmode="decimal"',
-    "costo": 'min="0" step="any" inputmode="decimal"',
-    "parte": 'min="0" max="100" step="1" inputmode="numeric"',
-    "errores": 'min="0" step="1" inputmode="numeric"',
-    "costoerror": 'min="0" step="any" inputmode="decimal"',
-    "evitados": 'min="0" max="100" step="1" inputmode="numeric"',
+# Sample companies and assumptions shared with the browser through data-model.
+MXN_PER_USD = 18.9643  # Banxico FIX average, November 2026; no live quote.
+HOURS_PER_MONTH = 195.3
+CALC_DEPARTMENTS = (
+    ("management", 0.37, 0.07), ("admin", 0.60, 0.07), ("sales", 0.49, 0.07),
+    ("service", 0.57, 0.14), ("operations", 0.37, 0.07), ("hr", 0.45, 0.07), ("it", 0.47, 0.07),
+)
+CALC_COMPANIES = {
+    "micro": {"people": [1, 1, 2, 0.5, 0.5, 0, 0], "costs": [355, 66, 92, 66, 66, 85, 82],
+              "frontline": 3, "staff": 8, "salesMxn": 4_000_000},
+    "small": {"people": [2, 2, 3, 1, 1, 0.5, 0.5], "costs": [595, 87, 133, 66, 82, 123, 118],
+              "frontline": 10, "staff": 20, "salesMxn": 35_000_000},
+    "mid": {"people": [15, 13, 20, 7, 15, 4, 7], "costs": [365, 116, 176, 75, 109, 163, 156],
+            "frontline": 139, "staff": 220, "salesMxn": 25_000_000 * MXN_PER_USD},
+    "enterprise": {"people": [126, 108, 162, 54, 126, 36, 54], "costs": [438, 139, 210, 89, 131, 194, 186],
+                   "frontline": 1134, "staff": 1800, "salesMxn": 200_000_000 * MXN_PER_USD},
 }
-# The levers of the dashboard (D-20261202-12: «a dashboard with dials and levers and colors»): each field is a slider
-# and a box for the exact number. The slider's range only; the box takes any number, and the slider grows to fit it.
-CALC_RANGES = {
-    "personas": (1, 200, 1),
-    "horas": (0, 40, 0.5),
-    "costo": (0, 2000, 10),
-    "parte": (0, 100, 1),
-    "errores": (0, 1000, 1),
-    "costoerror": (0, 20000, 50),
-    "evitados": (0, 100, 1),
-}
-CURRENCIES = ("MXN", "USD")   # D-20261202-12: money in pesos or in US dollars; the numbers are the visitor's own
-CALC_RESULTS = ("horas", "valor", "errores", "horasanio", "mes", "anio")
-CALC_TOTALS = ("mes", "anio")
+CURRENCIES = ("MXN", "USD")
+CALC_LABELS = ("segment", "micro", "small", "mid", "enterprise", "sample", "micro-limit", "mid-definition",
+               "department", "people", "cost", "repetitive", "saved", "technical", "technical-note",
+               "realistic", "realistic-note", "month-hours", "month-value", "year-value",
+               *(d[0] for d in CALC_DEPARTMENTS))
 
 # A block header: `== 03 · text ==`, with options after the kind: `== 03 · text · id=nombre · long=allowed ==`.
 # The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
@@ -164,7 +163,7 @@ OPTION_KEYS = ("id", "long", "art", "screens", "evidence")   # screens=1|2: desk
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|field |result |weeks:|pill:|currency:|of:|evidence-(?:alt|zoom|caption):)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |field |result |weeks:|pill:|currency:|of:|evidence-(?:alt|zoom|caption):)")
 
 
 class Problem:
@@ -270,6 +269,9 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
             i += 1
         elif line.startswith("+++"):
             summary = line[3:].strip()
+            anchor = re.search(r"\s+\{#([a-z][a-z0-9-]*)\}$", summary)
+            if anchor:
+                summary = summary[:anchor.start()]
             j = i + 1
             inner: list[str] = []
             while j < n and lines[j].strip() != "+++":
@@ -279,7 +281,10 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
                 errors.append((number, "structure", "a `+++` collapsible section is opened and never closed with a line that is only `+++`"))
             if not summary:
                 errors.append((number, "structure", "a `+++` collapsible section needs its visible label on the opening line, like `+++ Una buena respuesta:`"))
-            items.append({"type": "fold", "summary": summary, "items": parse_body(inner, number, errors)})
+            fold = {"type": "fold", "summary": summary, "items": parse_body(inner, number, errors)}
+            if anchor:
+                fold["id"] = anchor[1]
+            items.append(fold)
             i = j + 1
         elif line.startswith("### "):
             text, i = gather(i)
@@ -306,6 +311,12 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
         elif line.startswith("currency:"):   # the calculator's money switch: `currency: Moneda | MXN | USD`, the first is the default
             parts = [x.strip() for x in line[9:].split("|")]
             items.append({"type": "currency", "text": parts[0], "codes": [c for c in parts[1:] if c]})
+            i += 1
+        elif line.startswith("calc "):
+            key, sep, text = line[5:].partition(":")
+            if not sep:
+                errors.append((number, "structure", "a calculator label needs `calc name: text`"))
+            items.append({"type": "calc-label", "id": key.strip(), "text": text.strip()})
             i += 1
         elif line.startswith("of:"):         # the word between two numbers on a dial: `of: de` → «240 h de 960 h»
             items.append({"type": "of", "text": line[3:].strip()})
@@ -412,7 +423,16 @@ def check_text_unit(text: str, what: str, block: str, out: list, page: str, lim:
 
 
 def block_ids(page: dict) -> set[str]:
-    return {b["options"].get("id") or f"b{b['number']}" for b in page["blocks"] if b["kind"] != "footer"}
+    def fold_ids(items: list[dict]) -> set[str]:
+        ids = set()
+        for it in items:
+            if it["type"] == "fold":
+                if it.get("id"):
+                    ids.add(it["id"])
+                ids.update(fold_ids(it["items"]))
+        return ids
+    return {b["options"].get("id") or f"b{b['number']}" for b in page["blocks"] if b["kind"] != "footer"} | set().union(
+        *(fold_ids(b["items"]) for b in page["blocks"]))
 
 
 def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], notes: list) -> list[Problem]:
@@ -696,14 +716,10 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
         if kind == "steps" and not any(it["type"] == "pairs" for it in flat):
             out.append(Problem(name, number, "structure", "a `steps` block needs its steps as `- when :: what happens` lines"))
         if kind == "calculator":
-            ids = [it["id"] for it in flat if it["type"] == "field"]
-            unknown = [i for i in ids if i not in CALC_FIELDS]
-            missing = [i for i in CALC_FIELDS if i not in ids]
-            results = [it["id"] for it in flat if it["type"] == "result"]
-            if unknown or missing or sorted(results) != sorted(CALC_RESULTS):
+            ids = [it["id"] for it in flat if it["type"] == "calc-label"]
+            if sorted(ids) != sorted(CALC_LABELS):
                 out.append(Problem(name, number, "structure",
-                                   "the calculator's `field` and `result` names are fixed, because the arithmetic uses them: "
-                                   f"fields {', '.join(CALC_FIELDS)}; results {', '.join(CALC_RESULTS)}. Change the words after the colon, not the names."))
+                                   f"the calculator needs each label once: {', '.join(CALC_LABELS)}"))
     return out
 
 
@@ -886,37 +902,102 @@ def render_cta(label: str, href: str, icon: str, classes: str = "") -> str:
     return f'<a class="cta{classes}" href="{html.escape(href, quote=True)}">{label}{icon}</a>'
 
 
-def calculator_initial(fields: list[dict], currency: str, lang: str, of_word: str, weeks: str) -> dict:
-    """Render the same example as site.js before any script or editable control is available."""
-    values = {f["id"]: float(f["value"]) for f in fields}
-    pct = lambda key: min(100, max(0, values[key])) / 100
-    rounded = lambda value: math.floor(value + 0.5)  # JavaScript Math.round for nonnegative values
-    number = lambda value: f"{rounded(value):,}"
-    symbol = {("es", "MXN"): "$", ("en", "MXN"): "MX$", ("es", "USD"): "USD\u00a0", ("en", "USD"): "$"}[(lang, currency)]
-    money = lambda value: symbol + number(rounded(value / 100) * 100)
-    team = values["personas"] * values["horas"] * 4
-    annual_hours = team * 12 * pct("parte")
-    hours = annual_hours / 12
-    value = hours * values["costo"]
-    errors = values["errores"] * values["costoerror"] * pct("evitados")
-    month = value + errors
-    return {
-        "horas": number(hours) + " h", "valor": money(value), "errores": money(errors),
-        "horasanio": number(annual_hours) + " h", "mes": money(month), "anio": money(month * 12),
-        "d-horas": f"{of_word} {number(team)} h" if of_word else "",
-        "d-errores": f'{number(values["errores"] * pct("evitados"))} {of_word} {number(values["errores"])}' if of_word else "",
-        "semanas": weeks.replace("{n}", number(annual_hours / 40)),
-        "arc-horas": pct("parte") * 100, "arc-errores": pct("evitados") * 100,
-        "share-a": value / month * 100 if month else 0,
-        "share-b": errors / month * 100 if month else 0,
-    }
+def calculator_totals(people: list[float], costs: list[float], currency: str = "MXN") -> dict:
+    """Sum unrounded department values; costs are always supplied in MXN."""
+    rows = []
+    for people_count, cost, (_, score, first_year) in zip(people, costs, CALC_DEPARTMENTS):
+        repetitive = people_count * HOURS_PER_MONTH * score
+        saved = people_count * HOURS_PER_MONTH * first_year
+        hourly = cost / MXN_PER_USD if currency == "USD" else cost
+        rows.append({"repetitive": repetitive, "saved": saved,
+                     "technicalValue": repetitive * hourly, "savedValue": saved * hourly})
+    saved_value = sum(row["savedValue"] for row in rows)
+    return {"rows": rows, "technicalHours": sum(row["repetitive"] for row in rows),
+            "technicalValue": sum(row["technicalValue"] for row in rows),
+            "savedHours": sum(row["saved"] for row in rows), "savedValue": saved_value,
+            "annualValue": saved_value * 12}
+
+
+def calculator_number(value: float) -> str:
+    # Both es-MX and en-US group thousands with commas.
+    return f"{math.floor(value + 0.5):,}"
+
+
+def render_calculator(items: list[dict], ext: str, lang: str) -> str:
+    labels = {it["id"]: it["text"] for it in items if it["type"] == "calc-label"}
+    label = lambda key: html.escape(labels[key])
+    company = CALC_COMPANIES["mid"]
+    initial = calculator_totals(company["people"], company["costs"])
+    currency = next(it for it in items if it["type"] == "currency")
+    money = lambda value: "MXN\u00a0" + calculator_number(value)
+    model = {"rate": MXN_PER_USD, "hours": HOURS_PER_MONTH, "companies": CALC_COMPANIES,
+             "departments": CALC_DEPARTMENTS, "sample": labels["sample"],
+             "microLimit": labels["micro-limit"]}
+    data = html.escape(json.dumps(model, ensure_ascii=False, separators=(",", ":")), quote=True)
+    options = "".join(f'<option value="{key}"{" selected" if key == "mid" else ""}>{label(key)}</option>'
+                      for key in CALC_COMPANIES)
+    radios = "".join(f'<label class="seg"><input type="radio" name="moneda" value="{code}"'
+                     f'{" checked" if code == "MXN" else ""} disabled><span>{code}</span></label>'
+                     for code in CURRENCIES)
+    sample = labels["sample"].replace("{staff}", calculator_number(company["staff"])).replace(
+        "{sales}", money(company["salesMxn"])).replace("{frontline}", calculator_number(company["frontline"]))
+    head = (f'<div class="dash-head"><label for="company-segment">{label("segment")}</label>'
+            f'<select id="company-segment" disabled>{options}</select>'
+            f'<p id="company-sample" class="small">{html.escape(sample)}</p>'
+            f'<p id="mid-definition" class="small">{label("mid-definition")}</p>'
+            f'<fieldset class="cur-switch"><legend>{inline(currency["text"], ext)}</legend>{radios}</fieldset></div>')
+
+    rows = []
+    for index, (key, score, first_year) in enumerate(CALC_DEPARTMENTS):
+        cells = [f'<th scope="row" id="dept-{key}">{label(key)}</th>']
+        for name, value, step in (("people", company["people"][index], "0.5"),
+                                  ("cost", company["costs"][index], "any")):
+            fid = f"f-{name}-{index}"
+            caption = label(name) + (' (<span class="cur">MXN</span>)' if name == "cost" else "")
+            cells.append(f'<td><label class="cell-label" for="{fid}">{caption}</label>'
+                         f'<input class="num {name}-input" id="{fid}" type="number" min="0" step="{step}" '
+                         f'inputmode="decimal" value="{value:g}" aria-labelledby="dept-{key} col-{name}" '
+                         f'aria-describedby="e-{fid}" required disabled>'
+                         f'<span class="field-error" id="e-{fid}" aria-live="polite"></span></td>')
+        for name in ("repetitive", "saved"):
+            cells.append(f'<td><span class="cell-label">{label(name)}</span>'
+                         f'<span id="row-{name}-{index}">{calculator_number(initial["rows"][index][name])} h</span></td>')
+        rows.append("<tr>" + "".join(cells) + "</tr>")
+    headers = "".join(f'<th scope="col" id="col-{key}">{label(key)}'
+                      + (' (<span class="cur">MXN</span>)' if key == "cost" else "") + '</th>'
+                      for key in ("department", "people", "cost", "repetitive", "saved"))
+    table = (f'<table class="dept-table"><thead><tr>{headers}</tr></thead>'
+             f'<tbody>{"".join(rows)}</tbody></table>')
+
+    def count_value(key: str, value: str, classes: str = "v") -> str:
+        value = html.escape(value)
+        return (f'<span class="{classes} count-value"><span class="count-final" id="final-r-{key}" '
+                f'aria-live="polite" aria-atomic="true">{value}</span>'
+                f'<span class="count-digits" aria-hidden="true" id="r-{key}">{value}</span></span>')
+
+    def dial(key: str, share: float, value: float) -> str:
+        track = "".join(f'<path class="band b{n}" pathLength="100" stroke-dasharray="33.34 100" '
+                        f'stroke-dashoffset="{-33.33 * n:.2f}" d="M12 62A50 50 0 0 1 112 62"/>' for n in range(3))
+        return (f'<figure class="dial" id="g-{key}"><svg viewBox="0 0 124 70" aria-hidden="true" focusable="false">{track}'
+                f'<path class="arc" pathLength="100" stroke-dasharray="{share * 100:.2f} 100" d="M12 62A50 50 0 0 1 112 62"/></svg>'
+                f'{count_value(key, calculator_number(value) + " h", "dial-v")}<figcaption>{label("month-hours")}</figcaption></figure>')
+
+    team_hours = sum(company["people"]) * HOURS_PER_MONTH
+    realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
+                 f'<h3 id="realistic-title">{label("realistic")}</h3><p class="small">{label("realistic-note")}</p>'
+                 f'<div class="big total"><span class="k">{label("month-value")}</span>{count_value("savedValue", money(initial["savedValue"]))}</div>'
+                 f'<div class="big total"><span class="k">{label("year-value")}</span>{count_value("annualValue", money(initial["annualValue"]))}</div>'
+                 f'{dial("savedHours", initial["savedHours"] / team_hours, initial["savedHours"])}</div>')
+    technical = (f'<div class="estimate technical" aria-labelledby="technical-title">'
+                 f'<h3 id="technical-title">{label("technical")}</h3><p class="small">{label("technical-note")}</p>'
+                 f'<div class="big"><span class="k">{label("month-value")}</span>{count_value("technicalValue", money(initial["technicalValue"]))}</div>'
+                 f'{dial("technicalHours", initial["technicalHours"] / team_hours, initial["technicalHours"])}</div>')
+    return (f'<div class="calc dash sample-calc" data-cur="MXN" data-model="{data}">{head}{table}'
+            f'<div class="dash-out">{realistic}{technical}</div></div>')
 
 
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es") -> str:
     parts: list[str] = []
-    fields = [it for it in items if it["type"] == "field"]
-    results = [it for it in items if it["type"] == "result"]
-    weeks = next((it["text"] for it in items if it["type"] == "weeks"), "")
     calc_done = False
     seen_calc = False
 
@@ -924,7 +1005,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
         t = it["type"]
         if t in ("title", "label"):
             continue
-        if t in ("field", "result", "weeks", "currency", "of"):
+        if t in ("calc-label", "currency"):
             if not calc_done:
                 calc_done = True
                 seen_calc = True
@@ -970,79 +1051,13 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
                 parts.append('<p class="action">' + render_cta(inline(it["text"], ext), href, cta_icon) + '</p>')
         elif t == "fold":
             inner = render_items(it["items"], ext, assets, kind, cta_icon, lang)
-            parts.append(f'<details class="fold"><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
+            anchor = f' id="{html.escape(it["id"], quote=True)}"' if it.get("id") else ""
+            parts.append(f'<details class="fold"{anchor}><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
         elif t == "pill":
             parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
 
     if seen_calc:
-        # The calculator as a dashboard (D-20261202-12): sliders as levers, two dials, a colour bar and large totals.
-        # The same arithmetic as before, in assets/site.js. The notes around it ride inside its card: the first small
-        # note above the levers, the rest below.
-        cur = next((it for it in items if it["type"] == "currency"), None)
-        codes = (cur or {}).get("codes") or list(CURRENCIES)
-        of_word = next((it["text"] for it in items if it["type"] == "of"), "")
-        cur_span = f'<span class="cur">{codes[0]}</span>'
-        lab = {f["id"]: inline(f["label"], ext).replace("{cur}", cur_span) for f in fields}
-        res = {r["id"]: inline(r["label"], ext) for r in results}
-        initial = calculator_initial(fields, codes[0], lang, of_word, weeks)
-
-        f_html = ""
-        for f in fields:
-            fid = html.escape(f["id"], quote=True)
-            lo, hi, step = CALC_RANGES.get(f["id"], (0, 100, 1))
-            hint = f'<span class="hint" id="h-f-{fid}">{inline(f["hint"], ext)}</span>' if f.get("hint") else ""
-            described = f' aria-describedby="{"h-f-" + fid + " " if f.get("hint") else ""}e-f-{fid}"'
-            val = html.escape(f["value"], quote=True)
-            fill = max(0, min(1, (float(f["value"]) - lo) / (hi - lo))) * 100
-            f_html += (f'<div class="lever"><label id="l-f-{fid}" for="f-{fid}">{lab[f["id"]]}</label>'
-                       f'<div class="lever-row"><input class="slider" id="s-{fid}" type="range" min="{lo:g}" max="{hi:g}" step="{step:g}" value="{val}" style="--p: {fill:.2f}%" aria-labelledby="l-f-{fid}"{described} disabled>'
-                       f'<input class="num" id="f-{fid}" type="number" {CALC_FIELDS.get(f["id"], "")} value="{val}"{described} required disabled></div>{hint}'
-                       f'<span class="field-error" id="e-f-{fid}" aria-live="polite"></span></div>')
-
-        switch = ""
-        if cur and len(codes) > 1:
-            radios = "".join(f'<label class="seg"><input type="radio" name="moneda" value="{html.escape(c, quote=True)}"{" checked" if n == 0 else ""} disabled><span>{html.escape(c)}</span></label>'
-                             for n, c in enumerate(codes))
-            switch = (f'<fieldset class="cur-switch"><legend>{inline(cur["text"], ext)}</legend>{radios}</fieldset>')
-
-        def count_value(result_id: str, value: str, classes: str) -> str:
-            # The final text reserves the box and is the only screen-reader value.
-            # Visible digits overlay it without changing layout during a count.
-            value = html.escape(value)
-            return (f'<span class="{classes} count-value">'
-                    f'<span class="count-final" id="final-r-{result_id}" aria-live="polite" aria-atomic="true">{value}</span>'
-                    f'<span class="count-digits" aria-hidden="true" id="r-{result_id}">{value}</span></span>')
-
-        def dial(gid: str, result_id: str, sub_id: str) -> str:
-            # a half dial: three faint colour bands on the track, the value arc in teal over them; the number inside
-            track = "".join(f'<path class="band b{n}" pathLength="100" stroke-dasharray="{33.34:g} 100" stroke-dashoffset="{-33.33 * n:.2f}" d="M12 62A50 50 0 0 1 112 62"/>' for n in range(3))
-            return (f'<figure class="dial" id="g-{gid}"><svg viewBox="0 0 124 70" aria-hidden="true" focusable="false">{track}'
-                    f'<path class="arc" pathLength="100" stroke-dasharray="{initial["arc-" + gid]:.2f} 100" d="M12 62A50 50 0 0 1 112 62"/></svg>'
-                    f'{count_value(result_id, initial[result_id], "dial-v")}<span class="dial-sub" id="{sub_id}">{html.escape(initial[sub_id])}</span>'
-                    f'<figcaption>{res[result_id]}</figcaption></figure>')
-
-        out = (f'<div class="dash-out">'
-               f'<div class="totals"><div class="big total"><span class="k">{res["mes"]}</span> {count_value("mes", initial["mes"], "v")}</div>'
-               f'<div class="big total"><span class="k">{res["anio"]}</span> {count_value("anio", initial["anio"], "v")}</div></div>'
-               f'<div class="dials">{dial("horas", "horas", "d-horas")}{dial("errores", "errores", "d-errores")}</div>'
-               f'<div class="split-bar"><div class="bar-track" aria-hidden="true"><i class="seg-a"></i><i class="seg-b"></i></div>'
-               f'<div class="legend"><span class="lg a"><i aria-hidden="true"></i><span class="k">{res["valor"]}</span> {count_value("valor", initial["valor"], "v")}</span>'
-               f'<span class="lg b"><i aria-hidden="true"></i><span class="k">{res["errores"]}</span> {count_value("errores2", initial["errores"], "v")}</span></div></div>'
-               f'<p class="year-line"><span class="k">{res["horasanio"]}</span> {count_value("horasanio", initial["horasanio"], "v")} {count_value("semanas", initial["semanas"], "k count-weeks")}</p>'
-               f'</div>')
-        index = parts.index("__CALC__")
-        before, after = parts[:index], parts[index + 1:]
-        note_top = ""
-        if before and before[-1].startswith('<p class="small">'):
-            note_top = before.pop()
-            # Keep the existing example label visible. Offer editing only after initialization succeeds.
-            note_top = re.sub(r'(?<=\.) (.+)(</p>)$', r' <span class="calc-edit-hint" hidden>\1</span>\2', note_top, count=1)
-        note_bottom = "".join(after)
-        calc = (f'<div class="calc dash" data-weeks="{html.escape(weeks, quote=True)}" data-of="{html.escape(of_word, quote=True)}" '
-                f'data-cur="{html.escape(codes[0], quote=True)}" style="--share-a: {initial["share-a"]:.2f}%; --share-b: {initial["share-b"]:.2f}%">'
-                f'<div class="dash-head">{note_top}{switch}</div>'
-                f'<div class="levers">{f_html}</div>{out}<div class="dash-foot">{note_bottom}</div></div>')
-        parts = before + [calc]
+        parts[parts.index("__CALC__")] = render_calculator(items, ext, lang)
     return "\n      ".join(parts)
 
 

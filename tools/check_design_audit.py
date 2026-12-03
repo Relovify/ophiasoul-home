@@ -106,27 +106,25 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertNotIn('<script>document.documentElement.classList.add', source)
 
     def test_calculator_starts_read_only_with_real_results(self):
-        for file, symbol in (("caio.html", "$"), ("en/caio.html", "MX$")):
+        for file in ("caio.html", "en/caio.html"):
             source = (ROOT / file).read_text()
             parsed = Page(source)
             inputs = parsed.elements("input")
             self.assertEqual(len(inputs), 16)
             self.assertTrue(all("disabled" in control for control in inputs))
-            self.assertIn(f'id="r-mes">{symbol}35,700</span>', source)
-            self.assertIn(f'id="r-anio">{symbol}428,600</span>', source)
-            self.assertIn('id="r-horas">192 h</span>', source)
-            self.assertIn('id="r-horasanio">2,304 h</span>', source)
-            self.assertIn('stroke-dasharray="20.00 100"', source)
-            self.assertIn('stroke-dasharray="25.00 100"', source)
-            self.assertIn('class="calc-edit-hint" hidden', source)
+            self.assertIn('id="r-savedValue">MXN\u00a0204,135</span>', source)
+            self.assertIn('id="r-annualValue">MXN\u00a02,449,624</span>', source)
+            self.assertIn('id="r-savedHours">1,203 h</span>', source)
+            self.assertIn('id="r-technicalHours">7,378 h</span>', source)
+            select = parsed.elements("select")[0]
+            self.assertIn("disabled", select)
+            self.assertEqual([o["value"] for o in parsed.elements("option") if "selected" in o], ["mid"])
             for control in inputs:
                 if control.get("type") == "number":
                     self.assertIn("required", control)
                     self.assertIn("e-" + control["id"], control["aria-describedby"].split())
-            for field in ("parte", "evitados"):
-                for prefix in ("s-", "f-"):
-                    control = next(c for c in inputs if c.get("id") == prefix + field)
-                    self.assertEqual((control["min"], control["max"]), ("0", "100"))
+                    self.assertEqual(control["min"], "0")
+                    self.assertEqual(control["step"], "0.5" if "people" in control["id"] else "any")
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):
@@ -134,17 +132,15 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertIn('<p class="foot-identity"><span>Ophiasoul</span><span>Oficinas Valle, S.A. de C.V.</span></p>', source)
 
     def test_initial_results_match_business_examples_and_zero(self):
-        values = {"personas": 30, "horas": 8, "costo": 160, "parte": 20,
-                  "errores": 40, "costoerror": 500, "evitados": 25}
-        fields = lambda: [{"id": key, "value": str(value)} for key, value in values.items()]
-        initial = build.calculator_initial(fields(), "MXN", "es", "de", "{n}")
-        self.assertEqual((initial["valor"], initial["errores"], initial["semanas"]), ("$30,700", "$5,000", "58"))
-        values["costo"], values["costoerror"] = 8, 25
-        usd = build.calculator_initial(fields(), "USD", "en", "of", "{n}")
-        self.assertEqual((usd["mes"], usd["anio"]), ("$1,800", "$21,400"))
-        values["parte"] = values["evitados"] = 0
-        zero = build.calculator_initial(fields(), "USD", "en", "of", "{n}")
-        self.assertEqual((zero["mes"], zero["horas"], zero["share-a"], zero["share-b"]), ("$0", "0 h", 0, 0))
+        company = build.CALC_COMPANIES["mid"]
+        mxn = build.calculator_totals(company["people"], company["costs"])
+        usd = build.calculator_totals(company["people"], company["costs"], "USD")
+        self.assertEqual(usd["savedHours"], mxn["savedHours"])
+        self.assertAlmostEqual(usd["savedValue"], mxn["savedValue"] / 18.9643)
+        self.assertAlmostEqual(usd["annualValue"], usd["savedValue"] * 12)
+        zero = build.calculator_totals([0] * 7, company["costs"])
+        self.assertTrue(all(zero[key] == 0 for key in ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualValue")))
+        self.assertAlmostEqual(mxn["rows"][3]["saved"], 7 * 195.3 * 0.14)
 
 
 if __name__ == "__main__":

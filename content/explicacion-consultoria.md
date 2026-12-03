@@ -70,6 +70,8 @@ Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la líne
 
 Un director de inteligencia artificial de tiempo completo cuesta más de lo que una empresa mediana puede sostener cuando no es, ella misma, una empresa de IA.
 
+Por empresa mediana entendemos ventas de USD 5 a 100 millones al año. La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
+
 == 07 · note ==
 Ophiasoul. Entregamos sistemas que funcionan.
 

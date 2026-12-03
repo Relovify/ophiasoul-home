@@ -61,38 +61,73 @@ Entregamos sistemas que usamos todos los días para operar nuestra propia empres
 == 06 · calculator · id=calc · screens=2 ==
 ## ¿Cuánto vale devolverle horas a tu equipo?
 
-Con tus propios números, estima cuánto te cuesta hoy un proceso de negocio y cuánto valdría devolver una parte de ese tiempo. Nada de lo que escribas sale de tu navegador.
+Elige una empresa de ejemplo. Cambia las personas y el costo por hora de cada área por tus propios números. Nada de lo que escribas sale de tu navegador.
 
-^ Valores de ejemplo. Cámbialos por los de tu empresa.
+currency: Moneda (1 USD = 18.9643 MXN, promedio del tipo de cambio FIX de Banxico, noviembre de 2026) | MXN | USD
+calc segment: Segmento
+calc micro: Micro
+calc small: Pequeña
+calc mid: Mediana
+calc enterprise: Grande
+calc sample: Empresa de ejemplo: {staff} personas; ventas anuales de unos {sales}. Excluimos del cálculo a {frontline} personas de primera línea.
+calc micro-limit: Las ventas del ejemplo corresponden al límite oficial de la microempresa.
+calc mid-definition: Por empresa mediana entendemos ventas de USD 5 a 100 millones al año. La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
+calc department: Área
+calc people: Personas
+calc cost: Costo por hora con prestaciones
+calc repetitive: Horas repetitivas al mes
+calc saved: Horas ahorradas al mes el primer año
+calc technical: Técnicamente automatizable
+calc technical-note: Techo técnico según la OIT (2025). No es una promesa.
+calc realistic: Realista el primer año
+calc realistic-note: 7% de las horas de cada área, 14% en atención al cliente, según estudios con mediciones.
+calc month-hours: Horas al mes
+calc month-value: Valor al mes
+calc year-value: Valor al año (12 meses)
+calc management: Dirección
+calc admin: Administración y finanzas
+calc sales: Ventas
+calc service: Atención al cliente
+calc operations: Operaciones y logística (oficina)
+calc hr: Recursos humanos
+calc it: Tecnología (TI)
 
-%% Ejemplo de planeación, no promedio estadístico: empresa mexicana de 120 empleados; 30 operan este proceso.
-%% Jornada de 40 horas; 8 horas por semana en el proceso; el cálculo usa 48 semanas al año.
-%% Salario administrativo/operativo supuesto: 20,000 MXN brutos al mes; prestaciones estimadas de 35%.
-%% Base del costo: 20,000 × 1.35 ÷ 173 horas pagadas al mes = 156 MXN/h; redondeado a 160 MXN/h.
-%% Supuestos de operación: 40 errores al mes; 500 MXN por error (unas 3 horas de retrabajo más gastos menores).
-%% Devolución supuesta: 20% del tiempo y 25% de los errores; validar con datos reales del proceso.
-%% Cambio ilustrativo fijo: 20 MXN por USD; el selector convierte ambos costos en assets/site.js, sin cotización en vivo.
-field personas: Personas que operan el proceso | 30
-field horas: Horas a la semana de cada persona en el proceso | 8
-%% D-20261202-12: a dashboard; money in pesos or US dollars. `{cur}` shows the currency picked.
-currency: Moneda (1 USD = 20 MXN, tipo de cambio ilustrativo) | MXN | USD
-field costo: Costo por hora con prestaciones ({cur}) | 160 | Aproximación: salario mensual bruto × 1.35 ÷ 173 horas.
-field parte: Parte del tiempo que se devolvería (%) | 20 | Usa una cifra conservadora. El Anteproyecto Operativo de IA la mide.
-field errores: Errores al mes en el proceso | 40 | Retrabajos, devoluciones, multas.
-field costoerror: Costo promedio de cada error ({cur}) | 500
-field evitados: Parte de los errores que se evitaría (%) | 25
+^ Las cifras son ejemplos ilustrativos, construidos con fuentes públicas (Censos Económicos 2024 del INEGI, las leyes laborales y de seguridad social vigentes en 2026, Banxico y la OIT 2025). No son mediciones de tu empresa. [Fuentes](#fuentes)
 
-result horas: Horas devueltas al mes
-result valor: Valor de esas horas al mes
-result errores: Errores evitados, valor al mes
-result horasanio: Horas devueltas al año
-result mes: Total al mes
-result anio: Total al año
-weeks: Equivale a {n} semanas de trabajo de una persona
-of: de
-
-%% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 ^ [Condiciones](condiciones#calculadora)
+
++++ Fuentes {#fuentes}
+- [Acuerdo por el que se establece la estratificación de las micro, pequeñas y medianas empresas. Secretaría de Economía, DOF, 2009.](https://dof.gob.mx/nota_detalle_popup.php?codigo=5096849)
+- [Comunicado de prensa 79/25, Censos Económicos 2024, resultados definitivos. INEGI, 2025.](https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/ce/CE2024_def.pdf)
+- [Censos Económicos 2024, presentación de resultados definitivos. INEGI, 2025.](https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/ce2024_presenta.pdf)
+- [Censos Económicos 2024, resumen de resultados oportunos, cifras preliminares (table RONACE24_04). INEGI, 2025.](https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/889463921837.pdf)
+- [Comunicado 71/25, Estadísticas a propósito del Día de las mipymes. INEGI, 2025.](https://www.inegi.org.mx/contenidos/saladeprensa/aproposito/2025/EAP_MIPYMES_25.pdf)
+- [Micro, pymes y grandes empresas, infografía CE2024. INEGI, 2025.](https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/rd_infmpmg_ce24.pdf)
+- [SAIC histórico, documento metodológico CE2024 (definition of J000A Remuneraciones). INEGI, 2025.](https://inegi.org.mx/contenidos/app/saic/saic_historico_metodologico_ce2024.pdf)
+
+- [Ley Federal del Trabajo, last reform DOF 14-05-2026. Cámara de Diputados, 2026.](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf)
+- [Ley del Seguro Social, last reform DOF 15-01-2026. Cámara de Diputados, 2026.](https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf)
+- [Ley del INFONAVIT, last reform DOF 21-02-2025. Cámara de Diputados, 2025.](https://www.diputados.gob.mx/LeyesBiblio/pdf/LIFNVT.pdf)
+- [Comunicado 1/26, Unidad de Medida y Actualización 2026. INEGI, 2026.](https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.pdf)
+- [Resolución del Consejo de Representantes de la CONASAMI, salarios mínimos 2026. DOF, 2025.](https://dof.gob.mx/nota_detalle_popup.php?codigo=5775534)
+- [Boletín 583/2026, Puestos de trabajo afiliados al IMSS, octubre 2026. IMSS, 2026.](https://www.imss.gob.mx/node/112977)
+- [Aspectos relevantes cesantía y vejez (2023–2030 employer CEAV table). BDO México, 2024.](https://www.bdomexico.com/getmedia/4c374b01-0e04-4493-86a1-4a4b86da5c65/Aspectos_Relevantes_Cesantia_Vejez_Paola_Segundo_Navarro_2024.pdf)
+
+- [Tasas del ISN por entidad federativa 2026. El Contribuyente, 2026.](https://www.elcontribuyente.mx/impuesto-sobre-nominas/)
+- [Incremento al Impuesto sobre Nómina en la CDMX para 2025. Forvis Mazars México, 2025.](https://www.forvismazars.com/mx/es/insights/forvis-mazars-en-mexico-lideres-de-opinion/tax-alert/incremento-al-impuesto-sobre-nomina-en-cdmx-2025)
+- [Guía Salarial Buk 2026. Buk México, 2026.](https://info.buk.mx/hubfs/2023/Descargable/Research%20-%20Estudios/Guia-Salarialbuk_2026_20_abril.pdf)
+- [Sueldos de Servicio al cliente en México. Indeed México, updated 22 Nov 2026.](https://mx.indeed.com/career/agente-de-servicio-al-cliente/salaries)
+- [Tipo de cambio para solventar obligaciones denominadas en dólares (FIX), daily series. Banco de México, 2025–2026.](https://www.banxico.org.mx/tipcamb/tipCamMIAction.do?idioma=sp)
+- [2025 CHRO Benchmarking data brief. SHRM, 2025.](https://www.shrm.org/content/dam/en/shrm/topics-tools/research/chro-benchmarking-data-brief.pdf)
+- [Metric of the month: finance FTEs per $1B in revenue (APQC data). CFO.com, 2019.](https://www.cfo.com/news/metric-of-the-month-finance-ftes-per-1b-in-revenue/658277/)
+
+- [OEWS featured data, major occupational groups as a percentage of total employment, May 2024. US Bureau of Labor Statistics, 2025.](https://www.bls.gov/oes/current/featured_data.htm)
+- [Generative AI and Jobs: A Refined Global Index of Occupational Exposure, ILO Working Paper 140. ILO, 2025.](https://www.ilo.org/sites/default/files/2025-05/WP140_web.pdf)
+- [The Impact of Generative AI on Work Productivity. Federal Reserve Bank of St. Louis, 2025.](https://www.stlouisfed.org/on-the-economy/2025/feb/impact-generative-ai-work-productivity)
+- [Does generative AI save time at work? FRED Blog, Federal Reserve Bank of St. Louis, 2026.](https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work/)
+- [Large Language Models, Small Labor Market Effects (BFI WP 2025-56). Humlum and Vestergaard, University of Chicago BFI, 2025.](https://bfi.uchicago.edu/wp-content/uploads/2025/04/BFI_WP_2025-56-3.pdf)
+- [Generative AI at Work (NBER w31161). Brynjolfsson, Li and Raymond, NBER, 2023.](https://www.nber.org/papers/w31161)
++++
 
 == 07 · text · id=lista · screens=1 ==
 ## Lista de verificación para tu proveedor de IA

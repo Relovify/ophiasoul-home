@@ -16,6 +16,8 @@ description: Ophiasoul asume la dirección de inteligencia artificial de tu empr
 
 Dirección Operativa de IA para empresas medianas: tu proceso con IA funcionando en 4 meses.
 
+Por empresa mediana entendemos ventas de USD 5 a 100 millones al año. La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
+
 == 02 · text · id=direccion · long=allowed · screens=1 ==
 ## Entregamos *sistemas que funcionan.*
 

@@ -16,6 +16,8 @@ alt: index.html
 
 Fractional AI leadership for mid-sized companies, with your foundational AI process in production in four months.
 
+By mid-sized we mean USD 5–100 million in annual sales. Mexico's official «mediana» (medium) class ends at about USD 13 million (MXN 250 million).
+
 == 02 · text · id=direccion · long=allowed · screens=1 ==
 ## We deliver *systems that work.*
 
