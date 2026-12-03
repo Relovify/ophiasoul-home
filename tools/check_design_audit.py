@@ -150,6 +150,21 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertEqual(len(controls), 39)
                     self.assertTrue(all(control.get("autocomplete") == "off" for control in controls))
 
+    def test_calculator_figures_do_not_break_inside_numbers(self):
+        css_rules = {selector: body for selector, body, _ in rules((ROOT / "assets/site.css").read_text())}
+        for selector in (".headline-stat dd", ".department-readout dd", ".value-bubble output"):
+            with self.subTest(selector=selector):
+                self.assertRegex(css_rules[selector], r"white-space:\s*nowrap\s*;")
+        self.assertIn("flex-wrap: wrap", css_rules[".headline-results"])
+        self.assertIn("flex-wrap: wrap", css_rules[".department-readout"])
+        for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+            for file in ("caio.html", "en/caio.html"):
+                source = (ROOT / (prefix + file)).read_text()
+                headline = source.split('<dl class="headline-results"', 1)[1].split('</dl>', 1)[0]
+                self.assertIn('<div class="headline-stat headline-stat-hero">', headline)
+                self.assertEqual(re.findall(r'id="r-([^"]+)"', headline),
+                                 ["savedValue", "savedHours", "annualValue"])
+
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):
             source = (ROOT / page["meta"]["output"]).read_text()

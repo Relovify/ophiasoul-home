@@ -582,7 +582,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .lever-label { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 22px; }
 .department-lever label { font-size: 0.75rem; line-height: 1.2; color: var(--ink); }
 .value-bubble { flex-shrink: 0; padding: 2px 6px; background: var(--band); border: 1px solid var(--hairline); border-radius: 8px; color: var(--ink); line-height: 1.2; }
-.value-bubble output { font: 500 1rem/1.2 var(--font-data); font-variant-numeric: tabular-nums; }
+.value-bubble output { font: 500 1rem/1.2 var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .value-bubble span { font-size: 0.75rem; }
 .people-track { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
 .people-step { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid transparent;
@@ -590,9 +590,10 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   color: var(--cta-label); font: 400 1.5rem/1 var(--font); cursor: pointer; }
 .people-step:disabled { opacity: 0.55; cursor: not-allowed; }
 .department-lever .slider { min-width: 0; min-height: 44px; }
-.department-readout { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 4px; border-top: 1px solid var(--hairline); }
+.department-readout { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; border-top: 1px solid var(--hairline); }
+.department-readout > div { flex: 1 1 0; min-width: min-content; }
 .department-readout dt { font-size: 0.7rem; line-height: 1.2; color: var(--ink-2-card); }
-.department-readout dd { margin: 0; font: 400 1.1rem/1.3 var(--font-data); color: var(--ink); }
+.department-readout dd { margin: 0; font: 400 1.1rem/1.3 var(--font-data); color: var(--ink); white-space: nowrap; }
 .calc.dash.sample-calc > .dash-out { order: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; grid-column: 1;
   grid-row: auto; position: static; border: 0; padding: 0; min-width: 0; }
 .sample-calc [hidden] { display: none; }
@@ -601,12 +602,13 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .estimate h3 { margin: 0; font-size: 1rem; line-height: 1.25; }
 .estimate.realistic { border-color: var(--cta-fill); }
 .result-currency { color: var(--accent-text); font-size: 0.8rem; line-height: 1.2; }
-.headline-results { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; }
-.headline-stat { min-width: 0; }
+.headline-results { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 16px; min-width: 0; }
+.headline-stat { flex: 1 1 0; min-width: min-content; }
 .headline-stat dt { font-size: 0.75rem; line-height: 1.2; color: var(--ink-2-card); }
-.headline-stat dd { margin: 0; overflow-wrap: anywhere; font: 300 1.4rem/1.1 var(--font); font-variant-numeric: tabular-nums; color: var(--key); }
-.headline-results > :last-child dd { font-size: 1.15rem; }
-.technical dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.headline-stat dd { margin: 0; white-space: nowrap; font: 300 clamp(1.375rem, 2vw, 1.625rem)/1.1 var(--font); font-variant-numeric: tabular-nums; color: var(--key); }
+.headline-stat-hero { flex-basis: 100%; }
+.headline-stat-hero dd { font-size: clamp(2.25rem, 5vw, 3.25rem); }
+.technical dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .technical .headline-stat dd { font-size: 1.5rem; color: var(--head-1); }
 .technical meter { width: 100%; height: 16px; accent-color: var(--cta-fill); }
 .department-shares { display: grid; gap: 6px; }
@@ -617,8 +619,11 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .sample-calc .exact-results { order: 5; }
 .calc-summary { display: none; }
+.sample-calc [id^="share-money-"], .sample-calc #team-hours,
+.calc-summary #summary-money, .calc-summary #summary-hours { white-space: nowrap; }
 #calculator-results { scroll-margin-top: calc(var(--bar-h) + 16px); }
 @media screen and (max-width: 959px) {
+  .headline-stat-hero dd { font-size: clamp(2.25rem, 12vw, 2.5rem); }
   .calc.dash.sample-calc { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .calc-summary { position: fixed; inset: auto 0 0; z-index: 6; display: grid; grid-template-columns: 1fr auto;
     gap: 2px 12px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hairline);

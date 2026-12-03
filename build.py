@@ -1015,13 +1015,14 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
 
     def result(key: str, caption: str, monetary: bool = False) -> str:
         value = money(initial[key]) if monetary else hours(initial[key])
-        return (f'<div class="headline-stat"><dt>{caption}</dt><dd id="r-{key}">{value}</dd></div>')
+        classes = "headline-stat headline-stat-hero" if key == "savedValue" else "headline-stat"
+        return (f'<div class="{classes}"><dt>{caption}</dt><dd id="r-{key}">{value}</dd></div>')
 
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
                  f'<h3 id="realistic-title">{label("realistic")}</h3><p class="small">{label("realistic-note")}</p>'
                  f'<p class="result-currency">{currency}</p><dl class="headline-results" aria-live="polite" aria-atomic="true">'
-                 f'{result("savedHours", label("month-hours"))}'
                  f'{result("savedValue", label("month-value") + f" ({currency})", True)}'
+                 f'{result("savedHours", label("month-hours"))}'
                  f'{result("annualValue", label("year-value") + f" ({currency})", True)}</dl>'
                  f'<div class="department-shares">{"".join(bars)}</div></div>')
     team_hours = round(math.fsum(company["people"]) * HOURS_PER_MONTH, 1)
