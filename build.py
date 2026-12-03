@@ -942,12 +942,12 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     options = "".join(f'<option value="{key}"{" selected" if key == "mid" else ""}>{label(key)}</option>'
                       for key in CALC_COMPANIES)
     radios = "".join(f'<label class="seg"><input type="radio" name="moneda" value="{code}"'
-                     f'{" checked" if code == "MXN" else ""} disabled><span>{code}</span></label>'
+                     f'{" checked" if code == "MXN" else ""} autocomplete="off" disabled><span>{code}</span></label>'
                      for code in CURRENCIES)
     sample = labels["sample"].replace("{staff}", calculator_number(company["staff"])).replace(
         "{sales}", sales["mid"]).replace("{frontline}", calculator_number(company["frontline"]))
     head = (f'<div class="dash-head"><label for="company-segment">{label("segment")}</label>'
-            f'<select id="company-segment" disabled>{options}</select>'
+            f'<select id="company-segment" autocomplete="off" disabled>{options}</select>'
             f'<p id="company-sample" class="small">{html.escape(sample)}</p>'
             f'<p id="mid-definition" class="small">{label("mid-definition")}</p>'
             f'<fieldset class="cur-switch"><legend>{inline(currency["text"], ext)}</legend>{radios}</fieldset></div>')
@@ -959,13 +959,10 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                                   ("cost", company["costs"][index], "any")):
             fid = f"f-{name}-{index}"
             caption = label(name) + (' (<span class="cur">MXN</span>)' if name == "cost" else "")
-            canonical = (f'<input type="hidden" id="f-cost-mxn-{index}" name="cost-mxn-{index}" '
-                         f'value="{value}" disabled>' if name == "cost" else "")
             cells.append(f'<td><label class="cell-label" for="{fid}">{caption}</label>'
                          f'<input class="num {name}-input" id="{fid}" type="number" min="0" step="{step}" '
                          f'inputmode="decimal" value="{value:g}" aria-labelledby="dept-{key} col-{name}" '
-                         f'aria-describedby="e-{fid}" required disabled>'
-                         f'{canonical}'
+                         f'aria-describedby="e-{fid}" autocomplete="off" required disabled>'
                          f'<span class="field-error" id="e-{fid}" aria-live="polite"></span></td>')
         for name in ("repetitive", "saved"):
             cells.append(f'<td><span class="cell-label">{label(name)}</span>'

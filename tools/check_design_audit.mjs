@@ -92,13 +92,6 @@ function fixture(lang = 'es', fail = '', reduced = null) {
   const context = { document: doc, window: win, Intl: fail === 'calculator' ? { NumberFormat() { throw Error('formatter unavailable'); } } : Intl };
   return {
     controls, segment, elements, output, html, win, frames, currencyLabels, sources, summary, doc,
-    restoreControls(saved) {
-      segment.value = saved.segment.value;
-      saved.controls.forEach((control, i) => {
-        controls[i].value = control.value;
-        controls[i].checked = control.checked;
-      });
-    },
     run() { runInNewContext(script, context, { filename: fileURLToPath(new URL('assets/site.js', root)) }); },
     set(id, value) { const target = elements.get(id); target.value = value; handlers.input({ target }); },
     select(value) { segment.value = value; handlers.change({ target: segment }); },
@@ -107,7 +100,7 @@ function fixture(lang = 'es', fail = '', reduced = null) {
     result(id) { return elements.get('r-' + id).textContent; },
     frame(time) { const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(time)); },
     reduce(on) { preference.matches = on; preferenceChanged(); },
-    emit(event) { windowHandlers[event].forEach(fn => fn()); },
+    emit(event, details = {}) { (windowHandlers[event] || []).forEach(fn => fn(details)); },
     clickSources() { let prevented = false; linkHandlers.click({ preventDefault() { prevented = true; } }); assert(prevented); },
     print() { this.emit('beforeprint'); },
   };
@@ -129,68 +122,54 @@ const expected = {
 for (const lang of ['es', 'en']) {
   const locale = lang === 'es' ? 'es-MX' : 'en-US';
   const money = (value, cur = 'MXN') => cur + '\u00a0' + new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(value));
-  check(lang + ': initial, load and pageshow restoration read every input in the selected currency', () => {
-    for (const event of ['initial', 'load', 'pageshow']) {
-      for (const currency of ['MXN', 'USD']) {
-        const f = fixture(lang);
-        if (event !== 'initial') f.run();
-        f.segment.value = 'small';
-        f.controls.filter(c => c.type === 'radio').forEach(c => { c.checked = c.value === currency; });
-        let technical = 0, saved = 0, savedHours = 0;
-        const scores = [0.37, 0.60, 0.49, 0.57, 0.37, 0.45, 0.47];
-        for (let i = 0; i < 7; i++) {
-          const people = i + 0.5, cost = i + 10.25, saving = i === 3 ? 0.14 : 0.07;
-          f.elements.get('f-people-' + i).value = String(people);
-          f.elements.get('f-cost-' + i).value = String(cost);
-          technical += people * 195.3 * scores[i] * cost;
-          saved += people * 195.3 * saving * cost;
-          savedHours += people * 195.3 * saving;
-        }
-        if (event === 'initial') f.run(); else f.emit(event);
-        assert.equal(f.result('technicalValue'), money(technical, currency));
-        assert.equal(f.result('savedValue'), money(saved, currency));
-        assert.equal(f.result('annualValue'), money(saved * 12, currency));
-        assert.equal(f.result('savedHours'), Math.round(savedHours).toLocaleString(locale) + ' h');
-        assert(f.currencyLabels.every(c => c.textContent === currency));
-        assert.equal(f.elements.get('mid-definition').hidden, true);
-        f.emit('pageshow');
-        assert.equal(f.result('annualValue'), money(saved * 12, currency));
-        f.currency(currency === 'USD' ? 'MXN' : 'USD');
-        f.currency(currency);
-        assert.equal(f.result('annualValue'), money(saved * 12, currency));
-      }
-    }
+  check(lang + ': every calculator control disables autocomplete; fresh contexts start with the MXN sample', () => {
+    const before = fixture(lang); before.run();
+    before.select('enterprise'); before.currency('USD'); before.set('f-cost-0', '100.49');
+    const f = fixture(lang); f.run();
+    assert(f.controls.every(c => c.getAttribute('autocomplete') === 'off'));
+    const source = readFileSync(new URL(lang === 'es' ? 'caio.html' : 'en/caio.html', root), 'utf8');
+    assert.equal(attrs(source.match(/<select\b([^>]+)>/)[1]).autocomplete, 'off');
+    assert.equal(f.segment.value, 'mid');
+    assert(f.controls.filter(c => c.type === 'radio').every(c => c.checked === (c.value === 'MXN')));
+    assert.equal(f.elements.get('f-cost-0').value, '365');
+    assert.equal(f.result('savedValue'), money(204135));
+    assert.equal(f.result('annualValue'), money(2449624));
   });
-  check(lang + ': fresh contexts preserve restored USD presets and typed MXN costs', () => {
-    for (const scenario of ['USD preset', 'MXN edit', 'MXN edit without input event']) {
-      const before = fixture(lang); before.run();
-      if (scenario === 'USD preset') {
-        before.select('enterprise'); before.currency('USD');
-        assert.equal(before.result('annualValue'), money(1274800, 'USD'));
-      } else {
-        before.set('f-cost-0', '100.49');
-      }
-      const ids = ['technicalHours', 'technicalValue', 'savedHours', 'savedValue', 'annualValue'];
-      const totals = ids.map(id => before.result(id));
-      const visible = before.controls.filter(c => c.type === 'number').map(c => c.value);
-      const canonical = before.elements.get('f-cost-mxn-0')?.value;
-      for (const event of ['initial', 'load', 'pageshow']) {
-        const restored = fixture(lang);
-        if (event !== 'initial') restored.run();
-        restored.restoreControls(before);
-        if (scenario === 'MXN edit without input event') {
-          // The browser may restore an edit made after the last input handler ran.
-          restored.elements.get('f-cost-mxn-0').value = '365';
-        }
-        if (event === 'initial') restored.run(); else restored.emit(event);
-        assert.deepEqual(ids.map(id => restored.result(id)), totals);
-        assert.deepEqual(restored.controls.filter(c => c.type === 'number').map(c => c.value), visible);
-        assert.equal(restored.elements.get('f-cost-mxn-0').value, canonical);
-        restored.emit('load'); restored.emit('pageshow');
-        assert.deepEqual(ids.map(id => restored.result(id)), totals);
-        assert.deepEqual(restored.controls.filter(c => c.type === 'number').map(c => c.value), visible);
-      }
+  check(lang + ': typed MXN 100.49 stays untouched during edits and retains precision through currency switches', () => {
+    const f = fixture(lang); f.run();
+    const source = readFileSync(new URL(lang === 'es' ? 'caio.html' : 'en/caio.html', root), 'utf8');
+    const model = JSON.parse(source.match(/data-model="([^"]+)"/)[1].replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&'));
+    const company = model.companies.mid;
+    const costs = company.costs.slice(); costs[0] = 100.49;
+    const technical = company.people.reduce((v, n, i) => v + n * model.hours * model.departments[i][1] * costs[i], 0);
+    const saved = company.people.reduce((v, n, i) => v + n * model.hours * model.departments[i][2] * costs[i], 0);
+    const assertTotals = (cur = 'MXN') => {
+      const divisor = cur === 'USD' ? model.rate : 1;
+      assert.equal(f.result('technicalValue'), money(technical / divisor, cur));
+      assert.equal(f.result('savedValue'), money(saved / divisor, cur));
+      assert.equal(f.result('annualValue'), money(saved * 12 / divisor, cur));
+    };
+    f.set('f-cost-0', '100.49');
+    f.set('f-people-1', String(company.people[1]));
+    assert.equal(f.elements.get('f-cost-0').value, '100.49');
+    assertTotals();
+    f.emit('load'); f.emit('pageshow', { persisted: true });
+    assert.equal(f.elements.get('f-cost-0').value, '100.49');
+    assertTotals();
+    for (let i = 0; i < 20; i++) {
+      f.currency('USD');
+      assert.equal(f.elements.get('f-cost-0').value, (100.49 / model.rate).toFixed(2));
+      assertTotals('USD');
+      f.emit('pageshow', { persisted: true });
+      f.currency('MXN');
+      assert.equal(f.elements.get('f-cost-0').value, '100');
+      f.emit('pageshow', { persisted: true });
+      f.set('f-people-1', String(company.people[1]));
+      assertTotals();
     }
+    // An edit that equals the rounded display still replaces the full-precision cost.
+    f.set('f-cost-0', '100');
+    assert.equal(f.result('annualValue'), money((saved - company.people[0] * model.hours * model.departments[0][2] * 0.49) * 12));
   });
   check(lang + ': sales use the exact fixed segment wording', () => {
     const sales = lang === 'en' ? [
@@ -244,6 +223,8 @@ for (const lang of ['es', 'en']) {
     const f = fixture(lang); f.run();
     for (const segment of Object.keys(expected)) {
       f.select(segment);
+      const ids = ['technicalHours', 'technicalValue', 'savedHours', 'savedValue', 'annualValue'];
+      const totals = ids.map(id => f.result(id));
       const source = JSON.parse(readFileSync(new URL(lang === 'es' ? 'caio.html' : 'en/caio.html', root), 'utf8')
         .match(/data-model="([^"]+)"/)[1].replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&'));
       const c = source.companies[segment];
@@ -260,11 +241,12 @@ for (const lang of ['es', 'en']) {
       // Segment changes must reset in the current currency.
       f.select(segment);
       assert.equal(f.elements.get('f-cost-0').value, (c.costs[0] / 18.9643).toFixed(2));
-      for (let i = 0; i < 20; i++) { f.emit('pageshow'); f.currency('MXN'); f.emit('pageshow'); f.currency('USD'); }
+      for (let i = 0; i < 20; i++) { f.emit('pageshow', { persisted: true }); f.currency('MXN'); f.emit('pageshow', { persisted: true }); f.currency('USD'); }
       f.currency('MXN');
       c.costs.forEach((cost, i) => assert.equal(f.elements.get('f-cost-' + i).value, String(cost)));
       assert.equal(f.result('savedValue'), money(expected[segment][3]));
       assert.equal(f.result('annualValue'), money(expected[segment][4]));
+      assert.deepEqual(ids.map(id => f.result(id)), totals);
     }
   });
   check(lang + ': fractional staff and editable USD costs retain precision across switches', () => {

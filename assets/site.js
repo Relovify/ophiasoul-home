@@ -213,7 +213,7 @@
     var model = JSON.parse(calcBox.getAttribute('data-model'));
     var mxnPerUsd = model.rate; // Banxico FIX average, November 2026; no live quote.
     var segment = document.getElementById('company-segment');
-    var people = [], costs = [];
+    var people = model.companies.mid.people.slice(), costs = model.companies.mid.costs.slice();
     var num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     var put = function (id, text) { var el = document.getElementById(id); if (el) { el.textContent = text; } };
     var counts = {};
@@ -252,12 +252,8 @@
     var hoursText = function (value) { return num.format(Math.round(value)) + ' h'; };
     var moneyText = function (value) { return currency + '\u00a0' + num.format(Math.round(value)); };
     var converted = function (mxn) { return currency === 'USD' ? mxn / mxnPerUsd : mxn; };
-    var rememberCost = function (i) {
-      document.getElementById('f-cost-mxn-' + i).value = String(costs[i]);
-    };
     var showCost = function (input, i) {
       input.value = converted(costs[i]).toFixed(currency === 'USD' ? 2 : 0);
-      rememberCost(i);
     };
     var dial = function (id, share) {
       var arc = calcBox.querySelector('#g-' + id + ' .arc');
@@ -315,7 +311,6 @@
       if (t.classList.contains('cost-input') && validate(t)) {
         var index = Number(t.id.slice('f-cost-'.length));
         costs[index] = Number(t.value) * (currency === 'USD' ? mxnPerUsd : 1);
-        rememberCost(index);
       } else if (t.classList.contains('people-input')) {
         people[Number(t.id.slice('f-people-'.length))] = Number(t.value);
       }
@@ -346,36 +341,10 @@
         calc();
       }
     });
-    var restore = function () {
-      Array.prototype.forEach.call(calcBox.querySelectorAll('input[name="moneda"]'), function (radio) {
-        if (radio.checked) { currency = radio.value; }
-      });
-      calcBox.setAttribute('data-cur', currency);
-      model.departments.forEach(function (department, i) {
-        people[i] = Number(document.getElementById('f-people-' + i).value);
-        var input = document.getElementById('f-cost-' + i);
-        if (!validate(input)) { return; }
-        var canonical = document.getElementById('f-cost-mxn-' + i).value;
-        var mxn = Number(canonical);
-        // Restored controls preserve precision even in a fresh JavaScript context.
-        if (canonical !== '' && isFinite(mxn) && mxn >= 0 &&
-            Number(input.value) === Number(converted(mxn).toFixed(currency === 'USD' ? 2 : 0))) {
-          costs[i] = mxn;
-        } else {
-          costs[i] = Number(input.value) * (currency === 'USD' ? mxnPerUsd : 1);
-        }
-        rememberCost(i);
-      });
-      Array.prototype.forEach.call(calcBox.querySelectorAll('.cur'), function (c) { c.textContent = currency; });
-      sample();
-      calc();
-      finishCounts();
-    };
     // Keep the built example read-only if initialization fails.
     Array.prototype.forEach.call(calcBox.querySelectorAll('input, select'), function (input) { input.disabled = false; });
-    restore();
-    window.addEventListener('load', restore);
-    window.addEventListener('pageshow', restore);
+    sample();
+    calc();
 
     var sourcesId = locale === 'en-US' ? 'sources' : 'fuentes';
     var sources = document.getElementById(sourcesId);

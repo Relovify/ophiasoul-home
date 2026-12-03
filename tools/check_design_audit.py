@@ -110,10 +110,8 @@ class DesignAuditChecks(unittest.TestCase):
             source = (ROOT / file).read_text()
             parsed = Page(source)
             inputs = parsed.elements("input")
-            self.assertEqual(len(inputs), 23)
-            canonical = [control for control in inputs if control.get("type") == "hidden"]
-            self.assertEqual([control["id"] for control in canonical], [f"f-cost-mxn-{i}" for i in range(7)])
-            self.assertEqual([float(control["value"]) for control in canonical], build.CALC_COMPANIES["mid"]["costs"])
+            self.assertEqual(len(inputs), 16)
+            self.assertFalse(any(control.get("type") == "hidden" for control in inputs))
             self.assertTrue(all("disabled" in control for control in inputs))
             self.assertIn('id="r-savedValue">MXN\u00a0204,135</span>', source)
             self.assertIn('id="r-annualValue">MXN\u00a02,449,624</span>', source)
@@ -128,6 +126,17 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertIn("e-" + control["id"], control["aria-describedby"].split())
                     self.assertEqual(control["min"], "0")
                     self.assertEqual(control["step"], "0.5" if "people" in control["id"] else "any")
+
+    def test_every_calculator_control_disables_autocomplete(self):
+        for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+            for file in ("caio.html", "en/caio.html"):
+                with self.subTest(page=prefix + file):
+                    source = (ROOT / (prefix + file)).read_text()
+                    calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<div class="dash-out">', 1)[0]
+                    parsed = Page(calculator)
+                    controls = parsed.elements("input") + parsed.elements("select")
+                    self.assertEqual(len(controls), 17)
+                    self.assertTrue(all(control.get("autocomplete") == "off" for control in controls))
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):
