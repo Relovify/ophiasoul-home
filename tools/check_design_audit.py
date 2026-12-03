@@ -106,26 +106,38 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertNotIn('<script>document.documentElement.classList.add', source)
 
     def test_calculator_starts_read_only_with_real_results(self):
-        for file in ("caio.html", "en/caio.html"):
+        for file, currency, monthly, yearly in (
+            ("caio.html", "MXN", "$204,135", "$2,449,624"),
+            ("en/caio.html", "USD", "$10,764", "$129,170"),
+        ):
             source = (ROOT / file).read_text()
             parsed = Page(source)
             inputs = parsed.elements("input")
-            self.assertEqual(len(inputs), 16)
-            self.assertFalse(any(control.get("type") == "hidden" for control in inputs))
+            self.assertEqual(len(inputs), 25)
             self.assertTrue(all("disabled" in control for control in inputs))
-            self.assertIn('id="r-savedValue">MXN\u00a0204,135</span>', source)
-            self.assertIn('id="r-annualValue">MXN\u00a02,449,624</span>', source)
-            self.assertIn('id="r-savedHours">1,203 h</span>', source)
-            self.assertIn('id="r-technicalHours">7,378 h</span>', source)
-            select = parsed.elements("select")[0]
-            self.assertIn("disabled", select)
-            self.assertEqual([o["value"] for o in parsed.elements("option") if "selected" in o], ["mid"])
-            for control in inputs:
-                if control.get("type") == "number":
-                    self.assertIn("required", control)
-                    self.assertIn("e-" + control["id"], control["aria-describedby"].split())
+            self.assertFalse(any(control.get("type") in ("hidden", "number", "tel") for control in inputs))
+            self.assertIn(f'data-cur="{currency}"', source)
+            self.assertIn(f'id="r-savedValue">{monthly}</dd>', source)
+            self.assertIn(f'id="r-annualValue">{yearly}</dd>', source)
+            self.assertIn('id="r-savedHours">1,203 h</dd>', source)
+            self.assertIn('id="r-technicalHours">7,378 h</dd>', source)
+            self.assertEqual([c["value"] for c in inputs if c.get("type") == "radio" and "checked" in c], ["mid"])
+            self.assertEqual(len([c for c in inputs if c.get("role") == "switch" and c.get("aria-checked") == "true"]), 7)
+            ranges = [c for c in inputs if c.get("type") == "range"]
+            self.assertEqual(len(ranges), 14)
+            for control in ranges:
+                self.assertIn("hint-" + control["id"], control["aria-describedby"].split())
+                self.assertIn("label-" + control["id"], control["aria-labelledby"].split())
+                self.assertTrue(control["aria-valuetext"])
+                if "people" in control["id"]:
                     self.assertEqual(control["min"], "0")
-                    self.assertEqual(control["step"], "0.5" if "people" in control["id"] else "any")
+                    self.assertEqual(control["step"], "0.5")
+                else:
+                    self.assertEqual(control["step"], "any")
+                    self.assertEqual(control["data-step"], "0.5" if currency == "USD" else "5")
+                    self.assertIn("data-mxn", control)
+            self.assertIn('class="headline-results" aria-live="polite" aria-atomic="true"', source)
+            self.assertIn('<dl class="sr-only exact-results">', source)
 
     def test_every_calculator_control_disables_autocomplete(self):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
@@ -134,8 +146,8 @@ class DesignAuditChecks(unittest.TestCase):
                     source = (ROOT / (prefix + file)).read_text()
                     calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<div class="dash-out">', 1)[0]
                     parsed = Page(calculator)
-                    controls = parsed.elements("input") + parsed.elements("select")
-                    self.assertEqual(len(controls), 17)
+                    controls = parsed.elements("input") + parsed.elements("button")
+                    self.assertEqual(len(controls), 39)
                     self.assertTrue(all(control.get("autocomplete") == "off" for control in controls))
 
     def test_footer_keeps_the_complete_legal_name(self):
@@ -146,16 +158,16 @@ class DesignAuditChecks(unittest.TestCase):
     def test_calculator_captions_sales_and_source_targets_without_javascript(self):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             for file, anchor, caption, sales in (
-                ("caio.html", "fuentes", "de las horas de oficina del equipo", "USD 25 millones (MXN 474 millones)"),
-                ("en/caio.html", "sources", "of the team&#x27;s office hours", "USD 25 million (MXN 474 million)"),
+                ("caio.html", "fuentes", "de las horas de oficina del equipo", "$474 millones"),
+                ("en/caio.html", "sources", "of the team&#x27;s office hours", "$25 million"),
             ):
                 with self.subTest(page=prefix + file):
                     source = (ROOT / (prefix + file)).read_text()
-                    dials = re.findall(r'<figure class="dial".*?</figure>', source, re.S)
-                    self.assertEqual(len(dials), 2)
-                    for dial in dials:
-                        self.assertIn(f'<br><span class="small">{caption}</span></figcaption>', dial)
+                    self.assertIn(caption, source)
+                    parsed = Page(source)
+                    self.assertEqual(len(parsed.elements("meter")), 1)
                     self.assertIn(sales, source)
+                    self.assertEqual(len(re.findall(r'id="share-bar-\d" style="width:[\d.]+%"', source)), 7)
                     self.assertIn(f'href="#{anchor}"', source)
                     self.assertRegex(source, f'<details class="fold" id="{anchor}"><summary>')
 

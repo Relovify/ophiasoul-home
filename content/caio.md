@@ -61,9 +61,8 @@ Entregamos sistemas que usamos todos los días para operar nuestra propia empres
 == 06 · calculator · id=calc · screens=2 ==
 ## ¿Cuánto vale devolverle horas a tu equipo?
 
-Elige una empresa de ejemplo. Cambia las personas y el costo por hora de cada área por tus propios números. Nada de lo que escribas sale de tu navegador.
+Elige una empresa de ejemplo. Cambia las personas y el costo por hora de cada área por tus propios números. Tus cambios se quedan en tu navegador.
 
-currency: Moneda (1 USD = 18.9643 MXN, promedio del tipo de cambio FIX de Banxico, noviembre de 2026) | MXN | USD
 calc segment: Segmento
 calc micro: Micro
 calc small: Pequeña
@@ -71,7 +70,16 @@ calc mid: Mediana
 calc enterprise: Grande
 calc sample: Empresa de ejemplo: {staff} personas; ventas anuales de {sales}. Excluimos del cálculo a {frontline} personas de primera línea.
 calc micro-limit: Las ventas del ejemplo corresponden al límite oficial de la microempresa.
-calc mid-definition: Por empresa mediana entendemos ventas de USD 5 a 100 millones al año. La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
+calc mid-definition: Por empresa mediana entendemos ventas de unos MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.
+calc people-unit: personas
+calc cost-unit: por hora
+calc people-hint: Personal de oficina en esta área, sin la primera línea.
+calc cost-hint: Sueldo más prestaciones e impuestos sobre nómina, por hora.
+calc include: Incluir
+calc decrease: Disminuir personas en
+calc increase: Aumentar personas en
+calc team-hours: de las horas de oficina del equipo
+calc rate: Montos en pesos mexicanos (MXN).
 calc department: Área
 calc people: Personas
 calc cost: Costo por hora con prestaciones

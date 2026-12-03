@@ -208,143 +208,176 @@
   /* 3. The sample-company dashboard. The build supplies all assumptions and the default totals. */
   var calcBox = document.querySelector('.calc');
   if (calcBox) {
-    var locale = document.documentElement.lang === 'en' ? 'en-US' : 'es-MX';
-    var currency = calcBox.getAttribute('data-cur') || 'MXN';
+    var english = document.documentElement.lang === 'en';
+    var locale = english ? 'en-US' : 'es-MX';
+    var currency = english ? 'USD' : 'MXN';
     var model = JSON.parse(calcBox.getAttribute('data-model'));
-    var mxnPerUsd = model.rate; // Banxico FIX average, November 2026; no live quote.
-    var segment = document.getElementById('company-segment');
-    var people = model.companies.mid.people.slice(), costs = model.companies.mid.costs.slice();
+    var radios = Array.prototype.slice.call(calcBox.querySelectorAll('input[name="company-segment"]'));
+    var segment = 'mid', people = [], costs = [], included = [];
     var num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-    var put = function (id, text) { var el = document.getElementById(id); if (el) { el.textContent = text; } };
-    var counts = {};
-    var count = function (id, value, format) {
-      var digits = document.getElementById(id);
-      if (!digits) { return; }
-      var finalValue = document.getElementById('final-' + id);
-      var text = format(value);
-      if (finalValue && finalValue.textContent !== text) { finalValue.textContent = text; }
-      var state = counts[id];
-      if (state && state.target === value && state.text === text) { return; }
-      if (state && state.frame) { window.cancelAnimationFrame(state.frame); }
-      var old = state ? state.value : value;
-      state = counts[id] = { value: old, target: value, text: text, frame: 0 };
-      function finish() { state.value = value; state.frame = 0; digits.textContent = text; }
-      state.finish = finish;
-      if (!canMove() || !finalValue || old === value) { finish(); return; }
-      var start;
-      function step(now) {
-        if (start === undefined) { start = now; }
-        var progress = Math.min(1, (now - start) / 600);
-        state.value = old + (value - old) * (1 - Math.pow(1 - progress, 3));
-        digits.textContent = format(state.value);
-        if (progress < 1) { state.frame = window.requestAnimationFrame(step); }
-        else { finish(); }
-      }
-      state.frame = window.requestAnimationFrame(step);
+    var decimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+    var precise = new Intl.NumberFormat(locale, { maximumFractionDigits: 20 });
+    var money = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
+    var hourlyMoney = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var converted = function (mxn) { return english ? mxn / model.rate : mxn; };
+    var canonical = function (value) { return english ? value * model.rate : value; };
+    var el = function (id) { return document.getElementById(id); };
+    var put = function (id, text) { el(id).textContent = text; };
+    var hoursText = function (value) { return num.format(value) + ' h'; };
+    var sample = function () {
+      var company = model.companies[segment];
+      put('company-sample', model.sample.replace('{staff}', num.format(company.staff))
+        .replace('{sales}', model.sales[segment])
+        .replace('{frontline}', num.format(company.frontline)) + (segment === 'micro' ? ' ' + model.microLimit : ''));
+      el('mid-definition').hidden = segment !== 'mid';
     };
-    finishCounts = function () {
-      Object.keys(counts).forEach(function (id) {
-        if (counts[id].frame) { window.cancelAnimationFrame(counts[id].frame); }
-        counts[id].finish();
+    var bounds = function (i) {
+      var company = model.companies[segment], cost = el('f-cost-' + i);
+      var step = Number(cost.getAttribute('data-step')), value = converted(company.costs[i]);
+      el('f-people-' + i).max = Math.max(2, company.people[i] * 3);
+      cost.min = Math.floor(value * 0.25 / step) * step;
+      cost.max = Math.ceil(value * 3 / step) * step;
+    };
+    var readControls = function () {
+      radios.forEach(function (radio) { if (radio.checked) { segment = radio.value; } });
+      model.departments.forEach(function (department, i) {
+        bounds(i);
+        var cost = el('f-cost-' + i);
+        people[i] = Number(el('f-people-' + i).value);
+        // The range can start between steps. Keep its exact MXN default until the visitor moves it.
+        costs[i] = Number(cost.value) === Number(cost.getAttribute('data-display'))
+          ? Number(cost.getAttribute('data-mxn')) : canonical(Number(cost.value));
+        cost.setAttribute('data-mxn', costs[i]);
+        cost.setAttribute('data-display', cost.value);
+        included[i] = el('include-' + i).checked;
       });
     };
-    window.addEventListener('beforeprint', finishCounts);
-    var hoursText = function (value) { return num.format(Math.round(value)) + ' h'; };
-    var moneyText = function (value) { return currency + '\u00a0' + num.format(Math.round(value)); };
-    var converted = function (mxn) { return currency === 'USD' ? mxn / mxnPerUsd : mxn; };
-    var showCost = function (input, i) {
-      input.value = converted(costs[i]).toFixed(currency === 'USD' ? 2 : 0);
-    };
-    var dial = function (id, share) {
-      var arc = calcBox.querySelector('#g-' + id + ' .arc');
-      if (arc) { arc.setAttribute('stroke-dasharray', (Math.max(0, Math.min(1, share)) * 100).toFixed(2) + ' 100'); }
-    };
-    var validate = function (input) {
-      var valid = input.validity.valid && input.value !== '' && isFinite(Number(input.value));
-      input.setAttribute('aria-invalid', String(!valid));
-      put('e-' + input.id, valid ? '' : input.validationMessage);
-      return valid;
-    };
-    var sample = function () {
-      var company = model.companies[segment.value];
-      put('company-sample', model.sample.replace('{staff}', num.format(company.staff))
-        .replace('{sales}', model.sales[segment.value])
-        .replace('{frontline}', num.format(company.frontline)) + (segment.value === 'micro' ? ' ' + model.microLimit : ''));
-      document.getElementById('mid-definition').hidden = segment.value !== 'mid';
+    var bubble = function (name, i) {
+      var input = el('f-' + name + '-' + i), isCost = name === 'cost';
+      var text = isCost ? hourlyMoney.format(converted(costs[i])) : decimals.format(people[i]);
+      put('value-f-' + name + '-' + i, text);
+      input.setAttribute('aria-valuetext', text + ' ' + (isCost ? currency + ' ' + model.costUnit : model.peopleUnit));
+      var progress = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
+      input.style.setProperty('--p', String(Math.max(0, Math.min(1, progress)) * 100) + '%');
+      input.disabled = !included[i];
     };
     var calc = function () {
-      var valid = true, team = 0, technicalHours = 0, technicalValue = 0, savedHours = 0, savedValue = 0;
+      var team = 0, totals = { technicalHours: 0, technicalValue: 0, savedHours: 0, savedValue: 0, annualValue: 0 };
+      var rows = [];
       model.departments.forEach(function (department, i) {
-        var peopleInput = document.getElementById('f-people-' + i);
-        var cost = document.getElementById('f-cost-' + i);
-        var peopleValid = validate(peopleInput), costValid = validate(cost);
-        if (!peopleValid || !costValid) {
-          valid = false;
-          put('row-repetitive-' + i, '—');
-          put('row-saved-' + i, '—');
-          return;
-        }
-        var hours = people[i] * model.hours;
-        var repetitive = hours * department[1], saved = hours * department[2];
-        var hourly = converted(costs[i]);
+        var hours = included[i] ? people[i] * model.hours : 0;
+        var row = { repetitive: hours * department[1], saved: hours * department[2] };
+        row.technicalValue = row.repetitive * converted(costs[i]);
+        row.savedValue = row.saved * converted(costs[i]);
+        rows.push(row);
         team += hours;
-        technicalHours += repetitive;
-        technicalValue += repetitive * hourly;
-        savedHours += saved;
-        savedValue += saved * hourly;
-        put('row-repetitive-' + i, hoursText(repetitive));
-        put('row-saved-' + i, hoursText(saved));
+        totals.technicalHours += row.repetitive;
+        totals.technicalValue += row.technicalValue;
+        totals.savedHours += row.saved;
+        totals.savedValue += row.savedValue;
+        put('row-repetitive-' + i, hoursText(row.repetitive));
+        put('row-saved-' + i, hoursText(row.saved));
+        put('row-money-' + i, money.format(row.savedValue));
+        put('share-money-' + i, money.format(row.savedValue));
+        Object.keys(row).forEach(function (key) {
+          put('exact-' + key + '-' + i, precise.format(row[key]) + (key === 'saved' || key === 'repetitive' ? ' h' : ' ' + currency));
+        });
+        el('department-' + i).classList.toggle('is-excluded', !included[i]);
+        el('include-' + i).setAttribute('aria-checked', String(included[i]));
+        el('share-' + i).hidden = !included[i];
+        bubble('people', i);
+        bubble('cost', i);
+        [-0.5, 0.5].forEach(function (delta) {
+          var button = calcBox.querySelector('button[data-index="' + i + '"][data-delta="' + delta + '"]');
+          button.disabled = !included[i] || (delta < 0 ? people[i] <= 0 : people[i] >= Number(el('f-people-' + i).max));
+        });
       });
-      calcBox.querySelector('.dash-out').hidden = !valid;
-      if (!valid) { finishCounts(); return; }
-      count('r-technicalHours', technicalHours, hoursText);
-      count('r-technicalValue', technicalValue, moneyText);
-      count('r-savedHours', savedHours, hoursText);
-      count('r-savedValue', savedValue, moneyText);
-      count('r-annualValue', savedValue * 12, moneyText);
-      dial('technicalHours', team > 0 ? technicalHours / team : 0);
-      dial('savedHours', team > 0 ? savedHours / team : 0);
+      totals.annualValue = totals.savedValue * 12;
+      Object.keys(totals).forEach(function (key) {
+        var isHours = key === 'technicalHours' || key === 'savedHours';
+        put('r-' + key, isHours ? hoursText(totals[key]) : money.format(totals[key]));
+        put('exact-total-' + key, precise.format(totals[key]) + (isHours ? ' h' : ' ' + currency));
+      });
+      rows.forEach(function (row, i) {
+        el('share-bar-' + i).style.width = String(totals.savedValue > 0 ? row.savedValue / totals.savedValue * 100 : 0) + '%';
+      });
+      el('technical-meter').max = team || 1;
+      el('technical-meter').value = totals.technicalHours;
+      put('team-hours', hoursText(team));
+      sample();
     };
-    calcBox.addEventListener('input', function (e) {
-      var t = e.target;
-      if (!t || !t.classList.contains('num')) { return; }
-      if (t.classList.contains('cost-input') && validate(t)) {
-        var index = Number(t.id.slice('f-cost-'.length));
-        costs[index] = Number(t.value) * (currency === 'USD' ? mxnPerUsd : 1);
-      } else if (t.classList.contains('people-input')) {
-        people[Number(t.id.slice('f-people-'.length))] = Number(t.value);
-      }
+    var pick = function (value) {
+      segment = value;
+      var company = model.companies[segment];
+      radios.forEach(function (radio) { radio.checked = radio.value === segment; });
+      model.departments.forEach(function (department, i) {
+        var cost = el('f-cost-' + i);
+        cost.step = 'any';
+        bounds(i);
+        el('f-people-' + i).value = String(company.people[i]);
+        cost.value = String(converted(company.costs[i]));
+        cost.setAttribute('data-mxn', company.costs[i]);
+        cost.setAttribute('data-display', cost.value);
+        el('include-' + i).checked = true;
+      });
+      readControls();
+      calc();
+    };
+    var moveCost = function (input, value) {
+      var step = Number(input.getAttribute('data-step'));
+      input.step = String(step);
+      input.value = String(Math.max(Number(input.min), Math.min(Number(input.max), Math.round(value / step) * step)));
+      // Invalidate the exact default even if an edit lands on its displayed number.
+      input.setAttribute('data-mxn', canonical(Number(input.value)));
+      input.setAttribute('data-display', input.value);
+    };
+    calcBox.addEventListener('input', function (event) {
+      var input = event.target;
+      if (input.type !== 'range') { return; }
+      if (input.classList.contains('cost-input')) { moveCost(input, Number(input.value)); }
+      readControls();
       calc();
     });
-    calcBox.addEventListener('change', function (e) {
-      var t = e.target;
-      if (t === segment) {
-        var company = model.companies[segment.value];
-        people = company.people.slice();
-        costs = company.costs.slice();
-        model.departments.forEach(function (department, i) {
-          document.getElementById('f-people-' + i).value = String(company.people[i]);
-          showCost(document.getElementById('f-cost-' + i), i);
-        });
-        sample();
-        calc();
-      } else if (t && t.type === 'radio' && t.name === 'moneda' && t.checked) {
-        finishCounts();
-        currency = t.value;
-        calcBox.setAttribute('data-cur', currency);
-        model.departments.forEach(function (department, i) {
-          var input = document.getElementById('f-cost-' + i);
-          if (validate(input)) { showCost(input, i); }
-        });
-        Array.prototype.forEach.call(calcBox.querySelectorAll('.cur'), function (c) { c.textContent = currency; });
-        sample();
-        calc();
+    calcBox.addEventListener('change', function (event) {
+      var input = event.target;
+      if (input.name === 'company-segment' && input.checked) { pick(input.value); }
+      else if (input.getAttribute('role') === 'switch') { readControls(); calc(); }
+    });
+    calcBox.addEventListener('click', function (event) {
+      var button = event.target;
+      if (!button.classList.contains('people-step') || button.disabled) { return; }
+      var input = el('f-people-' + button.getAttribute('data-index'));
+      input.value = String(Math.max(0, Math.min(Number(input.max), Number(input.value) + Number(button.getAttribute('data-delta')))));
+      readControls();
+      calc();
+    });
+    calcBox.addEventListener('keydown', function (event) {
+      var input = event.target, key = event.key;
+      if (input.name === 'company-segment' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(key) !== -1) {
+        event.preventDefault();
+        var index = radios.indexOf(input), offset = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+        index = key === 'Home' ? 0 : key === 'End' ? radios.length - 1 : (index + offset + radios.length) % radios.length;
+        pick(radios[index].value);
+        radios[index].focus();
+      } else if (input.classList.contains('cost-input') && !input.disabled) {
+        var direction = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[key];
+        if (direction || key === 'Home' || key === 'End') {
+          event.preventDefault();
+          var value = key === 'Home' ? Number(input.min) : key === 'End' ? Number(input.max)
+            : Number(input.value) + direction * Number(input.getAttribute('data-step'));
+          moveCost(input, value);
+          readControls();
+          calc();
+        }
       }
     });
-    // Keep the built example read-only if initialization fails.
-    Array.prototype.forEach.call(calcBox.querySelectorAll('input, select'), function (input) { input.disabled = false; });
-    sample();
+    // Build-time results remain readable if initialization fails.
+    readControls();
+    Array.prototype.forEach.call(calcBox.querySelectorAll('input, button'), function (control) { control.disabled = false; });
     calc();
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) { readControls(); calc(); }
+    });
 
     var sourcesId = locale === 'en-US' ? 'sources' : 'fuentes';
     var sources = document.getElementById(sourcesId);

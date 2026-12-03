@@ -61,9 +61,8 @@ We deliver systems that we use every day to run our own company.
 == 06 · calculator · id=calc · screens=2 ==
 ## What is it worth to give your team hours back?
 
-Pick a sample company. Replace each department's people and hourly cost with your own numbers. Nothing you type leaves your browser.
+Pick a sample company. Replace each department's people and hourly cost with your own numbers. Your changes stay in your browser.
 
-currency: Currency (1 USD = 18.9643 MXN, Banxico FIX average, November 2026) | MXN | USD
 calc segment: Segment
 calc micro: Micro
 calc small: Small
@@ -71,7 +70,16 @@ calc mid: Mid-market
 calc enterprise: Enterprise
 calc sample: Sample company: {staff} people; annual sales {sales}. We leave {frontline} front-line staff out of the calculation.
 calc micro-limit: The sample sales equal the official micro-company limit.
-calc mid-definition: By mid-sized we mean USD 5–100 million in annual sales. Mexico's official «mediana» (medium) class ends at about USD 13 million (MXN 250 million).
+calc mid-definition: By mid-sized we mean USD 5–100 million in annual sales. Mexico's official medium class ends at about USD 13 million.
+calc people-unit: people
+calc cost-unit: per hour
+calc people-hint: Office staff in this area, not the front line.
+calc cost-hint: Salary plus benefits and payroll taxes, per hour.
+calc include: Include
+calc decrease: Decrease people in
+calc increase: Increase people in
+calc team-hours: of the team's office hours
+calc rate: Amounts in USD at 1 USD = 18.9643 MXN (Banxico FIX average, November 2026).
 calc department: Department
 calc people: People
 calc cost: Loaded cost per hour

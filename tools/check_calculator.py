@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""Check all four samples against the brief and print their rounded MXN totals."""
+"""Check both currencies, generated controls, no-script results and restored browser state."""
 import sys
+import math
+import html
+import re
+import subprocess
+from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -28,4 +33,69 @@ for segment, company in build.CALC_COMPANIES.items():
     assert tuple(actual[key] for key in KEYS) == values, segment
     assert sum(company["people"]) + company["frontline"] == company["staff"], segment
     print(segment, *(f"{value:,}" for value in rounded), sep=" | ")
-print("PASS: all four samples equal the expected totals.")
+
+EXPECTED_USD = {
+    "micro": (473, 3008, 75, 508, 6090),
+    "small": (939, 8893, 150, 1512, 18145),
+    "mid": (7378, 65561, 1203, 10764, 129170),
+    "enterprise": (60500, 646802, 9843, 106233, 1274800),
+}
+for segment, company in build.CALC_COMPANIES.items():
+    mxn = build.calculator_totals(company["people"], company["costs"])
+    usd = build.calculator_totals(company["people"], company["costs"], "USD")
+    assert tuple(math.floor(usd[key] + 0.5) for key in KEYS) == EXPECTED_USD[segment]
+    for key in ("technicalValue", "savedValue", "annualValue"):
+        assert math.isclose(usd[key], mxn[key] / build.MXN_PER_USD, rel_tol=1e-12)
+    print(segment, "USD", *(build.calculator_number(usd[key]) for key in KEYS), sep=" | ")
+
+class Calculator(HTMLParser):
+    def __init__(self, source):
+        super().__init__()
+        self.nodes = []
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        self.nodes.append((tag, dict(attrs)))
+
+root = Path(__file__).resolve().parents[1]
+for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+    for lang, filename, currency, expected in (
+        ("es", "caio.html", "MXN", EXPECTED["mid"]),
+        ("en", "en/caio.html", "USD", EXPECTED_USD["mid"]),
+    ):
+        source = (root / (prefix + filename)).read_text()
+        calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)
+        visible = calculator[0]
+        parsed = Calculator(visible)
+        assert not any(tag == "table" for tag, a in parsed.nodes), filename
+        assert not any(a.get("type") in ("number", "tel") for tag, a in parsed.nodes), filename
+        assert 'cur-switch' not in visible and 'name="moneda"' not in visible, filename
+        assert 'data-cur="' + currency + '"' in visible, filename
+        text = re.sub(r'data-model="[^"]*"', '', visible)
+        text = re.sub(r'<p class="small calc-rate">.*?</p>', '', text)
+        other = "MXN" if lang == "en" else "USD"
+        assert other not in html.unescape(text), filename
+        for key, value in zip(KEYS, expected):
+            shown = build.calculator_number(value) + " h" if key.endswith("Hours") else "$" + build.calculator_number(value)
+            assert f'id="r-{key}">{shown}</dd>' in visible, (filename, key)
+        assert len([a for tag, a in parsed.nodes if a.get("class") == "department-card"]) == 7
+        assert len([a for tag, a in parsed.nodes if a.get("role") == "radiogroup"]) == 1
+        controls = [a for tag, a in parsed.nodes if tag in ("input", "button")]
+        assert len(controls) == 39
+        assert all(a.get("autocomplete") == "off" and "disabled" in a for a in controls)
+        for control in controls:
+            if control.get("type") == "range":
+                assert control.get("aria-valuetext") and control.get("aria-labelledby") and control.get("aria-describedby")
+        assert 'class="headline-results" aria-live="polite"' in visible
+        assert len(re.findall(r'id="share-bar-\d" style="width:[\d.]+%"', visible)) == 7
+        assert len(re.findall(r'id="exact-(?:total-)?[\w-]+"', calculator[1].split('</dl>', 1)[0])) == 33
+        sources_id = "sources" if lang == "en" else "fuentes"
+        sources = source.split(f'<details class="fold" id="{sources_id}">', 1)[1].split('</details>', 1)[0]
+        assert sources.count('<li>') == 27
+        target = r'conditions(?:\.html)?#calculator' if lang == "en" else r'condiciones(?:\.html)?#calculadora'
+        assert re.search(f'href="{target}"', source), filename
+print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
+
+# This runs the actual site script against controls changed without input/change events.
+subprocess.run(["node", "tools/check_design_audit.mjs"], cwd=root, check=True)
+print("PASS: JavaScript behavior includes the changed-control back/forward-cache case in both languages.")
