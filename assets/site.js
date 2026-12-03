@@ -210,6 +210,11 @@
   if (calcBox) {
     var english = document.documentElement.lang === 'en';
     var model = JSON.parse(calcBox.getAttribute('data-model'));
+    if (model.showBoundaryOnCards !== true) {
+      Array.prototype.forEach.call(calcBox.querySelectorAll('.company-boundary'), function (boundary) {
+        boundary.remove();
+      });
+    }
     var locale = model.locale;
     var currency = model.currency;
     var radios = Array.prototype.slice.call(calcBox.querySelectorAll('input[name="company-segment"]'));

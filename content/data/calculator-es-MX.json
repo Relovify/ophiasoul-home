@@ -2,6 +2,7 @@
   "locale": "es-MX",
   "currency": "MXN",
   "status": "final",
+  "showBoundaryOnCards": false,
   "hoursPerMonth": 195.3,
   "hoursBasis": "195.3 horas productivas por persona al mes, basadas en la semana legal de 48 horas vigente en 2026.",
   "departments": [

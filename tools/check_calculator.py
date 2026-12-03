@@ -36,6 +36,7 @@ for lang, dataset in datasets.items():
     assert dataset["locale"] == ("es-MX" if lang == "es" else "en-US")
     assert dataset["currency"] == ("MXN" if lang == "es" else "USD")
     assert dataset["status"] == "final"
+    assert dataset["showBoundaryOnCards"] is (lang == "en")
     assert dataset["hoursPerMonth"] > 0 and dataset["hoursBasis"]
     assert [d["key"] for d in dataset["departments"]] == list(build.CALC_DEPARTMENT_KEYS)
     assert [s["key"] for s in dataset["segments"]] == list(EXPECTED)
@@ -106,6 +107,12 @@ for lang, dataset in datasets.items():
         assert ("data-calculator-placeholder" in rendered) == (status == "placeholder")
         if status == "placeholder":
             assert rendered.index(changed["placeholderNotice"]) < rendered.index('class="dash-head"')
+    for show_boundary in (True, False):
+        changed["showBoundaryOnCards"] = show_boundary
+        with patch.object(build, "load_calculator_data", return_value=changed):
+            rendered = build.render_calculator(items, "", lang)
+        assert rendered.count('class="company-boundary"') == (4 if show_boundary else 0)
+    changed["showBoundaryOnCards"] = True
     changed["segments"][0].pop("boundary")
     with patch.object(build, "load_calculator_data", return_value=changed):
         rendered = build.render_calculator(items, "", lang)
@@ -143,14 +150,18 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert model["departments"] == datasets[lang]["departments"]
         assert model["hoursPerMonth"] == datasets[lang]["hoursPerMonth"]
         assert model["currency"] == currency and "rate" not in model
+        assert model["showBoundaryOnCards"] is (lang == "en")
         assert "sourceNotes" not in model
         if lang == "en":
             for note in datasets[lang]["sourceNotes"].values():
                 if isinstance(note, str):
                     assert note not in html.unescape(source)
+        boundaries = [a for tag, a in parsed.nodes if "company-boundary" in a.get("class", "").split()]
+        assert len(boundaries) == (4 if lang == "en" else 0), prefix + filename
         for segment in datasets[lang]["segments"]:
-            assert (f'<b>{html.escape(segment["label"])}</b>'
-                    f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>') in visible
+            boundary = (f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>'
+                        if datasets[lang]["showBoundaryOnCards"] else "")
+            assert f'<b>{html.escape(segment["label"])}</b>{boundary}' in visible
         results = next(a for tag, a in parsed.nodes if a.get("id") == "calculator-results")
         assert results["tabindex"] == "0" and results["role"] == "region"
         assert results["aria-label"] == ("Results" if lang == "en" else "Resultados")

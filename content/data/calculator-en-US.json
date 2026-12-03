@@ -2,6 +2,7 @@
   "locale": "en-US",
   "currency": "USD",
   "status": "final",
+  "showBoundaryOnCards": true,
   "hoursPerMonth": 156.5,
   "hoursBasis": "156.5 hours worked a month per person: a 40-hour week minus paid leave (BLS Employer Costs for Employee Compensation, June 2026).",
   "departments": [

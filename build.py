@@ -942,7 +942,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         windows = "".join(f'<path d="M{x} {y}h2"/>' for y in range(28 - height + 4, 26, 4) for x in (11, 19))
         building = calculator_icon(f'<path d="M7 28V{28 - height}h18v{height}M4 28h24M14 28v-5h4v5"/>{windows}')
         boundary = (f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>'
-                    if segment.get("boundary") else "")
+                    if dataset.get("showBoundaryOnCards") is True and segment.get("boundary") else "")
         options.append(f'<label class="company-option"><input type="radio" name="company-segment" '
                        f'id="segment-{key}" value="{key}"{" checked" if key == "mid" else ""} '
                        f'autocomplete="off" disabled><span class="company-face">{building}'
