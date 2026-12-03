@@ -959,10 +959,13 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                                   ("cost", company["costs"][index], "any")):
             fid = f"f-{name}-{index}"
             caption = label(name) + (' (<span class="cur">MXN</span>)' if name == "cost" else "")
+            canonical = (f'<input type="hidden" id="f-cost-mxn-{index}" name="cost-mxn-{index}" '
+                         f'value="{value}" disabled>' if name == "cost" else "")
             cells.append(f'<td><label class="cell-label" for="{fid}">{caption}</label>'
                          f'<input class="num {name}-input" id="{fid}" type="number" min="0" step="{step}" '
                          f'inputmode="decimal" value="{value:g}" aria-labelledby="dept-{key} col-{name}" '
                          f'aria-describedby="e-{fid}" required disabled>'
+                         f'{canonical}'
                          f'<span class="field-error" id="e-{fid}" aria-live="polite"></span></td>')
         for name in ("repetitive", "saved"):
             cells.append(f'<td><span class="cell-label">{label(name)}</span>'

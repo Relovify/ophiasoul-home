@@ -92,6 +92,13 @@ function fixture(lang = 'es', fail = '', reduced = null) {
   const context = { document: doc, window: win, Intl: fail === 'calculator' ? { NumberFormat() { throw Error('formatter unavailable'); } } : Intl };
   return {
     controls, segment, elements, output, html, win, frames, currencyLabels, sources, summary, doc,
+    restoreControls(saved) {
+      segment.value = saved.segment.value;
+      saved.controls.forEach((control, i) => {
+        controls[i].value = control.value;
+        controls[i].checked = control.checked;
+      });
+    },
     run() { runInNewContext(script, context, { filename: fileURLToPath(new URL('assets/site.js', root)) }); },
     set(id, value) { const target = elements.get(id); target.value = value; handlers.input({ target }); },
     select(value) { segment.value = value; handlers.change({ target: segment }); },
@@ -151,6 +158,37 @@ for (const lang of ['es', 'en']) {
         f.currency(currency === 'USD' ? 'MXN' : 'USD');
         f.currency(currency);
         assert.equal(f.result('annualValue'), money(saved * 12, currency));
+      }
+    }
+  });
+  check(lang + ': fresh contexts preserve restored USD presets and typed MXN costs', () => {
+    for (const scenario of ['USD preset', 'MXN edit', 'MXN edit without input event']) {
+      const before = fixture(lang); before.run();
+      if (scenario === 'USD preset') {
+        before.select('enterprise'); before.currency('USD');
+        assert.equal(before.result('annualValue'), money(1274800, 'USD'));
+      } else {
+        before.set('f-cost-0', '100.49');
+      }
+      const ids = ['technicalHours', 'technicalValue', 'savedHours', 'savedValue', 'annualValue'];
+      const totals = ids.map(id => before.result(id));
+      const visible = before.controls.filter(c => c.type === 'number').map(c => c.value);
+      const canonical = before.elements.get('f-cost-mxn-0')?.value;
+      for (const event of ['initial', 'load', 'pageshow']) {
+        const restored = fixture(lang);
+        if (event !== 'initial') restored.run();
+        restored.restoreControls(before);
+        if (scenario === 'MXN edit without input event') {
+          // The browser may restore an edit made after the last input handler ran.
+          restored.elements.get('f-cost-mxn-0').value = '365';
+        }
+        if (event === 'initial') restored.run(); else restored.emit(event);
+        assert.deepEqual(ids.map(id => restored.result(id)), totals);
+        assert.deepEqual(restored.controls.filter(c => c.type === 'number').map(c => c.value), visible);
+        assert.equal(restored.elements.get('f-cost-mxn-0').value, canonical);
+        restored.emit('load'); restored.emit('pageshow');
+        assert.deepEqual(ids.map(id => restored.result(id)), totals);
+        assert.deepEqual(restored.controls.filter(c => c.type === 'number').map(c => c.value), visible);
       }
     }
   });

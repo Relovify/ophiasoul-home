@@ -110,7 +110,10 @@ class DesignAuditChecks(unittest.TestCase):
             source = (ROOT / file).read_text()
             parsed = Page(source)
             inputs = parsed.elements("input")
-            self.assertEqual(len(inputs), 16)
+            self.assertEqual(len(inputs), 23)
+            canonical = [control for control in inputs if control.get("type") == "hidden"]
+            self.assertEqual([control["id"] for control in canonical], [f"f-cost-mxn-{i}" for i in range(7)])
+            self.assertEqual([float(control["value"]) for control in canonical], build.CALC_COMPANIES["mid"]["costs"])
             self.assertTrue(all("disabled" in control for control in inputs))
             self.assertIn('id="r-savedValue">MXN\u00a0204,135</span>', source)
             self.assertIn('id="r-annualValue">MXN\u00a02,449,624</span>', source)
