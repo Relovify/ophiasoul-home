@@ -190,7 +190,7 @@ class DesignAuditChecks(unittest.TestCase):
                             "line-height: var(--lh-read)"):
             self.assertIn(declaration, css_rules[".starting-figures"])
 
-    def test_method_diagram_stacks_on_phones_and_caption_ink_has_aa_contrast(self):
+    def test_method_diagram_chips_wrap_and_caption_ink_has_aa_contrast(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
         light = next(body for selector, body, context in parsed_rules if selector == ":root" and not context)
         dark = next(body for selector, body, context in parsed_rules
@@ -199,13 +199,13 @@ class DesignAuditChecks(unittest.TestCase):
         for theme in (tokens(light), {**tokens(light), **tokens(dark)}):
             for background in ("--card", "--ground", "--band"):
                 self.assertGreaterEqual(contrast(theme["--ink-2-card"], theme[background]), 4.5)
-        phone_rules = {selector: body for selector, body, context in parsed_rules
-                       if context == ("@media (max-width: 700px)",)}
-        self.assertIn("grid-template-columns: minmax(0, 1fr)",
-                      phone_rules[".method-visual, .method-start, .method-branch"])
-        self.assertIn("width: min(100%, 12rem)", phone_rules[".method-step"])
-        self.assertIn("max-width: 100%", phone_rules[".method-operator"])
-        self.assertIn("display: block", phone_rules[".method-origin"])
+        css_rules = {selector: body for selector, body, context in parsed_rules if not context}
+        self.assertIn("display: flex", css_rules[".method-row"])
+        self.assertIn("flex-wrap: wrap", css_rules[".method-row"])
+        self.assertIn("flex: 0 0 auto", css_rules[".method-step"])
+        self.assertIn("white-space: nowrap", css_rules[".method-operator"])
+        for selector in (".method-diagram", ".method-row"):
+            self.assertIn("min-width: 0", css_rules[selector])
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):
