@@ -915,17 +915,19 @@ def calculator_number(value: float) -> str:
     return f"{math.floor(round(value, 2) + 0.5):,}"
 
 
-def calculator_icon(paths: str, title: str, viewbox: str = "0 0 32 32") -> str:
+def calculator_icon(paths: str, title: str, viewbox: str = "0 0 32 32", decorative: bool = False) -> str:
     name = html.escape(title, quote=True)
-    return (f'<svg viewBox="{viewbox}" role="img" aria-label="{name}" focusable="false" fill="none" '
+    accessible = 'aria-hidden="true"' if decorative else f'role="img" aria-label="{name}"'
+    tooltip = "" if decorative else f'<title>{html.escape(title)}</title>'
+    return (f'<svg viewBox="{viewbox}" {accessible} focusable="false" fill="none" '
             f'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
-            f'<title>{html.escape(title)}</title>{paths}</svg>')
+            f'{tooltip}{paths}</svg>')
 
 
 def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     labels = {it["id"]: it["text"] for it in items if it["type"] == "calc-label"}
     dataset = load_calculator_data(lang)
-    labels.update({"mid-definition": dataset["midDefinition"], "rate": dataset["rateLine"],
+    labels.update({"rate": dataset["rateLine"],
                    "realistic-note": dataset["realisticNote"], "technical-note": dataset["technicalNote"]})
     label = lambda key: html.escape(labels[key])
     currency = dataset["currency"]
@@ -944,7 +946,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         "month-value": '<ellipse cx="16" cy="9" rx="11" ry="5"/><path d="M5 9v14c0 7 22 7 22 0V9M5 16c0 7 22 7 22 0"/>',
         "frontline": '<circle cx="11" cy="9" r="4"/><path d="M3 27v-5a8 8 0 0 1 13-6M20 15l9 12m0-12-9 12"/>',
     }
-    glyph = lambda key, caption: calculator_icon(glyphs[key], caption)
+    glyph = lambda key, caption, decorative=False: calculator_icon(glyphs[key], caption, decorative=decorative)
     buildings = (
         '<path d="M16 56V40h32v16M12 40l6-8h28l6 8zM12 56h40M22 56V44h10v12M38 44h5v5h-5z"/>',
         '<path d="M14 56V24h36v32M10 56h44M29 56V45h6v11M21 31h5v5h-5zm17 0h5v5h-5zM21 41h5v5h-5zm17 0h5v5h-5z"/>',
@@ -957,14 +959,16 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     options = []
     for index, segment in enumerate(dataset["segments"]):
         key = segment["key"]
-        sample_company = dataset["companies"][key]
-        building = calculator_icon(buildings[index], segment["label"], "0 0 64 64")
-        boundary = (f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>'
-                    if dataset.get("showBoundaryOnCards") is True and segment.get("boundary") else "")
+        building = calculator_icon(buildings[index], segment["label"], "0 0 64 64", decorative=True)
+        boundary = html.escape(segment["boundary"], quote=True)
+        tokens = ''.join(f'<span class="company-token" data-icon="{token["icon"]}">'
+                         f'{glyph({"people": "people", "money": "month-value"}[token["icon"]], "", True)}'
+                         f'<span>{html.escape(token["text"])}</span></span>' for token in segment["tokens"])
         options.append(f'<label class="company-option"><input type="radio" name="company-segment" '
                        f'id="segment-{key}" value="{key}"{" checked" if key == "mid" else ""} '
-                       f'autocomplete="off" disabled><span class="company-face">{building}'
-                       f'<b>{html.escape(segment["label"])}</b><span>{calculator_number(sample_company["staff"])} {label("people-unit")}</span>{boundary}</span></label>')
+                       f'autocomplete="off" disabled><span class="company-face" title="{boundary}">{building}'
+                       f'<b>{html.escape(segment["label"])}</b><span class="company-tokens" aria-hidden="true">{tokens}</span>'
+                       f'</span><span class="sr-only">{boundary}</span></label>')
     sample = dataset["sampleLine"].replace("{staff}", calculator_number(company["staff"])).replace(
         "{sales}", company["salesText"]).replace("{frontline}", calculator_number(company["frontline"]))
     frontline_label = "front line excluded" if lang == "en" else "de primera línea fuera"
@@ -1073,9 +1077,11 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                       for source in dataset["sources"])
     conditions = ''.join(f'<p id="calculator-conditions">{inline(it["text"], ext)}</p>' for it in items
                          if it["type"] == "para" and it["style"] in ("small", "terms"))
+    definitions = ''.join(f'<li><b>{html.escape(segment["label"])}</b>: {html.escape(segment["boundary"])}</li>'
+                          for segment in dataset["segments"])
     notes = (f'<aside class="calculator-notes" aria-labelledby="calculator-notes-title">'
              f'<h3 id="calculator-notes-title">{"Notes and sources" if lang == "en" else "Notas y fuentes"}</h3>'
-             f'<p id="mid-definition">{label("mid-definition")}</p>'
+             f'<ul class="dots segment-definitions">{definitions}</ul>'
              f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'
              f'<p id="realistic-note">{label("realistic-note")}</p><p id="technical-note">{label("technical-note")}</p>'
              f'<p id="hours-basis">{html.escape(dataset["hoursBasis"])}</p>'

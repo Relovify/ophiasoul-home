@@ -158,7 +158,7 @@ for (const lang of ['es', 'en']) {
       });
       for (let i = 0; i < 20; i++) f.emit('pageshow', { persisted: true });
       assertTotals(f, segment);
-      assert.equal(f.elements.get('mid-definition').hidden, segment !== 'mid');
+      assert(!f.elements.has('mid-definition'), 'definitions remain in the four-segment notes list');
       assert.equal(f.elements.get('micro-limit').hidden, segment !== 'micro');
       assert.equal(f.elements.get('sample-staff').textContent, new Intl.NumberFormat(locale).format(company.staff));
       assert.equal(f.elements.get('sample-sales').textContent, company.salesText);

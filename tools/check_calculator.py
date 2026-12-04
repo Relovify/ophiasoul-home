@@ -25,6 +25,12 @@ EXPECTED_EN = {
     "enterprise": (134668, 7820496, 21910, 1286024, 15432287),
 }
 KEYS = ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualValue")
+EXPECTED_TOKENS = {
+    "en": [[("people", "<10")], [("people", "10–99"), ("money", "<$10M")],
+           [("money", "$10M–$1B")], [("money", ">$1B")]],
+    "es": [[("people", "8"), ("money", "~$4 M")], [("people", "20"), ("money", "~$35 M")],
+           [("money", "$95–1,896 M")], [("people", "1,800"), ("money", "$3,793 M")]],
+}
 
 root = Path(__file__).resolve().parents[1]
 datasets = {
@@ -40,6 +46,7 @@ for lang, dataset in datasets.items():
     assert dataset["hoursPerMonth"] > 0 and dataset["hoursBasis"]
     assert [d["key"] for d in dataset["departments"]] == list(build.CALC_DEPARTMENT_KEYS)
     assert [s["key"] for s in dataset["segments"]] == list(EXPECTED)
+    assert [[(t["icon"], t["text"]) for t in s["tokens"]] for s in dataset["segments"]] == EXPECTED_TOKENS[lang]
     assert len(dataset["sources"]) == (27 if lang == "es" else 20)
     assert "PLACEHOLDER" not in json.dumps(dataset) and "placeholderNote" not in dataset
     EXPECTED_BY_LANG[lang] = {}
@@ -111,12 +118,15 @@ for lang, dataset in datasets.items():
         changed["showBoundaryOnCards"] = show_boundary
         with patch.object(build, "load_calculator_data", return_value=changed):
             rendered = build.render_calculator(items, "", lang)
-        assert rendered.count('class="company-boundary"') == (4 if show_boundary else 0)
-    changed["showBoundaryOnCards"] = True
-    changed["segments"][0].pop("boundary")
+        assert 'class="company-boundary"' not in rendered
+        assert rendered.count('class="company-tokens"') == 4
+    changed["segments"][0]["tokens"] = [{"icon": "money", "text": '<test & "token">'}]
+    changed["segments"][0]["boundary"] = '<full & "definition">'
     with patch.object(build, "load_calculator_data", return_value=changed):
         rendered = build.render_calculator(items, "", lang)
-    assert rendered.count('class="company-boundary"') == 3
+    assert '<span>&lt;test &amp; &quot;token&quot;&gt;</span>' in rendered
+    assert 'title="&lt;full &amp; &quot;definition&quot;&gt;"' in rendered
+    assert '<span class="sr-only">&lt;full &amp; &quot;definition&quot;&gt;</span>' in rendered
 print("PASS: independent datasets, exact English and Spanish totals, market-free code and status-driven notices.")
 
 class Calculator(HTMLParser):
@@ -174,13 +184,29 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                 if isinstance(note, str):
                     assert note not in html.unescape(source)
         boundaries = [a for tag, a in parsed.nodes if "company-boundary" in a.get("class", "").split()]
-        assert len(boundaries) == (4 if lang == "en" else 0), prefix + filename
+        assert not boundaries, prefix + filename
+        summary = visible.split('<div class="company-summary">', 1)[1].split('</div>', 1)[0]
+        summary_glyphs = re.findall(r'<svg\b[^>]*>(.*?)</svg>', summary)
+        token_glyphs = dict(zip(("people", "money"),
+                               (re.sub(r'<title>.*?</title>', '', svg) for svg in summary_glyphs[:2])))
+        definitions = visible.split('<ul class="dots segment-definitions">', 1)[1].split('</ul>', 1)[0]
+        assert definitions.count('<li>') == 4
         for segment in datasets[lang]["segments"]:
-            boundary = (f'<span class="company-boundary">{html.escape(segment["boundary"])}</span>'
-                        if datasets[lang]["showBoundaryOnCards"] else "")
-            staff = build.calculator_number(datasets[lang]["companies"][segment["key"]]["staff"])
-            unit = "people" if lang == "en" else "personas"
-            assert f'<b>{html.escape(segment["label"])}</b><span>{staff} {unit}</span>{boundary}' in visible
+            card = next(card for card in re.findall(r'<label class="company-option">(.*?)</label>', visible)
+                        if f'id="segment-{segment["key"]}"' in card)
+            boundary = html.escape(segment["boundary"])
+            assert f'<span class="company-face" title="{boundary}">' in card
+            assert f'<b>{html.escape(segment["label"])}</b>' in card
+            assert f'<span class="sr-only">{boundary}</span>' in card
+            assert '<span class="company-tokens" aria-hidden="true">' in card
+            assert f'<li><b>{html.escape(segment["label"])}</b>: {boundary}</li>' in definitions
+            tokens = re.findall(r'<span class="company-token" data-icon="([^"]+)">'
+                                r'(<svg\b[^>]*>.*?</svg>)<span>(.*?)</span></span>', card)
+            assert [(icon, html.unescape(text)) for icon, svg, text in tokens] == [
+                (t["icon"], t["text"]) for t in segment["tokens"]]
+            for icon, svg, text in tokens:
+                assert icon in ("people", "money") and 'aria-hidden="true"' in svg
+                assert svg.split('>', 1)[1].removesuffix('</svg>') == token_glyphs[icon]
         results = next(a for tag, a in parsed.nodes if a.get("id") == "calculator-results")
         assert results["tabindex"] == "0" and results["role"] == "region"
         assert results["aria-label"] == ("Results" if lang == "en" else "Resultados")
@@ -232,7 +258,8 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         is_notes = lambda path: any("calculator-notes" in a.get("class", "").split() for _, a in path)
         notes = [(tag, a) for tag, a in parsed.nodes if "calculator-notes" in a.get("class", "").split()]
         assert len(notes) == 1
-        note_ids = {"mid-definition", "micro-limit", "hint-people", "hint-cost", "realistic-note",
+        assert 'id="mid-definition"' not in visible
+        note_ids = {"micro-limit", "hint-people", "hint-cost", "realistic-note",
                     "technical-note", "hours-basis", "calculator-rate", "browser-note",
                     "calculator-disclaimer", "calculator-conditions", sources_id}
         for note_id in note_ids:
@@ -241,9 +268,13 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         inside = " ".join("".join(t for t, path in parsed.text if is_notes(path)).split())
         outside = " ".join("".join(t for t, path in parsed.text if not is_notes(path)).split())
         assert caption in outside and caption not in inside, filename
-        for key in ("midDefinition", "microLimit", "realisticNote", "technicalNote", "hoursBasis", "rateLine", "noteUnderCalculator"):
+        for key in ("microLimit", "realisticNote", "technicalNote", "hoursBasis", "rateLine", "noteUnderCalculator"):
             note_text = " ".join(datasets[lang][key].split())
             assert note_text in inside and note_text not in outside, (filename, key)
+        definition_items = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                            if tag == "li" and any("segment-definitions" in attrs.get("class", "").split()
+                                                  for _, attrs in path)]
+        assert len(definition_items) == 4 and all(is_notes(path) for path in definition_items)
         for phrase in ("Office staff in this area, not the front line.", "Salary plus benefits and payroll taxes, per hour.",
                        "Your changes stay in your browser.") if lang == "en" else (
                        "Personal de oficina en esta área, sin la primera línea.", "Sueldo más prestaciones e impuestos sobre nómina, por hora.",
@@ -256,10 +287,16 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert 'id="segment-label" class="sr-only"' in visible
         assert 'class="calculator-legend"' in visible
         assert ('Technically automatable (ceiling)' if lang == "en" else 'Técnicamente automatizable (techo)') in outside
-        # Every calculator SVG exposes its full name and native tooltip.
+        # Card illustrations and token glyphs are decorative. Other SVGs keep full names and tooltips.
         icons = [a for tag, a in parsed.nodes if tag == "svg"]
-        assert len(icons) == 54, (filename, len(icons))
+        token_count = sum(len(s["tokens"]) for s in datasets[lang]["segments"])
+        assert len(icons) == 54 + token_count, (filename, len(icons))
+        assert sum(icon.get("aria-hidden") == "true" for icon in icons) == 4 + token_count
         for icon in icons:
+            if icon.get("aria-hidden") == "true":
+                icon_path = next(path for (_, attrs), path in zip(parsed.nodes, parsed.paths) if attrs is icon)
+                assert any("company-face" in attrs.get("class", "").split() for _, attrs in icon_path)
+                continue
             assert icon.get("role") == "img" and icon.get("aria-label", "").strip()
             assert "aria-hidden" not in icon
             assert any(t == icon["aria-label"] and path[-1][0] == "title" and path[-2][1] is icon
@@ -268,7 +305,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert f'id="value-f-people-{index}" for="f-people-{index}">{datasets[lang]["companies"]["mid"]["people"][index]:g}</output>' in visible
             assert re.search(f'id="value-f-cost-{index}"[^>]*>\\$[\\d,.]+/h</output>', visible)
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
-print("PASS: every footnote is inside the final notes block; all 54 calculator icons have names and titles.")
+print("PASS: all four definitions are in the final notes; card glyphs are decorative; other icons have names and titles.")
 
 # This runs the actual site script against controls changed without input/change events.
 subprocess.run(["node", "tools/check_design_audit.mjs"], cwd=root, check=True)

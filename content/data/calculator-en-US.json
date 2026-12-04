@@ -46,22 +46,26 @@
     {
       "key": "micro",
       "label": "Micro business",
-      "boundary": "Fewer than 10 employees."
+      "boundary": "Fewer than 10 employees.",
+      "tokens": [{"icon": "people", "text": "<10"}]
     },
     {
       "key": "small",
       "label": "Small business",
-      "boundary": "10 to 99 employees and under $10 million in annual revenue."
+      "boundary": "10 to 99 employees and under $10 million in annual revenue.",
+      "tokens": [{"icon": "people", "text": "10–99"}, {"icon": "money", "text": "<$10M"}]
     },
     {
       "key": "mid",
       "label": "Middle market",
-      "boundary": "$10 million to $1 billion in annual revenue."
+      "boundary": "$10 million to $1 billion in annual revenue.",
+      "tokens": [{"icon": "money", "text": "$10M–$1B"}]
     },
     {
       "key": "enterprise",
       "label": "Enterprise",
-      "boundary": "Over $1 billion in annual revenue."
+      "boundary": "Over $1 billion in annual revenue.",
+      "tokens": [{"icon": "money", "text": ">$1B"}]
     }
   ],
   "companies": {

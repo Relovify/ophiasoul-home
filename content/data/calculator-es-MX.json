@@ -46,22 +46,26 @@
     {
       "key": "micro",
       "label": "Micro",
-      "boundary": "Definición de trabajo del ejemplo: 8 personas; ventas anuales de unos $4 millones."
+      "boundary": "Definición de trabajo del ejemplo: 8 personas; ventas anuales de unos $4 millones.",
+      "tokens": [{"icon": "people", "text": "8"}, {"icon": "money", "text": "~$4 M"}]
     },
     {
       "key": "small",
       "label": "Pequeña",
-      "boundary": "Definición de trabajo del ejemplo: 20 personas; ventas anuales de unos $35 millones."
+      "boundary": "Definición de trabajo del ejemplo: 20 personas; ventas anuales de unos $35 millones.",
+      "tokens": [{"icon": "people", "text": "20"}, {"icon": "money", "text": "~$35 M"}]
     },
     {
       "key": "mid",
       "label": "Mediana",
-      "boundary": "Por empresa mediana entendemos ventas de unos MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones."
+      "boundary": "Por empresa mediana entendemos ventas de unos MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
+      "tokens": [{"icon": "money", "text": "$95–1,896 M"}]
     },
     {
       "key": "enterprise",
       "label": "Grande",
-      "boundary": "Definición de trabajo del ejemplo: 1,800 personas; ventas anuales de $3,793 millones."
+      "boundary": "Definición de trabajo del ejemplo: 1,800 personas; ventas anuales de $3,793 millones.",
+      "tokens": [{"icon": "people", "text": "1,800"}, {"icon": "money", "text": "$3,793 M"}]
     }
   ],
   "companies": {

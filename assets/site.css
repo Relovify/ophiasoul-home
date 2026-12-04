@@ -546,13 +546,16 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .sample-calc .dash-head h3 { margin: 0; }
 .sample-calc .dash-head { gap: 8px; }
 .company-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.company-option { position: relative; min-width: 0; cursor: pointer; }
+.company-option { position: relative; min-width: 0; cursor: pointer; container-type: inline-size; }
 .company-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.company-face { display: grid; grid-template-rows: 48px auto auto 1fr; justify-items: center; align-content: start; gap: 4px; padding: 6px; height: 100%; line-height: 1.2;
-  border: 2px solid var(--field-line); border-radius: 12px; background: var(--field); color: var(--ink); text-align: center; }
-.company-face svg { width: 48px; height: 48px; align-self: end; color: var(--accent-text); }
-.company-face b { font-size: 1rem; }
-.company-face > span { font-size: var(--fs-caption); }
+.company-face { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6px; width: 100%; aspect-ratio: 1; line-height: 1.2;
+  border: 2px solid var(--field-line); border-radius: 50%; background: var(--field); color: var(--ink); text-align: center; }
+.company-face > svg { width: clamp(24px, 22cqi, 64px); height: clamp(24px, 22cqi, 64px); flex-shrink: 0; color: var(--accent-text); }
+.company-face b { max-width: 80%; font-size: clamp(0.75rem, 10cqi, 1rem); }
+.company-tokens { display: flex; justify-content: center; align-items: center; gap: 0.45em; font-size: clamp(0.625rem, 8cqi, var(--fs-caption)); }
+.company-token { display: inline-flex; align-items: center; gap: 0.2em; white-space: nowrap; }
+.company-token svg { width: 1em; height: 1em; flex-shrink: 0; color: var(--accent-text); }
+.company-option:hover .company-face { border-color: var(--accent-text); }
 .company-option input:checked + .company-face {
   border: 3px solid transparent; padding: 5px; color: var(--cta-label); transform: translateY(-2px);
   background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2), var(--rim-3)) border-box;
@@ -644,8 +647,6 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 @media (min-width: 700px) {
   .company-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .company-face { grid-template-rows: 64px auto auto 1fr; }
-  .company-face svg { width: 64px; height: 64px; }
   .department-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media screen and (min-width: 960px) {
