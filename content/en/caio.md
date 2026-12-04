@@ -6,7 +6,7 @@ layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
 alt: caio.html
-description: We deliver systems that work.
+description: Your AI process working in 4 months, with a clear strategy for what comes next.
 ---
 
 == 01 · cover · screens=1 ==
