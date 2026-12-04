@@ -1370,15 +1370,17 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                          ("annualValue", label("year-value") + f", {currency}")):
         value = hours(initial[key]) if key.endswith("Hours") else money(initial[key]) + f" {currency}"
         accessible.append(f'<div><dt>{caption}</dt><dd id="exact-total-{key}">{value}</dd></div>')
-    hints = ''.join(f'<p id="hint-{name}">{label(name)}: {label(name + "-hint")}</p>'
+    half_time = "0.5 means one person half-time." if lang == "en" else "0.5 es una persona a medio tiempo."
+    hints = ''.join(f'<div><dt>{label(name)}:</dt> <dd id="hint-{name}">{label(name + "-hint")}'
+                    + (f' {half_time}' if name == "people" else '') + '</dd></div>'
                     for name in ("people", "cost"))
-    note = dataset["noteUnderCalculator"] + f' [{dataset["sourcesLinkLabel"]}](#{dataset["sourcesId"]})'
     sources = ''.join('<li' + (' lang="en"' if source.get("lang") == "en" else '') + '>' +
                       inline("[" + source["title"] + "](" + source["url"] + ")", ext) + '</li>'
                       for source in dataset["sources"])
-    conditions = ''.join(f'<p id="calculator-conditions">{inline(it["text"], ext)}</p>' for it in items
+    conditions = ''.join(inline(it["text"], ext) for it in items
                          if it["type"] == "para" and it["style"] in ("small", "terms"))
-    definitions = ''.join(f'<li><b>{html.escape(segment["label"])}</b>: {html.escape(segment["boundary"])}</li>'
+    definitions = ''.join(f'<div class="segment-definition"><dt>{html.escape(segment["label"])}:</dt> '
+                          f'<dd>{html.escape(segment["boundary"])}</dd></div>'
                           for segment in dataset["segments"])
     segment_source = (f'<p class="segment-source">{html.escape(dataset["segmentSource"])}</p>'
                       if "segmentSource" in dataset else '')
@@ -1391,7 +1393,6 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                    f'{"Model assumptions, informed by exposure research" if lang == "en" else "Supuestos del modelo, informados por la investigación de exposición"}</caption>'
                    f'<thead><tr><th>{label("department")}</th><th>{"Score" if lang == "en" else "Puntuación"}</th>'
                    f'<th>{"Source" if lang == "en" else "Fuente"}</th></tr></thead><tbody>{score_rows}</tbody></table>')
-    half_time = "0.5 means one person half-time." if lang == "en" else "0.5 es una persona a medio tiempo."
     gross = ("Gross value of released capacity, before implementation and operating costs; not guaranteed cash savings." if lang == "en" else
              "Valor bruto de la capacidad liberada, antes de costos de implementación y operación; no es un ahorro garantizado.")
     gross_note = f'<p class="gross-value-note">{gross}</p>'
@@ -1399,19 +1400,26 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     technical = technical[:-6] + gross_note + '</div>'
     mid_focus = next((it["text"] for it in items if it["type"] == "mid-focus"), "")
     focus_note = f'<p class="mid-focus">{html.escape(mid_focus)}</p>' if mid_focus else ""
+    hours_term, hours_separator, hours_definition = dataset["hoursBasis"].partition(": ")
+    if not hours_separator:
+        hours_term, hours_definition = labels["month-hours"], dataset["hoursBasis"]
     notes = (f'<details class="fold calculator-notes calculator-notes-fold">'
              f'<summary>{"Notes and sources" if lang == "en" else "Notas y fuentes"}</summary>'
-             f'<div class="fold-body">{method_diagram}{score_table}<p>{half_time}</p>'
-             f'<ul class="dots segment-definitions">{definitions}</ul>{segment_source}'
-             f'{focus_note}'
-             f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'
-             f'<p id="realistic-note">{label("realistic-note")}</p><p id="technical-note">{label("technical-note")}</p>'
-             f'<p id="hours-basis">{html.escape(dataset["hoursBasis"])}</p>'
-             f'<p id="calculator-rate">{label("rate")}</p>'
+             f'<div class="fold-body"><h4>{"Definitions" if lang == "en" else "Definiciones"}</h4>'
+             f'<dl class="calculator-definitions">{hints}'
+             f'<div><dt>{html.escape(hours_term)}:</dt> <dd id="hours-basis">{html.escape(hours_definition)}</dd></div>'
+             f'<div><dt>{label("technical")}:</dt><dd id="technical-note">{label("technical-note")}</dd></div>'
+             f'<div><dt>{label("realistic")}:</dt><dd id="realistic-note">{label("realistic-note")}</dd></div>'
+             f'{definitions}</dl>{segment_source}'
+             f'<h4>{"Assumptions" if lang == "en" else "Supuestos"}</h4>'
+             f'{focus_note}<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>'
+             f'<p id="calculator-rate">{label("rate")}</p>{score_table}{method_diagram}'
              f'<p id="browser-note">{"Your changes stay in your browser." if lang == "en" else "Tus cambios se quedan en tu navegador."}</p>'
-             f'<p id="calculator-disclaimer">{inline(note, ext)}</p>'
+             f'<h4>{"Limits" if lang == "en" else "Límites"}</h4>'
+             f'<p id="calculator-disclaimer">{inline(dataset["noteUnderCalculator"], ext)}</p>'
+             f'<p id="calculator-conditions">{gross[:-1]} {conditions}.</p>'
              f'<details class="fold" id="{html.escape(dataset["sourcesId"], quote=True)}"><summary>{html.escape(dataset["sourcesLinkLabel"])}</summary>'
-             f' <div class="fold-body"><ul class="dots">{sources}</ul></div></details>{conditions}</div></details>')
+             f' <div class="fold-body"><ul class="dots">{sources}</ul></div></details></div></details>')
     breakdown = "See the breakdown" if lang == "en" else "Ver el desglose"
     summary = (f'<div class="calc-summary" id="calc-summary" hidden><span>{label("realistic")}</span>'
                f'<strong><span class="summary-money-line"><span id="summary-money">{money(initial["savedValue"])}</span> {currency} {"a month" if lang == "en" else "al mes"}</span> · '

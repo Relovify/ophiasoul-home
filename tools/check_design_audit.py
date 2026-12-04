@@ -438,7 +438,7 @@ if (true) /a\/\/b/.test(url); // remove'''
                     self.assertEqual(len(parsed.elements("meter")), 1)
                     self.assertIn(sales, source)
                     self.assertEqual(len(re.findall(r'id="share-bar-\d" style="width:[\d.]+%"', source)), 7)
-                    self.assertIn(f'href="#{anchor}"', source)
+                    self.assertEqual(source.count(f'id="{anchor}"'), 1)
                     self.assertRegex(source, f'<details class="fold" id="{anchor}"><summary>')
 
     def test_initial_results_match_business_examples_and_zero(self):

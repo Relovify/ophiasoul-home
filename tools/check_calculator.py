@@ -189,6 +189,9 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         ("en", "en/caio.html", "USD", EXPECTED_BY_LANG["en"]["mid"]),
     ):
         source = (root / (prefix + filename)).read_text()
+        department_labels = {it["id"]: it["text"] for page in build.load_pages(None)
+                             if page["meta"]["lang"] == lang
+                             for block in page["blocks"] for it in block["items"] if it["type"] == "calc-label"}
         calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)
         controls_source = calculator[0]
         visible = controls_source + '<dl class="sr-only exact-results">' + calculator[1].split('</section>', 1)[0]
@@ -218,8 +221,8 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         summary_glyphs = re.findall(r'<svg\b[^>]*>(.*?)</svg>', summary)
         token_glyphs = dict(zip(("people", "money"),
                                (re.sub(r'<title>.*?</title>', '', svg) for svg in summary_glyphs[:2])))
-        definitions = visible.split('<ul class="dots segment-definitions">', 1)[1].split('</ul>', 1)[0]
-        assert definitions.count('<li>') == 4
+        definitions = visible.split('<dl class="calculator-definitions">', 1)[1].split('</dl>', 1)[0]
+        assert definitions.count('class="segment-definition"') == 4
         for segment in datasets[lang]["segments"]:
             card = next(card for card in re.findall(r'<label class="company-option">(.*?)</label>', visible)
                         if f'id="segment-{segment["key"]}"' in card)
@@ -228,7 +231,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert f'<b>{html.escape(segment["label"])}</b>' in card
             assert f'<span class="sr-only">{boundary}</span>' in card
             assert '<span class="company-tokens" aria-hidden="true">' in card
-            assert f'<li><b>{html.escape(segment["label"])}</b>: {boundary}</li>' in definitions
+            assert f'<dt>{html.escape(segment["label"])}:</dt> <dd>{boundary}</dd>' in definitions
             tokens = re.findall(r'<span class="company-token" data-icon="([^"]+)">'
                                 r'(<svg\b[^>]*>.*?</svg>)<span>(.*?)</span></span>', card)
             assert [(icon, html.unescape(text)) for icon, svg, text in tokens] == [
@@ -295,6 +298,36 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert "role" not in notes_attrs and "aria-labelledby" not in notes_attrs
         notes_summary = "Notes and sources" if lang == "en" else "Notas y fuentes"
         assert f'<summary>{notes_summary}</summary>' in visible
+        definition_lists = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                            if tag == "dl" and is_notes(path)]
+        assert definition_lists == [("dl", {"class": "calculator-definitions"})], filename
+        definition_nodes = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                            if any(attrs.get("class") == "calculator-definitions" for _, attrs in path)
+                            and tag in ("dt", "dd")]
+        term_count = sum(tag == "dt" for tag, _ in definition_nodes)
+        assert term_count >= 4, filename
+        assert [tag for tag, _ in definition_nodes] == ["dt", "dd"] * term_count, filename
+        for term in (department_labels["people"], department_labels["cost"],
+                     department_labels["technical"], department_labels["realistic"]):
+            assert f'<dt>{html.escape(term)}:</dt>' in definitions, (filename, term)
+        headings = ["Definitions", "Assumptions", "Limits"] if lang == "en" else ["Definiciones", "Supuestos", "Límites"]
+        assert [t for t, path in parsed.text if is_notes(path) and path[-1][0] == "h4"] == headings, filename
+        heading_positions = [visible.index(f'<h4>{heading}</h4>') for heading in headings]
+        assert heading_positions[0] < visible.index('<dl class="calculator-definitions">') < heading_positions[1]
+        for marker in ('class="automation-scores"', 'class="method-diagram"'):
+            assert heading_positions[1] < visible.index(marker) < heading_positions[2], (filename, marker)
+        # The source fold is the only target or link to its fragment inside the notes.
+        source_targets = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                          if is_notes(path) and (a.get("id") == sources_id or a.get("href") == "#" + sources_id)]
+        assert source_targets == [("details", {"class": "fold", "id": sources_id})], filename
+        assert sum(a.get("id") == sources_id for _, a in parsed.nodes) == 1, filename
+        conditions_paths = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                            if tag == "a" and re.fullmatch(target, a.get("href", ""))]
+        assert len(conditions_paths) == 1, filename
+        assert conditions_paths[0][-1] == ("p", {"id": "calculator-conditions"}), filename
+        limits_end = visible.split('<p id="calculator-conditions">', 1)[1].split('</p>', 1)[0]
+        assert re.search(r'\S.* <a href="' + target + r'">[^<]+</a>\.$', limits_end), filename
+        assert heading_positions[2] < visible.index('id="calculator-disclaimer"') < visible.index('id="calculator-conditions"')
         starting_note = html.escape(datasets[lang]["startingFiguresNote"])
         starting_paragraph = f'<p class="starting-figures">{starting_note}</p>'
         page_text = "".join(text for text, _ in Calculator(source).text)
@@ -367,16 +400,12 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         diagram_tag, _, diagram_path = diagram_nodes[0]
         assert diagram_tag == "figure" and is_notes(diagram_path), filename
         assert diagram_path[-1][1].get("class") == "fold-body", filename
-        assert '<div class="fold-body"><figure class="method-diagram">' in visible, filename
         diagram = Calculator(re.search(r'<figure class="method-diagram">.*?</figure>', visible, re.S)[0])
         figcaption = "How the calculator works" if lang == "en" else "Cómo calcula la calculadora"
         assert f'<figcaption>{figcaption}</figcaption>' in visible
         data = datasets[lang]
         hours_parameter = f'{data["hoursPerMonth"]:,g}'
         distinct_rates = sorted({d["firstYearRate"] for d in data["departments"]})
-        department_labels = {it["id"]: it["text"] for page in build.load_pages(None)
-                             if page["meta"]["lang"] == lang
-                             for block in page["blocks"] for it in block["items"] if it["type"] == "calc-label"}
         rate_parameter = (f"{distinct_rates[0] * 100:g}% ({distinct_rates[-1] * 100:g}%" +
                           (" for customer service)" if lang == "en" else " en atención al cliente)"))
         scores = [d["automationScore"] for d in data["departments"]]
@@ -439,8 +468,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             note_text = " ".join(datasets[lang][key].split())
             assert note_text in inside and note_text not in outside, (filename, key)
         definition_items = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
-                            if tag == "li" and any("segment-definitions" in attrs.get("class", "").split()
-                                                  for _, attrs in path)]
+                            if tag == "div" and a.get("class") == "segment-definition"]
         assert len(definition_items) == 4 and all(is_notes(path) for path in definition_items)
         source_paragraphs = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
                              if tag == "p" and "segment-source" in a.get("class", "").split()]
@@ -448,7 +476,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             segment_source = datasets[lang]["segmentSource"]
             assert len(source_paragraphs) == 1 and is_notes(source_paragraphs[0]), filename
             assert inside.count(segment_source) == 1 and segment_source not in outside, filename
-            assert f'</ul><p class="segment-source">{html.escape(segment_source)}</p>' in visible, filename
+            assert f'</dl><p class="segment-source">{html.escape(segment_source)}</p>' in visible, filename
         else:
             assert not source_paragraphs, filename
         for phrase in ("Office staff in this area, not the front line.", "Salary plus benefits and payroll taxes, per hour.",
@@ -488,6 +516,12 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         for phrase in required:
             assert phrase in html.unescape(visible), (filename, phrase)
         assert visible.count('class="gross-value-note"') == 2
+        gross_notes = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                       if tag == "p" and a.get("class") == "gross-value-note"]
+        assert len(gross_notes) == 2 and all(not is_notes(path) for path in gross_notes), filename
+        assert all(not any(tag == "details" or "hidden" in a for tag, a in path) for path in gross_notes), filename
+        gross_text = required[5]
+        assert gross_text[:-1] in limits_end, filename
         assert len(re.findall(r'<tr><th scope="row">', visible)) == 7
         for d in datasets[lang]["departments"]:
             assert f'<td>{d["automationScore"]:g}</td>' in visible
@@ -505,9 +539,12 @@ assert "input.value.trim() !== ''" in js and "if (!valid) { return; }" in js
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
 print("PASS: each calculator shows its starting figures note once, in the realistic panel.")
 print("PASS: all samples and both horizons have monotonic hours and money curves with exact endpoints; eight initial charts have accessible descriptions and formula-matched tables.")
-print("PASS: notes start with a dataset-driven method diagram and six accessible formula lines in both languages.")
+print("PASS: notes group definitions, assumptions and limits; each has one definition list and one source target in both languages.")
+print("PASS: assumptions retain the dataset-driven method diagram and six accessible formula lines in both languages.")
 print("PASS: closed notes retain all four definitions; department labels and diagram glyphs are decorative; other icons retain names and titles.")
 
-# This runs the actual site script against controls changed without input/change events.
+# Run the actual site script for restored controls and source links outside the notes.
+# The behavior fixture checks clicks, hash changes and restored hashes in both languages.
 subprocess.run(["node", "tools/check_design_audit.mjs"], cwd=root, check=True)
 print("PASS: JavaScript behavior includes the changed-control back/forward-cache case in both languages.")
+print("PASS: source links and restored hashes open both folds, then focus and scroll to the source summary in both languages.")

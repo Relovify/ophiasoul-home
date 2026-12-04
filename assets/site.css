@@ -654,6 +654,10 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 details.calculator-notes-fold > summary { margin: 0; font-size: var(--fs-label); font-weight: 400; color: var(--ink-2-card); line-height: var(--lh-read); }
 .calculator-notes .fold { margin: 0; }
 .calculator-notes .dots { margin: 0; }
+.calculator-notes h4 { margin: 16px 0 0; font-size: var(--fs-caption); font-weight: 500; color: var(--ink); line-height: var(--lh-read); }
+.calculator-notes .calculator-definitions { display: grid; gap: 12px; min-width: 0; }
+.calculator-definitions dt { font-weight: 500; color: var(--ink); }
+.calculator-definitions dd { margin: 0; }
 .method-diagram { min-width: 0; margin: 0 0 16px; }
 .method-diagram figcaption { margin-bottom: 12px; font-weight: 500; color: var(--ink); }
 .method-visual { display: grid; gap: 12px; min-width: 0; }
