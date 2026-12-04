@@ -269,6 +269,15 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert notes_attrs["role"] == "region" and notes_attrs["aria-labelledby"] == "calculator-notes-title"
         notes_summary = "Notes and sources" if lang == "en" else "Notas y fuentes"
         assert f'<summary id="calculator-notes-title">{notes_summary}</summary>' in visible
+        starting_note = html.escape(datasets[lang]["startingFiguresNote"])
+        starting_paragraph = f'<p class="starting-figures">{starting_note}</p>'
+        page_text = "".join(text for text, _ in Calculator(source).text)
+        assert page_text.count(datasets[lang]["startingFiguresNote"]) == 1, (prefix + filename, "starting figures count")
+        assert (starting_paragraph + '<details class="fold calculator-notes calculator-notes-fold"') in visible, filename
+        starting_paths = [path for (tag, attrs), path in zip(parsed.nodes, parsed.paths)
+                          if tag == "p" and "starting-figures" in attrs.get("class", "").split()]
+        assert len(starting_paths) == 1, filename
+        assert not any(tag == "details" or "hidden" in attrs for tag, attrs in starting_paths[0]), filename
         assert 'id="mid-definition"' not in visible
         note_ids = {"micro-limit", "hint-people", "hint-cost", "realistic-note",
                     "technical-note", "hours-basis", "calculator-rate", "browser-note",
@@ -345,6 +354,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert f'id="value-f-people-{index}" for="f-people-{index}">{datasets[lang]["companies"]["mid"]["people"][index]:g}</output>' in visible
             assert re.search(f'id="value-f-cost-{index}"[^>]*>\\$[\\d,.]+/h</output>', visible)
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
+print("PASS: each calculator shows its starting figures note once, outside and directly before the closed notes fold.")
 print("PASS: closed notes retain all four definitions; department labels are hidden from assistive technology; icons retain names and titles.")
 
 # This runs the actual site script against controls changed without input/change events.

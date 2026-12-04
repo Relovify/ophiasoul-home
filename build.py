@@ -1079,6 +1079,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                           for segment in dataset["segments"])
     segment_source = (f'<p class="segment-source">{html.escape(dataset["segmentSource"])}</p>'
                       if "segmentSource" in dataset else '')
+    starting_figures = f'<p class="starting-figures">{html.escape(dataset["startingFiguresNote"])}</p>'
     notes = (f'<details class="fold calculator-notes calculator-notes-fold" role="region" aria-labelledby="calculator-notes-title">'
              f'<summary id="calculator-notes-title">{"Notes and sources" if lang == "en" else "Notas y fuentes"}</summary>'
              f'<div class="fold-body">'
@@ -1105,7 +1106,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}</div>'
             f'{summary}<div class="department-controls">'
             f'<div class="department-grid">{"".join(cards)}</div>'
-            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{notes}</div></div>')
+            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{starting_figures}{notes}</div></div>')
 
 
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es") -> str:
