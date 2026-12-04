@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build
 
-CSS = (ROOT / 'assets/site.css').read_text()
+CSS = (ROOT / 'src/site.css').read_text()
 
 
 class Page(HTMLParser):
@@ -155,7 +155,8 @@ class ScrollMotionChecks(unittest.TestCase):
                 headings = {n['attrs']['id']: n['text'] for n in page.nodes if n['tag'] == 'h2'}
                 self.assertEqual(len(links), 7)
                 for link in links:
-                    self.assertEqual(link['text'], headings['h-' + link['attrs']['href'][1:]])
+                    block = next(b for b in content['blocks'] if b['options'].get('id') == link['attrs']['href'][1:])
+                    self.assertEqual(link['text'], next(it['text'] for it in block['items'] if it['type'] == 'tab'))
                     self.assertNotIn('aria-current', link['attrs'])
 
     def test_new_and_previous_hidden_motion_states_are_screen_only(self):

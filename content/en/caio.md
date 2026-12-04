@@ -16,25 +16,26 @@ label: AI systems leadership and design
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
->> [Book a call](booking:)
-
 ! We deliver systems that work.
 
-== 02 · text · id=partida · screens=1 ==
+>> [Book a call](booking:)
+
+
+== 02 · text · id=partida ==
 ## Where most companies start
 
 In many companies, AI already lives in pilots, in personal accounts and in trials that never reached production.
 
 Trying it is easy. The hard part is a real business process that runs every day, with an owner on your side and your data in your company's name.
 
-== 03 · text · id=direccion · long=allowed · screens=1 ==
+== 03 · text · id=direccion · long=allowed ==
 ## What AI Systems Leadership and Design is
 
 Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
 
 James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
-== 04 · steps · id=recorrido · art=gears · screens=1 ==
+== 04 · steps · id=recorrido · art=gears ==
 ## How it works
 
 - Before :: AI Operating Blueprint in two weeks, with a baseline and written proposal.
@@ -47,7 +48,7 @@ James, as your fractional Chief AI Officer, runs your AI program with you: opera
 
 The Blueprint delivers a written proposal or a written reason not to continue.
 
-== 05 · text · id=nombre · screens=1 ==
+== 05 · text · id=nombre ==
 ## What stays in your name
 
 - Code, accounts and data in your company's name, with exit clauses, under the three intellectual-property annexes of every proposal.
@@ -62,6 +63,8 @@ We deliver systems that we use every day to run our own company.
 ## What is it worth to give your team hours back?
 
 Pick a sample company and adjust each department.
+
+mid-focus: This band follows the U.S. middle-market definition in the sources. Our own focus, as on the home page, is companies with USD 5–100 million in annual sales.
 
 calc segment: Segment
 calc people-unit: people
@@ -92,7 +95,7 @@ calc it: IT
 
 ^ [Conditions](conditions#calculator)
 
-== 07 · text · id=lista · screens=1 ==
+== 07 · text · id=lista · layout=stack ==
 ## A checklist for your AI vendor
 
 The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.

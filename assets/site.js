@@ -1,14 +1,14 @@
-/* Ophiasoul site script. UI and optional motion, bound with addEventListener (no inline handlers):
-   1. the header shows from the second screen on (the progress is drawn per screen, from the memory graph);
-   2. printing opens every collapsed section, then closes them again;
-   3. the returned-hours calculator, a dashboard that works in the browser and sends nothing;
-   4. once-only reveals, divider drawing, button light and calculator counts. */
+ 
+
+
+
+
 (function () {
   'use strict';
 
-  /* 1. the header shows from the second screen on (D-20261202-01): after one screen of scrolling, or once the first
-        section's bottom passes mid-screen, whichever comes first (a tall first section on a phone must not hide it
-        for long) */
+   
+
+
   var first = document.querySelector('[data-slide]');
   var root = document.documentElement;
   var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -30,6 +30,16 @@
   follow();
   root.classList.add('header-ready');
 
+  Array.prototype.forEach.call(document.querySelectorAll('.section-tabs-row'), function (row) {
+    function fadeEdges() {
+      row.style.setProperty('--fade-left', row.scrollLeft > 1 ? '24px' : '0px');
+      row.style.setProperty('--fade-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? '24px' : '0px');
+    }
+    row.addEventListener('scroll', fadeEdges, { passive: true });
+    window.addEventListener('resize', fadeEdges);
+    fadeEdges();
+  });
+
   var skip = document.querySelector('.skip-link');
   if (skip) {
     skip.addEventListener('click', function () {
@@ -37,14 +47,14 @@
     });
   }
 
-  /* the season's icons leave on their own after the last day (content/_site.txt season-until), even on a page that
-     was built before that day; the end of the day in Mexico City */
+   
+
   Array.prototype.forEach.call(document.querySelectorAll('.cta-season[data-until]'), function (season) {
     var until = Date.parse(season.getAttribute('data-until') + 'T23:59:59-06:00');
     if (isFinite(until) && Date.now() > until) { season.parentNode.removeChild(season); }
   });
 
-  /* 2. print with every collapsed section open */
+   
   var reopened = [];
   window.addEventListener('beforeprint', function () {
     reopened = Array.prototype.slice.call(document.querySelectorAll('details.fold:not([open])'));
@@ -55,8 +65,8 @@
     reopened = [];
   });
 
-  /* Only below-view content opts in. Missing APIs or a reduced-motion preference leave it visible.
-     The cover, its approved animation and the seasonal decoration are never motion targets. */
+   
+
   var revealObserver;
   function startMotion() {
     if (!canMove() || !window.IntersectionObserver) { return; }
@@ -134,7 +144,7 @@
     shine.addEventListener('animationend', function () { button.classList.remove('motion-shining'); });
   });
 
-  /* Loops keep their approved timing. Visibility only changes their play state. */
+   
   var loopTargets = Array.prototype.filter.call(document.querySelectorAll('.flow-diagram, .slide.cover .cover-mark'), function (el) {
     return el.matches('.flow-diagram') || Array.prototype.some.call(el.children, function (child) {
       return child.classList.contains('mark-sheen');
@@ -149,8 +159,8 @@
     });
   }
 
-  /* The band fades within its empty 20vh edges. Text has at least 24vh clearance.
-     CSS view timelines own supported browsers; threshold observers supply the fallback. */
+   
+
   var viewTimeline = window.CSS && window.CSS.supports('animation-timeline', 'view(block 0px)') &&
     window.CSS.supports('animation-range', 'entry 0% exit 100%');
   var bandTargets = document.querySelectorAll('.scroll-band, .band-edge');
@@ -169,7 +179,7 @@
     Array.prototype.forEach.call(bandTargets, function (el) { bandObserver.observe(el); });
   }
 
-  /* Links exist at first paint. A narrow reading line also works for very tall sections. */
+   
   var tabs = document.querySelector('.section-tabs');
   if (tabs && window.IntersectionObserver) {
     var tabLinks = Array.prototype.slice.call(tabs.querySelectorAll('a'));
@@ -205,7 +215,7 @@
     window.addEventListener('resize', watchTabs);
   }
 
-  /* 3. The sample-company dashboard. The build supplies all assumptions and the default totals. */
+   
   var calcBox = document.querySelector('.calc');
   if (calcBox) {
     var english = document.documentElement.lang === 'en';
@@ -314,7 +324,7 @@
         bounds(i);
         var cost = el('f-cost-' + i);
         people[i] = Number(el('f-people-' + i).value);
-        // The range can start between steps. Keep its exact dataset default until the visitor moves it.
+         
         costs[i] = Number(cost.value) === Number(cost.getAttribute('data-display'))
           ? Number(cost.getAttribute('data-cost')) : Number(cost.value);
         cost.setAttribute('data-cost', costs[i]);
@@ -421,7 +431,7 @@
       input.step = 'any';
       input.value = String(value <= Number(input.min) ? Number(input.min) : value >= Number(input.max) ? Number(input.max) :
         Math.max(Number(input.min), Math.min(Number(input.max), Math.round(value / step) * step)));
-      // Invalidate the exact default even if an edit lands on its displayed number.
+       
       input.setAttribute('data-cost', Number(input.value));
       input.setAttribute('data-display', input.value);
     };
@@ -430,7 +440,7 @@
       if (input.type === 'number') {
         var range = el(input.getAttribute('data-range'));
         var value = Number(input.value), step = Number(input.getAttribute('data-step'));
-        // Keep the last valid value when a field is empty, partial, outside bounds or off step.
+         
         var valid = input.value.trim() !== '' && !input.validity.badInput && isFinite(value) &&
           value >= Number(input.min) && value <= Number(input.max) &&
           Math.abs(value / step - Math.round(value / step)) < 1e-7;
@@ -496,12 +506,12 @@
         }
       }
     });
-    // Build-time results remain readable if initialization fails.
+     
     readControls();
     Array.prototype.forEach.call(calcBox.querySelectorAll('input, button'), function (control) { control.disabled = false; });
     calc();
     el('path-horizon').hidden = false;
-    // The fixed bar appears only when the calculator is visible and its results are not.
+     
     if (window.IntersectionObserver) {
       var summaryBar = el('calc-summary'), calculatorVisible = false, resultsVisible = false;
       var narrow = window.matchMedia ? window.matchMedia('(max-width: 959px)') : null;

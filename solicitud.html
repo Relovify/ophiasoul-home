@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-ground="mix">
+<html lang="es" data-ground="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Solicitud de conversación · Ophiasoul</title>
 <!-- brand: ophiasoul . scope: lead-intake-f1 . tier: public . gate: interactive . ground: mix . style: ophiasoul carousel character -->
+<link rel="stylesheet" href="assets/site.css">
 <style>
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:300;font-display:swap;src:url(assets/font-1282c1723c.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
@@ -18,8 +19,8 @@
 ::selection{background:var(--select-bg);color:var(--select-ink)}
 html{background:var(--band);overflow-x:clip}
 body{margin:0;overflow-x:clip;background:var(--band);color:var(--ink);font-family:var(--font);font-weight:400;font-size:1.09375rem;line-height:1.7;-webkit-text-size-adjust:100%}
-.frame{min-height:100vh;min-height:100dvh;padding:16px;display:flex;max-width:90rem;margin:0 auto}
-.card{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground);border:3px solid var(--gold);border-radius:12px;padding:0 clamp(20px,6vw,72px) 22px}
+.intake-shell{min-height:100vh;min-height:100dvh;padding:16px;display:flex;max-width:90rem;margin:0 auto}
+.intake-panel{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground);border:3px solid var(--gold);border-radius:12px;padding:0 clamp(20px,6vw,72px) 22px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0 13px;border-bottom:1px solid var(--gold);font-weight:300;font-size:1.1875rem;line-height:1.2;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
 .head .count{font-weight:500;font-size:.9375rem;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .prog{position:relative;display:flex;justify-content:space-between;align-items:center;height:14px;padding-top:4px;margin-bottom:32px}
@@ -69,7 +70,7 @@ a{color:var(--link)}
 .rev div{white-space:pre-wrap;overflow-wrap:anywhere}
 .rev .none{color:var(--soft);font-style:italic}
 .rev button{min-height:36px;padding:4px 14px;font-size:13px;margin-top:6px}
-.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:.875rem;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.intake-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:.875rem;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .fallback textarea{min-height:140px;font-size:.9375rem}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.step.is{animation:in .22s ease-out}}
@@ -77,14 +78,14 @@ a{color:var(--link)}
 /* Mix ground: the first and the last screen on obsidian inside the gold frame, every reading screen
    light. Values: the dark block of assets/site.css (ground, inks, hairline, link, progress, grain, gears). The script puts .end on the card while the first or the last screen shows. Screen only: print
    stays light. The gears sit to the right of the text column and only where that column leaves room. */
-.card{position:relative;isolation:isolate}
+.intake-panel{position:relative;isolation:isolate}
 @media screen{
-:root[data-ground="mix"] .card.end{--ground:#0B0B17;--band:#15172F;--head:#EEE6D2;--ink:#EEE6D2;--soft:#CBBE9A;--gold-d:#CBBE9A;--mark:#B79A56;--line:#75602F;--field:#0B0B17;--link:#6B77FF;--cta-label:#EEE6D2;--step-on:#4B5BFF;--step-off:#75602F;--select-bg:#D4C98F;--select-ink:#0B0B17;--mark-shadow:drop-shadow(0 8px 12px rgba(0,0,0,.55));color:var(--ink);color-scheme:dark}
-:root[data-ground="mix"] .card.end h1 span,:root[data-ground="mix"] .card.end h2{color:#D4C98F}
-:root[data-ground="mix"] .card.end::after{content:"";position:absolute;inset:0;z-index:2;border-radius:9px;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.90 0 0 0 0 0.82 0 0 0 0.9 -0.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.096'/%3E%3C/svg%3E")}
+:root[data-ground="light"] .intake-panel.end{--ground:#0B0B17;--band:#15172F;--head:#EEE6D2;--ink:#EEE6D2;--soft:#CBBE9A;--gold-d:#CBBE9A;--mark:#B79A56;--line:#75602F;--field:#0B0B17;--link:#6B77FF;--cta-label:#EEE6D2;--step-on:#4B5BFF;--step-off:#75602F;--select-bg:#D4C98F;--select-ink:#0B0B17;--mark-shadow:drop-shadow(0 8px 12px rgba(0,0,0,.55));color:var(--ink);color-scheme:dark}
+:root[data-ground="light"] .intake-panel.end h1 span,:root[data-ground="light"] .intake-panel.end h2{color:#D4C98F}
+:root[data-ground="light"] .intake-panel.end::after{content:"";position:absolute;inset:0;z-index:2;border-radius:9px;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.90 0 0 0 0 0.82 0 0 0 0.9 -0.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.096'/%3E%3C/svg%3E")}
 }
 @media screen and (min-width:940px){
-:root[data-ground="mix"] .card.end::before{content:"";position:absolute;top:72px;right:0;z-index:-1;width:clamp(0px,calc(100% - 46rem - 72px),460px);aspect-ratio:599/711;pointer-events:none;background:url(assets/art-gears-dark.webp) right top/contain no-repeat;opacity:.58;-webkit-mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%)}
+:root[data-ground="light"] .intake-panel.end::before{content:"";position:absolute;top:72px;right:0;z-index:-1;width:clamp(0px,calc(100% - 46rem - 72px),460px);aspect-ratio:599/711;pointer-events:none;background:url(assets/art-gears-dark.webp) right top/contain no-repeat;opacity:.58;-webkit-mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%)}
 }
 
 select{width:100%;min-height:calc(1.7em + 26px);font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
@@ -101,11 +102,26 @@ select:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(-
 h1:focus,h2:focus,.q:focus{outline:none}
 /* Taste TS-OPH-3 and TS-OPH-2: a link answers the pointer; on a phone a footer link is a 44 px tap target */
 a:hover{text-decoration-thickness:2px}
-@media (max-width:619px),(pointer:coarse){.foot a{display:inline-flex;align-items:center;min-height:44px}}
+@media (max-width:619px),(pointer:coarse){.intake-foot a{display:inline-flex;align-items:center;min-height:44px}}
+/* Shared chrome stays outside the intake panel. */
+.bar { margin-bottom: 0; }
+.intake-shell { min-height: auto; padding: 24px 0 0; }
+.intake-panel { border: 0; border-radius: 0; margin: 0; box-shadow: none; padding-top: 24px; }
+.intake-panel .head { padding-top: 0; }
+.intake-start { justify-content: flex-start; }
+.intake-start > span { display: none; }
+.foot p { max-width: none; }
 </style>
 </head>
 <body>
-<div class="frame"><main class="card">
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+<div class="frame">
+<header class="bar">
+    <div class="wrap">
+      <div class="bar-row"><a class="wordmark" href="./"><img class="bar-mark" width="32" height="32" src="assets/img-1e10bae4b7.png" alt=""><span class="wordmark-text">Ophiasoul</span></a><div class="bar-end"><nav class="lang" aria-label="Idioma"><span class="lang-on" aria-current="page" lang="es" title="Español"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="10" height="20" fill="var(--flag-mx-green)"/><rect x="10" width="10" height="20" fill="var(--flag-white)"/><rect x="20" width="10" height="20" fill="var(--flag-mx-red)"/><circle cx="15" cy="10" r="3.2" fill="var(--flag-mx-emblem)"/><path d="M12.3 11.6q2.7 2.4 5.4 0" stroke="var(--flag-mx-wreath)" stroke-width="1.1" fill="none"/></svg><span class="vh">Español</span></span><a class="lang-to" href="en/conditions" lang="en" hreflang="en" title="English"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="var(--flag-white)"/><rect y="0.000" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="3.077" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="6.154" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="9.231" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="12.308" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="15.385" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="18.462" width="30" height="1.538" fill="var(--flag-us-red)"/><rect width="12" height="10.77" fill="var(--flag-us-blue)"/><circle cx="2" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="11" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="2" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="2" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="11" cy="8.6" r="0.7" fill="var(--flag-white)"/></svg><span class="vh">English</span></a></nav><a class="cta cta-head has-short" href="https://api.leadconnectorhq.com/widget/booking/agdDX19nxSQ31Vs6bDrG"><span class="cta-full">Agendar llamada</span><span class="cta-short">Agendar</span><img class="cta-season" src="assets/poinsettia-cta.webp" width="175" height="176" alt="" aria-hidden="true" data-until="2027-01-06"></a></div></div>
+    </div>
+  </header>
+<div class="intake-shell"><main class="card intake-panel" id="main-content" tabindex="-1">
   <div class="head"><span>Ophiasoul</span><span class="count" aria-live="polite"></span></div>
   <div class="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <section class="step" data-i="0">
@@ -113,8 +129,8 @@ a:hover{text-decoration-thickness:2px}
   <p class="kicker">Solicitud de conversación</p>
   <h1>Cuéntame de un proceso de negocio,<span>y vemos si una llamada tiene sentido.</span></h1>
   <p>Hola. Soy Jaime, de Ophiasoul.</p><p>Antes de hablar, cuéntame de tu empresa.</p><p>Son seis preguntas sobre cómo compra tu empresa. Basta con respuestas cortas; deja en blanco las que no sepas responder.</p>
-  <p class="note">Contacto, empresa, proceso y 6 preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
-  <div class="nav"><span></span><button type="button" class="go" data-action="next">Empezar</button></div>
+  <p class="note">Contacto, empresa, proceso y seis preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
+  <div class="nav intake-start"><span></span><button type="button" class="go" data-action="next">Empezar</button></div>
   <noscript><p class="noscript">Este formulario necesita JavaScript para enviarse. Si no lo tienes activo, escríbeme tus respuestas a <a href="mailto:gtm@ophiasoul.ai?subject=Solicitud%20de%20conversaci%C3%B3n">gtm@ophiasoul.ai</a>.</p></noscript>
   <div class="panel"><p class="kicker">Qué pasa después</p><p>Leo tus respuestas yo mismo y te respondo por correo, con horarios para una llamada de 30 minutos o con una respuesta por escrito.</p></div>
 </section><section class="step" data-i="1">
@@ -180,8 +196,17 @@ a:hover{text-decoration-thickness:2px}
   </div>
   <p class="note">Tu tiempo vuelve a ser tuyo.</p>
 </section>
-  <div class="foot"><span>Ophiasoul · Oficinas Valle, S.A. de C.V.</span><span><a href="aviso-de-privacidad">Aviso de privacidad</a></span><span>© 2026 Ophiasoul. Todos los derechos reservados.</span></div>
 </main></div>
+<footer class="foot">
+    <div class="wrap">
+      <i class="accent-line"></i>
+      <p class="foot-identity"><span>Ophiasoul</span><span>Oficinas Valle, S.A. de C.V.</span></p>
+      <p class="foot-links"><a href="aviso-de-privacidad">Aviso de privacidad</a><a href="caio">Dirección Operativa de IA</a></p>
+      <p>© 2026 Ophiasoul. Todos los derechos reservados.</p>
+      <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" loading="lazy" decoding="async" alt=""><b>reLovify</b></span>
+    </div>
+  </footer>
+</div>
 <script type="application/json" id="cfg">{"form_id": "ophiasoul-f1-intake", "tags": "", "lang": "es", "endpoint": "https://services.leadconnectorhq.com/hooks/ugiDnryvjiZWtsY54tRj/webhook-trigger/1bdbd329-11a0-422f-86c1-674564dcc974", "total": "06", "subject": "Solicitud de conversación", "t": {"empty": "Sin respuesta", "edit": "Cambiar", "need": "Escribe tu nombre y un correo de trabajo válido."}}</script>
 <script>
 (function () {

@@ -8,7 +8,7 @@ import unittest
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = (ROOT / "assets/site.css").read_text()
+CSS = (ROOT / "src/site.css").read_text()
 TIMES = (0.5, 1.5, 2.5, 3.5, 4.5, 5.5)
 
 

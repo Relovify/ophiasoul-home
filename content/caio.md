@@ -16,25 +16,26 @@ label: Dirección y diseño de sistemas de IA
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
->> [Agendar llamada](booking:)
-
 ! Entregamos sistemas que funcionan.
 
-== 02 · text · id=partida · screens=1 ==
+>> [Agendar llamada](booking:)
+
+
+== 02 · text · id=partida ==
 ## El punto de partida
 
 En muchas empresas la IA ya está en pilotos, en cuentas personales y en pruebas que nunca llegaron a producción.
 
 Probarla es fácil. Lo difícil es que un proceso de negocio real funcione todos los días, con un responsable de tu lado y con tus datos a nombre de tu empresa.
 
-== 03 · text · id=direccion · long=allowed · screens=1 ==
+== 03 · text · id=direccion · long=allowed ==
 ## Qué es la Dirección Operativa de IA
 
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo. Incluye una estrategia clara para lo que sigue.
 
 Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado dentro de la Dirección Operativa de IA, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
 
-== 04 · steps · id=recorrido · art=gears · screens=1 ==
+== 04 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
 
 - Antes :: Anteproyecto Operativo de IA en dos semanas, con línea base y propuesta por escrito.
@@ -47,7 +48,7 @@ Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige cont
 
 El Anteproyecto entrega una propuesta por escrito o una razón por escrito para no continuar.
 
-== 05 · text · id=nombre · screens=1 ==
+== 05 · text · id=nombre ==
 ## Lo que queda a tu nombre
 
 - Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
@@ -92,7 +93,7 @@ calc it: Tecnología (TI)
 
 ^ [Condiciones](condiciones#calculadora)
 
-== 07 · text · id=lista · screens=1 ==
+== 07 · text · id=lista · layout=stack ==
 ## Lista de verificación para tu proveedor de IA
 
 Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.

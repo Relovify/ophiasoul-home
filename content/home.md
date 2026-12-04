@@ -16,12 +16,16 @@ description: Ophiasoul asume la dirección de inteligencia artificial de tu empr
 
 Dirección Operativa de IA para empresas medianas: tu proceso con IA funcionando en 4 meses.
 
-Por empresa mediana entendemos ventas de USD 5 a 100 millones al año. La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
+>> [Agendar llamada](booking:)
 
-== 02 · text · id=direccion · long=allowed · screens=1 ==
+== 02 · text · id=direccion · long=allowed ==
 ## Entregamos *sistemas que funcionan.*
 
+tab: Qué entregamos
+
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
+
+Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año (unos USD 5 a 100 millones). La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
 
 %% OS3 of D-20261201-15 (SEO content rulings), approved word for word; long=allowed keeps its first paragraph whole.
 ### ¿Qué es la dirección de IA a tiempo parcial?
@@ -32,18 +36,22 @@ En inglés, a este papel se le llama Chief AI Officer fraccional.
 
 [Dirección Operativa de IA](caio)
 
-== 03 · text · id=personas · screens=1 ==
+== 03 · text · id=personas · layout=stack ==
 ## Primero potenciamos a la persona, *luego el proceso.*
+
+tab: Personas primero
 
 Preparamos a todas las personas para la transición, no solo el proceso.
 
-== 04 · text · id=nosotros · screens=1 · evidence=review-loop ==
+== 04 · text · id=nosotros · evidence=review-loop ==
 ## Operamos nuestra empresa *con lo que construimos.*
+
+tab: Cómo trabajamos
 
 Así nos queda más tiempo para lo que importa.
 
 %% BORRADOR: las ocho etiquetas, el texto alternativo, el pie de la evidencia y el texto del enlace requieren la aprobación del fundador.
-1. Auditoría
+1. Revisión del sitio
 2. Clasificación
 3. Página de revisión con tarjetas
 4. Decisión del fundador
@@ -52,12 +60,17 @@ Así nos queda más tiempo para lo que importa.
 7. Verificación
 8. Visto bueno para publicar
 
-evidence-alt: Tarjeta de nuestra página de revisión, en inglés: la pregunta sobre el texto de la portada de Ophiasoul, con tres respuestas posibles: sí, cambiarlo o no. Los nombres de ramas e identificadores están ocultos.
-evidence-zoom: Ver la tarjeta en tamaño completo
-evidence-caption: Nuestro propio trabajo, en nuestros propios sitios: el ciclo con el que auditamos, decidimos y publicamos los cambios de este sitio, y una tarjeta real de la página de revisión.
+evidence-title: La portada no dice qué ofrecemos
+evidence-question: La pregunta: ¿usamos el texto propuesto para la portada?
+evidence-answers: Sí (recomendado)|Cambiarlo|No
+evidence-caption: Nuestro propio trabajo, en nuestros propios sitios: el ciclo con el que revisamos, decidimos y publicamos los cambios de este sitio, y una tarjeta de la página de revisión, traducida.
 
-== 05 · steps · id=recorrido · art=gears · screens=1 ==
+== 05 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
+
+tab: Cómo funciona
+
+flow-labels: Anteproyecto Operativo de IA|Construcción|En producción
 
 - Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
 - A más tardar al cierre del mes 4 :: En producción, con un responsable nombrado de tu lado.
@@ -68,13 +81,17 @@ evidence-caption: Nuestro propio trabajo, en nuestros propios sitios: el ciclo c
 
 ^ [Condiciones](condiciones#garantia)
 
-== 06 · text · id=nombre · screens=1 ==
+== 06 · text · id=nombre ==
 ## Lo que queda a tu nombre
+
+tab: Lo que es tuyo
 
 Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
 
-== 07 · text · id=lista · screens=1 ==
+== 07 · text · id=lista ==
 ## Lista de verificación para tu proveedor de IA
+
+tab: Lista de verificación
 
 Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.
 
@@ -84,6 +101,8 @@ Sin costo y sin registro.
 
 == 08 · close · id=agenda · screens=1 ==
 ## Siguiente paso
+
+tab: Siguiente paso
 
 Hablemos del proceso que más horas le cuesta a tu equipo.
 

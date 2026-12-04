@@ -5,6 +5,8 @@ from pathlib import Path
 import importlib.util
 import re
 import unittest
+from unittest.mock import patch
+import tempfile
 from check_scroll_motion import contrast, rules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,19 +29,121 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_first_paint_header_has_hero_clearance(self):
+        parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
+        for selector, context in (
+            ('html:not(.header-ready) .bar', ()),
+            ('.bar', ('@media (prefers-reduced-motion: reduce)',)),
+        ):
+            body = next(body for sel, body, ctx in parsed_rules if sel == selector and ctx == context)
+            self.assertIn('margin-bottom: 0;', body)
+        for selector, context in (
+            ('html:not(.header-ready) .slide.cover', ()),
+            ('.slide.cover', ('@media (prefers-reduced-motion: reduce)',)),
+        ):
+            body = next(body for sel, body, ctx in parsed_rules if sel == selector and ctx == context)
+            self.assertIn('padding-top: max(24px, 8vh);', body)
+
+    def test_built_evidence_and_home_actions(self):
+        forbidden = ('Auditoría', 'auditamos', '>Audit<', 'evidence-review-card')
+        for path in list(ROOT.glob('*.html')) + list((ROOT / 'en').glob('*.html')) + list((ROOT / 'preview').rglob('*.html')):
+            source = path.read_text()
+            self.assertTrue(all(word not in source for word in forbidden), path)
+        for lang in ('', 'en/'):
+            for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
+                source = (ROOT / prefix / lang / 'index.html').read_text()
+                for section in ('b01', 'agenda'):
+                    body = source.split(f'id="{section}"', 1)[1].split('</section>', 1)[0]
+                    self.assertEqual(len([a for a in Page(body).elements('a') if a.get('class') == 'cta']), 1)
+                figure = source.split('<figure class="review-evidence">', 1)[1].split('</figure>', 1)[0]
+                self.assertIn('class="card evidence-card"', figure)
+                self.assertNotRegex(figure, r'<(?:input|button|img)\b')
+                self.assertIn('Site review' if lang else 'Revisión del sitio', figure)
+
+    def test_editorial_assets_match_comment_free_served_copies(self):
+        for path, expected in build.planned_assets().items():
+            self.assertEqual(path.read_text(), expected)
+        self.assertEqual(build.check_served_assets({}), [])
+
+    def test_comment_tokenizer_preserves_literals_and_line_boundaries(self):
+        css = 'a { content: "/* literal */"; } /* remove */'
+        self.assertEqual(build.strip_comments(css), 'a { content: "/* literal */"; }  ')
+        js = r'''const url = "https://example.invalid/*literal*/";
+const re = /https?:\/\/[^/*]+[/*]/g; // remove
+const ratio = 12 / 3 / 2; /* remove */
+const template = `// literal ${`/* nested */ ${"}"}`} tail`;
+function f() { return /* keep newline
+*/ /a\/\/*b/; }
+if (true) /a\/\/b/.test(url); // remove'''
+        stripped = build.strip_comments(js, True)
+        self.assertNotIn('remove', stripped)
+        self.assertIn('"https://example.invalid/*literal*/"', stripped)
+        self.assertIn(r'/https?:\/\/[^/*]+[/*]/g', stripped)
+        self.assertIn('12 / 3 / 2', stripped)
+        self.assertIn('`// literal ${`/* nested */ ${"}"}`} tail`', stripped)
+        self.assertEqual(stripped.count('\n'), js.count('\n'))
+        self.assertEqual(build.strip_comments(stripped, True), stripped)
+        for source in (
+            r'const value = function () {} / 2; /* remove */',
+            r'const value = (() => {}) / 2; /* remove */',
+            r'const value = {a: 1} / 2; /* remove */',
+            r'function f() {} /a\/\/b/.test("a//b"); // remove',
+            r'if (true) {} /a\/\/*b/.test("a//*b"); // remove',
+        ):
+            with self.subTest(source=source):
+                stripped = build.strip_comments(source, True)
+                self.assertNotIn('remove', stripped)
+                self.assertEqual(build.strip_comments(stripped, True), stripped)
+
+    def test_asset_guard_rejects_comments_and_internal_codes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            assets = Path(folder)
+            for name, source in (
+                ('extra.css', '/* private note */ a {}'),
+                ('extra.js', 'const a = 1; // private note'),
+                ('extra.js', 'const label = "GR-123";'),
+            ):
+                path = assets / name
+                path.write_text(source)
+                with patch.object(build, 'ASSETS', assets):
+                    self.assertTrue(build.check_served_assets({}))
+                path.unlink()
+
+    def test_check_mode_rejects_stale_assets(self):
+        # Replace only the expected output in memory; do not mutate served files.
+        outputs = build.planned_assets()
+        for path in outputs:
+            stale = dict(outputs)
+            stale[path] += '\n'
+            with patch.object(build, 'planned_assets', return_value=stale), patch('sys.stdout'), patch('sys.stderr'):
+                self.assertEqual(build.main(['--check']), 1)
+
+    def test_text_artwork_reservation_is_bounded(self):
+        parsed_rules = list(rules((ROOT / 'assets/site.css').read_text()))
+        body = next(body for selector, body, _ in parsed_rules
+                    if selector == '.slide.layered:not(.cover):not(.calculator):not(.close)')
+        self.assertIn('--ml-w: 112px;', body)
+        self.assertIn('--ml-lift: 32px;', body)
+        self.assertLessEqual(112 * .96 + 8 + 32, 160)
+        for lang in ('', 'en/'):
+            for name, section in (('home', 'personas'), ('caio', 'lista')):
+                page = build.parse_page(ROOT / 'content' / lang / (name + '.md'))
+                block = next(b for b in page['blocks'] if b['options'].get('id') == section)
+                self.assertEqual(block['options'].get('layout'), 'stack')
+
     def test_all_screen_sections_have_the_same_explicit_map_in_every_theme(self):
         for page in build.load_pages(None):
             expected = {
                 block["options"].get("id") or f'b{block["number"]}':
                 "2" if block["kind"] == "calculator" else "1"
-                for block in page["blocks"] if block["kind"] != "footer"
+                for block in page["blocks"] if block["kind"] in ("cover", "calculator", "close")
             }
             for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                 with self.subTest(page=prefix + page["meta"]["output"]):
                     parsed = Page((ROOT / (prefix + page["meta"]["output"])).read_text())
                     sections = parsed.elements("section")
                     if page["meta"]["layout"] == "screens":
-                        self.assertEqual({s["id"]: s.get("data-screens") for s in sections}, expected)
+                        self.assertEqual({s["id"]: s["data-screens"] for s in sections if "data-screens" in s}, expected)
                     else:
                         self.assertTrue(all("data-screens" not in s for s in sections))
 

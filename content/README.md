@@ -109,8 +109,8 @@ The house reading register: one idea per block, the point first, no wall of text
 | Words a block shows in all | 150 | 300 |
 | Items in a list | 8 | 8 |
 | Subheads in a block | 3 | 4 |
-| Characters per line | 60 to 66, set once in `assets/site.css` | the same |
-| Line height of reading text | 1.65 to 1.8, set once in `assets/site.css` | the same |
+| Characters per line | 60 to 66, set once in `src/site.css` | the same |
+| Line height of reading text | 1.65 to 1.8, set once in `src/site.css` | the same |
 
 The limits live in one place, the `LIMITS` and `LONG_LIMITS` tables at the top of `build.py`.
 
@@ -141,7 +141,7 @@ The header carries the call to action on every page. Its label and its label und
 
 `art=gears` in a `steps` or `calculator` block's header (`== 05 · steps · id=recorrido · art=gears ==`) puts the gear engraving behind that light screen too: above the text on a phone, beside it on a wide screen, never under it.
 
-Use `evidence=review-loop` on a `text` block for one evidence figure under its title and body. Add one numbered list of eight labels, then `evidence-alt: words`, `evidence-zoom: words` (the text of the link to the full-size card) and `evidence-caption: words`. The figure shows the static flow beside `assets/evidence-review-card.webp` on desktop and stacks them on phones. Keep the copy in the page's language and mark drafts with `%%`; the dispatcher supplies the image, so its absence does not block a build.
+Use `evidence=review-loop` on a `text` block for a static HTML card beside an eight-item numbered process list. Set `evidence-title:`, `evidence-question:`, `evidence-answers:` (three answers separated by |) and `evidence-caption:` in the page language. Use `tab:` for a short section tab, `flow-labels:` for three diagram labels separated by |, and `layout=stack` to put a heading above the body.
 
 ## Search engines
 
@@ -166,3 +166,5 @@ cd ~/Code/reLovify/ophiasoul-home && python3 build.py && python3 tools/make_pdf.
 ## The season
 
 `season: christmas` and `season-until: 2027-01-06` in `_site.txt` show a poinsettia on every call-to-action button and the Christmas share image. `season: off` turns it off; after `season-until` the build leaves it out by itself, and the page removes icons from earlier builds at the end of that day in Mexico City. `tools/make_season.py` cuts the share image from the approved brand file.
+
+Edit `src/site.css` and `src/site.js`. The build removes comments and writes the served copies under `assets/`. The check mode rejects stale copies and comments or internal codes in served CSS and JavaScript.

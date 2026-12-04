@@ -22,6 +22,7 @@ import math
 import posixpath
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -32,7 +33,165 @@ ASSETS = ROOT / "assets"
 SITE_FILE = CONTENT / "_site.txt"
 CSS_FILE = ASSETS / "site.css"
 JS_FILE = ASSETS / "site.js"
+SRC = ROOT / "src"
 PREVIEW = ROOT / "preview"
+
+
+def strip_comments(source: str, javascript: bool = False) -> str:
+    """Scan literals and comments; keep line breaks for JavaScript ASI.
+
+    Template expressions are scanned recursively so nested literals cannot end
+    a template early. A template's complete spelling is retained.
+    """
+    n = len(source)
+
+    def quoted(i: int, quote: str) -> int:
+        i += 1
+        while i < n:
+            if source[i] == "\\":
+                i += 2
+            elif source[i] == quote:
+                return i + 1
+            else:
+                i += 1
+        raise ValueError("Unterminated quoted literal")
+
+    def regex_end(i: int) -> int:
+        i += 1
+        bracket = False
+        while i < n:
+            c = source[i]
+            if c == "\\":
+                i += 2
+                continue
+            if c == "[":
+                bracket = True
+            elif c == "]":
+                bracket = False
+            elif c == "/" and not bracket:
+                i += 1
+                while i < n and source[i].isalpha():
+                    i += 1
+                return i
+            i += 1
+        raise ValueError("Unterminated regular-expression literal")
+
+    def template_end(i: int) -> int:
+        i += 1
+        while i < n:
+            if source[i] == "\\":
+                i += 2
+            elif source[i] == "`":
+                return i + 1
+            elif source.startswith("${", i):
+                _, i = scan(i + 2, True)
+            else:
+                i += 1
+        raise ValueError("Unterminated template literal")
+
+    def scan(i: int, expression: bool = False) -> tuple[str, int]:
+        out = []
+        previous = ""
+        expect_operand = True
+        pending_function = None
+        parens = []
+        braces = []
+        while i < n:
+            start = i
+            c = source[i]
+            if source.startswith("/*", i) or (javascript and source.startswith("//", i)):
+                if source[i + 1] == "*":
+                    end = source.find("*/", i + 2)
+                    if end < 0:
+                        raise ValueError("Unterminated block comment")
+                    i = end + 2
+                else:
+                    i += 2
+                    while i < n and source[i] not in "\r\n\u2028\u2029":
+                        i += 1
+                out.append(" " + "".join(ch for ch in source[start:i] if ch in "\r\n\u2028\u2029"))
+                continue
+            if c in "\"'":
+                i = quoted(i, c)
+                expect_operand = False
+                previous = "literal"
+            elif javascript and c == "`":
+                i = template_end(i)
+                expect_operand = False
+                previous = "literal"
+            elif javascript and c == "/" and expect_operand:
+                i = regex_end(i)
+                expect_operand = False
+                previous = "literal"
+            elif javascript and (c.isalpha() or c in "_$" or c.isdigit()):
+                i += 1
+                while i < n and (source[i].isalnum() or source[i] in "_$"):
+                    i += 1
+                word = source[start:i]
+                if word == "function":
+                    pending_function = previous not in {"", ";", "block-close", "{", "export", "default"}
+                previous = word
+                expect_operand = previous in {"return", "throw", "case", "delete", "void", "typeof", "new", "in", "of", "yield", "await", "else", "do", "instanceof"}
+            elif javascript and c == "(":
+                if pending_function is not None:
+                    parens.append(("function", pending_function))
+                    pending_function = None
+                else:
+                    parens.append(("control", previous in {"if", "while", "for", "with", "switch", "catch"}))
+                expect_operand = True
+                previous = c
+                i += 1
+            elif javascript and c == ")":
+                kind, value = parens.pop() if parens else ("control", False)
+                expect_operand = value if kind == "control" else True
+                previous = ("function-expression-close" if value else "function-declaration-close") if kind == "function" else ("control-close" if value else c)
+                i += 1
+            elif javascript and c == "{":
+                braces.append(previous in {"", ";", "block-close", "control-close", "function-declaration-close", ")", "else", "do", "try", "finally"})
+                expect_operand = True
+                previous = c
+                i += 1
+            elif javascript and c == "}":
+                if expression and not braces:
+                    return "".join(out), i + 1
+                expect_operand = braces.pop() if braces else True
+                previous = "block-close" if expect_operand else "value-close"
+                i += 1
+            else:
+                i += 1
+                if javascript and not c.isspace():
+                    token = source[start:i + 1]
+                    if token in {"++", "--", "=>"}:
+                        i += 1
+                        expect_operand = token == "=>"
+                        previous = token
+                    else:
+                        expect_operand = c not in "] ."  # division follows a value or property
+                        previous = c
+            out.append(source[start:i])
+        if expression:
+            raise ValueError("Unterminated template expression")
+        return "".join(out), i
+
+    return scan(0)[0]
+
+
+def planned_assets() -> dict[Path, str]:
+    return {ASSETS / name: strip_comments((SRC / name).read_text(encoding="utf-8"), name.endswith(".js"))
+            for name in ("site.css", "site.js")}
+
+
+def check_served_assets(files: dict[Path, str]) -> list[str]:
+    errors = []
+    for path in sorted(set(ASSETS.rglob("*")) | files.keys()):
+        if path.suffix not in (".css", ".js"):
+            continue
+        source = files[path] if path in files else path.read_text(encoding="utf-8")
+        if strip_comments(source, path.suffix == ".js") != source:
+            errors.append(f"{path.relative_to(ROOT)} contains a comment")
+        if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
+            errors.append(f"{path.relative_to(ROOT)} contains an internal code")
+    return errors
 
 GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidian, the reading screens light
 # The mark fills 86 % of its square, the house standard size "like Octasoul and Sophiel" (James and Maru,
@@ -156,11 +315,11 @@ def load_calculator_data(lang: str) -> dict:
 # The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
 HEADER_RE = re.compile(r"^==\s*(\d+)\s+(?:·|-|\|)\s+([a-z]+)((?:\s+(?:·|-|\|)\s+[a-z]+=[^\s·|=]+)*)\s*==\s*$")
 OPTION_RE = re.compile(r"(?:·|-|\|)\s+([a-z]+)=([^\s·|=]+)")
-OPTION_KEYS = ("id", "long", "art", "screens", "evidence")   # screens=1|2: desktop minimum; phones keep natural height
+OPTION_KEYS = ("id", "long", "art", "screens", "evidence", "layout")   # screens=1|2: desktop minimum; phones keep natural height
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |field |result |weeks:|pill:|of:|evidence-(?:alt|zoom|caption):)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |field |result |weeks:|pill:|of:|tab:|flow-labels:|mid-focus:|evidence-(?:title|question|answers|caption):)")
 
 
 class Problem:
@@ -295,7 +454,7 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
         elif line.startswith("label:"):
             items.append({"type": "label", "text": line[6:].strip()})
             i += 1
-        elif line.startswith(("evidence-alt:", "evidence-zoom:", "evidence-caption:")):
+        elif line.startswith(("tab:", "flow-labels:", "mid-focus:", "evidence-title:", "evidence-question:", "evidence-answers:", "evidence-caption:")):
             text, i = gather(i)
             key, value = text.split(":", 1)
             items.append({"type": key, "text": value.strip()})
@@ -386,7 +545,7 @@ def sentences(text: str) -> list[str]:
 
 def measure_chars() -> tuple[float, str]:
     """Characters per line the stylesheet's reading measure gives, from its own two tokens."""
-    css = CSS_FILE.read_text(encoding="utf-8")
+    css = (SRC / "site.css").read_text(encoding="utf-8")
     m_measure = re.search(r"--measure:\s*([\d.]+)rem", css)
     m_char = re.search(r"--char-em:\s*([\d.]+)", css)
     m_body = re.search(r"--fs-body:\s*([\d.]+)rem", css)
@@ -503,19 +662,21 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                 out.append(Problem(name, number, "structure", "`art=gears` is only for a `steps` or `calculator` block: their text leaves the right side free on a wide screen"))
             elif key == "screens" and (value not in ("1", "2") or meta["layout"] != "screens" or kind == "footer"):
                 out.append(Problem(name, number, "structure", "`screens=1` or `screens=2` is only for a section in a screens layout"))
+            elif key == "layout" and value != "stack":
+                out.append(Problem(name, number, "structure", "Only layout=stack is supported"))
             elif key == "evidence" and (value != "review-loop" or kind != "text"):
                 out.append(Problem(name, number, "structure", "`evidence=review-loop` is only for a `text` block"))
-        evidence_fields = [it for it in items if it["type"] in ("evidence-alt", "evidence-zoom", "evidence-caption")]
+        evidence_fields = [it for it in items if it["type"] in ("evidence-title", "evidence-question", "evidence-answers", "evidence-caption")]
         if options.get("evidence") == "review-loop":
             lists = [it for it in items if it["type"] == "list"]
             if len(lists) != 1 or not lists[0]["ordered"] or len(lists[0]["entries"]) != 8:
                 out.append(Problem(name, number, "structure", "`evidence=review-loop` needs one ordered list of eight labels"))
-            for field in ("evidence-alt", "evidence-zoom", "evidence-caption"):
+            for field in ("evidence-title", "evidence-question", "evidence-answers", "evidence-caption"):
                 values = [it["text"] for it in evidence_fields if it["type"] == field]
                 if len(values) != 1 or not values[0]:
                     out.append(Problem(name, number, "structure", f"`evidence=review-loop` needs one nonempty `{field}:` line"))
         elif evidence_fields:
-            out.append(Problem(name, number, "structure", "`evidence-alt:`, `evidence-zoom:` and `evidence-caption:` need `evidence=review-loop`"))
+            out.append(Problem(name, number, "structure", "Evidence card fields need `evidence=review-loop`"))
         if options.get("id"):
             if options["id"] in seen_ids:
                 out.append(Problem(name, number, "structure", f"`id={options['id']}` names two blocks on this page; a name is used once"))
@@ -618,9 +779,9 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                         check_text_unit(para, "a card paragraph", number, out, name, lim)
                         if not folded:
                             shown += words(para)
-                elif t in ("evidence-alt", "evidence-zoom", "evidence-caption"):
+                elif t in ("evidence-title", "evidence-question", "evidence-answers", "evidence-caption"):
                     check_text_unit(it["text"], t, number, out, name, lim)
-                    if t in ("evidence-zoom", "evidence-caption") and not folded:
+                    if t in ("evidence-caption",) and not folded:
                         prose += words(it["text"])
                         shown += words(it["text"])
                 elif t in ("title", "subhead", "label"):
@@ -733,7 +894,7 @@ def check_css() -> list[Problem]:
         out.append(Problem(page, "", "line-length",
                            f"assets/site.css sets a reading measure of about {chars:.0f} characters a line; "
                            f"it must stay between {LIMITS['measure_min']} and {LIMITS['measure_max']} (change --measure)"))
-    css = CSS_FILE.read_text(encoding="utf-8")
+    css = (SRC / "site.css").read_text(encoding="utf-8")
     rules = css_rules(css)
     if not any(".body" in sels and re.search(r"max-width:\s*var\(--measure\)", body) for sels, body in rules):
         out.append(Problem(page, "", "line-length", "the `.body` rule must keep `max-width: var(--measure)`: it is what holds the lines to the measure"))
@@ -1229,10 +1390,13 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     gross_note = f'<p class="gross-value-note">{gross}</p>'
     realistic = realistic[:-6] + gross_note + '</div>'
     technical = technical[:-6] + gross_note + '</div>'
+    mid_focus = next((it["text"] for it in items if it["type"] == "mid-focus"), "")
+    focus_note = f'<p class="mid-focus">{html.escape(mid_focus)}</p>' if mid_focus else ""
     notes = (f'<details class="fold calculator-notes calculator-notes-fold">'
              f'<summary>{"Notes and sources" if lang == "en" else "Notas y fuentes"}</summary>'
              f'<div class="fold-body">{method_diagram}{score_table}<p>{half_time}</p>'
              f'<ul class="dots segment-definitions">{definitions}</ul>{segment_source}'
+             f'{focus_note}'
              f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'
              f'<p id="realistic-note">{label("realistic-note")}</p><p id="technical-note">{label("technical-note")}</p>'
              f'<p id="hours-basis">{html.escape(dataset["hoursBasis"])}</p>'
@@ -1271,7 +1435,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
 
     for it in items:
         t = it["type"]
-        if t in ("title", "label"):
+        if t in ("title", "label", "tab", "flow-labels", "mid-focus"):
             continue
         if t == "calc-label":
             if not calc_done:
@@ -1332,19 +1496,19 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
     return "\n      ".join(parts)
 
 
-def review_evidence(items: list[dict], ext: str, assets: str) -> str:
-    """One static figure: the review loop and the dispatcher's captured card."""
+def review_evidence(items: list[dict], ext: str) -> str:
+    """A localized static card beside the review loop."""
     labels = next(it["entries"] for it in items if it["type"] == "list")
-    alt = next(it["text"] for it in items if it["type"] == "evidence-alt")
-    zoom = next(it["text"] for it in items if it["type"] == "evidence-zoom")
-    caption = next(it["text"] for it in items if it["type"] == "evidence-caption")
+    fields = {it["type"]: it["text"] for it in items if it["type"].startswith("evidence-")}
     flow = "".join(f'<li>{inline(label, ext)}</li>' for label in labels)
+    answers = "".join(f'<li>{inline(answer, ext)}</li>' for answer in fields["evidence-answers"].split("|"))
     return ('<figure class="review-evidence">'
             f'<ol class="evidence-flow" role="list">{flow}</ol>'
-            f'<img class="evidence-zoom" src="{assets}evidence-review-card.webp" width="1456" height="1489" '
-            f'loading="lazy" decoding="async" alt="{html.escape(alt, quote=True)}">'
-            f'<a class="evidence-zoom-text" href="{assets}evidence-review-card.webp">{inline(zoom, ext)}</a>'
-            f'<figcaption class="small">{inline(caption, ext)}</figcaption></figure>')
+            '<div class="card evidence-card">'
+            f'<h3>{inline(fields["evidence-title"], ext)}</h3>'
+            f'<p>{inline(fields["evidence-question"], ext)}</p>'
+            f'<ol class="nums">{answers}</ol></div>'
+            f'<figcaption class="small">{inline(fields["evidence-caption"], ext)}</figcaption></figure>')
 
 
 def statement_words(text: str, ext: str) -> str:
@@ -1364,10 +1528,9 @@ def statement_words(text: str, ext: str) -> str:
     return "".join(parts)
 
 
-def offer_flow(lang: str) -> str:
+def offer_flow(items: list[dict]) -> str:
     """The home page's existing offer words, in reading order, beside decorative SVG."""
-    labels = ("Anteproyecto Operativo de IA", "sistemas", "En producción") if lang == "es" else (
-        "AI Operating Blueprint", "systems", "In production")
+    labels = next(it["text"] for it in items if it["type"] == "flow-labels").split("|")
     return ('<div class="offer-flow" aria-labelledby="h-recorrido" role="group">'
             '<svg class="flow-diagram" viewBox="0 0 600 48" width="600" height="48" aria-hidden="true" focusable="false">'
             '<defs><linearGradient id="flow-metal" x1="0" y1="0" x2="0.4" y2="1">'
@@ -1414,7 +1577,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         links = []
         for block in tab_blocks:
             anchor = html.escape(block["options"].get("id") or f"b{block['number']}", quote=True)
-            heading = next(it["text"] for it in block["items"] if it["type"] == "title")
+            heading = next(it["text"] for it in block["items"] if it["type"] == "tab")
             links.append(f'<a href="#{anchor}">{html.escape(plain(heading))}</a>')
         tabs = '<nav class="section-tabs"><div class="wrap section-tabs-row">' + ''.join(links) + '</div></nav>'
 
@@ -1422,7 +1585,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     for block in body_blocks:
         kind, items = block["kind"], block["items"]
         sid = html.escape(block["options"].get("id") or f"b{block['number']}", quote=True)
-        screen_min = f' data-screens="{block["options"]["screens"]}"' if "screens" in block["options"] else ""
+        screen_min = f' data-screens="{block["options"]["screens"]}"' if kind in ("cover", "calculator", "close") and "screens" in block["options"] else ""
         title = next((it for it in items if it["type"] == "title"), None)
         label = next((it for it in items if it["type"] == "label"), None)
         layers = art == "on" and (meta["layout"] == "screens" or kind in ("cover", "close"))
@@ -1455,14 +1618,14 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
             evidence = block["options"].get("evidence") == "review-loop"
-            body_items = [it for it in items if it["type"] not in ("list", "evidence-alt", "evidence-zoom", "evidence-caption")] if evidence else items
+            body_items = [it for it in items if it["type"] not in ("list", "evidence-title", "evidence-question", "evidence-answers", "evidence-caption")] if evidence else items
             rest = render_items(body_items, ext, assets, kind, cta_icon, lang)
             if evidence:
-                rest += '\n      ' + review_evidence(items, ext, assets)
+                rest += '\n      ' + review_evidence(items, ext)
             if is_home and sid == "recorrido":
-                rest = offer_flow(lang) + '\n      ' + rest
-            shape = "stack" if kind in WIDE or evidence else "split"
-            if art == "on" and kind == "close":
+                rest = offer_flow(items) + '\n      ' + rest
+            shape = "stack" if kind in WIDE or evidence or block["options"].get("layout") == "stack" else "split"
+            if art == "on" and kind == "close" and Path(meta["output"]).stem != "caio":
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
                          f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></div>\n    </div>\n')
             else:
@@ -1742,7 +1905,7 @@ def main(argv: list[str] | None = None) -> int:
     art = site.get("art", "off")
     if art not in ART_VALUES:
         sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
-    for needed in (CSS_FILE, JS_FILE, ASSETS / MARK, ASSETS / MARK_MASK, ASSETS / MARK_SM, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
+    for needed in (SRC / "site.css", SRC / "site.js", ASSETS / MARK, ASSETS / MARK_MASK, ASSETS / MARK_SM, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
                    *(ASSETS / f for f in SEASONS.get(season_on(site), ()))):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")
@@ -1760,6 +1923,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"build.py: note: {note}")
 
     files = planned_outputs(pages, ground, args.page, art, site)
+    asset_files = planned_assets()
+    for error in check_served_assets({} if args.check else asset_files):
+        print(f"build.py: {error}", file=sys.stderr)
+        return 1
+    node = shutil.which("node")
+    if node and subprocess.run([node, "--check"], input=asset_files[JS_FILE], text=True,
+                               capture_output=True).returncode:
+        print("build.py: generated JavaScript does not parse", file=sys.stderr)
+        return 1
+    files.update(asset_files)
     for path, text in files.items():
         if path.suffix != ".html":
             continue
@@ -1770,6 +1943,8 @@ def main(argv: list[str] | None = None) -> int:
             sys.exit(f"build.py: {path.name} is indexed and needs its one-sentence `description:`; refusing")
         if re.search(r"\son[a-z]+\s*=", text):
             sys.exit(f"build.py: {path.name} would carry an inline on*= handler; refusing")
+        if any(word in text for word in ("Auditoría", "auditamos", ">Audit<", "evidence-review-card")):
+            sys.exit(f"build.py: {path.name} contains obsolete evidence copy; refusing")
 
     if args.check:
         stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
@@ -1795,6 +1970,9 @@ def main(argv: list[str] | None = None) -> int:
         for temp, path in staged:
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(temp), str(path))
+    if node and subprocess.run([node, "--check", str(JS_FILE)], capture_output=True).returncode:
+        print("build.py: assets/site.js does not parse", file=sys.stderr)
+        return 1
     print(f"build.py: wrote {len(files)} file(s); site ground: {ground}; art: {art}.")
     for path in files:
         print(f"  {path.relative_to(ROOT)}")

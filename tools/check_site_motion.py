@@ -7,7 +7,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = (ROOT / "assets/site.css").read_text()
+CSS = (ROOT / "src/site.css").read_text()
 JS = (ROOT / "assets/site.js").read_text()
 
 

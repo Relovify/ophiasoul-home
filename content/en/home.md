@@ -16,12 +16,16 @@ alt: index.html
 
 Fractional AI leadership for mid-sized companies, with your foundational AI process in production in four months.
 
-By mid-sized we mean USD 5–100 million in annual sales. Mexico's official «mediana» (medium) class ends at about USD 13 million (MXN 250 million).
+>> [Book a call](booking:)
 
-== 02 · text · id=direccion · long=allowed · screens=1 ==
+== 02 · text · id=direccion · long=allowed ==
 ## We deliver *systems that work.*
 
+tab: What we deliver
+
 Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
+
+By mid-sized we mean USD 5–100 million in annual sales. Mexico's official “mediana” (medium) class ends at about USD 13 million (MXN 250 million).
 
 ### What is a fractional Chief AI Officer?
 
@@ -29,18 +33,22 @@ An outside advisor holds no place in your organization and only gives recommenda
 
 [AI Systems Leadership and Design](caio)
 
-== 03 · text · id=personas · screens=1 ==
+== 03 · text · id=personas · layout=stack ==
 ## First, we augment the person, *then the process.*
+
+tab: People first
 
 We prepare every person for the transition, not only the process.
 
-== 04 · text · id=nosotros · screens=1 · evidence=review-loop ==
+== 04 · text · id=nosotros · evidence=review-loop ==
 ## We run our company *on what we build.*
+
+tab: How we work
 
 That leaves us more time for what matters.
 
 %% DRAFT: the eight labels, alt text, evidence caption and link text require the founder's approval.
-1. Audit
+1. Site review
 2. Triage
 3. Review page with cards
 4. Founder's ruling
@@ -49,12 +57,17 @@ That leaves us more time for what matters.
 7. Verification
 8. Go to deploy
 
-evidence-alt: A card from our review page: the question about the Ophiasoul home page text, with three possible answers: yes, change it, or no. Branch names and identifiers are hidden.
-evidence-zoom: View the card at full size
-evidence-caption: Our own work, on our own sites: the loop we used to audit, decide and ship the changes to this site, and a real card from the review page.
+evidence-title: The home page doesn't say what we offer
+evidence-question: The question: use the proposed text for the home page?
+evidence-answers: Yes (recommended)|Change it|No
+evidence-caption: Our own work, on our own sites: the loop we use to review, decide and ship the changes to this site, and a card from the review page, translated.
 
-== 05 · steps · id=recorrido · art=gears · screens=1 ==
+== 05 · steps · id=recorrido · art=gears ==
 ## How it works
+
+tab: How it works
+
+flow-labels: AI Operating Blueprint|Build|In production
 
 - Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
 - By the end of month 4 at the latest :: In production, with a named owner on your side.
@@ -65,13 +78,17 @@ evidence-caption: Our own work, on our own sites: the loop we used to audit, dec
 
 ^ [Conditions](conditions#guarantee)
 
-== 06 · text · id=nombre · screens=1 ==
+== 06 · text · id=nombre ==
 ## What stays in your name
+
+tab: What you own
 
 Code, accounts and data in your company's name, with exit clauses, under the three intellectual-property annexes of every proposal.
 
-== 07 · text · id=lista · screens=1 ==
+== 07 · text · id=lista ==
 ## A checklist for your AI vendor
+
+tab: Checklist
 
 The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
 
@@ -81,6 +98,8 @@ Free, with no sign-up.
 
 == 08 · close · id=agenda · screens=1 ==
 ## Next step
+
+tab: Next step
 
 Let's talk about the process that costs your team the most hours.
 
