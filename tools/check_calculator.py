@@ -28,8 +28,8 @@ KEYS = ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualV
 EXPECTED_TOKENS = {
     "en": [[("people", "<10")], [("people", "10–99"), ("money", "<$10M")],
            [("money", "$10M–$1B")], [("money", ">$1B")]],
-    "es": [[("people", "8"), ("money", "~$4 M")], [("people", "20"), ("money", "~$35 M")],
-           [("money", "$95–1,896 M")], [("people", "1,800"), ("money", "$3,793 M")]],
+    "es": [[("people", "≤10"), ("money", "≤$4 M")], [("people", "11–50"), ("money", "$4–95 M")],
+           [("money", "$95–1,896 M")], [("money", ">$1,896 M")]],
 }
 
 root = Path(__file__).resolve().parents[1]
@@ -43,6 +43,7 @@ for lang, dataset in datasets.items():
     assert dataset["currency"] == ("MXN" if lang == "es" else "USD")
     assert dataset["status"] == "final"
     assert dataset["showBoundaryOnCards"] is (lang == "en")
+    assert ("segmentSource" in dataset) is (lang == "es")
     assert dataset["hoursPerMonth"] > 0 and dataset["hoursBasis"]
     assert [d["key"] for d in dataset["departments"]] == list(build.CALC_DEPARTMENT_KEYS)
     assert [s["key"] for s in dataset["segments"]] == list(EXPECTED)
@@ -54,6 +55,8 @@ for lang, dataset in datasets.items():
     for segment in dataset["segments"]:
         key = segment["key"]
         assert segment["label"] and segment["boundary"]
+        if lang == "es":
+            assert "Definición de trabajo del ejemplo" not in segment["boundary"]
         company = dataset["companies"][key]
         assert len(company["people"]) == len(company["costPerHour"]) == 7
         assert isinstance(company["sales"], (int, float)) and company["salesText"]
@@ -122,11 +125,13 @@ for lang, dataset in datasets.items():
         assert rendered.count('class="company-tokens"') == 4
     changed["segments"][0]["tokens"] = [{"icon": "money", "text": '<test & "token">'}]
     changed["segments"][0]["boundary"] = '<full & "definition">'
+    changed["segmentSource"] = '<source & "citation">'
     with patch.object(build, "load_calculator_data", return_value=changed):
         rendered = build.render_calculator(items, "", lang)
     assert '<span>&lt;test &amp; &quot;token&quot;&gt;</span>' in rendered
     assert 'title="&lt;full &amp; &quot;definition&quot;&gt;"' in rendered
     assert '<span class="sr-only">&lt;full &amp; &quot;definition&quot;&gt;</span>' in rendered
+    assert '<p class="segment-source">&lt;source &amp; &quot;citation&quot;&gt;</p>' in rendered
 print("PASS: independent datasets, exact English and Spanish totals, market-free code and status-driven notices.")
 
 class Calculator(HTMLParser):
@@ -275,6 +280,15 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                             if tag == "li" and any("segment-definitions" in attrs.get("class", "").split()
                                                   for _, attrs in path)]
         assert len(definition_items) == 4 and all(is_notes(path) for path in definition_items)
+        source_paragraphs = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                             if tag == "p" and "segment-source" in a.get("class", "").split()]
+        if lang == "es":
+            segment_source = datasets[lang]["segmentSource"]
+            assert len(source_paragraphs) == 1 and is_notes(source_paragraphs[0]), filename
+            assert inside.count(segment_source) == 1 and segment_source not in outside, filename
+            assert f'</ul><p class="segment-source">{html.escape(segment_source)}</p>' in visible, filename
+        else:
+            assert not source_paragraphs, filename
         for phrase in ("Office staff in this area, not the front line.", "Salary plus benefits and payroll taxes, per hour.",
                        "Your changes stay in your browser.") if lang == "en" else (
                        "Personal de oficina en esta área, sin la primera línea.", "Sueldo más prestaciones e impuestos sobre nómina, por hora.",

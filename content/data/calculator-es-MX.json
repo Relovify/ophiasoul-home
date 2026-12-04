@@ -46,28 +46,29 @@
     {
       "key": "micro",
       "label": "Micro",
-      "boundary": "Definición de trabajo del ejemplo: 8 personas; ventas anuales de unos $4 millones.",
-      "tokens": [{"icon": "people", "text": "8"}, {"icon": "money", "text": "~$4 M"}]
+      "boundary": "Hasta 10 personas y hasta MXN 4 millones de ventas al año, como la clase oficial.",
+      "tokens": [{"icon": "people", "text": "≤10"}, {"icon": "money", "text": "≤$4 M"}]
     },
     {
       "key": "small",
       "label": "Pequeña",
-      "boundary": "Definición de trabajo del ejemplo: 20 personas; ventas anuales de unos $35 millones.",
-      "tokens": [{"icon": "people", "text": "20"}, {"icon": "money", "text": "~$35 M"}]
+      "boundary": "De 11 a 50 personas y de MXN 4 a 95 millones de ventas al año. La clase oficial llega a MXN 100 millones; aquí termina en 95 millones para no encimarse con la mediana.",
+      "tokens": [{"icon": "people", "text": "11–50"}, {"icon": "money", "text": "$4–95 M"}]
     },
     {
       "key": "mid",
       "label": "Mediana",
-      "boundary": "Por empresa mediana entendemos ventas de unos MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
+      "boundary": "Ventas de MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
       "tokens": [{"icon": "money", "text": "$95–1,896 M"}]
     },
     {
       "key": "enterprise",
       "label": "Grande",
-      "boundary": "Definición de trabajo del ejemplo: 1,800 personas; ventas anuales de $3,793 millones.",
-      "tokens": [{"icon": "people", "text": "1,800"}, {"icon": "money", "text": "$3,793 M"}]
+      "boundary": "Ventas de más de MXN 1,896 millones al año.",
+      "tokens": [{"icon": "money", "text": ">$1,896 M"}]
     }
   ],
+  "segmentSource": "Las clases oficiales vienen de la estratificación de la Secretaría de Economía (DOF, 30 de junio de 2009) y de los censos económicos del INEGI.",
   "companies": {
     "micro": {
       "people": [

@@ -1079,9 +1079,11 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                          if it["type"] == "para" and it["style"] in ("small", "terms"))
     definitions = ''.join(f'<li><b>{html.escape(segment["label"])}</b>: {html.escape(segment["boundary"])}</li>'
                           for segment in dataset["segments"])
+    segment_source = (f'<p class="segment-source">{html.escape(dataset["segmentSource"])}</p>'
+                      if "segmentSource" in dataset else '')
     notes = (f'<aside class="calculator-notes" aria-labelledby="calculator-notes-title">'
              f'<h3 id="calculator-notes-title">{"Notes and sources" if lang == "en" else "Notas y fuentes"}</h3>'
-             f'<ul class="dots segment-definitions">{definitions}</ul>'
+             f'<ul class="dots segment-definitions">{definitions}</ul>{segment_source}'
              f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'
              f'<p id="realistic-note">{label("realistic-note")}</p><p id="technical-note">{label("technical-note")}</p>'
              f'<p id="hours-basis">{html.escape(dataset["hoursBasis"])}</p>'
