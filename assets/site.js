@@ -13,7 +13,6 @@
   var root = document.documentElement;
   var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var canMove = function () { return !!motionQuery && !motionQuery.matches; };
-  var finishCounts = function () {};
   var queued = false;
   function follow() {
     queued = false;
@@ -117,7 +116,6 @@
           el.classList.add('motion-visible');
         });
         Array.prototype.forEach.call(document.querySelectorAll('.motion-shining'), function (el) { el.classList.remove('motion-shining'); });
-        finishCounts();
       } else { startMotion(); }
     };
     if (motionQuery.addEventListener) { motionQuery.addEventListener('change', motionChanged); }

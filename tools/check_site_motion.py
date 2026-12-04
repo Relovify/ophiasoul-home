@@ -20,7 +20,7 @@ class Values(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "span" and attrs.get("id", "").startswith(("r-", "final-r-")):
+        if tag == "dd" and attrs.get("id", "").startswith("r-"):
             self.current = attrs["id"]
             self.values[self.current] = [attrs, ""]
 
@@ -29,7 +29,7 @@ class Values(HTMLParser):
             self.values[self.current][1] += data
 
     def handle_endtag(self, tag):
-        if tag == "span":
+        if tag == "dd":
             self.current = None
 
 
@@ -40,27 +40,20 @@ class SiteMotionChecks(unittest.TestCase):
                          "7f9a772d7fcb905b48224b4463762b29d20c8012880cc18c8114ef0417769d51")
 
     def test_no_js_pages_have_visible_results_and_no_reveal_gate(self):
-        count = 0
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             for language in ("", "en/"):
-                source = (ROOT / prefix / language / "caio.html").read_text()
-                self.assertNotIn("js-motion", source)
-                self.assertNotIn("motion-reveal", source)
-                values = Values(source).values
-                digits = {key: value for key, value in values.items() if key.startswith("r-")}
-                self.assertEqual(len(digits), 8)
-                for key, (attrs, text) in digits.items():
-                    final_attrs, final_text = values["final-" + key]
-                    self.assertTrue(text)
-                    self.assertEqual(text, final_text)
-                    self.assertEqual(attrs["aria-hidden"], "true")
-                    self.assertEqual(final_attrs["aria-live"], "polite")
-                    self.assertEqual(final_attrs["aria-atomic"], "true")
-                    self.assertNotIn("hidden", attrs)
-                count += 1
-        self.assertEqual(count, 8)
-        self.assertIn(".count-value { position: relative; display: inline-block; }", CSS)
-        self.assertIn(".count-digits { position: absolute; inset: 0; overflow: hidden; }", CSS)
+                path = ROOT / prefix / language / "caio.html"
+                with self.subTest(page=str(path.relative_to(ROOT))):
+                    source = path.read_text()
+                    self.assertNotIn("js-motion", source)
+                    self.assertNotIn("motion-reveal", source)
+                    values = Values(source).values
+                    self.assertGreater(len(values), 0)
+                    for key, (attrs, text) in values.items():
+                        self.assertTrue(text.strip(), key)
+                        self.assertRegex(text, r"\d", key)
+                        self.assertNotIn("hidden", attrs, key)
+                        self.assertNotEqual(attrs.get("aria-hidden"), "true", key)
 
     def test_reveal_gate_reduced_motion_and_print(self):
         motion = CSS.split("/* Site motion:", 1)[1].split("@media (prefers-reduced-motion: reduce)", 1)[0]
@@ -69,12 +62,21 @@ class SiteMotionChecks(unittest.TestCase):
             if "motion-reveal" in selectors or "motion-line" in selectors or "motion-divider" in selectors:
                 self.assertTrue(all(s.strip().startswith("html.js-motion ") for s in selectors.split(",")))
         reduced = CSS.split("@media (prefers-reduced-motion: reduce)", 1)[1].split("/* ── print", 1)[0]
-        for selector in (".motion-reveal", ".motion-line", ".motion-divider::before", ".button-shine::after", ".count-digits"):
-            self.assertIn(selector, reduced)
+        reduced_rules = re.findall(r"([^{}]+)\{([^{}]+)\}", reduced)
+        for selector in (".motion-reveal", ".motion-line", ".motion-divider::before", ".button-shine::after"):
+            declarations = next(body for selectors, body in reduced_rules if selector in selectors)
+            self.assertIn("animation: none;", declarations)
+            self.assertIn("transition: none;", declarations)
+            if selector != ".button-shine::after":
+                self.assertIn("opacity: 1;", declarations)
+                self.assertIn("transform: none;", declarations)
         self.assertIn("opacity: 1; transform: none; animation: none; transition: none;", reduced)
         self.assertIn("return !!motionQuery && !motionQuery.matches", JS)
         self.assertIn("if (!canMove() || !window.IntersectionObserver)", JS)
-        self.assertIn("window.addEventListener('beforeprint', finishCounts)", JS)
+        self.assertIn("var canMove = function ()", JS)
+        for asset in (CSS, (ROOT / "assets/site.css").read_text(), JS):
+            for obsolete in ("finishCounts", "count-value", "count-digits"):
+                self.assertNotIn(obsolete, asset)
 
     def test_new_motion_uses_only_transform_and_opacity(self):
         motion = CSS.split("/* Site motion:", 1)[1].split("@media (prefers-reduced-motion: reduce)", 1)[0]

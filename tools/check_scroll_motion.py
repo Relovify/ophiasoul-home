@@ -169,7 +169,7 @@ class ScrollMotionChecks(unittest.TestCase):
             if 'animation:' in body:
                 self.assertTrue(any(c.startswith('@media screen and (prefers-reduced-motion: no-preference)') for c in context))
         self.assertIn('height: 3rem', next(body for sel, body, _ in rules(CSS) if sel == '.section-tabs'))
-        self.assertIn('.section-tabs, .band-ground, .band-edge, .count-digits { display: none; }', CSS)
+        self.assertIn('.section-tabs, .band-ground, .band-edge { display: none; }', CSS)
 
     def test_new_keyframes_only_change_opacity_and_transform(self):
         for name in ('offer-pulse', 'section-tone'):

@@ -742,10 +742,8 @@ details.calculator-notes-fold > summary { margin: 0; font-size: var(--fs-label);
 .sample-calc :is(input, .department-readout dd, .share-caption, .company-tokens, .path-level, .path-ticks, .method-step, .method-operator, .calc-summary strong) { font-family: var(--font); font-variant-numeric: tabular-nums; }
 
 .year-line .count-weeks { display: block; }
-.count-value { position: relative; display: inline-block; }
 .count-final { opacity: 1; } /* print uses the final value, including before the first scroll */
 @media screen { .count-final { opacity: 0; } } /* accessible value reserves the final layout box */
-.count-digits { position: absolute; inset: 0; overflow: hidden; }
 
 /* ── footer: a short accent line, then the legal name ── */
 .foot { padding: 44px 0 48px; border-top: 1px solid var(--hairline); font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2); }
@@ -994,7 +992,6 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
   html.js-motion .motion-reveal, html.js-motion .motion-line,
   html.js-motion .motion-divider::before { opacity: 1; transform: none; animation: none; transition: none; }
   .button-shine::after { animation: none; transition: none; }
-  .count-digits { animation: none; transition: none; } /* the preference listener finishes every count immediately */
   .slide.cover, .slide.cover::before, .slide.cover::after,
   .slide.cover *, .slide.cover *::before, .slide.cover *::after { animation: none; transition: none; }
   .slide.cover .mark-sheen { display: none; }
@@ -1007,7 +1004,7 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
 /* ── print: always the light kit; pagination only beyond that ── */
 @page { size: letter; margin: 0; }
 @media print {
-  .section-tabs, .band-ground, .band-edge, .count-digits { display: none; }
+  .section-tabs, .band-ground, .band-edge { display: none; }
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { padding: 0.45in; }
   .frame { overflow: visible; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
