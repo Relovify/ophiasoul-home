@@ -255,6 +255,13 @@ a.wordmark { padding-block: 6px; margin-block: -6px; }   /* a 44 px touch target
 [data-layout="document"] .slide + .slide > .wrap { border-top: 1px solid var(--hairline); padding-top: 36px; }
 [data-layout="document"] .slide + .slide { padding-top: 0; }
 
+/* The sticky bar overlaps the cover when motion is allowed. Reserve its height
+   even while it is hidden, so showing it never moves the first heading. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.header-ready[data-layout="screens"] .slide.cover { padding-top: max(calc(var(--bar-h) + 16px), clamp(48px, 8vh, 96px)); }
+  html.header-ready[data-layout="document"] .slide.cover { padding-top: calc(var(--bar-h) + 16px); }
+}
+
 .split, .stack { display: grid; gap: 18px; }
 .split, .stack, .cover-grid, .cover-text { min-width: 0; }
 .stack > .body { max-width: none; }

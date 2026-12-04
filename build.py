@@ -16,6 +16,7 @@ Standard library only; runs on Python 3.9 and later.
 from __future__ import annotations
 
 import argparse
+from fnmatch import fnmatchcase
 import html
 import json
 import math
@@ -194,6 +195,31 @@ def check_served_assets(files: dict[Path, str]) -> list[str]:
             errors.append(f"{path.relative_to(ROOT)} contains an internal code")
         if any(re.search(rf"\b{re.escape(name)}\b", source) for name in PRIVATE_NAMES):
             errors.append(f"{path.relative_to(ROOT)} contains a private name")
+    return errors
+
+
+def check_served_html() -> list[str]:
+    """Check public HTML, including hand-written pages, using Pages exclusions."""
+    excludes = []
+    in_exclude = False
+    for line in (ROOT / "_config.yml").read_text(encoding="utf-8").splitlines():
+        if re.match(r"^exclude:\s*(?:#.*)?$", line):
+            in_exclude = True
+        elif line and not line[0].isspace() and not line.startswith("#"):
+            in_exclude = False
+        elif in_exclude and re.match(r"\s+-\s+", line):
+            value = re.sub(r"\s+-\s+", "", line, count=1)
+            value = re.split(r"\s+#", value, maxsplit=1)[0].strip().strip("\"'").strip("/")
+            excludes.append(value)
+
+    errors = []
+    for path in sorted(ROOT.rglob("*.html")):
+        relative = path.relative_to(ROOT)
+        candidates = [relative.as_posix(), *(parent.as_posix() for parent in relative.parents)]
+        if any(fnmatchcase(candidate, excluded) for candidate in candidates for excluded in excludes):
+            continue
+        if path.is_file() and re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", path.read_text(encoding="utf-8")):
+            errors.append(f"{relative.as_posix()} contains an internal code")
     return errors
 
 GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidian, the reading screens light
@@ -1965,6 +1991,11 @@ def main(argv: list[str] | None = None) -> int:
             sys.exit(f"build.py: {path.name} contains obsolete evidence copy; refusing")
 
     if args.check:
+        html_errors = check_served_html()
+        if html_errors:
+            for error in html_errors:
+                print(f"build.py: {error}", file=sys.stderr)
+            return 1
         stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)
         chars, _ = measure_chars()

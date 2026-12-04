@@ -44,6 +44,15 @@ class DesignAuditChecks(unittest.TestCase):
         ):
             body = next(body for sel, body, ctx in parsed_rules if sel == selector and ctx == context)
             self.assertIn('padding-top: max(24px, 8vh);', body)
+        for layout, padding in (
+            ('screens', 'max(calc(var(--bar-h) + 16px), clamp(48px, 8vh, 96px))'),
+            ('document', 'calc(var(--bar-h) + 16px)'),
+        ):
+            selector = f'html.header-ready[data-layout="{layout}"] .slide.cover'
+            body = next(body for sel, body, ctx in parsed_rules
+                        if sel == selector and ctx == ('@media screen and (prefers-reduced-motion: no-preference)',))
+            self.assertIn(f'padding-top: {padding};', body)
+            self.assertNotIn('bar-on', selector)
 
     def test_built_evidence_and_home_actions(self):
         forbidden = ('Auditoría', 'auditamos', '>Audit<', 'evidence-review-card')
@@ -122,6 +131,18 @@ if (true) /a\/\/b/.test(url); // remove'''
             stale[path] += '\n'
             with patch.object(build, 'planned_assets', return_value=stale), patch('sys.stdout'), patch('sys.stderr'):
                 self.assertEqual(build.main(['--check']), 1)
+
+    def test_check_mode_rejects_internal_codes_only_in_served_html(self):
+        self.assertEqual(build.check_served_html(), [])
+        for folder, excluded in ((ROOT, False), (ROOT / 'tools', True)):
+            with tempfile.TemporaryDirectory(dir=folder) as temporary:
+                path = Path(temporary) / 'internal-code.html'
+                path.write_text('<!-- GR-123 -->', encoding='utf-8')
+                with patch('sys.stdout'), patch('sys.stderr') as stderr:
+                    self.assertEqual(build.main(['--check']), 0 if excluded else 1)
+                if not excluded:
+                    self.assertIn(path.relative_to(ROOT).as_posix(), str(stderr.write.call_args_list))
+        self.assertEqual(build.check_served_html(), [])
 
     def test_text_artwork_reservation_is_bounded(self):
         parsed_rules = list(rules((ROOT / 'assets/site.css').read_text()))
