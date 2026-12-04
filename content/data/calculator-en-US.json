@@ -11,13 +11,13 @@
   "pathHorizonLabel": "Horizon",
   "pathHorizonOption": "{months} months",
   "pathMonthsWord": "months",
-  "pathRealisticLabel": "Realistic",
-  "pathCeilingLabel": "Ceiling",
+  "pathRealisticLabel": "Monthly level at month 12",
+  "pathCeilingLabel": "Automatable (ceiling)",
   "pathMonthLabel": "Month",
   "pathHoursLabel": "Hours a month",
   "pathValueLabel": "Value a month (USD)",
   "pathReadout": "Month {month} · {hours} h · {value} a month",
-  "pathDescription": "Realistic first year: {savedHours} hours a month ({savedValue}). Technical ceiling: {technicalHours} hours a month ({technicalValue}). Illustrative path from month 0 to the ceiling at month {horizon}.",
+  "pathDescription": "Monthly level at month 12: {savedHours} hours a month ({savedValue}). Automatable (ceiling): {technicalHours} hours a month ({technicalValue}). Illustrative path from month 0 to the ceiling at month {horizon}.",
   "pathKeyboardHint": "Use the Left and Right arrow keys to explore one month at a time.",
   "departments": [
     {
@@ -61,25 +61,61 @@
       "key": "micro",
       "label": "Micro business",
       "boundary": "Fewer than 10 employees.",
-      "tokens": [{"icon": "people", "text": "<10"}]
+      "tokens": [
+        {
+          "icon": "people",
+          "text": "<10"
+        },
+        {
+          "icon": "money",
+          "text": "—"
+        }
+      ]
     },
     {
       "key": "small",
       "label": "Small business",
       "boundary": "10 to 99 employees and under $10 million in annual revenue.",
-      "tokens": [{"icon": "people", "text": "10–99"}, {"icon": "money", "text": "<$10M"}]
+      "tokens": [
+        {
+          "icon": "people",
+          "text": "10–99"
+        },
+        {
+          "icon": "money",
+          "text": "<$10M"
+        }
+      ]
     },
     {
       "key": "mid",
       "label": "Middle market",
       "boundary": "$10 million to $1 billion in annual revenue.",
-      "tokens": [{"icon": "money", "text": "$10M–$1B"}]
+      "tokens": [
+        {
+          "icon": "people",
+          "text": "—"
+        },
+        {
+          "icon": "money",
+          "text": "$10M–$1B"
+        }
+      ]
     },
     {
       "key": "enterprise",
       "label": "Enterprise",
       "boundary": "Over $1 billion in annual revenue.",
-      "tokens": [{"icon": "money", "text": ">$1B"}]
+      "tokens": [
+        {
+          "icon": "people",
+          "text": "—"
+        },
+        {
+          "icon": "money",
+          "text": ">$1B"
+        }
+      ]
     }
   ],
   "companies": {
@@ -184,7 +220,7 @@
   "microLimit": "The U.S. has no single official size ladder. These segments follow common market use.",
   "midDefinition": "Middle market means $10 million to $1 billion in annual revenue, as the National Center for the Middle Market defines it.",
   "realisticNote": "7% of each department's hours, 14% in customer service, from measured studies.",
-  "technicalNote": "Technical ceiling from the ILO (2025). Not a promise.",
+  "technicalNote": "Model assumption, informed by exposure research (ILO 2025). Not a promise.",
   "rateLine": "Amounts in U.S. dollars (USD).",
   "noteUnderCalculator": "These figures are illustrative examples built from public U.S. sources (Census Statistics of U.S. Businesses 2022, BLS wage and employer-cost data for 2025 and 2026, and the ILO 2025). They are not measurements of your company.",
   "sourcesLinkLabel": "Sources",

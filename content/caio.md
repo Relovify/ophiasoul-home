@@ -73,15 +73,15 @@ calc decrease: Disminuir personas en
 calc increase: Aumentar personas en
 calc team-hours: Horas de oficina del equipo al mes
 calc department: Área
-calc people: Personas
-calc cost: Costo por hora con prestaciones
-calc repetitive: Horas repetitivas al mes
+calc people: Personas (tiempo completo)
+calc cost: Costo/h con prestaciones
+calc repetitive: Automatizable (techo)
 calc saved: Horas ahorradas al mes el primer año
-calc technical: Técnicamente automatizable (techo)
-calc realistic: Realista el primer año
+calc technical: Automatizable (techo)
+calc realistic: Nivel mensual al mes 12
 calc month-hours: Horas al mes
 calc month-value: Valor al mes
-calc year-value: Valor al año (12 meses)
+calc year-value: Valor anualizado al mes 12
 calc management: Dirección
 calc admin: Administración y finanzas
 calc sales: Ventas

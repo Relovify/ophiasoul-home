@@ -113,9 +113,9 @@ class DesignAuditChecks(unittest.TestCase):
             source = (ROOT / file).read_text()
             parsed = Page(source)
             inputs = parsed.elements("input")
-            self.assertEqual(len(inputs), 27)
+            self.assertEqual(len(inputs), 41)
             self.assertTrue(all("disabled" in control for control in inputs))
-            self.assertFalse(any(control.get("type") in ("hidden", "number", "tel") for control in inputs))
+            self.assertEqual(sum(control.get("type") == "number" for control in inputs), 14)
             self.assertIn(f'data-cur="{currency}"', source)
             self.assertIn(f'id="r-savedValue">{monthly}</dd>', source)
             self.assertIn(f'id="r-annualValue">{yearly}</dd>', source)
@@ -136,7 +136,7 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertEqual(control["step"], "any")
                     self.assertEqual(control["data-step"], "0.5" if currency == "USD" else "5")
                     self.assertIn("data-cost", control)
-            self.assertIn('class="headline-results" aria-live="polite" aria-atomic="true"', source)
+            self.assertEqual([a.get("id") for _, a in parsed.nodes if "aria-live" in a], ["calculator-status"])
             self.assertIn('<dl class="sr-only exact-results">', source)
 
     def test_every_calculator_control_disables_autocomplete(self):
@@ -147,12 +147,12 @@ class DesignAuditChecks(unittest.TestCase):
                     calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)[0]
                     parsed = Page(calculator)
                     controls = parsed.elements("input") + parsed.elements("button")
-                    self.assertEqual(len(controls), 41)
+                    self.assertEqual(len(controls), 55)
                     self.assertTrue(all(control.get("autocomplete") == "off" for control in controls))
 
     def test_calculator_figures_do_not_break_inside_numbers(self):
         css_rules = {selector: body for selector, body, _ in rules((ROOT / "assets/site.css").read_text())}
-        for selector in (".headline-stat dd", ".department-readout dd", ".value-bubble output"):
+        for selector in (".headline-stat dd", ".department-readout dd", ".value-bubble input"):
             with self.subTest(selector=selector):
                 self.assertRegex(css_rules[selector], r"white-space:\s*nowrap\s*;")
         self.assertIn("flex-wrap: wrap", css_rules[".headline-results"])
@@ -178,9 +178,9 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("align-content: start", css_rules[".department-controls"])
         self.assertIn("align-items: start", css_rules[".department-grid"])
         self.assertIn("grid-auto-rows: max-content", css_rules[".department-grid"])
-        for declaration in ("font-size: var(--fs-caption)", "color: var(--ink-2-card)", "white-space: nowrap"):
+        for declaration in ("font-size: var(--fs-caption)", "color: var(--ink-2-card)", "white-space: normal"):
             self.assertIn(declaration, css_rules[".metric-label"])
-        self.assertIn("white-space: nowrap", css_rules[".department-readout dt"])
+        self.assertIn("white-space: normal", css_rules[".department-readout dt"])
         self.assertNotIn("display: grid", css_rules[".calculator-notes"])
         for declaration in ("border-top: 1px solid var(--hairline)", "padding-top: 16px"):
             self.assertIn(declaration, css_rules[".calculator-notes"])
@@ -221,7 +221,7 @@ class DesignAuditChecks(unittest.TestCase):
             for background in ("--card", "--ground", "--band"):
                 self.assertGreaterEqual(contrast(theme[caption_token], theme[background]), 4.5)
         self.assertIn("width: 100%", css_rules[".path-plot svg"])
-        self.assertIn("height: auto", css_rules[".path-plot svg"])
+        self.assertIn("height: 100%", css_rules[".path-plot svg"])
         self.assertIn("12px/14px", css_rules[".path-level"])
         self.assertIn("transform: translateY(calc(-100% - 3px))", css_rules[".path-level"])
         self.assertIn("transform: translateY(3px)", css_rules[".path-level-realistic"])
@@ -239,28 +239,25 @@ class DesignAuditChecks(unittest.TestCase):
                    if context == ("@media screen and (min-width: 960px)",)}
         phone = {selector: body for selector, body, context in parsed_rules
                  if context == ("@media screen and (max-width: 959px)",)}
-        self.assertIn("order: 2", base[".calc.dash.sample-calc > .dash-out"])
-        self.assertIn("order: 3", base[".possible-path"])
-        self.assertIn("order: 4", base[".department-controls"])
-        self.assertIn("order: 6", base[".calculator-notes"])
-        self.assertIn("margin-top: -12px", phone[".possible-path"])
-        self.assertIn("margin-top: -8px", phone[".calculator-notes"])
-        for declaration in ("grid-column: 1", "grid-row: 3",
-                            "grid-template-columns: minmax(0, 1fr)"):
-            self.assertIn(declaration, [part.strip() for part in desktop[".possible-path"].split(";")])
-        for selector in (".possible-path > h3", ".possible-path > .path-caption",
-                         ".possible-path > .path-horizon", ".possible-path > .path-readout",
-                         ".possible-path > .path-chart"):
-            self.assertNotIn(selector, desktop)
-        self.assertIn("height: 200px", desktop[".possible-path .path-plot"])
-        self.assertIn("height: 100%", desktop[".possible-path .path-plot svg"])
-        for declaration in ("grid-column: 1", "grid-row: 4"):
-            self.assertIn(declaration, [part.strip() for part in desktop[".calculator-notes"].split(";")])
-        for declaration in ("grid-column: 1", "grid-row: 2"):
-            self.assertIn(declaration, desktop[".department-controls"])
-        for declaration in ("grid-column: 2", "grid-row: 2", "position: sticky",
-                            "max-height: calc(100dvh - var(--bar-h) - 32px)", "overflow-y: auto"):
-            self.assertIn(declaration, desktop[".calc.dash.sample-calc > .dash-out"])
+        self.assertIn("display: grid", base[".calculator-workspace"])
+        self.assertIn("grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr)", desktop[".calculator-workspace"])
+        for declaration in ("position: sticky", "max-height: calc(100dvh - var(--bar-h) - 32px)", "overflow-y: auto"):
+            self.assertIn(declaration, desktop[".calc.dash.sample-calc .calculator-workspace > .dash-out"])
+        self.assertIn("grid-column: 1 / -1", base[".possible-path"])
+        self.assertIn("max-width: 66ch", base[".calculator-notes > .fold-body"])
+        self.assertIn("padding-bottom: calc(96px", phone[".calc.dash.sample-calc.summary-showing"])
+        self.assertNotIn(".calc.dash.sample-calc", phone)
+        self.assertIn("min-height: 44px", phone[".calc-summary a"])
+        self.assertIn("min-height: 44px", base[".path-horizon span"])
+        self.assertIn("font-size: 14px", base[".path-horizon span"])
+        self.assertIn("height: 220px", base[".path-plot"])
+        plot_heights = [body for selector, body, _ in parsed_rules if selector.endswith(".path-plot") and "height:" in body]
+        self.assertEqual(len(plot_heights), 1)
+        for pseudo in ("::-webkit-meter-bar", "::-webkit-meter-optimum-value", "::-webkit-meter-suboptimum-value",
+                       "::-webkit-meter-even-less-good-value", "::-moz-meter-bar"):
+            self.assertTrue(any(".technical meter" + pseudo in selector and "background:" in body
+                                for selector, body, _ in parsed_rules), pseudo)
+
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):

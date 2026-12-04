@@ -32,7 +32,7 @@ Trying it is easy. The hard part is a real business process that runs every day,
 
 Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
 
-James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment within AI Systems Leadership and Design, the AI roadmap and a monthly report on what is in use and the hours it returns.
+James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
 == 04 · steps · id=recorrido · art=gears · screens=1 ==
 ## How it works
@@ -73,15 +73,15 @@ calc decrease: Decrease people in
 calc increase: Increase people in
 calc team-hours: Team office hours a month
 calc department: Department
-calc people: People
-calc cost: Loaded cost per hour
-calc repetitive: Repetitive hours a month
+calc people: Full-time equivalents
+calc cost: Loaded cost/h
+calc repetitive: Automatable (ceiling)
 calc saved: First-year saved hours a month
-calc technical: Technically automatable (ceiling)
-calc realistic: Realistic first year
+calc technical: Automatable (ceiling)
+calc realistic: Monthly level at month 12
 calc month-hours: Hours a month
 calc month-value: Value a month
-calc year-value: Value a year (12 months)
+calc year-value: Annualized value at month 12
 calc management: Management
 calc admin: Admin and finance
 calc sales: Sales
@@ -97,9 +97,9 @@ calc it: IT
 
 The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
 
-Free, with no sign-up.
+Free, with no sign-up. Both resources are in Spanish.
 
-[See the checklist (in Spanish)](../lista-de-verificacion) [Download the PDF (in Spanish)](ophiasoul-lista-de-verificacion.pdf)
+[See the checklist](../lista-de-verificacion) [Download the PDF](ophiasoul-lista-de-verificacion.pdf)
 
 == 08 · close · id=agenda · screens=1 ==
 ## Next step

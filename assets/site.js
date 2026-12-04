@@ -217,9 +217,9 @@
     var num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     var decimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
     var money = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
-    var hourlyMoney = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: english ? 2 : 0, maximumFractionDigits: english ? 2 : 0 });
+    var hourlyMoney = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 0 });
     var el = function (id) { return document.getElementById(id); };
-    var put = function (id, text) { el(id).textContent = text; };
+    var put = function (id, text) { if (el(id).textContent !== text) { el(id).textContent = text; } };
     var hoursText = function (value) { return num.format(value) + ' h'; };
     var pathHorizon = 24, pathMonth = 24, pathTotals;
     var pathValue = function (month, realistic, ceiling) {
@@ -240,8 +240,8 @@
       var hours = pathValue(pathMonth, pathTotals.savedHours, pathTotals.technicalHours);
       var value = pathValue(pathMonth, pathTotals.savedValue, pathTotals.technicalValue);
       put('path-readout', pathTemplate(model.pathReadout, { month: pathMonth, hours: num.format(hours), value: money.format(value) }));
-      el('path-marker').setAttribute('cx', pathX(pathMonth).toFixed(2));
-      el('path-marker').setAttribute('cy', pathY(hours).toFixed(2));
+      el('path-marker').style.left = String(pathX(pathMonth) / 240 * 100) + '%';
+      el('path-marker').style.top = String(pathY(hours) / 160 * 100) + '%';
     };
     var pathLabelSpacing = function () {
       if (!pathTotals) { return; }
@@ -260,7 +260,7 @@
         el('path-' + level[0] + '-line').setAttribute('y1', level[1].toFixed(2));
         el('path-' + level[0] + '-line').setAttribute('y2', level[1].toFixed(2));
         el('path-' + level[0] + '-label').style.top = String(level[1] / 160 * 100) + '%';
-        put('path-' + level[0] + '-label', level[3] + ' · ' + hoursText(level[2]));
+        put('path-' + level[0] + '-value', hoursText(level[2]));
       });
       put('path-description', pathTemplate(model.pathDescription, {
         savedHours: num.format(totals.savedHours), savedValue: money.format(totals.savedValue),
@@ -273,8 +273,8 @@
           num.format(pathValue(month, totals.savedHours, totals.technicalHours)) + '</td><td>' +
           money.format(pathValue(month, totals.savedValue, totals.technicalValue)) + '</td></tr>';
       }
-      el('path-ticks').innerHTML = ticks;
-      el('path-table-body').innerHTML = rows;
+      if (el('path-ticks').innerHTML !== ticks) { el('path-ticks').innerHTML = ticks; }
+      if (el('path-table-body').innerHTML !== rows) { el('path-table-body').innerHTML = rows; }
       pathLabelSpacing();
       pathReadout(pathHorizon);
     };
@@ -284,7 +284,7 @@
     };
     el('path-chart').addEventListener('pointermove', pathPointer);
     el('path-chart').addEventListener('pointerdown', pathPointer);
-    el('path-chart').addEventListener('pointerleave', function () { pathReadout(pathHorizon); });
+    el('path-chart').addEventListener('pointerleave', function (event) { if (event.pointerType !== 'touch') { pathReadout(pathHorizon); } });
     window.addEventListener('resize', pathLabelSpacing);
     var sample = function () {
       var company = model.companies[segment];
@@ -293,15 +293,19 @@
         .replace('{frontline}', num.format(company.frontline)));
       put('sample-staff', num.format(company.staff));
       put('sample-sales', company.salesText);
-      put('sample-frontline', num.format(company.frontline) + (english ? ' front line excluded' : ' de primera línea fuera'));
+      put('sample-frontline', num.format(company.frontline) + (english ? ' front line, excluded from the calculation' : ' de primera línea, fuera del cálculo'));
       el('micro-limit').hidden = segment !== 'micro';
     };
     var bounds = function (i) {
       var company = model.companies[segment], cost = el('f-cost-' + i);
-      var step = Number(cost.getAttribute('data-step')), value = company.costPerHour[i];
-      el('f-people-' + i).max = Math.max(2, company.people[i] * 3);
-      cost.min = Math.floor(value * 0.25 / step) * step;
-      cost.max = Math.ceil(value * 3 / step) * step;
+      el('f-people-' + i).max = Math.max.apply(null, company.people) * 3;
+      cost.min = Math.min.apply(null, company.costPerHour) * 0.25;
+      cost.max = Math.max.apply(null, company.costPerHour) * 3;
+      ['people', 'cost'].forEach(function (name) {
+        var range = el('f-' + name + '-' + i), field = el('value-f-' + name + '-' + i);
+        field.min = name === 'cost' ? String(Math.ceil(Number(range.min))) : range.min;
+        field.max = name === 'cost' ? String(Math.floor(Number(range.max))) : range.max;
+      });
     };
     var readControls = function () {
       radios.forEach(function (radio) { if (radio.checked) { segment = radio.value; } });
@@ -321,12 +325,18 @@
     var bubble = function (name, i) {
       var input = el('f-' + name + '-' + i), isCost = name === 'cost';
       var text = isCost ? hourlyMoney.format(costs[i]) : decimals.format(people[i]);
-      put('value-f-' + name + '-' + i, text + (isCost ? '/h' : ''));
+      var field = el('value-f-' + name + '-' + i);
+      if (document.activeElement !== field && field.getAttribute('data-draft') !== 'true') {
+        var value = String(isCost ? Math.round(costs[i]) : people[i]);
+        if (field.value !== value) { field.value = value; }
+      }
+      field.disabled = !included[i];
       input.setAttribute('aria-valuetext', text + ' ' + (isCost ? currency + ' ' + model.costUnit : model.peopleUnit));
       var progress = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
       input.style.setProperty('--p', String(Math.max(0, Math.min(1, progress)) * 100) + '%');
       input.disabled = !included[i];
     };
+    var statusTimer;
     var calc = function () {
       var team = 0, totals = { technicalHours: 0, technicalValue: 0, savedHours: 0, savedValue: 0, annualValue: 0 };
       var rows = [];
@@ -372,8 +382,18 @@
       el('technical-meter').max = team || 1;
       el('technical-meter').value = totals.technicalHours;
       put('team-hours', hoursText(team));
+      el('calculator-empty').hidden = team > 0;
+      el('calculator-path').hidden = team === 0;
       drawPath(totals);
       sample();
+      window.clearTimeout(statusTimer);
+      statusTimer = window.setTimeout(function () {
+        var status = team === 0 ? el('calculator-empty').textContent :
+          model.pathRealisticLabel + ': ' + money.format(totals.savedValue) + ' ' + currency + ', ' +
+          hoursText(totals.savedHours) + '; ' + (english ? 'Annualized value at month 12, ' : 'Valor anualizado al mes 12, ') +
+          currency + ': ' + money.format(totals.annualValue);
+        put('calculator-status', status);
+      }, 500);
     };
     var pick = function (value) {
       segment = value;
@@ -383,6 +403,10 @@
         var cost = el('f-cost-' + i);
         cost.step = 'any';
         bounds(i);
+        ['people', 'cost'].forEach(function (name) {
+          el('value-f-' + name + '-' + i).setAttribute('data-draft', 'false');
+          el('value-f-' + name + '-' + i).setAttribute('aria-invalid', 'false');
+        });
         el('f-people-' + i).value = String(company.people[i]);
         cost.value = String(company.costPerHour[i]);
         cost.setAttribute('data-cost', company.costPerHour[i]);
@@ -394,15 +418,39 @@
     };
     var moveCost = function (input, value) {
       var step = Number(input.getAttribute('data-step'));
-      input.step = String(step);
-      input.value = String(Math.max(Number(input.min), Math.min(Number(input.max), Math.round(value / step) * step)));
+      input.step = 'any';
+      input.value = String(value <= Number(input.min) ? Number(input.min) : value >= Number(input.max) ? Number(input.max) :
+        Math.max(Number(input.min), Math.min(Number(input.max), Math.round(value / step) * step)));
       // Invalidate the exact default even if an edit lands on its displayed number.
       input.setAttribute('data-cost', Number(input.value));
       input.setAttribute('data-display', input.value);
     };
     calcBox.addEventListener('input', function (event) {
       var input = event.target;
+      if (input.type === 'number') {
+        var range = el(input.getAttribute('data-range'));
+        var value = Number(input.value), step = Number(input.getAttribute('data-step'));
+        // Keep the last valid value when a field is empty, partial, outside bounds or off step.
+        var valid = input.value.trim() !== '' && !input.validity.badInput && isFinite(value) &&
+          value >= Number(input.min) && value <= Number(input.max) &&
+          Math.abs(value / step - Math.round(value / step)) < 1e-7;
+        input.setAttribute('data-draft', String(!valid));
+        input.setAttribute('aria-invalid', String(!valid));
+        if (!valid) { return; }
+        range.step = 'any';
+        range.value = String(value);
+        if (range.classList.contains('cost-input')) {
+          range.setAttribute('data-cost', value);
+          range.setAttribute('data-display', range.value);
+        }
+        readControls();
+        calc();
+        return;
+      }
       if (input.type !== 'range') { return; }
+      var field = el('value-' + input.id);
+      field.setAttribute('data-draft', 'false');
+      field.setAttribute('aria-invalid', 'false');
       if (input.classList.contains('cost-input')) { moveCost(input, Number(input.value)); }
       readControls();
       calc();
@@ -417,6 +465,8 @@
       var button = event.target;
       if (!button.classList.contains('people-step') || button.disabled) { return; }
       var input = el('f-people-' + button.getAttribute('data-index'));
+      el('value-' + input.id).setAttribute('data-draft', 'false');
+      el('value-' + input.id).setAttribute('aria-invalid', 'false');
       input.value = String(Math.max(0, Math.min(Number(input.max), Number(input.value) + Number(button.getAttribute('data-delta')))));
       readControls();
       calc();
@@ -432,13 +482,15 @@
         index = key === 'Home' ? 0 : key === 'End' ? radios.length - 1 : (index + offset + radios.length) % radios.length;
         pick(radios[index].value);
         radios[index].focus();
-      } else if (input.classList.contains('cost-input') && !input.disabled) {
+      } else if (input.type === 'range' && input.classList.contains('cost-input') && !input.disabled) {
         var direction = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[key];
         if (direction || key === 'Home' || key === 'End') {
           event.preventDefault();
           var value = key === 'Home' ? Number(input.min) : key === 'End' ? Number(input.max)
             : Number(input.value) + direction * Number(input.getAttribute('data-step'));
           moveCost(input, value);
+          el('value-' + input.id).setAttribute('data-draft', 'false');
+          el('value-' + input.id).setAttribute('aria-invalid', 'false');
           readControls();
           calc();
         }
@@ -449,14 +501,35 @@
     Array.prototype.forEach.call(calcBox.querySelectorAll('input, button'), function (control) { control.disabled = false; });
     calc();
     el('path-horizon').hidden = false;
-    // No observer means no fixed bar. This does not depend on motion preferences.
+    // The fixed bar appears only when the calculator is visible and its results are not.
     if (window.IntersectionObserver) {
-      var summaryBar = el('calc-summary');
+      var summaryBar = el('calc-summary'), calculatorVisible = false, resultsVisible = false;
+      var narrow = window.matchMedia ? window.matchMedia('(max-width: 959px)') : null;
+      var revealFocusedControl = function (control) {
+        if (summaryBar.hidden || !control || !calcBox.contains(control) || !control.getBoundingClientRect) { return; }
+        var rect = control.getBoundingClientRect(), barTop = summaryBar.getBoundingClientRect().top;
+        if (rect.bottom > barTop) { window.scrollBy(0, rect.bottom - barTop + 12); }
+      };
+      var updateSummary = function () {
+        var showing = calculatorVisible && !resultsVisible && !!narrow && narrow.matches;
+        summaryBar.hidden = !showing;
+        calcBox.classList.toggle('summary-showing', showing);
+        if (showing) { revealFocusedControl(document.activeElement); }
+      };
       try {
         var summaryObserver = new window.IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) { summaryBar.hidden = !entry.isIntersecting; });
+          entries.forEach(function (entry) {
+            if (entry.target === calcBox) { calculatorVisible = entry.isIntersecting; }
+            if (entry.target === el('calculator-results')) { resultsVisible = entry.isIntersecting; }
+          });
+          updateSummary();
         }, { threshold: 0 });
         summaryObserver.observe(calcBox);
+        summaryObserver.observe(el('calculator-results'));
+        window.addEventListener('resize', updateSummary);
+        calcBox.addEventListener('focusin', function (event) {
+          revealFocusedControl(event.target);
+        });
       } catch (error) { summaryBar.hidden = true; }
     }
     window.addEventListener('pageshow', function (event) {

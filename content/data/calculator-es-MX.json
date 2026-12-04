@@ -11,13 +11,13 @@
   "pathHorizonLabel": "Horizonte",
   "pathHorizonOption": "{months} meses",
   "pathMonthsWord": "meses",
-  "pathRealisticLabel": "Realista",
-  "pathCeilingLabel": "Techo",
+  "pathRealisticLabel": "Nivel mensual al mes 12",
+  "pathCeilingLabel": "Automatizable (techo)",
   "pathMonthLabel": "Mes",
   "pathHoursLabel": "Horas al mes",
   "pathValueLabel": "Valor al mes (MXN)",
   "pathReadout": "Mes {month} · {hours} h · {value} MXN al mes",
-  "pathDescription": "Realista el primer año: {savedHours} horas al mes ({savedValue} MXN). Techo técnico: {technicalHours} horas al mes ({technicalValue} MXN). Camino ilustrativo del mes 0 al techo en el mes {horizon}.",
+  "pathDescription": "Nivel mensual al mes 12: {savedHours} horas al mes ({savedValue} MXN). Automatizable (techo): {technicalHours} horas al mes ({technicalValue} MXN). Camino ilustrativo del mes 0 al techo en el mes {horizon}.",
   "pathKeyboardHint": "Usa las flechas izquierda y derecha para explorar un mes a la vez.",
   "departments": [
     {
@@ -61,25 +61,61 @@
       "key": "micro",
       "label": "Micro",
       "boundary": "Hasta 10 personas y hasta MXN 4 millones de ventas al año, como la clase oficial.",
-      "tokens": [{"icon": "people", "text": "≤10"}, {"icon": "money", "text": "≤$4 M"}]
+      "tokens": [
+        {
+          "icon": "people",
+          "text": "≤10"
+        },
+        {
+          "icon": "money",
+          "text": "≤$4 M"
+        }
+      ]
     },
     {
       "key": "small",
       "label": "Pequeña",
       "boundary": "De 11 a 50 personas y de MXN 4 a 95 millones de ventas al año. La clase oficial llega a MXN 100 millones; aquí termina en 95 millones para no encimarse con la mediana.",
-      "tokens": [{"icon": "people", "text": "11–50"}, {"icon": "money", "text": "$4–95 M"}]
+      "tokens": [
+        {
+          "icon": "people",
+          "text": "11–50"
+        },
+        {
+          "icon": "money",
+          "text": "$4–95 M"
+        }
+      ]
     },
     {
       "key": "mid",
       "label": "Mediana",
-      "boundary": "Ventas de MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
-      "tokens": [{"icon": "money", "text": "$95–1,896 M"}]
+      "boundary": "Ventas de MXN 95 a 1,900 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
+      "tokens": [
+        {
+          "icon": "people",
+          "text": "—"
+        },
+        {
+          "icon": "money",
+          "text": "$95–1,900 M"
+        }
+      ]
     },
     {
       "key": "enterprise",
       "label": "Grande",
-      "boundary": "Ventas de más de MXN 1,896 millones al año.",
-      "tokens": [{"icon": "money", "text": ">$1,896 M"}]
+      "boundary": "Ventas de más de MXN 1,900 millones al año.",
+      "tokens": [
+        {
+          "icon": "people",
+          "text": "—"
+        },
+        {
+          "icon": "money",
+          "text": ">$1,900 M"
+        }
+      ]
     }
   ],
   "segmentSource": "Las clases oficiales vienen de la estratificación de la Secretaría de Economía (DOF, 30 de junio de 2009) y de los censos económicos del INEGI.",
@@ -183,9 +219,9 @@
   },
   "sampleLine": "Empresa de ejemplo: {staff} personas; ventas anuales de {sales}. Excluimos del cálculo a {frontline} personas de primera línea.",
   "microLimit": "Las ventas del ejemplo corresponden al límite oficial de la microempresa.",
-  "midDefinition": "Por empresa mediana entendemos ventas de unos MXN 95 a 1,896 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
+  "midDefinition": "Por empresa mediana entendemos ventas de unos MXN 95 a 1,900 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
   "realisticNote": "7% de las horas de cada área, 14% en atención al cliente, según estudios con mediciones.",
-  "technicalNote": "Techo técnico según la OIT (2025). No es una promesa.",
+  "technicalNote": "Supuesto del modelo, informado por la investigación de exposición (OIT 2025). No es una promesa.",
   "rateLine": "Montos en pesos mexicanos (MXN).",
   "noteUnderCalculator": "Las cifras son ejemplos ilustrativos, construidos con fuentes públicas (Censos Económicos 2024 del INEGI, las leyes laborales y de seguridad social vigentes en 2026, Banxico y la OIT 2025). No son mediciones de tu empresa.",
   "sourcesLinkLabel": "Fuentes",
@@ -207,7 +243,7 @@
       "group": 0
     },
     {
-      "title": "Censos Económicos 2024, resumen de resultados oportunos, cifras preliminares (table RONACE24_04). INEGI, 2025.",
+      "title": "Censos Económicos 2024, resumen de resultados oportunos, cifras preliminares (cuadro RONACE24_04). INEGI, 2025.",
       "url": "https://www.inegi.org.mx/contenidos/programas/ce/2024/doc/889463921837.pdf",
       "group": 0
     },
@@ -222,22 +258,22 @@
       "group": 0
     },
     {
-      "title": "SAIC histórico, documento metodológico CE2024 (definition of J000A Remuneraciones). INEGI, 2025.",
+      "title": "SAIC histórico, documento metodológico CE2024 (definición de J000A Remuneraciones). INEGI, 2025.",
       "url": "https://inegi.org.mx/contenidos/app/saic/saic_historico_metodologico_ce2024.pdf",
       "group": 0
     },
     {
-      "title": "Ley Federal del Trabajo, last reform DOF 14-05-2026. Cámara de Diputados, 2026.",
+      "title": "Ley Federal del Trabajo, última reforma DOF 14-05-2026. Cámara de Diputados, 2026.",
       "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf",
       "group": 1
     },
     {
-      "title": "Ley del Seguro Social, last reform DOF 15-01-2026. Cámara de Diputados, 2026.",
+      "title": "Ley del Seguro Social, última reforma DOF 15-01-2026. Cámara de Diputados, 2026.",
       "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf",
       "group": 1
     },
     {
-      "title": "Ley del INFONAVIT, last reform DOF 21-02-2025. Cámara de Diputados, 2025.",
+      "title": "Ley del INFONAVIT, última reforma DOF 21-02-2025. Cámara de Diputados, 2025.",
       "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LIFNVT.pdf",
       "group": 1
     },
@@ -257,7 +293,7 @@
       "group": 1
     },
     {
-      "title": "Aspectos relevantes cesantía y vejez (2023–2030 employer CEAV table). BDO México, 2024.",
+      "title": "Aspectos relevantes cesantía y vejez (cuadro patronal CEAV 2023–2030). BDO México, 2024.",
       "url": "https://www.bdomexico.com/getmedia/4c374b01-0e04-4493-86a1-4a4b86da5c65/Aspectos_Relevantes_Cesantia_Vejez_Paola_Segundo_Navarro_2024.pdf",
       "group": 1
     },
@@ -277,54 +313,62 @@
       "group": 2
     },
     {
-      "title": "Sueldos de Servicio al cliente en México. Indeed México, updated 22 Nov 2026.",
+      "title": "Sueldos de Servicio al cliente en México. Indeed México, actualizado 22 Nov 2026.",
       "url": "https://mx.indeed.com/career/agente-de-servicio-al-cliente/salaries",
       "group": 2
     },
     {
-      "title": "Tipo de cambio para solventar obligaciones denominadas en dólares (FIX), daily series. Banco de México, 2025–2026.",
+      "title": "Tipo de cambio para solventar obligaciones denominadas en dólares (FIX), serie diaria. Banco de México, 2025–2026.",
       "url": "https://www.banxico.org.mx/tipcamb/tipCamMIAction.do?idioma=sp",
       "group": 2
     },
     {
       "title": "2025 CHRO Benchmarking data brief. SHRM, 2025.",
       "url": "https://www.shrm.org/content/dam/en/shrm/topics-tools/research/chro-benchmarking-data-brief.pdf",
-      "group": 2
+      "group": 2,
+      "lang": "en"
     },
     {
       "title": "Metric of the month: finance FTEs per $1B in revenue (APQC data). CFO.com, 2019.",
       "url": "https://www.cfo.com/news/metric-of-the-month-finance-ftes-per-1b-in-revenue/658277/",
-      "group": 2
+      "group": 2,
+      "lang": "en"
     },
     {
       "title": "OEWS featured data, major occupational groups as a percentage of total employment, May 2024. US Bureau of Labor Statistics, 2025.",
       "url": "https://www.bls.gov/oes/current/featured_data.htm",
-      "group": 3
+      "group": 3,
+      "lang": "en"
     },
     {
       "title": "Generative AI and Jobs: A Refined Global Index of Occupational Exposure, ILO Working Paper 140. ILO, 2025.",
       "url": "https://www.ilo.org/sites/default/files/2025-05/WP140_web.pdf",
-      "group": 3
+      "group": 3,
+      "lang": "en"
     },
     {
       "title": "The Impact of Generative AI on Work Productivity. Federal Reserve Bank of St. Louis, 2025.",
       "url": "https://www.stlouisfed.org/on-the-economy/2025/feb/impact-generative-ai-work-productivity",
-      "group": 3
+      "group": 3,
+      "lang": "en"
     },
     {
       "title": "Does generative AI save time at work? FRED Blog, Federal Reserve Bank of St. Louis, 2026.",
       "url": "https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work/",
-      "group": 3
+      "group": 3,
+      "lang": "en"
     },
     {
       "title": "Large Language Models, Small Labor Market Effects (BFI WP 2025-56). Humlum and Vestergaard, University of Chicago BFI, 2025.",
       "url": "https://bfi.uchicago.edu/wp-content/uploads/2025/04/BFI_WP_2025-56-3.pdf",
-      "group": 3
+      "group": 3,
+      "lang": "en"
     },
     {
       "title": "Generative AI at Work (NBER w31161). Brynjolfsson, Li and Raymond, NBER, 2023.",
       "url": "https://www.nber.org/papers/w31161",
-      "group": 3
+      "group": 3,
+      "lang": "en"
     }
   ]
 }

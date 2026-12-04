@@ -960,7 +960,7 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
                       f'value="{h}" autocomplete="off" disabled{" checked" if h == horizon else ""}>'
                       f'<span>{esc(dataset["pathHorizonOption"].format(months=h))}</span></label>' for h in (18, 24))
     close = " path-labels-close" if abs(saved_y - ceiling_y) < 14 else ""
-    return (f'<div class="estimate possible-path" aria-labelledby="path-title">'
+    return (f'<div id="calculator-path" class="estimate possible-path" aria-labelledby="path-title">'
             f'<h3 id="path-title">{esc(dataset["pathTitle"])}</h3>'
             f'<p class="starting-figures path-caption">{esc(dataset["pathCaption"])}</p>'
             f'<fieldset id="path-horizon" class="path-horizon" hidden><legend>{esc(dataset["pathHorizonLabel"])}</legend>{options}</fieldset>'
@@ -974,14 +974,14 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
             f'<line id="path-realistic-line" class="path-realistic-line" x1="10" x2="230" y1="{saved_y:.2f}" y2="{saved_y:.2f}"/>'
             f'<line id="path-ceiling-line" class="path-ceiling-line" x1="10" x2="230" y1="{ceiling_y:.2f}" y2="{ceiling_y:.2f}"/>'
             f'<path id="path-curve" class="path-curve" d="{curve}"/>'
-            f'<circle id="path-marker" class="path-marker" cx="230" cy="{ceiling_y:.2f}" r="3"/></svg>'
+            f'</svg><span id="path-marker" class="path-marker" aria-hidden="true" style="left:{230 / 240 * 100:.2f}%;top:{ceiling_y / 160 * 100:.2f}%"></span>'
             f'<span id="path-realistic-label" class="path-level path-level-realistic" style="top:{saved_y / 160 * 100:.2f}%">'
-            f'{esc(dataset["pathRealisticLabel"])} · {number(totals["savedHours"])} h</span>'
+            f'<span>{esc(dataset["pathRealisticLabel"])}</span><span id="path-realistic-value">{number(totals["savedHours"])} h</span></span>'
             f'<span id="path-ceiling-label" class="path-level path-level-ceiling" style="top:{ceiling_y / 160 * 100:.2f}%">'
-            f'{esc(dataset["pathCeilingLabel"])} · {number(totals["technicalHours"])} h</span></div>'
+            f'<span>{esc(dataset["pathCeilingLabel"])}</span><span id="path-ceiling-value">{number(totals["technicalHours"])} h</span></span></div>'
             f'<div id="path-ticks" class="path-ticks" aria-hidden="true">{"".join(ticks)}</div>'
             f'<p class="path-months" aria-hidden="true">{esc(dataset["pathMonthsWord"])}</p></div>'
-            f'<p id="path-readout" class="path-readout" aria-live="polite" aria-atomic="true">{esc(readout)}</p>'
+            f'<p id="path-readout" class="path-readout">{esc(readout)}</p>'
             f'<table id="path-table" class="sr-only"><caption>{esc(dataset["pathTitle"])}</caption>'
             f'<thead><tr><th scope="col">{esc(dataset["pathMonthLabel"])}</th>'
             f'<th scope="col">{esc(dataset["pathHoursLabel"])}</th><th scope="col">{esc(dataset["pathValueLabel"])}</th></tr></thead>'
@@ -1035,7 +1035,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                        f'</span><span class="sr-only">{boundary}</span></label>')
     sample = dataset["sampleLine"].replace("{staff}", calculator_number(company["staff"])).replace(
         "{sales}", company["salesText"]).replace("{frontline}", calculator_number(company["frontline"]))
-    frontline_label = "front line excluded" if lang == "en" else "de primera línea fuera"
+    frontline_label = "front line, excluded from the calculation" if lang == "en" else "de primera línea, fuera del cálculo"
     sales_label = "Sales" if lang == "en" else "Ventas"
     head = (f'<div class="dash-head"><h3 id="segment-label" class="sr-only">{label("segment")}</h3>'
             f'<div class="company-picker" role="radiogroup" aria-labelledby="segment-label">{"".join(options)}</div>'
@@ -1044,27 +1044,25 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             f'<span>{glyph("month-value", sales_label)}<span id="sample-sales">{html.escape(company["salesText"])}</span></span>'
             f'<span>{glyph("frontline", frontline_label)}<span id="sample-frontline">{calculator_number(company["frontline"])} {frontline_label}</span></span></div>'
             f'<p id="company-sample" class="sr-only">{html.escape(sample)}</p></div>')
-    short_labels = ({"people": "People", "cost": "$/h", "repetitive": "Repetitive", "saved": "Saved", "month-value": "$ a month"}
-                    if lang == "en" else
-                    {"people": "Personas", "cost": "$/h", "repetitive": "Repetitivas", "saved": "Ahorradas", "month-value": "$ al mes"})
+    short_labels = {"people": labels["people"], "cost": labels["cost"], "repetitive": labels["technical"],
+                    "saved": "Saved" if lang == "en" else "Ahorradas",
+                    "month-value": "$ a month" if lang == "en" else "$ al mes"}
     short_label = lambda key: f'<span class="metric-label" aria-hidden="true">{short_labels[key]}</span>'
 
     # All market parameters come from this language's dataset.
     monthly_hours = f'{dataset["hoursPerMonth"]:,g}'
     percent = lambda value: f"{value * 100:g}%"
     rates = sorted({department["firstYearRate"] for department in dataset["departments"]})
-    first_year_rates = " · ".join(
-        percent(rate) + (" " + ", ".join(labels[d["key"]].lower() for d in dataset["departments"]
-                                       if d["firstYearRate"] == rate) if rate != rates[0] else "")
-        for rate in rates)
+    first_year_rates = (percent(rates[0]) + " (" + percent(rates[-1]) +
+                        (" for customer service)" if lang == "en" else " en atención al cliente)")) if len(rates) > 1 else percent(rates[0])
     scores = [department["automationScore"] for department in dataset["departments"]]
-    source_year = re.search(r"\((\d{4})\)", dataset["technicalNote"]).group(1)
+    source_year = re.search(r"(\d{4})", dataset["technicalNote"]).group(1)
     automation_range = (f'{min(scores) * 100:g}–{percent(max(scores))} '
                         f'({"ILO" if lang == "en" else "OIT"} {source_year})')
     team_label = "Team hours" if lang == "en" else "Horas del equipo"
-    year_label = "$ a year" if lang == "en" else "$ al año"
+    year_label = labels["year-value"] + ", " + currency
     technical_label = "Technical $ a month" if lang == "en" else "$ técnico al mes"
-    ceiling_label = "technical ceiling" if lang == "en" else "techo técnico"
+    ceiling_label = labels["technical"]
 
     def method_step(key: str, caption: str, accessible: str = "", result: bool = False) -> str:
         name = f' aria-label="{html.escape(accessible, quote=True)}"' if accessible else ""
@@ -1077,18 +1075,18 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
 
     formula_lines = ([
         f"Per department: team hours equal people multiplied by {monthly_hours} hours per month.",
-        f"Repetitive hours (the technical ceiling) equal team hours multiplied by {automation_range}.",
-        f"Technical value a month equals repetitive hours multiplied by {labels['cost'].lower()} ($/h).",
-        f"Saved hours equal team hours multiplied by {first_year_rates}.",
+        f"{labels['technical']} hours equal team hours multiplied by {automation_range}.",
+        f"Technical value a month equals automatable (ceiling) hours multiplied by {labels['cost'].lower()} ($/h).",
+        f"Saved hours equal team hours × {first_year_rates}.",
         f"Value a month equals saved hours multiplied by {labels['cost'].lower()} ($/h).",
-        "Value a year equals value a month multiplied by 12.",
+        f"{year_label} equals value a month multiplied by 12.",
     ] if lang == "en" else [
         f"Por departamento: las horas del equipo son las personas multiplicadas por {monthly_hours} horas al mes.",
-        f"Las horas repetitivas (el techo técnico) son las horas del equipo multiplicadas por {automation_range}.",
-        f"El valor técnico al mes son las horas repetitivas multiplicadas por el {labels['cost'].lower()} ($/h).",
-        f"Las horas ahorradas son las horas del equipo multiplicadas por {first_year_rates}.",
+        f"{labels['technical']}: horas del equipo multiplicadas por {automation_range}.",
+        f"El valor técnico al mes son las horas automatizables (techo) multiplicadas por el {labels['cost'].lower()} ($/h).",
+        f"Las horas ahorradas son las horas del equipo × {first_year_rates}.",
         f"El valor al mes son las horas ahorradas multiplicadas por el {labels['cost'].lower()} ($/h).",
-        "El valor al año es el valor al mes multiplicado por 12.",
+        f"{year_label} es el valor al mes multiplicado por 12.",
     ])
     method_diagram = (
         '<figure class="method-diagram">'
@@ -1108,10 +1106,13 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         f'<div class="method-ceiling-label">{ceiling_label.capitalize()}</div>'
         f'<div class="method-row method-branch method-ceiling">{method_step("people", team_label)}'
         f'{method_operator("× " + automation_range)}{method_operator("=")}'
-        f'{method_step("repetitive", short_labels["repetitive"] + " (" + ceiling_label + ")", result=True)}'
+        f'{method_step("repetitive", short_labels["repetitive"], result=True)}'
         f'{method_operator("×")}{method_step("cost", short_labels["cost"], labels["cost"])}'
         f'{method_operator("=")}{method_step("month-value", technical_label, result=True)}</div></div>'
         '<ol class="sr-only">' + ''.join(f'<li>{html.escape(line)}</li>' for line in formula_lines) + '</ol></figure>')
+
+    method_diagram = re.sub(r'(<span class="method-operator">[^<]+</span>)(<span class="method-step[^>]*>.*?</svg><span>.*?</span></span>)',
+                            r'<span class="method-group">\1\2</span>', method_diagram)
 
     icons = (
         '<path d="M16 5l9 5-9 5-9-5zM7 16l9 5 9-5M7 22l9 5 9-5"/>',
@@ -1131,10 +1132,10 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             fid = f"f-{name}-{index}"
             is_cost = name == "cost"
             step = (0.5 if lang == "en" else 5) if is_cost else 0.5
-            minimum = math.floor(value * 0.25 / step) * step if is_cost else 0
-            maximum = math.ceil(value * 3 / step) * step if is_cost else max(value * 3, 2)
+            minimum = min(company["costPerHour"]) * 0.25 if is_cost else 0
+            maximum = max(company["costPerHour"]) * 3 if is_cost else max(company["people"]) * 3
             unit = label("cost-unit" if is_cost else "people-unit")
-            shown = (("$" + f"{round(value, 2):,.2f}" if lang == "en" else money(value)) if is_cost else f"{value:g}")
+            shown = (money(value) if is_cost else f"{value:g}")
             caption = label(name) + (f" ({currency})" if is_cost else "")
             display_value = round(value, 2) if is_cost else round(value, 1)
             canonical = f' data-cost="{company["costPerHour"][index]}" data-display="{display_value}"' if is_cost else ""
@@ -1148,18 +1149,22 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                           f'<button type="button" class="people-step" data-index="{index}" data-delta="0.5" '
                           f'aria-label="{label("increase")} {label(key)}" autocomplete="off" disabled>+</button>')
             controls.append(f'<div class="department-lever"><div class="lever-label"><label id="label-{fid}" for="{fid}">'
-                            f'{glyph(name, html.unescape(caption))}{short_label(name)}<span class="sr-only">{caption}</span></label>'
-                            f'<div class="value-bubble"><output id="value-{fid}" for="{fid}">{shown}{"/h" if is_cost else ""}</output></div>'
+                            f'{glyph(name, html.unescape(caption), True)}{short_label(name)}<span class="sr-only">{caption}</span></label>'
+                            f'<div class="value-bubble"><input id="value-{fid}" type="number" data-range="{fid}" '
+                            f'aria-labelledby="dept-{key} label-{fid}" aria-describedby="hint-{name}" '
+                            f'min="{math.ceil(minimum) if is_cost else minimum:g}" max="{math.floor(maximum) if is_cost else maximum:g}" '
+                            f'step="{1 if is_cost else step:g}" data-step="{1 if is_cost else step:g}" '
+                            f'value="{round(value) if is_cost else value:g}" autocomplete="off" disabled></div>'
                             f'</div><div class="{"people-track" if not is_cost else "cost-track"}">{slider}</div></div>')
         cards.append(f'<article class="department-card" id="department-{index}" aria-labelledby="dept-{key}">'
-                     f'<div class="department-head">{calculator_icon(icons[index], labels[key])}<h3 id="dept-{key}">{label(key)}</h3>'
+                     f'<div class="department-head">{calculator_icon(icons[index], labels[key], decorative=True)}<h3 id="dept-{key}">{label(key)}</h3>'
                      f'<label class="include-toggle"><input id="include-{index}" type="checkbox" role="switch" '
                      f'aria-checked="true" aria-label="{label("include")} {label(key)}" checked autocomplete="off" disabled>'
                      f'<span aria-hidden="true"></span></label></div>{"".join(controls)}'
-                     f'<dl class="department-readout"><div><dt>{glyph("repetitive", labels["repetitive"])}{short_label("repetitive")}<span class="sr-only">{label("repetitive")}</span></dt>'
+                     f'<dl class="department-readout"><div><dt>{glyph("repetitive", labels["repetitive"], True)}{short_label("repetitive")}<span class="sr-only">{label("repetitive")}</span></dt>'
                      f'<dd id="row-repetitive-{index}">{hours(row["repetitive"])}</dd></div>'
-                     f'<div><dt>{glyph("saved", labels["saved"])}{short_label("saved")}<span class="sr-only">{label("saved")}</span></dt><dd id="row-saved-{index}">{hours(row["saved"])}</dd></div>'
-                     f'<div><dt>{glyph("month-value", labels["month-value"])}{short_label("month-value")}<span class="sr-only">{label("month-value")} ({currency})</span></dt><dd id="row-money-{index}">{money(row["savedValue"])}</dd></div></dl></article>')
+                     f'<div><dt>{glyph("saved", labels["saved"], True)}{short_label("saved")}<span class="sr-only">{label("saved")}</span></dt><dd id="row-saved-{index}">{hours(row["saved"])}</dd></div>'
+                     f'<div><dt>{glyph("month-value", labels["month-value"], True)}{short_label("month-value")}<span class="sr-only">{label("month-value")} ({currency})</span></dt><dd id="row-money-{index}">{money(row["savedValue"])}</dd></div></dl></article>')
         share = row["savedValue"] / initial["savedValue"] * 100
         bars.append(f'<div class="department-share" id="share-{index}"><div class="share-caption"><span>{label(key)}</span>'
                     f'<span><span class="sr-only">{label("month-value")} ({currency}) </span>'
@@ -1178,10 +1183,10 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     starting_figures = f'<p class="starting-figures">{html.escape(dataset["startingFiguresNote"])}</p>'
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
                  f'<h3 id="realistic-title">{label("realistic")}</h3>'
-                 f'<dl class="headline-results" aria-live="polite" aria-atomic="true">'
+                 f'<dl class="headline-results">'
                  f'{result("savedValue", label("month-value") + f" ({currency})", True)}'
                  f'{result("savedHours", label("month-hours"))}'
-                 f'{result("annualValue", label("year-value") + f" ({currency})", True)}</dl>'
+                 f'{result("annualValue", label("year-value") + f", {currency}", True)}</dl>'
                  f'<div class="department-shares">{"".join(bars)}</div>{starting_figures}</div>')
     team_hours = round(math.fsum(company["people"]) * dataset["hoursPerMonth"], 1)
     technical = (f'<div class="estimate technical" aria-labelledby="technical-title">'
@@ -1194,13 +1199,14 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                  f'<span id="team-hours">{calculator_number(team_hours)} h</span></p></div>')
     for key, caption in (("technicalHours", label("technical")), ("technicalValue", label("technical") + f" ({currency})"),
                          ("savedHours", label("saved")), ("savedValue", label("month-value") + f" ({currency})"),
-                         ("annualValue", label("year-value") + f" ({currency})")):
+                         ("annualValue", label("year-value") + f", {currency}")):
         value = hours(initial[key]) if key.endswith("Hours") else money(initial[key]) + f" {currency}"
         accessible.append(f'<div><dt>{caption}</dt><dd id="exact-total-{key}">{value}</dd></div>')
     hints = ''.join(f'<p id="hint-{name}">{label(name)}: {label(name + "-hint")}</p>'
                     for name in ("people", "cost"))
     note = dataset["noteUnderCalculator"] + f' [{dataset["sourcesLinkLabel"]}](#{dataset["sourcesId"]})'
-    sources = ''.join(f'<li>{inline("[" + source["title"] + "](" + source["url"] + ")", ext)}</li>'
+    sources = ''.join('<li' + (' lang="en"' if source.get("lang") == "en" else '') + '>' +
+                      inline("[" + source["title"] + "](" + source["url"] + ")", ext) + '</li>'
                       for source in dataset["sources"])
     conditions = ''.join(f'<p id="calculator-conditions">{inline(it["text"], ext)}</p>' for it in items
                          if it["type"] == "para" and it["style"] in ("small", "terms"))
@@ -1208,9 +1214,24 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                           for segment in dataset["segments"])
     segment_source = (f'<p class="segment-source">{html.escape(dataset["segmentSource"])}</p>'
                       if "segmentSource" in dataset else '')
+    exposure_source = next(source for source in dataset["sources"] if "Occupational Exposure" in source["title"])
+    assumption = ("Model assumption: the score is used as the share of repetitive hours that could be automated." if lang == "en" else
+                  "Supuesto del modelo: la puntuación se usa como la fracción de horas repetitivas que se podría automatizar.")
+    score_rows = ''.join(f'<tr><th scope="row">{label(d["key"])}</th><td>{d["automationScore"]:g}</td>'
+                         f'<td lang="en">{html.escape(exposure_source["title"])}</td></tr>' for d in dataset["departments"])
+    score_table = (f'<p>{assumption}</p><table class="automation-scores"><caption>'
+                   f'{"Model assumptions, informed by exposure research" if lang == "en" else "Supuestos del modelo, informados por la investigación de exposición"}</caption>'
+                   f'<thead><tr><th>{label("department")}</th><th>{"Score" if lang == "en" else "Puntuación"}</th>'
+                   f'<th>{"Source" if lang == "en" else "Fuente"}</th></tr></thead><tbody>{score_rows}</tbody></table>')
+    half_time = "0.5 means one person half-time." if lang == "en" else "0.5 es una persona a medio tiempo."
+    gross = ("Gross value of released capacity, before implementation and operating costs; not guaranteed cash savings." if lang == "en" else
+             "Valor bruto de la capacidad liberada, antes de costos de implementación y operación; no es un ahorro garantizado.")
+    gross_note = f'<p class="gross-value-note">{gross}</p>'
+    realistic = realistic[:-6] + gross_note + '</div>'
+    technical = technical[:-6] + gross_note + '</div>'
     notes = (f'<details class="fold calculator-notes calculator-notes-fold">'
              f'<summary>{"Notes and sources" if lang == "en" else "Notas y fuentes"}</summary>'
-             f'<div class="fold-body">{method_diagram}'
+             f'<div class="fold-body">{method_diagram}{score_table}<p>{half_time}</p>'
              f'<ul class="dots segment-definitions">{definitions}</ul>{segment_source}'
              f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'
              f'<p id="realistic-note">{label("realistic-note")}</p><p id="technical-note">{label("technical-note")}</p>'
@@ -1222,19 +1243,24 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
              f' <div class="fold-body"><ul class="dots">{sources}</ul></div></details>{conditions}</div></details>')
     breakdown = "See the breakdown" if lang == "en" else "Ver el desglose"
     summary = (f'<div class="calc-summary" id="calc-summary" hidden><span>{label("realistic")}</span>'
-               f'<strong><span id="summary-money">{money(initial["savedValue"])}</span> {currency} · '
+               f'<strong><span class="summary-money-line"><span id="summary-money">{money(initial["savedValue"])}</span> {currency} {"a month" if lang == "en" else "al mes"}</span> · '
                f'<span id="summary-hours">{hours(initial["savedHours"])}</span></strong>'
-               f'<span>{"a month" if lang == "en" else "al mes"}</span>'
                f'<a href="#calculator-results">{breakdown}</a></div>')
     notice = ('<p class="small terms" role="note" data-calculator-placeholder>'
               'Placeholder figures. United States data is in preparation.</p>'
               if dataset["status"] == "placeholder" else "")
-    return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
-            f'<div class="dash-out" id="calculator-results" tabindex="0" role="region" '
-            f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}</div>'
-            f'{render_calculator_path(dataset, initial)}'
-            f'{summary}<div class="department-controls">'
+    market = ("U.S. model, in USD. Switching language changes the market and resets the example." if lang == "en" else
+              "Modelo de México, en MXN. Cambiar de idioma cambia el mercado y reinicia el ejemplo.")
+    empty = "Turn on a department and add staff." if lang == "en" else "Activa un área y añade personal."
+    return (f'<p class="calculator-market">{market}</p>'
+            f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
+            f'<div class="calculator-workspace"><div class="department-controls">'
             f'<div class="department-grid">{"".join(cards)}</div></div>'
+            f'<div class="dash-out" id="calculator-results" tabindex="0" role="region" '
+            f'aria-label="{"Results" if lang == "en" else "Resultados"}">'
+            f'<p id="calculator-empty" hidden>{empty}</p>{realistic}{technical}</div></div>'
+            f'{render_calculator_path(dataset, initial)}{summary}'
+            f'<p id="calculator-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>'
             f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{notes}</div>')
 
 

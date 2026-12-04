@@ -25,7 +25,7 @@ function input(attributes) {
       if (this.disabled || this.type !== 'number') return { valid: true };
       const n = Number(this.value), step = Number(this.step), base = Number(this.min || 0);
       const aligned = !step || Math.abs((n - base) / step - Math.round((n - base) / step)) < 1e-7;
-      return { valid: !this.badInput && this.value !== '' && Number.isFinite(n) &&
+      return { badInput: this.badInput, valid: !this.badInput && this.value !== '' && Number.isFinite(n) &&
         (!this.hasAttribute('min') || n >= Number(this.min)) &&
         (!this.hasAttribute('max') || n <= Number(this.max)) && aligned };
     },
@@ -49,7 +49,7 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     node.style = { setProperty(key, value) { this[key] = value; } };
     node.events = {};
     node.addEventListener = (event, handler) => { node.events[event] = handler; };
-    node.getBoundingClientRect = () => ({ left: 0, width: 240, height: 160 });
+    node.getBoundingClientRect = () => ({ top: a.id === 'calc-summary' ? 804 : 0, bottom: 160, left: 0, width: 240, height: 160 });
     node.focus = () => { doc.activeElement = node; };
     if (a.id) elements.set(a.id, node);
     if (['input', 'button'].includes(match[1])) controls.push(node);
@@ -70,6 +70,8 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
   const handlers = {};
   const calcAttrs = attrs(source.match(/<div class="calc dash sample-calc"([^>]+)>/)[1]);
   const calc = {
+    classList: classes(''),
+    contains: node => controls.includes(node),
     getAttribute: key => calcAttrs[key]?.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&') ?? null,
     addEventListener: (event, handler) => { handlers[event] = handler; },
     querySelectorAll: selector => selector === 'input, button' ? controls : selector === 'input[name="company-segment"]' ? radios : [],
@@ -83,13 +85,19 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
   let frameId = 0, preferenceChanged;
   const preference = { matches: reduced, addEventListener: (event, handler) => { preferenceChanged = handler; } };
   const win = { location: { hash: '' }, scrollY: 0, innerHeight: 900, addEventListener: (event, handler) => { (windowHandlers[event] ??= []).push(handler); }, requestAnimationFrame: fn => fn() };
-  let summaryCallback, summaryTarget;
+  win.scrollBy = (x, y) => { win.lastFocusScroll = y; };
+  let summaryCallback;
+  const summaryTargets = new Set(), timers = new Map();
+  let timerId = 0;
+  win.setTimeout = (fn, delay) => { assert.equal(delay, 500); timers.set(++timerId, fn); return timerId; };
+  win.clearTimeout = id => timers.delete(id);
+  win.matchMedia = query => ({ matches: query.includes('max-width') ? true : reduced === null ? true : reduced, addEventListener() {} });
   if (observer) win.IntersectionObserver = class {
     constructor(callback) { if (observer === 'broken') throw Error('observer unavailable'); summaryCallback = callback; }
-    observe(target) { summaryTarget = target; }
+    observe(target) { summaryTargets.add(target); }
   };
   if (reduced !== null) {
-    win.matchMedia = () => preference;
+    win.matchMedia = query => query.includes('max-width') ? { matches: true } : preference;
     win.requestAnimationFrame = fn => { frames.set(++frameId, fn); return frameId; };
     win.cancelAnimationFrame = id => frames.delete(id);
   }
@@ -128,7 +136,12 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     reduce(on) { preference.matches = on; preferenceChanged(); },
     emit(event, details = {}) { (windowHandlers[event] || []).forEach(fn => fn(details)); },
     clickSources() { let prevented = false; linkHandlers.click({ preventDefault() { prevented = true; } }); assert(prevented); },
-    intersect(isIntersecting) { assert.equal(summaryTarget, calc); summaryCallback([{ target: calc, isIntersecting }]); },
+    intersect(isIntersecting, results = false) {
+      const target = results ? elements.get('calculator-results') : calc;
+      assert(summaryTargets.has(target)); summaryCallback([{ target, isIntersecting }]);
+    },
+    flushStatus() { for (const fn of timers.values()) fn(); timers.clear(); },
+    timers,
   };
 }
 
@@ -153,7 +166,7 @@ for (const lang of ['es', 'en']) {
   const assertTotals = (f, segment) => keys.forEach((key, i) => assert.equal(f.result(key), i === 0 || i === 2 ? hours(expected[lang][segment][i]) : money(expected[lang][segment][i]), segment + ': ' + key));
   check(lang + ': all four samples retain exact defaults and page currency through repeated restores', () => {
     const f = fixture(lang);
-    assert.equal(f.controls.length, 41);
+    assert.equal(f.controls.length, 55);
     assert(f.controls.every(c => c.disabled && c.getAttribute('autocomplete') === 'off'));
     assert.equal(f.radios.filter(r => r.checked)[0].value, 'mid');
     f.run();
@@ -163,7 +176,7 @@ for (const lang of ['es', 'en']) {
       const company = f.model.companies[segment];
       f.model.departments.forEach((d, i) => {
         const people = f.elements.get('f-people-' + i), cost = f.elements.get('f-cost-' + i);
-        assert.equal(Number(people.max), Math.max(2, 3 * company.people[i]));
+        assert.equal(Number(people.max), 3 * Math.max(...company.people));
         assert.equal(Number(cost.value), company.costPerHour[i]);
         assert.equal(Number(cost.getAttribute('data-cost')), company.costPerHour[i]);
         assert.equal(cost.step, 'any', 'default can sit between currency steps');
@@ -179,7 +192,7 @@ for (const lang of ['es', 'en']) {
       assert.equal(f.elements.get('sample-staff').textContent, new Intl.NumberFormat(locale).format(company.staff));
       assert.equal(f.elements.get('sample-sales').textContent, company.salesText);
       assert.equal(f.elements.get('sample-frontline').textContent,
-        new Intl.NumberFormat(locale).format(company.frontline) + (lang === 'en' ? ' front line excluded' : ' de primera línea fuera'));
+        new Intl.NumberFormat(locale).format(company.frontline) + (lang === 'en' ? ' front line, excluded from the calculation' : ' de primera línea, fuera del cálculo'));
       assert.equal(f.elements.get('company-sample').textContent, f.model.sampleLine.replace('{staff}', new Intl.NumberFormat(locale).format(company.staff))
         .replace('{sales}', company.salesText).replace('{frontline}', new Intl.NumberFormat(locale).format(company.frontline)));
     }
@@ -216,9 +229,9 @@ for (const lang of ['es', 'en']) {
         .replace('{hours}', hours(interpolate(month, horizon, t.savedHours, t.technicalHours)).replace(' h', ''))
         .replace('{value}', money(interpolate(month, horizon, t.savedValue, t.technicalValue)));
       assert.equal(f.elements.get('path-readout').textContent, text);
-      assert.equal(Number(f.elements.get('path-marker').getAttribute('cx')), Number((10 + 220 * month / horizon).toFixed(2)));
+      assert.equal(parseFloat(f.elements.get('path-marker').style.left).toFixed(6), ((10 + 220 * month / horizon) / 240 * 100).toFixed(6));
       const y = 140 - 120 * interpolate(month, horizon, t.savedHours, t.technicalHours) / Math.max(t.technicalHours, 1);
-      assert.equal(Number(f.elements.get('path-marker').getAttribute('cy')), Number(y.toFixed(2)));
+      assert.equal(parseFloat(f.elements.get('path-marker').style.top).toFixed(6), (y / 160 * 100).toFixed(6));
     };
     for (const segment of Object.keys(expected[lang])) {
       f.select(segment);
@@ -242,6 +255,9 @@ for (const lang of ['es', 'en']) {
         }
         f.chartEvent('pointerdown', { clientX: 10 + 220 * 6.2 / horizon }); assertReadout(6, horizon);
         f.chartEvent('pointerleave'); assertReadout(horizon, horizon);
+        f.chartEvent('pointerdown', { clientX: 10 + 220 * 6 / horizon, pointerType: 'touch' });
+        f.chartEvent('pointerleave', { pointerType: 'touch' }); assertReadout(6, horizon);
+        f.chartEvent('pointerleave', { pointerType: 'mouse' }); assertReadout(horizon, horizon);
         assert(f.key('path-chart', 'ArrowLeft')); assertReadout(horizon - 1, horizon);
         assert(f.key('path-chart', 'ArrowRight')); assertReadout(horizon, horizon);
         f.key('path-chart', 'ArrowRight'); assertReadout(horizon, horizon);
@@ -256,6 +272,8 @@ for (const lang of ['es', 'en']) {
     }
     for (let i = 0; i < 7; i++) f.include(i, false);
     assertReadout(24, 24);
+    assert(f.elements.get('calculator-path').hidden);
+    assert(!f.elements.get('calculator-empty').hidden);
     assert(f.elements.get('path-plot').classList.contains('path-labels-close'));
     assert(!f.elements.get('path-curve').getAttribute('d').includes('NaN'));
     f.select('mid');
@@ -271,16 +289,21 @@ for (const lang of ['es', 'en']) {
     const f = fixture(lang, '', null, true); f.run();
     const bar = f.elements.get('calc-summary');
     assert(bar.hidden); f.intersect(true); assert(!bar.hidden);
+    const focused = f.elements.get('value-f-people-0');
+    focused.getBoundingClientRect = () => ({ bottom: 880 });
+    focused.focus(); f.intersect(true);
+    assert.equal(f.win.lastFocusScroll, 88);
+    f.doc.activeElement = null;
+    f.intersect(true, true); assert(bar.hidden);
+    f.intersect(false, true); assert(!bar.hidden);
     for (const update of [() => {}, () => f.set('f-people-0', '2.5'), () => f.include(3, false), () => f.select('small')]) {
       update();
       assert.equal(f.elements.get('summary-money').textContent, f.result('savedValue'));
       assert.equal(f.elements.get('summary-hours').textContent, f.result('savedHours'));
       keys.forEach(key => assert.equal(f.elements.get('exact-total-' + key).textContent,
         f.result(key) + (key.endsWith('Hours') ? '' : ' ' + currency)));
-      assert.equal(f.elements.get('value-f-cost-0').textContent, new Intl.NumberFormat(locale, {
-        style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: lang === 'en' ? 2 : 0,
-        maximumFractionDigits: lang === 'en' ? 2 : 0,
-      }).format(Number(f.elements.get('f-cost-0').getAttribute('data-cost'))) + '/h');
+      assert.equal(Number(f.elements.get('value-f-cost-0').value),
+        Math.round(Number(f.elements.get('f-cost-0').getAttribute('data-cost'))));
     }
     f.intersect(false); assert(bar.hidden);
     for (const available of [false, 'broken']) {
@@ -320,13 +343,13 @@ for (const lang of ['es', 'en']) {
     f.key('segment-enterprise', 'Home'); assertTotals(f, 'micro');
     f.step(5, -0.5); assert.equal(Number(f.elements.get('f-people-5').value), 0);
     for (let i = 0; i < 10; i++) f.step(5, 0.5);
-    assert.equal(Number(f.elements.get('f-people-5').value), 2);
+    assert.equal(Number(f.elements.get('f-people-5').value), 5);
     f.select('mid');
     f.set('f-people-0', '15.5');
-    assert.equal(f.elements.get('value-f-people-0').textContent, '15.5');
+    assert.equal(f.elements.get('value-f-people-0').value, '15.5');
     const cost = f.elements.get('f-cost-0'), step = lang === 'en' ? 0.5 : 5;
     f.key(cost.id, 'ArrowRight');
-    assert.equal(Number(cost.step), step);
+    assert.equal(cost.step, 'any');
     assert(Math.abs(Number(cost.value) / step - Math.round(Number(cost.value) / step)) < 1e-9);
     const moved = Number(cost.value);
     f.key(cost.id, 'ArrowLeft'); assert.equal(Number(cost.value), moved - step);
@@ -335,6 +358,35 @@ for (const lang of ['es', 'en']) {
     f.set(cost.id, lang === 'en' ? '40.26' : '101');
     assert.equal(Number(cost.value), lang === 'en' ? 40.5 : 100);
     assert.equal(f.frames.size, 0, 'calculator does not animate');
+  });
+  check(lang + ': typed bounds and steps reject drafts and keep exact untouched costs; status waits for edits to stop', () => {
+    const f = fixture(lang); f.run();
+    const before = keys.map(key => f.result(key));
+    for (const id of ['value-f-people-0', 'value-f-cost-0']) {
+      const field = f.elements.get(id);
+      for (const value of ['', '-', '1e', String(Number(field.max) + 1), String(Number(field.min) - 1), '1.23']) {
+        f.set(id, value);
+        assert.deepEqual(keys.map(key => f.result(key)), before, id + ': ' + value);
+      }
+    }
+    f.set('value-f-people-0', '2.5');
+    assert.equal(f.elements.get('f-people-0').value, '2.5');
+    assert.notDeepEqual(keys.map(key => f.result(key)), before);
+    f.set('value-f-cost-0', '100');
+    assert.equal(Number(f.elements.get('f-cost-0').getAttribute('data-cost')), 100);
+    assert.equal(f.timers.size, 1);
+    assert.equal(f.elements.get('calculator-status').textContent, '');
+    f.flushStatus();
+    assert(f.elements.get('calculator-status').textContent.includes(f.result('savedValue')));
+    assert(f.elements.get('calculator-status').textContent.includes(f.result('annualValue')));
+    for (const segment of Object.keys(expected[lang])) {
+      f.select(segment);
+      for (const name of ['people', 'cost']) {
+        const ranges = f.model.departments.map((_, i) => f.elements.get('f-' + name + '-' + i));
+        assert.equal(new Set(ranges.map(r => Number(r.min))).size, 1);
+        assert.equal(new Set(ranges.map(r => Number(r.max))).size, 1);
+      }
+    }
   });
   check(lang + ': persisted pageshow reads radio, switch and slider controls before recalculating', () => {
     const f = fixture(lang); f.run();
@@ -369,7 +421,7 @@ for (const lang of ['es', 'en']) {
     assert.equal(f.elements.get('include-3').getAttribute('aria-checked'), 'false');
     assert(f.elements.get('share-3').hidden && f.elements.get('f-people-3').disabled);
     assert(f.elements.get('company-sample').textContent.includes(f.model.companies.small.salesText));
-    assert.equal(Number(f.elements.get('f-people-0').max), 6);
+    assert.equal(Number(f.elements.get('f-people-0').max), Math.max(...company.people) * 3);
     const values = keys.map(key => f.result(key));
     f.emit('pageshow', { persisted: true });
     assert.deepEqual(keys.map(key => f.result(key)), values);
