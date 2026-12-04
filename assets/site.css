@@ -630,32 +630,17 @@ details.calculator-notes-fold > summary { margin: 0; font-size: var(--fs-label);
 .calculator-notes .dots { margin: 0; }
 .method-diagram { min-width: 0; margin: 0 0 16px; }
 .method-diagram figcaption { margin-bottom: 12px; font-weight: 500; color: var(--ink); }
-.method-visual { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 12px 0; }
-.method-start { grid-row: 1 / 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; }
-.method-branch { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center;
-  gap: 3px; padding: 8px 0 8px 6px; border-left: 2px solid var(--cta-fill); color: var(--accent-text); }
-.method-ceiling { grid-template-columns: repeat(4, minmax(0, 1fr)); border-left: 1px solid var(--hairline); color: var(--ink-2-card); }
-.method-branch::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--cta-fill); z-index: 0; }
-.method-ceiling::before { border-color: var(--hairline); }
-.method-origin { display: none; }
-.method-step, .method-operator { position: relative; z-index: 1; min-width: 0; text-align: center; overflow-wrap: anywhere; }
-.method-step { display: grid; justify-items: center; gap: 4px; padding: 6px 3px; border: 1px solid currentColor;
-  border-radius: 8px; background: var(--field); font-size: 0.75rem; line-height: 1.4; }
-.method-step svg { width: 20px; height: 20px; }
-.method-operator { display: grid; justify-items: center; gap: 3px; background: var(--card); font: 400 0.75rem/1.4 var(--font-data); }
-.method-operator > .method-step { width: 100%; box-sizing: border-box; }
-@media (max-width: 700px) {
-  .method-visual, .method-start, .method-branch { grid-template-columns: minmax(0, 1fr); }
-  .method-visual { gap: 0; }
-  .method-start { grid-row: auto; justify-items: center; gap: 6px; }
-  .method-branch { justify-items: center; gap: 6px; margin-top: 12px; padding: 8px; }
-  .method-branch::before { top: 0; bottom: 0; left: 50%; right: auto; border-top: 0; border-left: 1px solid var(--cta-fill); }
-  .method-ceiling::before { border-color: var(--hairline); }
-  .method-origin { display: block; position: relative; z-index: 1; padding: 2px 6px; background: var(--card); }
-  .method-step { width: min(100%, 12rem); box-sizing: border-box; }
-  .method-operator { max-width: 100%; padding: 2px 6px; }
-  .method-operator > :last-child { transform: rotate(90deg); }
-}
+.method-visual { display: grid; gap: 12px; min-width: 0; }
+.method-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.method-branch { padding-left: 8px; border-left: 1px solid var(--hairline); }
+.method-step { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; padding: 4px 8px;
+  border: 1px solid var(--hairline); border-radius: 999px; white-space: nowrap;
+  font: 400 var(--fs-caption)/1.4 var(--font-data); color: var(--ink); }
+.method-step svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.method-realistic .method-result { background: var(--cta-fill); border-color: var(--cta-fill); color: var(--cta-label); }
+.method-ceiling .method-result { border-color: var(--hairline); color: var(--ink-2-card); }
+.method-operator { font: 400 var(--fs-caption)/1.4 var(--font-data); color: var(--ink-2-card); white-space: nowrap; }
+.method-ceiling-label { margin-bottom: -6px; font-size: var(--fs-caption); color: var(--ink-2-card); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .sample-calc .exact-results { order: 5; }
 .calc-summary { display: none; }

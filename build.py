@@ -1002,14 +1002,14 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     technical_label = "Technical $ a month" if lang == "en" else "$ técnico al mes"
     ceiling_label = "technical ceiling" if lang == "en" else "techo técnico"
 
-    def method_step(key: str, caption: str, accessible: str = "") -> str:
+    def method_step(key: str, caption: str, accessible: str = "", result: bool = False) -> str:
         name = f' aria-label="{html.escape(accessible, quote=True)}"' if accessible else ""
-        return (f'<span class="method-step"{name}>{glyph(key, "", True)}'
+        classes = "method-step method-result" if result else "method-step"
+        return (f'<span class="{classes}"{name}>{glyph(key, "", True)}'
                 f'<span>{html.escape(caption)}</span></span>')
 
-    def method_operator(parameter: str, cost: bool = False) -> str:
-        value = method_step("cost", short_labels["cost"], labels["cost"]) if cost else html.escape(parameter)
-        return f'<span class="method-operator"><span>×</span>{value}<span>→</span></span>'
+    def method_operator(text: str) -> str:
+        return f'<span class="method-operator">{html.escape(text)}</span>'
 
     formula_lines = ([
         f"Per department: team hours equal people multiplied by {monthly_hours} hours per month.",
@@ -1030,17 +1030,23 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         '<figure class="method-diagram">'
         f'<figcaption>{"How the calculator works" if lang == "en" else "Cómo calcula la calculadora"}</figcaption>'
         '<div class="method-visual" aria-hidden="true">'
-        f'<div class="method-start">{method_step("people", short_labels["people"])}'
-        f'{method_operator(monthly_hours + " h")}{method_step("people", team_label)}</div>'
-        f'<div class="method-branch method-realistic"><span class="method-origin">{team_label}</span>'
-        f'{method_operator(first_year_rates)}'
-        f'{method_step("saved", short_labels["saved"])}{method_operator("", cost=True)}'
-        f'{method_step("month-value", short_labels["month-value"])}{method_operator("12")}'
-        f'{method_step("month-value", year_label)}</div>'
-        f'<div class="method-branch method-ceiling"><span class="method-origin">{team_label}</span>'
-        f'{method_operator(automation_range)}'
-        f'{method_step("repetitive", short_labels["repetitive"] + " (" + ceiling_label + ")")}'
-        f'{method_operator("", cost=True)}{method_step("month-value", technical_label)}</div></div>'
+        f'<div class="method-row">{method_step("people", short_labels["people"])}'
+        f'{method_operator("× " + monthly_hours + " h")}{method_operator("=")}'
+        f'{method_step("people", team_label)}</div>'
+        f'<div class="method-row method-branch method-realistic">{method_step("people", team_label)}'
+        f'{method_operator("× " + first_year_rates)}{method_operator("=")}'
+        f'{method_step("saved", short_labels["saved"], result=True)}</div>'
+        f'<div class="method-row method-branch method-realistic">'
+        f'{method_step("saved", short_labels["saved"], result=True)}{method_operator("×")}'
+        f'{method_step("cost", short_labels["cost"], labels["cost"])}{method_operator("=")}'
+        f'{method_step("month-value", short_labels["month-value"], result=True)}{method_operator("× 12")}'
+        f'{method_operator("=")}{method_step("month-value", year_label, result=True)}</div>'
+        f'<div class="method-ceiling-label">{ceiling_label.capitalize()}</div>'
+        f'<div class="method-row method-branch method-ceiling">{method_step("people", team_label)}'
+        f'{method_operator("× " + automation_range)}{method_operator("=")}'
+        f'{method_step("repetitive", short_labels["repetitive"] + " (" + ceiling_label + ")", result=True)}'
+        f'{method_operator("×")}{method_step("cost", short_labels["cost"], labels["cost"])}'
+        f'{method_operator("=")}{method_step("month-value", technical_label, result=True)}</div></div>'
         '<ol class="sr-only">' + ''.join(f'<li>{html.escape(line)}</li>' for line in formula_lines) + '</ol></figure>')
 
     icons = (

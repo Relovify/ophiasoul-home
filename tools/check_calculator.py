@@ -116,8 +116,8 @@ for lang, dataset in datasets.items():
             rendered = build.render_calculator(items, "", lang)
         assert ("data-calculator-placeholder" in rendered) == (status == "placeholder")
         changed_diagram = rendered.split('<figure class="method-diagram">', 1)[1].split('</figure>', 1)[0]
-        assert '>100 h<' in changed_diagram and '>25%<' in changed_diagram
-        assert f'>50–50% ({"ILO" if lang == "en" else "OIT"} ' in changed_diagram
+        assert '>× 100 h<' in changed_diagram and '>× 25%<' in changed_diagram
+        assert f'>× 50–50% ({"ILO" if lang == "en" else "OIT"} ' in changed_diagram
         if status == "placeholder":
             assert rendered.index(changed["placeholderNotice"]) < rendered.index('class="dash-head"')
     for show_boundary in (True, False):
@@ -312,10 +312,31 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             {"class": "method-visual", "aria-hidden": "true"}]
         visual_text = [text for text, path in diagram.text if visual(path)]
         for parameter in (hours_parameter + " h", rate_parameter, range_parameter):
-            assert visual_text.count(parameter) == 1, (filename, parameter)
+            assert visual_text.count("× " + parameter) == 1, (filename, parameter)
+        visual_rows = [a for tag, a in diagram.nodes if "method-row" in a.get("class", "").split()]
+        assert len(visual_rows) == 4, filename
+        row_text = [[text for text, path in diagram.text if any(attrs is row for _, attrs in path)]
+                    for row in visual_rows]
+        team_label = "Team hours" if lang == "en" else "Horas del equipo"
+        saved_label = "Saved" if lang == "en" else "Ahorradas"
+        month_label = "$ a month" if lang == "en" else "$ al mes"
+        year_label = "$ a year" if lang == "en" else "$ al año"
+        ceiling_label = "technical ceiling" if lang == "en" else "techo técnico"
+        repetitive_label = "Repetitive" if lang == "en" else "Repetitivas"
+        technical_label = "Technical $ a month" if lang == "en" else "$ técnico al mes"
+        assert row_text == [
+            ["People" if lang == "en" else "Personas", "× " + hours_parameter + " h", "=", team_label],
+            [team_label, "× " + rate_parameter, "=", saved_label],
+            [saved_label, "×", "$/h", "=", month_label, "× 12", "=", year_label],
+            [team_label, "× " + range_parameter, "=", f"{repetitive_label} ({ceiling_label})",
+             "×", "$/h", "=", technical_label],
+        ], (filename, row_text)
         for (_, a), path in zip(diagram.nodes, diagram.paths):
-            if a.get("class") == "method-step":
+            if "method-step" in a.get("class", "").split():
                 assert visual(path), filename
+                assert path[-1][0] == "div" and "method-row" in path[-1][1].get("class", "").split()
+            if a.get("class") == "method-operator":
+                assert not any("method-step" in attrs.get("class", "").split() for _, attrs in path)
         cost_name = "Loaded cost per hour" if lang == "en" else "Costo por hora con prestaciones"
         cost_steps = [a for _, a in diagram.nodes if a.get("class") == "method-step" and "aria-label" in a]
         assert len(cost_steps) == 2 and all(a["aria-label"] == cost_name for a in cost_steps)
@@ -391,7 +412,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         icons = [a for tag, a in parsed.nodes if tag == "svg"]
         token_count = sum(len(s["tokens"]) for s in datasets[lang]["segments"])
         diagram_icon_count = len([a for tag, a in diagram.nodes if tag == "svg"])
-        assert diagram_icon_count == 9
+        assert diagram_icon_count == 12
         assert len(icons) == 49 + token_count + diagram_icon_count, (filename, len(icons))
         assert sum(icon.get("aria-hidden") == "true" for icon in icons) == 4 + token_count + diagram_icon_count
         for icon in icons:
