@@ -35,6 +35,7 @@ CSS_FILE = ASSETS / "site.css"
 JS_FILE = ASSETS / "site.js"
 SRC = ROOT / "src"
 PREVIEW = ROOT / "preview"
+PRIVATE_NAMES = ("James", "Maru")
 
 
 def strip_comments(source: str, javascript: bool = False) -> str:
@@ -191,6 +192,8 @@ def check_served_assets(files: dict[Path, str]) -> list[str]:
             errors.append(f"{path.relative_to(ROOT)} contains a comment")
         if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
             errors.append(f"{path.relative_to(ROOT)} contains an internal code")
+        if any(re.search(rf"\b{re.escape(name)}\b", source) for name in PRIVATE_NAMES):
+            errors.append(f"{path.relative_to(ROOT)} contains a private name")
     return errors
 
 GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidian, the reading screens light

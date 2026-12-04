@@ -103,12 +103,16 @@ if (true) /a\/\/b/.test(url); // remove'''
                 ('extra.css', '/* private note */ a {}'),
                 ('extra.js', 'const a = 1; // private note'),
                 ('extra.js', 'const label = "GR-123";'),
+                *(('extra.js', f'const a = "{name} said";') for name in build.PRIVATE_NAMES),
             ):
                 path = assets / name
                 path.write_text(source)
                 with patch.object(build, 'ASSETS', assets):
                     self.assertTrue(build.check_served_assets({}))
                 path.unlink()
+            (assets / 'extra.js').write_text('const a = "summary";')
+            with patch.object(build, 'ASSETS', assets):
+                self.assertEqual(build.check_served_assets({}), [])
 
     def test_check_mode_rejects_stale_assets(self):
         # Replace only the expected output in memory; do not mutate served files.
