@@ -221,6 +221,71 @@
     var el = function (id) { return document.getElementById(id); };
     var put = function (id, text) { el(id).textContent = text; };
     var hoursText = function (value) { return num.format(value) + ' h'; };
+    var pathHorizon = 24, pathMonth = 24, pathTotals;
+    var pathValue = function (month, realistic, ceiling) {
+      if (month <= 12) {
+        var t = month / 12;
+        return realistic * (1 - (1 - t) * (1 - t));
+      }
+      var u = (month - 12) / (pathHorizon - 12);
+      return realistic + (ceiling - realistic) * (3 * u * u - 2 * u * u * u);
+    };
+    var pathX = function (month) { return 10 + 220 * month / pathHorizon; };
+    var pathY = function (value) { return 140 - 120 * value / Math.max(pathTotals.technicalHours, 1); };
+    var pathTemplate = function (template, values) {
+      return template.replace(/\{(\w+)\}/g, function (match, key) { return values[key]; });
+    };
+    var pathReadout = function (month) {
+      pathMonth = Math.max(0, Math.min(pathHorizon, Math.round(month)));
+      var hours = pathValue(pathMonth, pathTotals.savedHours, pathTotals.technicalHours);
+      var value = pathValue(pathMonth, pathTotals.savedValue, pathTotals.technicalValue);
+      put('path-readout', pathTemplate(model.pathReadout, { month: pathMonth, hours: num.format(hours), value: money.format(value) }));
+      el('path-marker').setAttribute('cx', pathX(pathMonth).toFixed(2));
+      el('path-marker').setAttribute('cy', pathY(hours).toFixed(2));
+    };
+    var pathLabelSpacing = function () {
+      if (!pathTotals) { return; }
+      var distance = Math.abs(pathY(pathTotals.savedHours) - pathY(pathTotals.technicalHours));
+      el('path-plot').classList.toggle('path-labels-close', distance / 160 * el('path-plot').getBoundingClientRect().height < 14);
+    };
+    var drawPath = function (totals) {
+      pathTotals = totals;
+      var savedY = pathY(totals.savedHours), ceilingY = pathY(totals.technicalHours);
+      var curve = 'M10,140 Q' + pathX(6).toFixed(2) + ',' + savedY.toFixed(2) + ' ' + pathX(12).toFixed(2) + ',' + savedY.toFixed(2) +
+        ' C' + pathX(12 + (pathHorizon - 12) / 3).toFixed(2) + ',' + savedY.toFixed(2) + ' ' +
+        pathX(12 + 2 * (pathHorizon - 12) / 3).toFixed(2) + ',' + ceilingY.toFixed(2) + ' 230,' + ceilingY.toFixed(2);
+      el('path-curve').setAttribute('d', curve);
+      el('path-area').setAttribute('d', curve + ' L230,140 Z');
+      [['realistic', savedY, totals.savedHours, model.pathRealisticLabel], ['ceiling', ceilingY, totals.technicalHours, model.pathCeilingLabel]].forEach(function (level) {
+        el('path-' + level[0] + '-line').setAttribute('y1', level[1].toFixed(2));
+        el('path-' + level[0] + '-line').setAttribute('y2', level[1].toFixed(2));
+        el('path-' + level[0] + '-label').style.top = String(level[1] / 160 * 100) + '%';
+        put('path-' + level[0] + '-label', level[3] + ' · ' + hoursText(level[2]));
+      });
+      put('path-description', pathTemplate(model.pathDescription, {
+        savedHours: num.format(totals.savedHours), savedValue: money.format(totals.savedValue),
+        technicalHours: num.format(totals.technicalHours), technicalValue: money.format(totals.technicalValue), horizon: pathHorizon,
+      }));
+      var ticks = '', rows = '';
+      for (var month = 0; month <= pathHorizon; month += 6) {
+        ticks += '<span style="left:' + (pathX(month) / 240 * 100).toFixed(2) + '%">' + month + '</span>';
+        rows += '<tr data-month="' + month + '"><th scope="row">' + month + '</th><td>' +
+          num.format(pathValue(month, totals.savedHours, totals.technicalHours)) + '</td><td>' +
+          money.format(pathValue(month, totals.savedValue, totals.technicalValue)) + '</td></tr>';
+      }
+      el('path-ticks').innerHTML = ticks;
+      el('path-table-body').innerHTML = rows;
+      pathLabelSpacing();
+      pathReadout(pathHorizon);
+    };
+    var pathPointer = function (event) {
+      var rect = el('path-plot').getBoundingClientRect();
+      if (rect.width) { pathReadout(((event.clientX - rect.left) / rect.width * 240 - 10) / 220 * pathHorizon); }
+    };
+    el('path-chart').addEventListener('pointermove', pathPointer);
+    el('path-chart').addEventListener('pointerdown', pathPointer);
+    el('path-chart').addEventListener('pointerleave', function () { pathReadout(pathHorizon); });
+    window.addEventListener('resize', pathLabelSpacing);
     var sample = function () {
       var company = model.companies[segment];
       put('company-sample', model.sampleLine.replace('{staff}', num.format(company.staff))
@@ -240,6 +305,7 @@
     };
     var readControls = function () {
       radios.forEach(function (radio) { if (radio.checked) { segment = radio.value; } });
+      pathHorizon = el('path-horizon-18').checked ? 18 : 24;
       model.departments.forEach(function (department, i) {
         bounds(i);
         var cost = el('f-cost-' + i);
@@ -306,6 +372,7 @@
       el('technical-meter').max = team || 1;
       el('technical-meter').value = totals.technicalHours;
       put('team-hours', hoursText(team));
+      drawPath(totals);
       sample();
     };
     var pick = function (value) {
@@ -343,6 +410,7 @@
     calcBox.addEventListener('change', function (event) {
       var input = event.target;
       if (input.name === 'company-segment' && input.checked) { pick(input.value); }
+      else if (input.name === 'path-horizon' && input.checked) { pathHorizon = Number(input.value); drawPath(pathTotals); }
       else if (input.getAttribute('role') === 'switch') { readControls(); calc(); }
     });
     calcBox.addEventListener('click', function (event) {
@@ -355,7 +423,10 @@
     });
     calcBox.addEventListener('keydown', function (event) {
       var input = event.target, key = event.key;
-      if (input.name === 'company-segment' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(key) !== -1) {
+      if (input === el('path-chart') && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+        event.preventDefault();
+        pathReadout(pathMonth + (key === 'ArrowLeft' ? -1 : 1));
+      } else if (input.name === 'company-segment' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(key) !== -1) {
         event.preventDefault();
         var index = radios.indexOf(input), offset = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
         index = key === 'Home' ? 0 : key === 'End' ? radios.length - 1 : (index + offset + radios.length) % radios.length;
@@ -377,6 +448,7 @@
     readControls();
     Array.prototype.forEach.call(calcBox.querySelectorAll('input, button'), function (control) { control.disabled = false; });
     calc();
+    el('path-horizon').hidden = false;
     // No observer means no fixed bar. This does not depend on motion preferences.
     if (window.IntersectionObserver) {
       var summaryBar = el('calc-summary');

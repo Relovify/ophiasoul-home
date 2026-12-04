@@ -924,6 +924,70 @@ def calculator_icon(paths: str, title: str, viewbox: str = "0 0 32 32", decorati
             f'{tooltip}{paths}</svg>')
 
 
+def calculator_path_value(month: float, horizon: int, realistic: float, ceiling: float) -> float:
+    if month <= 12:
+        t = month / 12
+        return realistic * (1 - (1 - t) ** 2)
+    u = (month - 12) / (horizon - 12)
+    return realistic + (ceiling - realistic) * (3 * u ** 2 - 2 * u ** 3)
+
+
+def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> str:
+    """Supply the complete default chart, including its no-script data alternative."""
+    esc = html.escape
+    number = calculator_number
+    money = lambda value: "$" + number(value)
+    x = lambda month: 10 + 220 * month / horizon
+    y = lambda value: 140 - 120 * value / max(totals["technicalHours"], 1)
+    saved_y, ceiling_y = y(totals["savedHours"]), y(totals["technicalHours"])
+    curve = (f'M10,140 Q{x(6):.2f},{saved_y:.2f} {x(12):.2f},{saved_y:.2f} '
+             f'C{x(12 + (horizon - 12) / 3):.2f},{saved_y:.2f} '
+             f'{x(12 + 2 * (horizon - 12) / 3):.2f},{ceiling_y:.2f} 230,{ceiling_y:.2f}')
+    description = dataset["pathDescription"].format(
+        savedHours=number(totals["savedHours"]), savedValue=money(totals["savedValue"]),
+        technicalHours=number(totals["technicalHours"]), technicalValue=money(totals["technicalValue"]),
+        horizon=horizon)
+    readout = dataset["pathReadout"].format(month=horizon, hours=number(totals["technicalHours"]),
+                                           value=money(totals["technicalValue"]))
+    ticks, rows = [], []
+    for month in range(0, horizon + 1, 6):
+        ticks.append(f'<span style="left:{x(month) / 240 * 100:.2f}%">{month}</span>')
+        hours = calculator_path_value(month, horizon, totals["savedHours"], totals["technicalHours"])
+        value = calculator_path_value(month, horizon, totals["savedValue"], totals["technicalValue"])
+        rows.append(f'<tr data-month="{month}"><th scope="row">{month}</th>'
+                    f'<td>{number(hours)}</td><td>{money(value)}</td></tr>')
+    options = ''.join(f'<label><input id="path-horizon-{h}" name="path-horizon" type="radio" '
+                      f'value="{h}" autocomplete="off" disabled{" checked" if h == horizon else ""}>'
+                      f'<span>{esc(dataset["pathHorizonOption"].format(months=h))}</span></label>' for h in (18, 24))
+    close = " path-labels-close" if abs(saved_y - ceiling_y) < 14 else ""
+    return (f'<div class="estimate possible-path" aria-labelledby="path-title">'
+            f'<h3 id="path-title">{esc(dataset["pathTitle"])}</h3>'
+            f'<p class="starting-figures path-caption">{esc(dataset["pathCaption"])}</p>'
+            f'<fieldset id="path-horizon" class="path-horizon" hidden><legend>{esc(dataset["pathHorizonLabel"])}</legend>{options}</fieldset>'
+            f'<p id="path-help" class="sr-only">{esc(dataset["pathKeyboardHint"])}</p>'
+            f'<div id="path-chart" class="path-chart" tabindex="0" role="group" aria-labelledby="path-title" '
+            f'aria-describedby="path-help path-readout">'
+            f'<div id="path-plot" class="path-plot{close}">'
+            f'<svg id="path-svg" viewBox="0 0 240 160" role="img" aria-labelledby="path-title path-description">'
+            f'<desc id="path-description">{esc(description)}</desc>'
+            f'<path id="path-area" class="path-area" d="{curve} L230,140 Z"/>'
+            f'<line id="path-realistic-line" class="path-realistic-line" x1="10" x2="230" y1="{saved_y:.2f}" y2="{saved_y:.2f}"/>'
+            f'<line id="path-ceiling-line" class="path-ceiling-line" x1="10" x2="230" y1="{ceiling_y:.2f}" y2="{ceiling_y:.2f}"/>'
+            f'<path id="path-curve" class="path-curve" d="{curve}"/>'
+            f'<circle id="path-marker" class="path-marker" cx="230" cy="{ceiling_y:.2f}" r="3"/></svg>'
+            f'<span id="path-realistic-label" class="path-level path-level-realistic" style="top:{saved_y / 160 * 100:.2f}%">'
+            f'{esc(dataset["pathRealisticLabel"])} · {number(totals["savedHours"])} h</span>'
+            f'<span id="path-ceiling-label" class="path-level path-level-ceiling" style="top:{ceiling_y / 160 * 100:.2f}%">'
+            f'{esc(dataset["pathCeilingLabel"])} · {number(totals["technicalHours"])} h</span></div>'
+            f'<div id="path-ticks" class="path-ticks" aria-hidden="true">{"".join(ticks)}</div>'
+            f'<p class="path-months" aria-hidden="true">{esc(dataset["pathMonthsWord"])}</p></div>'
+            f'<p id="path-readout" class="path-readout" aria-live="polite" aria-atomic="true">{esc(readout)}</p>'
+            f'<table id="path-table" class="sr-only"><caption>{esc(dataset["pathTitle"])}</caption>'
+            f'<thead><tr><th scope="col">{esc(dataset["pathMonthLabel"])}</th>'
+            f'<th scope="col">{esc(dataset["pathHoursLabel"])}</th><th scope="col">{esc(dataset["pathValueLabel"])}</th></tr></thead>'
+            f'<tbody id="path-table-body">{"".join(rows)}</tbody></table></div>')
+
+
 def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     labels = {it["id"]: it["text"] for it in items if it["type"] == "calc-label"}
     dataset = load_calculator_data(lang)
@@ -1167,7 +1231,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
               if dataset["status"] == "placeholder" else "")
     return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
             f'<div class="dash-out" id="calculator-results" tabindex="0" role="region" '
-            f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}</div>'
+            f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}{render_calculator_path(dataset, initial)}</div>'
             f'{summary}<div class="department-controls">'
             f'<div class="department-grid">{"".join(cards)}</div>'
             f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{notes}</div></div>')

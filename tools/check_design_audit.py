@@ -113,7 +113,7 @@ class DesignAuditChecks(unittest.TestCase):
             source = (ROOT / file).read_text()
             parsed = Page(source)
             inputs = parsed.elements("input")
-            self.assertEqual(len(inputs), 25)
+            self.assertEqual(len(inputs), 27)
             self.assertTrue(all("disabled" in control for control in inputs))
             self.assertFalse(any(control.get("type") in ("hidden", "number", "tel") for control in inputs))
             self.assertIn(f'data-cur="{currency}"', source)
@@ -121,7 +121,7 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertIn(f'id="r-annualValue">{yearly}</dd>', source)
             self.assertIn(f'id="r-savedHours">{saved_hours} h</dd>', source)
             self.assertIn(f'id="r-technicalHours">{technical_hours} h</dd>', source)
-            self.assertEqual([c["value"] for c in inputs if c.get("type") == "radio" and "checked" in c], ["mid"])
+            self.assertEqual([c["value"] for c in inputs if c.get("type") == "radio" and "checked" in c], ["mid", "24"])
             self.assertEqual(len([c for c in inputs if c.get("role") == "switch" and c.get("aria-checked") == "true"]), 7)
             ranges = [c for c in inputs if c.get("type") == "range"]
             self.assertEqual(len(ranges), 14)
@@ -147,7 +147,7 @@ class DesignAuditChecks(unittest.TestCase):
                     calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)[0]
                     parsed = Page(calculator)
                     controls = parsed.elements("input") + parsed.elements("button")
-                    self.assertEqual(len(controls), 39)
+                    self.assertEqual(len(controls), 41)
                     self.assertTrue(all(control.get("autocomplete") == "off" for control in controls))
 
     def test_calculator_figures_do_not_break_inside_numbers(self):
@@ -206,6 +206,28 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("white-space: nowrap", css_rules[".method-operator"])
         for selector in (".method-diagram", ".method-row"):
             self.assertIn("min-width: 0", css_rules[selector])
+
+    def test_possible_path_contrast_and_readable_labels(self):
+        parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
+        light = next(body for selector, body, context in parsed_rules if selector == ":root" and not context)
+        dark = next(body for selector, body, context in parsed_rules
+                    if selector.startswith(':root[data-ground="dark"]') and context == ("@media screen",))
+        tokens = lambda body: dict(re.findall(r"(--[\w-]+):\s*(#[0-9A-Fa-f]{6})", body))
+        css_rules = {selector: body for selector, body, context in parsed_rules if not context}
+        ceiling_token = re.search(r"stroke: var\((--[\w-]+)\)", css_rules[".path-ceiling-line"])[1]
+        caption_token = re.search(r"color: var\((--[\w-]+)\)", css_rules[".starting-figures"])[1]
+        for theme in (tokens(light), {**tokens(light), **tokens(dark)}):
+            self.assertGreaterEqual(contrast(theme[ceiling_token], theme["--card"]), 3)
+            for background in ("--card", "--ground", "--band"):
+                self.assertGreaterEqual(contrast(theme[caption_token], theme[background]), 4.5)
+        self.assertIn("width: 100%", css_rules[".path-plot svg"])
+        self.assertIn("height: auto", css_rules[".path-plot svg"])
+        self.assertIn("12px/14px", css_rules[".path-level"])
+        self.assertIn("12px/16px", css_rules[".path-ticks"])
+        self.assertIn("stroke-width: 2px", css_rules[".path-curve, .path-realistic-line"])
+        self.assertIn("stroke-dasharray:", css_rules[".path-realistic-line"])
+        self.assertTrue(any(selector == ".path-horizon, .path-marker" and "display: none" in body
+                            and context == ("@media print",) for selector, body, context in parsed_rules))
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):

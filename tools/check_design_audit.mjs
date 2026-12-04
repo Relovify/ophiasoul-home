@@ -47,6 +47,9 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     node.textContent = '';
     node.hidden = 'hidden' in a;
     node.style = { setProperty(key, value) { this[key] = value; } };
+    node.events = {};
+    node.addEventListener = (event, handler) => { node.events[event] = handler; };
+    node.getBoundingClientRect = () => ({ left: 0, width: 240, height: 160 });
     node.focus = () => { doc.activeElement = node; };
     if (a.id) elements.set(a.id, node);
     if (['input', 'button'].includes(match[1])) controls.push(node);
@@ -111,6 +114,12 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     run() { runInNewContext(script, context, { filename: fileURLToPath(new URL('assets/site.js', root)) }); },
     set(id, value) { const target = elements.get(id); target.value = value; handlers.input({ target }); },
     select(value) { const target = radios.find(r => r.value === value); radios.forEach(r => { r.checked = r === target; }); handlers.change({ target }); },
+    horizon(value) {
+      const target = elements.get('path-horizon-' + value);
+      for (const month of [18, 24]) elements.get('path-horizon-' + month).checked = month === value;
+      handlers.change({ target });
+    },
+    chartEvent(event, details = {}) { elements.get('path-chart').events[event](details); },
     include(i, checked) { const target = elements.get('include-' + i); target.checked = checked; handlers.change({ target }); },
     step(i, delta) { const target = calc.querySelector('button[data-index="' + i + '"][data-delta="' + delta + '"]'); handlers.click({ target }); },
     key(id, key) { let prevented = false; handlers.keydown({ target: elements.get(id), key, preventDefault() { prevented = true; } }); return prevented; },
@@ -144,7 +153,7 @@ for (const lang of ['es', 'en']) {
   const assertTotals = (f, segment) => keys.forEach((key, i) => assert.equal(f.result(key), i === 0 || i === 2 ? hours(expected[lang][segment][i]) : money(expected[lang][segment][i]), segment + ': ' + key));
   check(lang + ': all four samples retain exact defaults and page currency through repeated restores', () => {
     const f = fixture(lang);
-    assert.equal(f.controls.length, 39);
+    assert.equal(f.controls.length, 41);
     assert(f.controls.every(c => c.disabled && c.getAttribute('autocomplete') === 'off'));
     assert.equal(f.radios.filter(r => r.checked)[0].value, 'mid');
     f.run();
@@ -183,6 +192,80 @@ for (const lang of ['es', 'en']) {
       f.select(segment);
       assert(f.elements.get('company-sample').textContent.includes(sales[i]));
     });
+  });
+  check(lang + ': possible path follows samples, horizons, pointer, keyboard and zero totals', () => {
+    const f = fixture(lang); f.run();
+    assert(!f.elements.get('path-horizon').hidden);
+    const interpolate = (m, h, s, c) => m <= 12 ? s * (1 - (1 - m / 12) ** 2)
+      : s + (c - s) * (3 * ((m - 12) / (h - 12)) ** 2 - 2 * ((m - 12) / (h - 12)) ** 3);
+    const totals = () => {
+      let savedHours = 0, technicalHours = 0, savedValue = 0, technicalValue = 0;
+      f.model.departments.forEach((d, i) => {
+        const team = f.elements.get('include-' + i).checked ? Number(f.elements.get('f-people-' + i).value) * f.model.hoursPerMonth : 0;
+        const cost = Number(f.elements.get('f-cost-' + i).getAttribute('data-cost'));
+        savedHours += team * d.firstYearRate;
+        technicalHours += team * d.automationScore;
+        savedValue += team * d.firstYearRate * cost;
+        technicalValue += team * d.automationScore * cost;
+      });
+      return { savedHours, technicalHours, savedValue, technicalValue };
+    };
+    const assertReadout = (month, horizon) => {
+      const t = totals();
+      const text = f.model.pathReadout.replace('{month}', month)
+        .replace('{hours}', hours(interpolate(month, horizon, t.savedHours, t.technicalHours)).replace(' h', ''))
+        .replace('{value}', money(interpolate(month, horizon, t.savedValue, t.technicalValue)));
+      assert.equal(f.elements.get('path-readout').textContent, text);
+      assert.equal(Number(f.elements.get('path-marker').getAttribute('cx')), Number((10 + 220 * month / horizon).toFixed(2)));
+      const y = 140 - 120 * interpolate(month, horizon, t.savedHours, t.technicalHours) / Math.max(t.technicalHours, 1);
+      assert.equal(Number(f.elements.get('path-marker').getAttribute('cy')), Number(y.toFixed(2)));
+    };
+    for (const segment of Object.keys(expected[lang])) {
+      f.select(segment);
+      for (const horizon of [18, 24]) {
+        f.horizon(horizon);
+        assertReadout(horizon, horizon);
+        const t = totals(), body = f.elements.get('path-table-body').innerHTML;
+        const rows = [...body.matchAll(/<tr data-month="(\d+)"><th scope="row">\d+<\/th><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)];
+        assert.deepEqual(rows.map(r => Number(r[1])), horizon === 24 ? [0, 6, 12, 18, 24] : [0, 6, 12, 18]);
+        for (const [, m, h, v] of rows) {
+          assert.equal(h, hours(interpolate(Number(m), horizon, t.savedHours, t.technicalHours)).replace(' h', ''));
+          assert.equal(v, money(interpolate(Number(m), horizon, t.savedValue, t.technicalValue)));
+        }
+        const desc = f.elements.get('path-description').textContent;
+        for (const key of ['savedHours', 'technicalHours']) assert(desc.includes(hours(t[key]).replace(' h', '')));
+        for (const key of ['savedValue', 'technicalValue']) assert(desc.includes(money(t[key])));
+        assert(desc.includes(String(horizon)));
+        for (let month = 0; month <= horizon; month++) {
+          f.chartEvent('pointermove', { clientX: 10 + 220 * month / horizon });
+          assertReadout(month, horizon);
+        }
+        f.chartEvent('pointerdown', { clientX: 10 + 220 * 6.2 / horizon }); assertReadout(6, horizon);
+        f.chartEvent('pointerleave'); assertReadout(horizon, horizon);
+        assert(f.key('path-chart', 'ArrowLeft')); assertReadout(horizon - 1, horizon);
+        assert(f.key('path-chart', 'ArrowRight')); assertReadout(horizon, horizon);
+        f.key('path-chart', 'ArrowRight'); assertReadout(horizon, horizon);
+        f.chartEvent('pointermove', { clientX: -100 }); assertReadout(0, horizon);
+        f.key('path-chart', 'ArrowLeft'); assertReadout(0, horizon);
+      }
+    }
+    for (const update of [() => f.set('f-people-0', '2.5'), () => f.set('f-cost-0', '100'), () => f.include(0, false)]) {
+      const old = f.elements.get('path-curve').getAttribute('d') + f.elements.get('path-description').textContent;
+      update(); assertReadout(24, 24);
+      assert.notEqual(f.elements.get('path-curve').getAttribute('d') + f.elements.get('path-description').textContent, old);
+    }
+    for (let i = 0; i < 7; i++) f.include(i, false);
+    assertReadout(24, 24);
+    assert(f.elements.get('path-plot').classList.contains('path-labels-close'));
+    assert(!f.elements.get('path-curve').getAttribute('d').includes('NaN'));
+    f.select('mid');
+    f.elements.get('path-plot').getBoundingClientRect = () => ({ width: 24, height: 16 });
+    f.emit('resize'); assert(f.elements.get('path-plot').classList.contains('path-labels-close'));
+    f.elements.get('path-plot').getBoundingClientRect = () => ({ width: 240, height: 160 });
+    f.emit('resize'); assert(!f.elements.get('path-plot').classList.contains('path-labels-close'));
+    f.elements.get('path-horizon-18').checked = true;
+    f.elements.get('path-horizon-24').checked = false;
+    f.emit('pageshow', { persisted: true }); assertReadout(18, 18);
   });
   check(lang + ': summary follows edits and observers; hidden figures use whole localized units', () => {
     const f = fixture(lang, '', null, true); f.run();

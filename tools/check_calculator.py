@@ -38,6 +38,15 @@ datasets = {
     for lang, locale in (("es", "es-MX"), ("en", "en-US"))
 }
 EXPECTED_BY_LANG = {}
+
+
+def independent_path(month, horizon, realistic, ceiling):
+    if month <= 12:
+        return realistic * (2 * month / 12 - (month / 12) ** 2)
+    fraction = (month - 12) / (horizon - 12)
+    return realistic + (ceiling - realistic) * fraction ** 2 * (3 - 2 * fraction)
+
+
 for lang, dataset in datasets.items():
     assert dataset["locale"] == ("es-MX" if lang == "es" else "en-US")
     assert dataset["currency"] == ("MXN" if lang == "es" else "USD")
@@ -72,6 +81,17 @@ for lang, dataset in datasets.items():
         assert rounded == (EXPECTED if lang == "es" else EXPECTED_EN)[key], (lang, key, rounded)
         actual = build.calculator_totals(company["people"], company["costPerHour"], dataset)
         assert all(math.isclose(actual[field], value, rel_tol=1e-12) for field, value in zip(KEYS, values)), key
+        for horizon in (18, 24):
+            for first, ceiling in (("savedHours", "technicalHours"), ("savedValue", "technicalValue")):
+                # Check every tenth of a month, including both joins and endpoints.
+                series = [independent_path(m / 10, horizon, actual[first], actual[ceiling])
+                          for m in range(horizon * 10 + 1)]
+                assert series[0] == 0, (lang, key, horizon, first)
+                assert math.isclose(series[120], actual[first]), (lang, key, horizon, first)
+                assert math.isclose(series[-1], actual[ceiling]), (lang, key, horizon, first)
+                assert all(a <= b for a, b in zip(series, series[1:])), (lang, key, horizon, first)
+                assert all(math.isclose(build.calculator_path_value(m / 10, horizon, actual[first], actual[ceiling]),
+                                        value, abs_tol=1e-8) for m, value in enumerate(series))
         assert math.fsum(company["people"]) + company["frontline"] == company["staff"], key
         print(key, *(f"{value:,}" for value in rounded), sep=" | ")
 
@@ -227,7 +247,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         for name in ("people", "cost"):
             assert visible.count(f'id="hint-{name}"') == 1
             assert visible.count(f'aria-describedby="hint-{name}"') == 7
-        assert not any(tag == "table" for tag, a in parsed.nodes), filename
+        assert [a for tag, a in parsed.nodes if tag == "table"] == [{"id": "path-table", "class": "sr-only"}], filename
         assert not any(a.get("type") in ("number", "tel") for tag, a in parsed.nodes), filename
         assert 'cur-switch' not in visible and 'name="moneda"' not in visible, filename
         assert 'data-cur="' + currency + '"' in visible, filename
@@ -241,7 +261,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert len([a for tag, a in parsed.nodes if a.get("class") == "department-card"]) == 7
         assert len([a for tag, a in parsed.nodes if a.get("role") == "radiogroup"]) == 1
         controls = [a for tag, a in parsed.nodes if tag in ("input", "button")]
-        assert len(controls) == 39
+        assert len(controls) == 41
         assert all(a.get("autocomplete") == "off" and "disabled" in a for a in controls)
         for control in controls:
             if control.get("type") == "range":
@@ -278,11 +298,59 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert page_text.count(datasets[lang]["startingFiguresNote"]) == 1, (prefix + filename, "starting figures count")
         assert (starting_paragraph + '</div><div class="estimate technical"') in visible, filename
         starting_paths = [path for (tag, attrs), path in zip(parsed.nodes, parsed.paths)
-                          if tag == "p" and "starting-figures" in attrs.get("class", "").split()]
+                          if tag == "p" and attrs.get("class") == "starting-figures"]
         assert len(starting_paths) == 1, filename
         assert not any(tag == "details" or "hidden" in attrs for tag, attrs in starting_paths[0]), filename
         assert starting_paths[0][-1][0] == "div"
         assert {"estimate", "realistic"} <= set(starting_paths[0][-1][1].get("class", "").split()), filename
+        # The chart is a third results panel, and its complete data exists without JS.
+        chart_path = next(path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == "path-svg")
+        assert chart_path[-1][1]["id"] == "path-plot"
+        assert chart_path[-3][1]["class"] == "estimate possible-path"
+        assert chart_path[-4][1]["id"] == "calculator-results"
+        by_id = {a["id"]: a for _, a in parsed.nodes if "id" in a}
+        chart = by_id["path-svg"]
+        assert chart["role"] == "img"
+        assert chart["aria-labelledby"].split() == ["path-title", "path-description"]
+        assert all(target in by_id for target in chart["aria-labelledby"].split())
+        assert by_id["path-chart"]["tabindex"] == "0"
+        assert "hidden" in by_id["path-horizon"]
+        assert "checked" in by_id["path-horizon-24"] and "checked" not in by_id["path-horizon-18"]
+        description = ''.join(text for text, path in parsed.text if path and path[-1][1].get("id") == "path-description")
+        initial_company = datasets[lang]["companies"]["mid"]
+        initial = build.calculator_totals(initial_company["people"], initial_company["costPerHour"], datasets[lang])
+        for field in ("savedHours", "technicalHours", "savedValue", "technicalValue"):
+            assert build.calculator_number(initial[field]) in description, (filename, field)
+        assert "24" in description
+        assert page_text.count(datasets[lang]["pathCaption"]) == 1, filename
+        panel_text = ''.join(text for text, path in parsed.text
+                             if any(a.get("class") == "estimate possible-path" for _, a in path))
+        assert not re.search(r"audit|auditoría", panel_text, re.I), filename
+        table_source = visible.split('<table id="path-table" class="sr-only">', 1)[1].split('</table>', 1)[0]
+        assert f'<caption>{html.escape(datasets[lang]["pathTitle"])}</caption>' in table_source
+        rows = re.findall(r'<tr data-month="(\d+)"><th scope="row">\d+</th><td>(.*?)</td><td>(.*?)</td></tr>', table_source)
+        assert [int(month) for month, _, _ in rows] == [0, 6, 12, 18, 24], filename
+        for month, hours, value in rows:
+            assert hours == build.calculator_number(independent_path(int(month), 24, initial["savedHours"], initial["technicalHours"]))
+            assert value == "$" + build.calculator_number(independent_path(int(month), 24, initial["savedValue"], initial["technicalValue"]))
+        # Evaluate the SVG's quadratic and cubic Bezier segments independently.
+        coordinates = [float(n) for n in re.findall(r"[\d.]+", by_id["path-curve"]["d"])]
+        assert len(coordinates) == 12
+        points = list(zip(coordinates[::2], coordinates[1::2]))
+        assert points[0] == (10, 140) and points[-1] == (230, 20)
+        for month in range(25):
+            if month <= 12:
+                t = month / 12
+                weights = ((1 - t) ** 2, 2 * t * (1 - t), t ** 2)
+                segment = points[:3]
+            else:
+                t = (month - 12) / 12
+                weights = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t ** 2 * (1 - t), t ** 3)
+                segment = points[2:]
+            x, y = (sum(weight * point[axis] for weight, point in zip(weights, segment)) for axis in (0, 1))
+            assert math.isclose(x, 10 + 220 * month / 24, abs_tol=0.01)
+            target_hours = independent_path(month, 24, initial["savedHours"], initial["technicalHours"])
+            assert math.isclose(y, 140 - 120 * target_hours / initial["technicalHours"], abs_tol=0.01)
         # Check the diagram independently against the JSON, including its text alternative.
         diagram_nodes = [(tag, a, path) for (tag, a), path in zip(parsed.nodes, parsed.paths)
                          if "method-diagram" in a.get("class", "").split()]
@@ -413,9 +481,11 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         token_count = sum(len(s["tokens"]) for s in datasets[lang]["segments"])
         diagram_icon_count = len([a for tag, a in diagram.nodes if tag == "svg"])
         assert diagram_icon_count == 12
-        assert len(icons) == 49 + token_count + diagram_icon_count, (filename, len(icons))
+        assert len(icons) == 50 + token_count + diagram_icon_count, (filename, len(icons))
         assert sum(icon.get("aria-hidden") == "true" for icon in icons) == 4 + token_count + diagram_icon_count
         for icon in icons:
+            if icon.get("id") == "path-svg":
+                continue  # The chart's resolved accessible name and description were checked above.
             if icon.get("aria-hidden") == "true":
                 icon_path = next(path for (_, attrs), path in zip(parsed.nodes, parsed.paths) if attrs is icon)
                 assert any({"company-face", "method-visual"} & set(attrs.get("class", "").split())
@@ -430,6 +500,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert re.search(f'id="value-f-cost-{index}"[^>]*>\\$[\\d,.]+/h</output>', visible)
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
 print("PASS: each calculator shows its starting figures note once, as the realistic panel's last child.")
+print("PASS: all samples and both horizons have monotonic hours and money curves with exact endpoints; eight initial charts have accessible descriptions and formula-matched tables.")
 print("PASS: notes start with a dataset-driven method diagram and six accessible formula lines in both languages.")
 print("PASS: closed notes retain all four definitions; department labels and diagram glyphs are decorative; other icons retain names and titles.")
 
