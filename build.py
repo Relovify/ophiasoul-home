@@ -1080,8 +1080,8 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     segment_source = (f'<p class="segment-source">{html.escape(dataset["segmentSource"])}</p>'
                       if "segmentSource" in dataset else '')
     starting_figures = f'<p class="starting-figures">{html.escape(dataset["startingFiguresNote"])}</p>'
-    notes = (f'<details class="fold calculator-notes calculator-notes-fold" role="region" aria-labelledby="calculator-notes-title">'
-             f'<summary id="calculator-notes-title">{"Notes and sources" if lang == "en" else "Notas y fuentes"}</summary>'
+    notes = (f'<details class="fold calculator-notes calculator-notes-fold">'
+             f'<summary>{"Notes and sources" if lang == "en" else "Notas y fuentes"}</summary>'
              f'<div class="fold-body">'
              f'<ul class="dots segment-definitions">{definitions}</ul>{segment_source}'
              f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'

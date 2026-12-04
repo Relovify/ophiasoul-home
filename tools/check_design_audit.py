@@ -182,6 +182,10 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertIn(declaration, css_rules[".metric-label"])
         self.assertIn("white-space: nowrap", css_rules[".department-readout dt"])
         self.assertNotIn("display: grid", css_rules[".calculator-notes"])
+        for declaration in ("border-top: 1px solid var(--hairline)", "padding-top: 16px"):
+            self.assertIn(declaration, css_rules[".starting-figures"])
+        for property_name in ("border-top:", "padding-top:"):
+            self.assertNotIn(property_name, css_rules[".calculator-notes"])
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):

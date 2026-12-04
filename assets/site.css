@@ -620,8 +620,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .share-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-bottom: 3px; font-size: 0.8rem; line-height: 1.2; }
 .share-track { height: 6px; border-radius: 3px; background: var(--band); overflow: hidden; }
 .share-track > span { display: block; height: 100%; background: var(--cta-fill); }
-.starting-figures { order: 5; margin: 0; font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2-card); }
-.calculator-notes { order: 6; grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--hairline); padding-top: 16px; }
+.starting-figures { order: 5; margin: 0; font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2-card); border-top: 1px solid var(--hairline); padding-top: 16px; }
+.calculator-notes { order: 6; grid-column: 1 / -1; min-width: 0; }
 .calculator-notes > .fold-body { display: grid; gap: 8px; }
 .calculator-notes, .calculator-notes p, .calculator-notes li, .calculator-notes a, .calculator-notes details.fold > summary {
   font-size: var(--fs-caption); font-weight: 400; color: var(--ink-2-card); line-height: var(--lh-read); }

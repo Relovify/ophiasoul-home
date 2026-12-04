@@ -266,9 +266,9 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         notes_tag, notes_attrs = notes[0]
         assert notes_tag == "details" and "open" not in notes_attrs
         assert {"fold", "calculator-notes-fold"} <= set(notes_attrs["class"].split())
-        assert notes_attrs["role"] == "region" and notes_attrs["aria-labelledby"] == "calculator-notes-title"
+        assert "role" not in notes_attrs and "aria-labelledby" not in notes_attrs
         notes_summary = "Notes and sources" if lang == "en" else "Notas y fuentes"
-        assert f'<summary id="calculator-notes-title">{notes_summary}</summary>' in visible
+        assert f'<summary>{notes_summary}</summary>' in visible
         starting_note = html.escape(datasets[lang]["startingFiguresNote"])
         starting_paragraph = f'<p class="starting-figures">{starting_note}</p>'
         page_text = "".join(text for text, _ in Calculator(source).text)
