@@ -968,7 +968,7 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
             f'<div id="path-chart" class="path-chart" tabindex="0" role="group" aria-labelledby="path-title" '
             f'aria-describedby="path-help path-readout">'
             f'<div id="path-plot" class="path-plot{close}">'
-            f'<svg id="path-svg" viewBox="0 0 240 160" role="img" aria-labelledby="path-title path-description">'
+            f'<svg id="path-svg" viewBox="0 0 240 160" preserveAspectRatio="none" role="img" aria-labelledby="path-title path-description">'
             f'<desc id="path-description">{esc(description)}</desc>'
             f'<path id="path-area" class="path-area" d="{curve} L230,140 Z"/>'
             f'<line id="path-realistic-line" class="path-realistic-line" x1="10" x2="230" y1="{saved_y:.2f}" y2="{saved_y:.2f}"/>'
@@ -1231,10 +1231,11 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
               if dataset["status"] == "placeholder" else "")
     return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
             f'<div class="dash-out" id="calculator-results" tabindex="0" role="region" '
-            f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}{render_calculator_path(dataset, initial)}</div>'
+            f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}</div>'
+            f'{render_calculator_path(dataset, initial)}'
             f'{summary}<div class="department-controls">'
-            f'<div class="department-grid">{"".join(cards)}</div>'
-            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{notes}</div></div>')
+            f'<div class="department-grid">{"".join(cards)}</div></div>'
+            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{notes}</div>')
 
 
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es") -> str:

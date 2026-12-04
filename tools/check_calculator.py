@@ -191,7 +191,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         source = (root / (prefix + filename)).read_text()
         calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)
         controls_source = calculator[0]
-        visible = controls_source + calculator[1].split('</section>', 1)[0]
+        visible = controls_source + '<dl class="sr-only exact-results">' + calculator[1].split('</section>', 1)[0]
         parsed = Calculator('<div class="calc dash sample-calc"' + visible)
         # Dataset assumptions retain their source precision.
         # Emitted money, hours, controls and proportional bars must not contain float noise.
@@ -303,14 +303,20 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert not any(tag == "details" or "hidden" in attrs for tag, attrs in starting_paths[0]), filename
         assert starting_paths[0][-1][0] == "div"
         assert {"estimate", "realistic"} <= set(starting_paths[0][-1][1].get("class", "").split()), filename
-        # The chart is a third results panel, and its complete data exists without JS.
+        # The chart follows the results as a direct calculator child, with no-script data.
         chart_path = next(path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == "path-svg")
         assert chart_path[-1][1]["id"] == "path-plot"
         assert chart_path[-3][1]["class"] == "estimate possible-path"
-        assert chart_path[-4][1]["id"] == "calculator-results"
+        assert chart_path[-4][1]["class"] == "calc dash sample-calc"
+        assert not any(a.get("id") == "calculator-results" for _, a in chart_path), filename
+        calculator_children = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                               if path and path[-1][1].get("class") == "calc dash sample-calc"]
+        results_child = next(i for i, (_, a) in enumerate(calculator_children) if a.get("id") == "calculator-results")
+        assert calculator_children[results_child + 1][1].get("class") == "estimate possible-path", filename
         by_id = {a["id"]: a for _, a in parsed.nodes if "id" in a}
         chart = by_id["path-svg"]
         assert chart["role"] == "img"
+        assert chart["viewbox"] == "0 0 240 160" and chart["preserveaspectratio"] == "none"
         assert chart["aria-labelledby"].split() == ["path-title", "path-description"]
         assert all(target in by_id for target in chart["aria-labelledby"].split())
         assert by_id["path-chart"]["tabindex"] == "0"
@@ -450,7 +456,11 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                        "Tus cambios se quedan en tu navegador."):
             assert phrase in inside and phrase not in outside, (filename, phrase)
         notes_index = next(i for i, (_, a) in enumerate(parsed.nodes) if "calculator-notes" in a.get("class", "").split())
-        assert parsed.paths[notes_index][-1][1].get("class") == "department-controls", filename
+        assert parsed.paths[notes_index][-1][1].get("class") == "calc dash sample-calc", filename
+        assert not any(a.get("class") == "department-controls" for _, a in parsed.paths[notes_index]), filename
+        assert any(a.get("class") == "sr-only exact-results" for _, a in calculator_children), filename
+        assert all(is_notes(path) for (_, a), path in zip(parsed.nodes, parsed.paths)
+                   if a.get("class") == "method-diagram" or a.get("id") == sources_id), filename
         assert all(is_notes(path) for path in parsed.paths[notes_index + 1:]), filename
         assert 'id="company-sample" class="sr-only"' in visible
         assert 'id="segment-label" class="sr-only"' in visible

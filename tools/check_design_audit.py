@@ -223,11 +223,46 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("width: 100%", css_rules[".path-plot svg"])
         self.assertIn("height: auto", css_rules[".path-plot svg"])
         self.assertIn("12px/14px", css_rules[".path-level"])
+        self.assertIn("transform: translateY(calc(-100% - 3px))", css_rules[".path-level"])
+        self.assertIn("transform: translateY(3px)", css_rules[".path-level-realistic"])
+        self.assertIn("text-align: right", css_rules[".path-level-realistic"])
         self.assertIn("12px/16px", css_rules[".path-ticks"])
         self.assertIn("stroke-width: 2px", css_rules[".path-curve, .path-realistic-line"])
         self.assertIn("stroke-dasharray:", css_rules[".path-realistic-line"])
         self.assertTrue(any(selector == ".path-horizon, .path-marker" and "display: none" in body
                             and context == ("@media print",) for selector, body, context in parsed_rules))
+
+    def test_possible_path_desktop_grid_and_phone_order(self):
+        parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
+        base = {selector: body for selector, body, context in parsed_rules if not context}
+        desktop = {selector: body for selector, body, context in parsed_rules
+                   if context == ("@media screen and (min-width: 960px)",)}
+        phone = {selector: body for selector, body, context in parsed_rules
+                 if context == ("@media screen and (max-width: 959px)",)}
+        self.assertIn("order: 2", base[".calc.dash.sample-calc > .dash-out"])
+        self.assertIn("order: 3", base[".possible-path"])
+        self.assertIn("order: 4", base[".department-controls"])
+        self.assertIn("order: 6", base[".calculator-notes"])
+        self.assertIn("margin-top: -12px", phone[".possible-path"])
+        self.assertIn("margin-top: -8px", phone[".calculator-notes"])
+        for declaration in ("grid-column: 1 / -1", "grid-row: 3",
+                            "grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)"):
+            self.assertIn(declaration, desktop[".possible-path"])
+        for selector, row in ((".possible-path > h3", 1), (".possible-path > .path-caption", 2),
+                              (".possible-path > .path-horizon", 3), (".possible-path > .path-readout", 4)):
+            self.assertIn("grid-column: 1", desktop[selector])
+            self.assertIn(f"grid-row: {row}", desktop[selector])
+        self.assertIn("grid-column: 2", desktop[".possible-path > .path-chart"])
+        self.assertIn("grid-row: 1 / 5", desktop[".possible-path > .path-chart"])
+        self.assertIn("height: 200px", desktop[".possible-path .path-plot"])
+        self.assertIn("height: 100%", desktop[".possible-path .path-plot svg"])
+        for declaration in ("grid-column: 1", "grid-row: 4"):
+            self.assertIn(declaration, desktop[".calculator-notes"])
+        for declaration in ("grid-column: 1", "grid-row: 2"):
+            self.assertIn(declaration, desktop[".department-controls"])
+        for declaration in ("grid-column: 2", "grid-row: 2", "position: sticky",
+                            "max-height: calc(100dvh - var(--bar-h) - 32px)", "overflow-y: auto"):
+            self.assertIn(declaration, desktop[".calc.dash.sample-calc > .dash-out"])
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):
