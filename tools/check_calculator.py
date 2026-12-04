@@ -263,6 +263,12 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         is_notes = lambda path: any("calculator-notes" in a.get("class", "").split() for _, a in path)
         notes = [(tag, a) for tag, a in parsed.nodes if "calculator-notes" in a.get("class", "").split()]
         assert len(notes) == 1
+        notes_tag, notes_attrs = notes[0]
+        assert notes_tag == "details" and "open" not in notes_attrs
+        assert {"fold", "calculator-notes-fold"} <= set(notes_attrs["class"].split())
+        assert notes_attrs["role"] == "region" and notes_attrs["aria-labelledby"] == "calculator-notes-title"
+        notes_summary = "Notes and sources" if lang == "en" else "Notas y fuentes"
+        assert f'<summary id="calculator-notes-title">{notes_summary}</summary>' in visible
         assert 'id="mid-definition"' not in visible
         note_ids = {"micro-limit", "hint-people", "hint-cost", "realistic-note",
                     "technical-note", "hours-basis", "calculator-rate", "browser-note",
@@ -294,17 +300,37 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                        "Personal de oficina en esta área, sin la primera línea.", "Sueldo más prestaciones e impuestos sobre nómina, por hora.",
                        "Tus cambios se quedan en tu navegador."):
             assert phrase in inside and phrase not in outside, (filename, phrase)
-        notes_index = next(i for i, (_, a) in enumerate(parsed.nodes) if a.get("class") == "calculator-notes")
+        notes_index = next(i for i, (_, a) in enumerate(parsed.nodes) if "calculator-notes" in a.get("class", "").split())
         assert parsed.paths[notes_index][-1][1].get("class") == "department-controls", filename
         assert all(is_notes(path) for path in parsed.paths[notes_index + 1:]), filename
         assert 'id="company-sample" class="sr-only"' in visible
         assert 'id="segment-label" class="sr-only"' in visible
-        assert 'class="calculator-legend"' in visible
+        assert 'calculator-legend' not in visible
+        short_labels = ["People", "$/h", "Repetitive", "Saved", "$ a month"] if lang == "en" else [
+            "Personas", "$/h", "Repetitivas", "Ahorradas", "$ al mes"]
+        full_labels = ["People", "Loaded cost per hour (USD)", "Repetitive hours a month",
+                       "First-year saved hours a month", "Value a month (USD)"] if lang == "en" else [
+            "Personas", "Costo por hora con prestaciones (MXN)", "Horas repetitivas al mes",
+            "Horas ahorradas al mes el primer año", "Valor al mes (MXN)"]
+        for card in re.findall(r'<article class="department-card"[^>]*>(.*?)</article>', visible):
+            labelled_glyphs = re.findall(
+                r'(<svg\b[^>]*>(?:(?!</?svg\b).)*</svg>)<span class="metric-label" aria-hidden="true">(.*?)</span>'
+                r'<span class="sr-only">(.*?)</span>', card)
+            assert [(short, full) for _, short, full in labelled_glyphs] == list(zip(short_labels, full_labels)), filename
+            for svg, short, full in labelled_glyphs:
+                assert f'aria-label="{full}"' in svg or (short == short_labels[-1] and
+                                                       f'aria-label="{full.rsplit(" (", 1)[0]}"' in svg)
+            levers = re.findall(r'<div class="lever-label">(.*?)</label>', card)
+            assert len(levers) == 2
+            assert all(f'>{short_labels[i]}</span>' in lever for i, lever in enumerate(levers))
+            readouts = re.findall(r'<dt>(.*?)</dt><dd', card)
+            assert len(readouts) == 3
+            assert all(f'>{short_labels[i + 2]}</span>' in dt for i, dt in enumerate(readouts))
         assert ('Technically automatable (ceiling)' if lang == "en" else 'Técnicamente automatizable (techo)') in outside
         # Card illustrations and token glyphs are decorative. Other SVGs keep full names and tooltips.
         icons = [a for tag, a in parsed.nodes if tag == "svg"]
         token_count = sum(len(s["tokens"]) for s in datasets[lang]["segments"])
-        assert len(icons) == 54 + token_count, (filename, len(icons))
+        assert len(icons) == 49 + token_count, (filename, len(icons))
         assert sum(icon.get("aria-hidden") == "true" for icon in icons) == 4 + token_count
         for icon in icons:
             if icon.get("aria-hidden") == "true":
@@ -319,7 +345,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert f'id="value-f-people-{index}" for="f-people-{index}">{datasets[lang]["companies"]["mid"]["people"][index]:g}</output>' in visible
             assert re.search(f'id="value-f-cost-{index}"[^>]*>\\$[\\d,.]+/h</output>', visible)
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
-print("PASS: all four definitions are in the final notes; card glyphs are decorative; other icons have names and titles.")
+print("PASS: closed notes retain all four definitions; department labels are hidden from assistive technology; icons retain names and titles.")
 
 # This runs the actual site script against controls changed without input/change events.
 subprocess.run(["node", "tools/check_design_audit.mjs"], cwd=root, check=True)

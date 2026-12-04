@@ -53,8 +53,14 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
   }
   const radios = controls.filter(c => c.name === 'company-segment');
   const sourcesId = lang === 'en' ? 'sources' : 'fuentes';
-  const summary = { focus() { doc.activeElement = summary; } };
-  const sources = { open: false, querySelector: selector => selector === 'summary' ? summary : null };
+  const notes = { open: false };
+  const summary = { focus() { assert(notes.open && sources.open); doc.activeElement = summary; } };
+  const sources = {
+    open: false, scrolls: 0,
+    closest: selector => selector === 'details.calculator-notes-fold' ? notes : null,
+    querySelector: selector => selector === 'summary' ? summary : null,
+    scrollIntoView() { assert(notes.open && sources.open); this.scrolls++; },
+  };
   const linkHandlers = {};
   const sourcesLink = { addEventListener: (event, handler) => { linkHandlers[event] = handler; } };
   elements.set(sourcesId, sources);
@@ -94,12 +100,13 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     querySelectorAll(selector) {
       if (selector.includes(':has(')) throw new SyntaxError('Unsupported selector');
       if (selector === 'a[href="#' + sourcesId + '"]') return [sourcesLink];
+      if (selector === 'details.fold:not([open])') return [notes, sources].filter(fold => !fold.open);
       return [];
     },
   };
   const context = { document: doc, window: win, Intl: fail === 'calculator' ? { NumberFormat() { throw Error('formatter unavailable'); } } : Intl };
   return {
-    controls, radios, elements, html, win, frames, sources, summary, doc,
+    controls, radios, elements, html, win, frames, notes, sources, summary, doc,
     model: JSON.parse(calc.getAttribute('data-model')),
     run() { runInNewContext(script, context, { filename: fileURLToPath(new URL('assets/site.js', root)) }); },
     set(id, value) { const target = elements.get(id); target.value = value; handlers.input({ target }); },
@@ -284,13 +291,32 @@ for (const lang of ['es', 'en']) {
     f.emit('pageshow', { persisted: true });
     assert.deepEqual(keys.map(key => f.result(key)), values);
   });
-  check(lang + ': source clicks and restored hashes open and focus the sources', () => {
+  check(lang + ': source clicks and restored hashes open notes and sources, then focus and scroll', () => {
     const hash = lang === 'en' ? '#sources' : '#fuentes';
     const f = fixture(lang); f.win.location.hash = hash; f.run();
-    assert(f.sources.open); assert.equal(f.doc.activeElement, f.summary);
-    f.sources.open = false; f.clickSources(); assert(f.sources.open);
-    f.sources.open = false; f.emit('hashchange'); assert(f.sources.open);
-    f.sources.open = false; f.emit('pageshow', { persisted: true }); assert(f.sources.open);
+    assert(f.notes.open && f.sources.open); assert.equal(f.doc.activeElement, f.summary);
+    assert.equal(f.sources.scrolls, 1);
+    for (const action of [() => f.clickSources(), () => f.emit('hashchange'),
+                          () => f.emit('pageshow', { persisted: true })]) {
+      f.notes.open = f.sources.open = false;
+      const scrolls = f.sources.scrolls;
+      action();
+      assert(f.notes.open && f.sources.open);
+      assert.equal(f.doc.activeElement, f.summary);
+      assert.equal(f.sources.scrolls, scrolls + 1);
+    }
+  });
+  check(lang + ': printing opens nested folds and restores only folds it opened', () => {
+    const f = fixture(lang); f.run();
+    assert(!f.notes.open && !f.sources.open);
+    f.emit('beforeprint'); assert(f.notes.open && f.sources.open);
+    f.emit('afterprint'); assert(!f.notes.open && !f.sources.open);
+    f.notes.open = true;
+    f.emit('beforeprint'); assert(f.notes.open && f.sources.open);
+    f.emit('afterprint'); assert(f.notes.open && !f.sources.open);
+    f.notes.open = false; f.sources.open = true;
+    f.emit('beforeprint'); assert(f.notes.open && f.sources.open);
+    f.emit('afterprint'); assert(!f.notes.open && f.sources.open);
   });
 }
 check('calculator initialization failure leaves controls disabled', () => {

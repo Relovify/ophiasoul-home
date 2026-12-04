@@ -171,13 +171,17 @@ class DesignAuditChecks(unittest.TestCase):
         for declaration in ("font-size: var(--fs-caption)", "font-weight: 400", "color: var(--ink-2-card)",
                             "line-height: var(--lh-read)"):
             self.assertIn(declaration, note_text)
-        heading = css_rules[".calculator-notes h3"]
+        heading = css_rules["details.calculator-notes-fold > summary"]
         self.assertIn("font-size: var(--fs-label)", heading)
         self.assertIn("font-weight: 400", heading)
         self.assertIn("color: var(--ink-2-card)", heading)
         self.assertIn("align-content: start", css_rules[".department-controls"])
         self.assertIn("align-items: start", css_rules[".department-grid"])
         self.assertIn("grid-auto-rows: max-content", css_rules[".department-grid"])
+        for declaration in ("font-size: var(--fs-caption)", "color: var(--ink-2-card)", "white-space: nowrap"):
+            self.assertIn(declaration, css_rules[".metric-label"])
+        self.assertIn("white-space: nowrap", css_rules[".department-readout dt"])
+        self.assertNotIn("display: grid", css_rules[".calculator-notes"])
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):

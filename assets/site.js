@@ -395,8 +395,11 @@
     var sources = document.getElementById(sourcesId);
     if (sources) {
       var openSources = function () {
+        var notes = sources.closest('details.calculator-notes-fold');
+        if (notes) { notes.open = true; }
         sources.open = true;
-        sources.querySelector('summary').focus();
+        sources.querySelector('summary').focus({ preventScroll: true });
+        sources.scrollIntoView();
       };
       var followSourcesHash = function () {
         if (window.location.hash === '#' + sourcesId) { openSources(); }
