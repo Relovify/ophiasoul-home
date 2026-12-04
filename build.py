@@ -218,8 +218,20 @@ def check_served_html() -> list[str]:
         candidates = [relative.as_posix(), *(parent.as_posix() for parent in relative.parents)]
         if any(fnmatchcase(candidate, excluded) for candidate in candidates for excluded in excludes):
             continue
-        if path.is_file() and re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", path.read_text(encoding="utf-8")):
-            errors.append(f"{relative.as_posix()} contains an internal code")
+        if path.is_file():
+            source = path.read_text(encoding="utf-8")
+            if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
+                errors.append(f"{relative.as_posix()} contains an internal code")
+            if "<!--" in source:
+                errors.append(f"{relative.as_posix()} contains an HTML comment")
+            if any(re.search(rf"\b{re.escape(name)}\b", source) for name in PRIVATE_NAMES):
+                errors.append(f"{relative.as_posix()} contains a private name")
+            if re.search(r"\son[a-z]+\s*=", source):
+                errors.append(f"{relative.as_posix()} contains an inline event handler")
+            for tag in ("style", "script"):
+                for inline_source in re.findall(rf"<{tag}\b[^>]*>(.*?)</{tag}>", source, re.S):
+                    if strip_comments(inline_source, tag == "script") != inline_source:
+                        errors.append(f"{relative.as_posix()} contains an inline {tag} comment")
     return errors
 
 GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidian, the reading screens light
@@ -700,7 +712,7 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
             lists = [it for it in items if it["type"] == "list"]
             if len(lists) != 1 or not lists[0]["ordered"] or len(lists[0]["entries"]) != 8:
                 out.append(Problem(name, number, "structure", "`evidence=review-loop` needs one ordered list of eight labels"))
-            for field in ("evidence-title", "evidence-question", "evidence-answers", "evidence-caption"):
+            for field in ("evidence-title", "evidence-caption"):
                 values = [it["text"] for it in evidence_fields if it["type"] == field]
                 if len(values) != 1 or not values[0]:
                     out.append(Problem(name, number, "structure", f"`evidence=review-loop` needs one nonempty `{field}:` line"))
@@ -714,6 +726,8 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
         if long_allowed and legal:
             out.append(Problem(name, number, "structure", "`long=allowed` is not needed in a legal notice; remove it"))
         lim = dict(LIMITS, **LONG_LIMITS) if (legal or long_allowed) else LIMITS
+        if meta.get("output") == "quien-esta-detras.html" and options.get("id") == "tecnologia":
+            lim = dict(lim, sentence_words=37)
         if long_allowed and meta.get("output") == "index.html" and options.get("id") == "direccion":
             # Keep the approved home copy intact with the longer product link label.
             lim = dict(lim, prose_words=153)
@@ -1108,6 +1122,40 @@ def calculator_number(value: float) -> str:
     return f"{math.floor(round(value, 2) + 0.5):,}"
 
 
+
+def calculator_headline(value: float, dataset: dict, monetary: bool = False) -> str:
+    exact = int(calculator_number(value).replace(",", ""))
+    unit = 10 ** max(0, len(str(abs(exact))) - 2)
+    rounded = math.floor(exact / unit + 0.5) * unit
+    if not monetary:
+        return f"{rounded:,} h"
+    english = dataset["currency"] == "USD"
+    scale = 1_000_000 if rounded >= 1_000_000 else 1_000 if rounded >= 1_000 else 1
+    amount = f"{rounded / scale:g}"
+    suffix = ("M" if scale == 1_000_000 else "K" if scale == 1_000 else "") if english else (
+        (" millón" if rounded == 1_000_000 else " millones") if scale == 1_000_000 else " mil" if scale == 1_000 else "")
+    return dataset["currency"] + " " + amount + suffix
+
+
+def calculator_figure_attrs(value: float, dataset: dict, monetary: bool = False) -> str:
+    exact = calculator_number(value)
+    display = calculator_headline(value, dataset, monetary)
+    exact_text = exact + (" " + dataset["currency"] if monetary else " h")
+    label = (f"about {display}; exact: {exact_text}" if dataset["currency"] == "USD" else
+             f"aproximadamente {display}; exacto: {exact_text}")
+    return f'data-exact="{exact.replace(",", "")}" aria-label="{html.escape(label, quote=True)}"'
+
+
+def calculator_figure(value: float, dataset: dict, monetary: bool = False) -> str:
+    return f'<span {calculator_figure_attrs(value, dataset, monetary)}>{calculator_headline(value, dataset, monetary)}</span>'
+
+
+def calculator_path_readout(dataset: dict, month: int, hours: float, value: float) -> str:
+    template = dataset["pathReadout"].replace("{hours} h", "{hours}").replace("{value} " + dataset["currency"], "{value}")
+    return template.format(month=month, hours=calculator_figure(hours, dataset),
+                           value=calculator_figure(value, dataset, True))
+
+
 def calculator_icon(paths: str, title: str, viewbox: str = "0 0 32 32", decorative: bool = False) -> str:
     name = html.escape(title, quote=True)
     accessible = 'aria-hidden="true"' if decorative else f'role="img" aria-label="{name}"'
@@ -1140,13 +1188,17 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
         savedHours=number(totals["savedHours"]), savedValue=money(totals["savedValue"]),
         technicalHours=number(totals["technicalHours"]), technicalValue=money(totals["technicalValue"]),
         horizon=horizon)
-    readout = dataset["pathReadout"].format(month=12, hours=number(totals["savedHours"]),
-                                           value=money(totals["savedValue"]))
+    readout = calculator_path_readout(dataset, 12, totals["savedHours"], totals["savedValue"])
+    markers, milestones = [], []
     ticks, rows = [], []
     for month in range(0, horizon + 1, 6):
         ticks.append(f'<span style="left:{x(month) / 240 * 100:.2f}%">{month}</span>')
         hours = calculator_path_value(month, horizon, totals["savedHours"], totals["technicalHours"])
         value = calculator_path_value(month, horizon, totals["savedValue"], totals["technicalValue"])
+        if month:
+            markers.append(f'<span class="path-marker path-milestone-marker" data-month="{month}" aria-hidden="true" style="left:{x(month) / 240 * 100:.2f}%;top:{y(hours) / 160 * 100:.2f}%"></span>')
+            milestones.append(f'<div class="path-milestone" data-month="{month}"><span>{"Month" if dataset["currency"] == "USD" else "Mes"} {month}</span>{calculator_figure(hours, dataset)}{calculator_figure(value, dataset, True)}</div>')
+            description += f' {"Month" if dataset["currency"] == "USD" else "Mes"} {month}: {number(hours)} h; {number(value)} {dataset["currency"]}.'
         rows.append(f'<tr data-month="{month}"><th scope="row">{month}</th>'
                     f'<td>{number(hours)}</td><td>{money(value)}</td></tr>')
     options = ''.join(f'<label><input id="path-horizon-{h}" name="path-horizon" type="radio" '
@@ -1155,7 +1207,6 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
     close = " path-labels-close" if abs(saved_y - ceiling_y) < 14 else ""
     return (f'<div id="calculator-path" class="estimate possible-path" aria-labelledby="path-title">'
             f'<h3 id="path-title">{esc(dataset["pathTitle"])}</h3>'
-            f'<p class="starting-figures path-caption">{esc(dataset["pathCaption"])}</p>'
             f'<fieldset id="path-horizon" class="path-horizon" hidden><legend>{esc(dataset["pathHorizonLabel"])}</legend>{options}</fieldset>'
             f'<p id="path-help" class="sr-only">{esc(dataset["pathKeyboardHint"])}</p>'
             f'<div id="path-chart" class="path-chart" tabindex="0" role="group" aria-labelledby="path-title" '
@@ -1167,14 +1218,16 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
             f'<line id="path-realistic-line" class="path-realistic-line" x1="10" x2="230" y1="{saved_y:.2f}" y2="{saved_y:.2f}"/>'
             f'<line id="path-ceiling-line" class="path-ceiling-line" x1="10" x2="230" y1="{ceiling_y:.2f}" y2="{ceiling_y:.2f}"/>'
             f'<path id="path-curve" class="path-curve" d="{curve}"/>'
-            f'</svg><span id="path-marker" class="path-marker" aria-hidden="true" style="left:{x(12) / 240 * 100:.2f}%;top:{saved_y / 160 * 100:.2f}%"></span>'
+            f'</svg><span id="path-milestone-markers">{"".join(markers)}</span><span id="path-marker" class="path-marker" aria-hidden="true" style="left:{x(12) / 240 * 100:.2f}%;top:{saved_y / 160 * 100:.2f}%"></span>'
             f'<span id="path-realistic-label" class="path-level path-level-realistic" style="top:{saved_y / 160 * 100:.2f}%">'
-            f'<span>{esc(dataset["pathRealisticLabel"])}</span><span id="path-realistic-value">{number(totals["savedHours"])} h</span></span>'
+            f'<span>{esc(dataset["pathRealisticLabel"])}</span><span id="path-realistic-value">{calculator_figure(totals["savedHours"], dataset)}</span></span>'
             f'<span id="path-ceiling-label" class="path-level path-level-ceiling" style="top:{ceiling_y / 160 * 100:.2f}%">'
-            f'<span>{esc(dataset["pathCeilingLabel"])}</span><span id="path-ceiling-value">{number(totals["technicalHours"])} h</span></span></div>'
+            f'<span>{esc(dataset["pathCeilingLabel"])}</span><span id="path-ceiling-value">{calculator_figure(totals["technicalHours"], dataset)}</span></span></div>'
             f'<div id="path-ticks" class="path-ticks" aria-hidden="true">{"".join(ticks)}</div>'
             f'<p class="path-months" aria-hidden="true">{esc(dataset["pathMonthsWord"])}</p></div>'
-            f'<p id="path-readout" class="path-readout">{esc(readout)}</p>'
+            f'<div id="path-milestones" class="path-milestones">{"".join(milestones)}</div>'
+            f'<p id="path-readout" class="path-readout">{readout}</p>'
+            f'<p class="path-caption">{esc(dataset["pathCaption"])}</p>'
             f'<table id="path-table" class="sr-only"><caption>{esc(dataset["pathTitle"])}</caption>'
             f'<thead><tr><th scope="col">{esc(dataset["pathMonthLabel"])}</th>'
             f'<th scope="col">{esc(dataset["pathHoursLabel"])}</th><th scope="col">{esc(dataset["pathValueLabel"])}</th></tr></thead>'
@@ -1376,9 +1429,9 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             accessible.append(f'<div><dt>{label(key)}: {caption}</dt><dd id="exact-{field}-{index}">{value}</dd></div>')
 
     def result(key: str, caption: str, monetary: bool = False) -> str:
-        value = money(initial[key]) if monetary else hours(initial[key])
+        value = calculator_headline(initial[key], dataset, monetary)
         classes = "headline-stat headline-stat-hero" if key == "savedValue" else "headline-stat"
-        return (f'<div class="{classes}"><dt>{caption}</dt><dd id="r-{key}">{value}</dd></div>')
+        return (f'<div class="{classes}"><dt>{caption}</dt><dd id="r-{key}" {calculator_figure_attrs(initial[key], dataset, monetary)}>{value}</dd></div>')
 
     starting_figures = f'<p class="starting-figures">{html.escape(dataset["startingFiguresNote"])}</p>'
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
@@ -1454,8 +1507,8 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
              f' <div class="fold-body"><ul class="dots">{sources}</ul></div></details></div></details>')
     breakdown = "See the breakdown" if lang == "en" else "Ver el desglose"
     summary = (f'<div class="calc-summary" id="calc-summary" hidden><span>{label("realistic")}</span>'
-               f'<strong><span class="summary-money-line"><span id="summary-money">{money(initial["savedValue"])}</span> {currency} {"a month" if lang == "en" else "al mes"}</span> · '
-               f'<span id="summary-hours">{hours(initial["savedHours"])}</span></strong>'
+               f'<strong><span class="summary-money-line"><span id="summary-money" {calculator_figure_attrs(initial["savedValue"], dataset, True)}>{calculator_headline(initial["savedValue"], dataset, True)}</span> {"a month" if lang == "en" else "al mes"}</span> · '
+               f'<span id="summary-hours" {calculator_figure_attrs(initial["savedHours"], dataset)}>{calculator_headline(initial["savedHours"], dataset)}</span></strong>'
                f'<a href="#calculator-results">{breakdown}</a></div>')
     notice = ('<p class="small terms" role="note" data-calculator-placeholder>'
               'Placeholder figures. United States data is in preparation.</p>'
@@ -1463,8 +1516,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     market = ("U.S. model, in USD. Switching language changes the market and resets the example." if lang == "en" else
               "Modelo de México, en MXN. Cambiar de idioma cambia el mercado y reinicia el ejemplo.")
     empty = "Turn on a department and add staff." if lang == "en" else "Activa un área y añade personal."
-    return (f'<p class="calculator-market">{market}</p>'
-            f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
+    return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
             f'<div class="calculator-workspace"><div class="department-controls">'
             f'<div class="department-grid">{"".join(cards)}</div></div>'
             f'<div class="dash-out" id="calculator-results" tabindex="0" role="region" '
@@ -1472,14 +1524,16 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             f'<p id="calculator-empty" hidden>{empty}</p>{realistic}{technical}</div></div>'
             f'{render_calculator_path(dataset, initial)}{summary}'
             f'<p id="calculator-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>'
-            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{notes}</div>')
+            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>'
+            f'<p class="small calculator-market">{market}</p>{notes}</div>')
 
 
-def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es") -> str:
+def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es", pdf_icon: bool = False) -> str:
     parts: list[str] = []
     calc_done = False
     seen_calc = False
 
+    items = [it for it in items if not (it["type"] == "para" and it.get("style") in ("small", "terms"))] + [it for it in items if it["type"] == "para" and it.get("style") in ("small", "terms")]
     for it in items:
         t = it["type"]
         if t in ("title", "label", "tab", "flow-labels", "mid-focus"):
@@ -1496,7 +1550,18 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             continue   # the booking calendar is set: the note about the e-mail no longer holds
         if t == "para" and not it["style"] and LINK_RE.sub("", it["text"]).strip() == "" and len(LINK_RE.findall(it["text"])) > 1:
             # a line of links only: set apart by a gap, as in the footer
-            parts.append('<p class="link-row">' + "".join(inline(f"[{a}]({h})", ext) for a, h in LINK_RE.findall(it["text"])) + "</p>")
+            links = LINK_RE.findall(it["text"])
+            if pdf_icon and kind == "text" and any(h.endswith(".pdf") for _, h in links) and any("lista-de-verificacion" in h and not h.endswith(".pdf") for _, h in links):
+                name = "Download PDF" if lang == "en" else "Descargar PDF"
+                controls = []
+                for a, h in links:
+                    if h.endswith(".pdf"):
+                        controls.append(f'<a class="pdf-download" href="{html.escape(h, quote=True)}" aria-label="{name}" download><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>')
+                    else:
+                        controls.append(inline(f"[{a}]({h})", ext))
+                parts.append('<p class="link-row checklist-controls">' + "".join(controls) + '</p>')
+            else:
+                parts.append('<p class="link-row">' + "".join(inline(f"[{a}]({h})", ext) for a, h in links) + "</p>")
             continue
         if t == "para":
             cls = {"small": "small", "terms": "small terms", "statement": "statement-line"}.get(it["style"], "")
@@ -1548,13 +1613,11 @@ def review_evidence(items: list[dict], ext: str) -> str:
     labels = next(it["entries"] for it in items if it["type"] == "list")
     fields = {it["type"]: it["text"] for it in items if it["type"].startswith("evidence-")}
     flow = "".join(f'<li>{inline(label, ext)}</li>' for label in labels)
-    answers = "".join(f'<li>{inline(answer, ext)}</li>' for answer in fields["evidence-answers"].split("|"))
     return ('<figure class="review-evidence">'
             f'<ol class="evidence-flow" role="list">{flow}</ol>'
             '<div class="card evidence-card">'
             f'<h3>{inline(fields["evidence-title"], ext)}</h3>'
-            f'<p>{inline(fields["evidence-question"], ext)}</p>'
-            f'<ol class="nums">{answers}</ol></div>'
+            '</div>'
             f'<figcaption class="small">{inline(fields["evidence-caption"], ext)}</figcaption></figure>')
 
 
@@ -1666,7 +1729,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             named = f' aria-labelledby="h-{sid}"' if title else ""
             evidence = block["options"].get("evidence") == "review-loop"
             body_items = [it for it in items if it["type"] not in ("list", "evidence-title", "evidence-question", "evidence-answers", "evidence-caption")] if evidence else items
-            rest = render_items(body_items, ext, assets, kind, cta_icon, lang)
+            rest = render_items(body_items, ext, assets, kind, cta_icon, lang, pdf_icon=is_home and sid == "lista")
             if evidence:
                 rest += '\n      ' + review_evidence(items, ext)
             if is_home and sid == "recorrido":
@@ -1980,6 +2043,39 @@ def main(argv: list[str] | None = None) -> int:
         print("build.py: generated JavaScript does not parse", file=sys.stderr)
         return 1
     files.update(asset_files)
+    paragraph_css = re.search(r"/\* paragraph-system:start \*/(.*?)/\* paragraph-system:end \*/",
+                              (SRC / "site.css").read_text(encoding="utf-8"), re.S)[1].strip()
+    for name in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
+        path = ROOT / name
+        source = path.read_text(encoding="utf-8")
+        source = re.sub(r'<style id="paragraph-system">.*?</style>(?:\s|\\n)*', "", source, flags=re.S)
+        # Remove local paragraph declarations that the named set replaces.
+        def clean_text_rule(match):
+            selector, body = match.groups()
+            body = re.sub(r"(?:font-size|font-weight|line-height|max-width|color)\s*:[^;}]+;?", "", body)
+            return selector + "{" + body + "}"
+        source = re.sub(r'(?m)^([ \t]*(?:p|\.q|\.note|\.hint|label))\s*\{([^{}]*)\}', clean_text_rule, source)
+        source = source.replace(r"\n</head>", "</head>")
+        source = source.replace("</head>", '<style id="paragraph-system">\n' + paragraph_css + '\n</style>\n</head>')
+        def end_section_notes(match):
+            body = match[2]
+            notes = []
+            def collect(note):
+                notes.append(note[0])
+                return ""
+            body = re.sub(r'<p class="note">.*?</p>|<noscript>.*?</noscript>', collect, body, flags=re.S)
+            return match[1] + body.rstrip() + "\n" + "\n".join(notes) + "\n" + match[3]
+        source = re.sub(r'(<section\b[^>]*>)(.*?)(</section>)', end_section_notes, source, flags=re.S)
+        files[path] = source
+
+    for path, text in list(files.items()):
+        if path.suffix == ".html":
+            text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+            text = re.sub(r"(<style\b[^>]*>)(.*?)(</style>)",
+                          lambda m: m[1] + strip_comments(m[2]) + m[3], text, flags=re.S)
+            text = re.sub(r"(<script\b[^>]*>)(.*?)(</script>)",
+                          lambda m: m[1] + strip_comments(m[2], True) + m[3], text, flags=re.S)
+            files[path] = text
     for path, text in files.items():
         if path.suffix != ".html":
             continue

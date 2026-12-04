@@ -229,6 +229,32 @@
     var el = function (id) { return document.getElementById(id); };
     var put = function (id, text) { if (el(id).textContent !== text) { el(id).textContent = text; } };
     var hoursText = function (value) { return num.format(value) + ' h'; };
+    var exactWhole = function (value) { return Math.round(Number(value.toFixed(2))); };
+    var headline = function (value, monetary) {
+      var exact = exactWhole(value);
+      var unit = Math.pow(10, Math.max(0, String(Math.abs(exact)).length - 2));
+      var rounded = Math.round(exact / unit) * unit;
+      if (!monetary) { return num.format(rounded) + ' h'; }
+      var scale = rounded >= 1000000 ? 1000000 : rounded >= 1000 ? 1000 : 1;
+      var suffix = english ? (scale === 1000000 ? 'M' : scale === 1000 ? 'K' : '') :
+        (scale === 1000000 ? (rounded === 1000000 ? ' millón' : ' millones') : scale === 1000 ? ' mil' : '');
+      return currency + ' ' + String(rounded / scale) + suffix;
+    };
+    var figureAttrs = function (value, monetary) {
+      var exact = exactWhole(value), display = headline(value, monetary);
+      var label = (english ? 'about ' : 'aproximadamente ') + display + (english ? '; exact: ' : '; exacto: ') +
+        num.format(exact) + (monetary ? ' ' + currency : ' h');
+      return { 'data-exact': String(exact), 'aria-label': label };
+    };
+    var putFigure = function (id, value, monetary) {
+      put(id, headline(value, monetary));
+      var attrs = figureAttrs(value, monetary);
+      Object.keys(attrs).forEach(function (key) { el(id).setAttribute(key, attrs[key]); });
+    };
+    var figure = function (value, monetary) {
+      var attrs = figureAttrs(value, monetary);
+      return '<span data-exact="' + attrs['data-exact'] + '" aria-label="' + attrs['aria-label'] + '">' + headline(value, monetary) + '</span>';
+    };
     var pathHorizon = 24, pathMonth = 12, pathTotals;
     var pathValue = function (month, realistic, ceiling) {
       if (month <= 12) {
@@ -247,7 +273,8 @@
       pathMonth = Math.max(0, Math.min(pathHorizon, Math.round(month)));
       var hours = pathValue(pathMonth, pathTotals.savedHours, pathTotals.technicalHours);
       var value = pathValue(pathMonth, pathTotals.savedValue, pathTotals.technicalValue);
-      put('path-readout', pathTemplate(model.pathReadout, { month: pathMonth, hours: num.format(hours), value: money.format(value) }));
+      var template = model.pathReadout.replace('{hours} h', '{hours}').replace('{value} ' + currency, '{value}');
+      el('path-readout').innerHTML = pathTemplate(template, { month: pathMonth, hours: figure(hours), value: figure(value, true) });
       el('path-marker').style.left = String(pathX(pathMonth) / 240 * 100) + '%';
       el('path-marker').style.top = String(pathY(hours) / 160 * 100) + '%';
     };
@@ -268,21 +295,33 @@
         el('path-' + level[0] + '-line').setAttribute('y1', level[1].toFixed(2));
         el('path-' + level[0] + '-line').setAttribute('y2', level[1].toFixed(2));
         el('path-' + level[0] + '-label').style.top = String(level[1] / 160 * 100) + '%';
-        put('path-' + level[0] + '-value', hoursText(level[2]));
+        putFigure('path-' + level[0] + '-value', level[2]);
       });
-      put('path-description', pathTemplate(model.pathDescription, {
+      var description = pathTemplate(model.pathDescription, {
         savedHours: num.format(totals.savedHours), savedValue: money.format(totals.savedValue),
         technicalHours: num.format(totals.technicalHours), technicalValue: money.format(totals.technicalValue), horizon: pathHorizon,
-      }));
-      var ticks = '', rows = '';
+      });
+      var ticks = '', rows = '', markers = '', milestones = '';
       for (var month = 0; month <= pathHorizon; month += 6) {
         ticks += '<span style="left:' + (pathX(month) / 240 * 100).toFixed(2) + '%">' + month + '</span>';
+        if (month) {
+          var milestoneHours = pathValue(month, totals.savedHours, totals.technicalHours);
+          var milestoneValue = pathValue(month, totals.savedValue, totals.technicalValue);
+          markers += '<span class="path-marker path-milestone-marker" data-month="' + month + '" aria-hidden="true" style="left:' +
+            (pathX(month) / 240 * 100).toFixed(2) + '%;top:' + (pathY(milestoneHours) / 160 * 100).toFixed(2) + '%"></span>';
+          milestones += '<div class="path-milestone" data-month="' + month + '"><span>' + (english ? 'Month' : 'Mes') + ' ' + month + '</span>' +
+            figure(milestoneHours) + figure(milestoneValue, true) + '</div>';
+          description += ' ' + (english ? 'Month' : 'Mes') + ' ' + month + ': ' + num.format(exactWhole(milestoneHours)) + ' h; ' + num.format(exactWhole(milestoneValue)) + ' ' + currency + '.';
+        }
         rows += '<tr data-month="' + month + '"><th scope="row">' + month + '</th><td>' +
-          num.format(pathValue(month, totals.savedHours, totals.technicalHours)) + '</td><td>' +
-          money.format(pathValue(month, totals.savedValue, totals.technicalValue)) + '</td></tr>';
+          num.format(exactWhole(pathValue(month, totals.savedHours, totals.technicalHours))) + '</td><td>' +
+          money.format(exactWhole(pathValue(month, totals.savedValue, totals.technicalValue))) + '</td></tr>';
       }
       if (el('path-ticks').innerHTML !== ticks) { el('path-ticks').innerHTML = ticks; }
       if (el('path-table-body').innerHTML !== rows) { el('path-table-body').innerHTML = rows; }
+      el('path-milestone-markers').innerHTML = markers;
+      el('path-milestones').innerHTML = milestones;
+      put('path-description', description);
       pathLabelSpacing();
       pathReadout(pathMonth);
     };
@@ -381,11 +420,11 @@
       totals.annualValue = totals.savedValue * 12;
       Object.keys(totals).forEach(function (key) {
         var isHours = key === 'technicalHours' || key === 'savedHours';
-        put('r-' + key, isHours ? hoursText(totals[key]) : money.format(totals[key]));
+        putFigure('r-' + key, totals[key], !isHours);
         put('exact-total-' + key, isHours ? hoursText(totals[key]) : money.format(totals[key]) + ' ' + currency);
       });
-      put('summary-money', money.format(totals.savedValue));
-      put('summary-hours', hoursText(totals.savedHours));
+      putFigure('summary-money', totals.savedValue, true);
+      putFigure('summary-hours', totals.savedHours);
       rows.forEach(function (row, i) {
         el('share-bar-' + i).style.width = String(totals.savedValue > 0 ? row.savedValue / totals.savedValue * 100 : 0) + '%';
       });

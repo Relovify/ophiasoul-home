@@ -45,6 +45,10 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     if (!a.id && !['input', 'button'].includes(match[1])) continue;
     const node = input(a);
     node.textContent = '';
+    Object.defineProperty(node, 'innerHTML', {
+      get() { return this._html || ''; },
+      set(value) { this._html = value; this.textContent = value.replace(/<[^>]*>/g, ''); },
+    });
     node.hidden = 'hidden' in a;
     node.style = { setProperty(key, value) { this[key] = value; } };
     node.events = {};
@@ -159,11 +163,32 @@ const expected = {
     mid: [4160, 193680, 679, 31925, 383098], enterprise: [134668, 7820496, 21910, 1286024, 15432287] },
 };
 const keys = ['technicalHours', 'technicalValue', 'savedHours', 'savedValue', 'annualValue'];
+const roundedSamples = {
+  es: { micro: ['75 h', 'MXN 9.6 mil'], small: ['150 h', 'MXN 29 mil'], mid: ['1,200 h', 'MXN 200 mil'], enterprise: ['9,800 h', 'MXN 2 millones'] },
+  en: { micro: ['60 h', 'USD 2.4K'], small: ['140 h', 'USD 5.7K'], mid: ['680 h', 'USD 32K'], enterprise: ['22,000 h', 'USD 1.3M'] },
+};
+const compact = (value, currency, monetary = true) => {
+  const exact = Math.round(Number(value.toFixed(2)));
+  const rounded = Number(exact.toPrecision(2));
+  if (!monetary) return rounded.toLocaleString('en-US') + ' h';
+  const scale = rounded >= 1e6 ? 1e6 : rounded >= 1e3 ? 1e3 : 1;
+  const amount = rounded / scale;
+  const suffix = currency === 'USD' ? (scale === 1e6 ? 'M' : scale === 1e3 ? 'K' : '') :
+    (scale === 1e6 ? (amount === 1 ? ' millón' : ' millones') : scale === 1e3 ? ' mil' : '');
+  return currency + ' ' + amount + suffix;
+};
 for (const lang of ['es', 'en']) {
   const locale = lang === 'es' ? 'es-MX' : 'en-US', currency = lang === 'en' ? 'USD' : 'MXN';
   const money = value => new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(value);
   const hours = value => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value) + ' h';
-  const assertTotals = (f, segment) => keys.forEach((key, i) => assert.equal(f.result(key), i === 0 || i === 2 ? hours(expected[lang][segment][i]) : money(expected[lang][segment][i]), segment + ': ' + key));
+  const assertTotals = (f, segment) => {
+    keys.forEach((key, i) => {
+      assert.equal(Number(f.elements.get('r-' + key).getAttribute('data-exact')), expected[lang][segment][i], segment + ': ' + key);
+      assert.equal(f.result(key), compact(expected[lang][segment][i], currency, !key.endsWith('Hours')), segment + ': ' + key);
+    });
+    assert.equal(f.result('savedHours'), roundedSamples[lang][segment][0]);
+    assert.equal(f.result('savedValue'), roundedSamples[lang][segment][1]);
+  };
   check(lang + ': all four samples retain exact defaults and page currency through repeated restores', () => {
     const f = fixture(lang);
     assert.equal(f.controls.length, 55);
@@ -230,9 +255,9 @@ for (const lang of ['es', 'en']) {
     };
     const assertReadout = (month, horizon) => {
       const t = totals();
-      const text = f.model.pathReadout.replace('{month}', month)
-        .replace('{hours}', hours(interpolate(month, horizon, t.savedHours, t.technicalHours)).replace(' h', ''))
-        .replace('{value}', money(interpolate(month, horizon, t.savedValue, t.technicalValue)));
+      const text = f.model.pathReadout.replace('{hours} h', '{hours}').replace('{value} ' + currency, '{value}').replace('{month}', month)
+        .replace('{hours}', compact(interpolate(month, horizon, t.savedHours, t.technicalHours), currency, false))
+        .replace('{value}', compact(interpolate(month, horizon, t.savedValue, t.technicalValue), currency));
       assert.equal(f.elements.get('path-readout').textContent, text);
       assert.equal(parseFloat(f.elements.get('path-marker').style.left).toFixed(6), ((10 + 220 * month / horizon) / 240 * 100).toFixed(6));
       const y = 140 - 120 * interpolate(month, horizon, t.savedHours, t.technicalHours) / Math.max(t.technicalHours, 1);
@@ -250,8 +275,21 @@ for (const lang of ['es', 'en']) {
         const rows = [...body.matchAll(/<tr data-month="(\d+)"><th scope="row">\d+<\/th><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)];
         assert.deepEqual(rows.map(r => Number(r[1])), horizon === 24 ? [0, 6, 12, 18, 24] : [0, 6, 12, 18]);
         for (const [, m, h, v] of rows) {
-          assert.equal(h, hours(interpolate(Number(m), horizon, t.savedHours, t.technicalHours)).replace(' h', ''));
-          assert.equal(v, money(interpolate(Number(m), horizon, t.savedValue, t.technicalValue)));
+          assert.equal(h, hours(Math.round(Number(interpolate(Number(m), horizon, t.savedHours, t.technicalHours).toFixed(2)))).replace(' h', ''));
+          assert.equal(v, money(Math.round(Number(interpolate(Number(m), horizon, t.savedValue, t.technicalValue).toFixed(2)))));
+        }
+        const milestones = [...f.elements.get('path-milestones').innerHTML.matchAll(/<div class="path-milestone" data-month="(\d+)">(.*?)<\/div>/g)];
+        assert.deepEqual(milestones.map(m => Number(m[1])), horizon === 24 ? [6, 12, 18, 24] : [6, 12, 18]);
+        const markers = f.elements.get('path-milestone-markers').innerHTML;
+        for (const [, month, content] of milestones) {
+          const h = interpolate(Number(month), horizon, t.savedHours, t.technicalHours);
+          const v = interpolate(Number(month), horizon, t.savedValue, t.technicalValue);
+          const values = [...content.matchAll(/data-exact="(\d+)"[^>]*>([^<]+)<\/span>/g)];
+          const exactHours = Math.round(Number(h.toFixed(2))), exactValue = Math.round(Number(v.toFixed(2)));
+          assert.deepEqual(values.map(m => Number(m[1])), [exactHours, exactValue]);
+          assert.deepEqual(values.map(m => m[2]), [compact(h, currency, false), compact(v, currency)]);
+          assert(markers.includes('data-month="' + month + '"'));
+          assert(f.elements.get('path-description').textContent.includes(hours(exactHours) + '; ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(exactValue) + ' ' + currency));
         }
         const desc = f.elements.get('path-description').textContent;
         for (const key of ['savedHours', 'technicalHours']) assert(desc.includes(hours(t[key]).replace(' h', '')));
@@ -316,8 +354,10 @@ for (const lang of ['es', 'en']) {
       update();
       assert.equal(f.elements.get('summary-money').textContent, f.result('savedValue'));
       assert.equal(f.elements.get('summary-hours').textContent, f.result('savedHours'));
-      keys.forEach(key => assert.equal(f.elements.get('exact-total-' + key).textContent,
-        f.result(key) + (key.endsWith('Hours') ? '' : ' ' + currency)));
+      keys.forEach(key => {
+        const exact = Number(f.elements.get('r-' + key).getAttribute('data-exact'));
+        assert.equal(f.elements.get('exact-total-' + key).textContent, key.endsWith('Hours') ? hours(exact) : money(exact) + ' ' + currency);
+      });
       assert.equal(Number(f.elements.get('value-f-cost-0').value),
         Math.round(Number(f.elements.get('f-cost-0').getAttribute('data-cost'))));
     }
@@ -337,11 +377,11 @@ for (const lang of ['es', 'en']) {
     assert(f.elements.get('share-0').hidden);
     assert.equal(f.elements.get('row-money-0').textContent, money(0));
     const saved = company.people.reduce((sum, n, i) => sum + (i ? n * f.model.hoursPerMonth * f.model.departments[i].firstYearRate * company.costPerHour[i] : 0), 0);
-    assert.equal(f.result('savedValue'), money(saved));
+    assert.equal(f.result('savedValue'), compact(saved, currency));
     f.include(0, true); assert.equal(f.result('savedValue'), before);
     for (let i = 0; i < 7; i++) f.include(i, false);
-    assert.equal(f.result('savedValue'), money(0));
-    assert.equal(f.result('technicalHours'), hours(0));
+    assert.equal(f.result('savedValue'), compact(0, currency));
+    assert.equal(f.result('technicalHours'), compact(0, currency, false));
     assert.equal(f.elements.get('technical-meter').value, 0);
     for (let i = 0; i < 7; i++) assert.equal(f.elements.get('share-bar-' + i).style.width, '0%');
     f.select('micro');
@@ -393,8 +433,8 @@ for (const lang of ['es', 'en']) {
     assert.equal(f.timers.size, 1);
     assert.equal(f.elements.get('calculator-status').textContent, '');
     f.flushStatus();
-    assert(f.elements.get('calculator-status').textContent.includes(f.result('savedValue')));
-    assert(f.elements.get('calculator-status').textContent.includes(f.result('annualValue')));
+    assert(f.elements.get('calculator-status').textContent.includes(money(Number(f.elements.get('r-savedValue').getAttribute('data-exact')))));
+    assert(f.elements.get('calculator-status').textContent.includes(money(Number(f.elements.get('r-annualValue').getAttribute('data-exact')))));
     for (const segment of Object.keys(expected[lang])) {
       f.select(segment);
       for (const name of ['people', 'cost']) {
@@ -428,11 +468,11 @@ for (const lang of ['es', 'en']) {
       technicalHours += people * f.model.hoursPerMonth * f.model.departments[i].automationScore;
       technicalValue += people * f.model.hoursPerMonth * f.model.departments[i].automationScore * hourly;
     });
-    assert.equal(f.result('savedHours'), hours(savedHours));
-    assert.equal(f.result('savedValue'), money(savedValue));
-    assert.equal(f.result('annualValue'), money(savedValue * 12));
-    assert.equal(f.result('technicalHours'), hours(technicalHours));
-    assert.equal(f.result('technicalValue'), money(technicalValue));
+    assert.equal(f.result('savedHours'), compact(savedHours, currency, false));
+    assert.equal(f.result('savedValue'), compact(savedValue, currency));
+    assert.equal(f.result('annualValue'), compact(savedValue * 12, currency));
+    assert.equal(f.result('technicalHours'), compact(technicalHours, currency, false));
+    assert.equal(f.result('technicalValue'), compact(technicalValue, currency));
     assert.equal(f.elements.get('technical-meter').max, team);
     assert.equal(f.elements.get('include-3').getAttribute('aria-checked'), 'false');
     assert(f.elements.get('share-3').hidden && f.elements.get('f-people-3').disabled);

@@ -24,6 +24,12 @@ EXPECTED_EN = {
     "mid": (4160, 193680, 679, 31925, 383098),
     "enterprise": (134668, 7820496, 21910, 1286024, 15432287),
 }
+DISPLAY = {
+    "es": {"micro": ("75 h", "MXN 9.6 mil"), "small": ("150 h", "MXN 29 mil"),
+           "mid": ("1,200 h", "MXN 200 mil"), "enterprise": ("9,800 h", "MXN 2 millones")},
+    "en": {"micro": ("60 h", "USD 2.4K"), "small": ("140 h", "USD 5.7K"),
+           "mid": ("680 h", "USD 32K"), "enterprise": ("22,000 h", "USD 1.3M")},
+}
 KEYS = ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualValue")
 EXPECTED_TOKENS = {
     "en": [[("people", "<10"), ("money", "—")], [("people", "10–99"), ("money", "<$10M")],
@@ -81,6 +87,12 @@ for lang, dataset in datasets.items():
         assert rounded == (EXPECTED if lang == "es" else EXPECTED_EN)[key], (lang, key, rounded)
         actual = build.calculator_totals(company["people"], company["costPerHour"], dataset)
         assert all(math.isclose(actual[field], value, rel_tol=1e-12) for field, value in zip(KEYS, values)), key
+        assert build.calculator_headline(actual["savedHours"], dataset) == DISPLAY[lang][key][0]
+        assert build.calculator_headline(actual["savedValue"], dataset, True) == DISPLAY[lang][key][1]
+        for field in KEYS:
+            attrs = build.calculator_figure_attrs(actual[field], dataset, not field.endswith("Hours"))
+            assert f'data-exact="{int(build.calculator_number(actual[field]).replace(",", ""))}"' in attrs
+            assert ("exact:" if lang == "en" else "exacto:") in attrs
         for horizon in (18, 24):
             for first, ceiling in (("savedHours", "technicalHours"), ("savedValue", "technicalValue")):
                 # Check every tenth of a month, including both joins and endpoints.
@@ -262,8 +274,11 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         other = "MXN" if lang == "en" else "USD"
         assert other not in html.unescape(text), filename
         for key, value in zip(KEYS, expected):
-            shown = build.calculator_number(value) + " h" if key.endswith("Hours") else "$" + build.calculator_number(value)
-            assert f'id="r-{key}">{shown}</dd>' in visible, (filename, key)
+            attrs = next(a for _, a in parsed.nodes if a.get("id") == "r-" + key)
+            assert int(attrs["data-exact"]) == value, (filename, key)
+            shown = build.calculator_headline(value, datasets[lang], not key.endswith("Hours"))
+            assert re.search(r'id="r-' + key + r'"[^>]*>' + re.escape(shown) + r'</dd>', visible), (filename, key)
+            assert ("exact:" if lang == "en" else "exacto:") in attrs["aria-label"]
         assert len([a for tag, a in parsed.nodes if a.get("class") == "department-card"]) == 7
         assert len([a for tag, a in parsed.nodes if a.get("role") == "radiogroup"]) == 1
         controls = [a for tag, a in parsed.nodes if tag in ("input", "button")]
@@ -364,10 +379,14 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         for field in ("savedHours", "technicalHours", "savedValue", "technicalValue"):
             assert build.calculator_number(initial[field]) in description, (filename, field)
         assert "24" in description
-        readout = ''.join(text for text, path in parsed.text if path and path[-1][1].get("id") == "path-readout")
-        assert readout == datasets[lang]["pathReadout"].format(
-            month=12, hours=build.calculator_number(initial["savedHours"]),
-            value="$" + build.calculator_number(initial["savedValue"])), filename
+        readout = re.search(r'<p id="path-readout" class="path-readout">(.*?)</p>', visible)[1]
+        assert readout == build.calculator_path_readout(datasets[lang], 12, initial["savedHours"], initial["savedValue"]), filename
+        for month in (6, 12, 18, 24):
+            assert f'data-month="{month}"' in visible
+            h = independent_path(month, 24, initial["savedHours"], initial["technicalHours"])
+            v = independent_path(month, 24, initial["savedValue"], initial["technicalValue"])
+            assert f'{build.calculator_number(h)} h; {build.calculator_number(v)} {currency}.' in description
+        assert visible.index('class="path-caption"') > visible.index('id="path-readout"')
         assert by_id["path-marker"]["style"] == (
             f'left:{(10 + 220 * 12 / 24) / 240 * 100:.2f}%;'
             f'top:{(140 - 120 * initial["savedHours"] / initial["technicalHours"]) / 160 * 100:.2f}%'), filename

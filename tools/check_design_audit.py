@@ -50,6 +50,43 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_shared_paragraph_styles_and_local_note_contrast(self):
+        css = (ROOT / "src/site.css").read_text()
+        shared = re.search(r"/\* paragraph-system:start \*/(.*?)/\* paragraph-system:end \*/", css, re.S)[1].strip()
+        for name in ("lead", "body", "list", "note", "source"):
+            rule = next(body for selector, body, _ in rules(shared) if ".text-" + name in selector)
+            for declaration in ("font-size:", "font-weight:", "line-height: var(--lh-read, 1.7)", "color:", "max-width: 66ch"):
+                self.assertIn(declaration, rule)
+        for filename in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
+            source = (ROOT / filename).read_text()
+            self.assertEqual(re.search(r'<style id="paragraph-system">\s*(.*?)\s*</style>', source, re.S)[1], shared)
+        # The teal result and dark intake covers retain their local readable inks.
+        realistic = next(body for selector, body, _ in rules(css) if selector == ".estimate.realistic")
+        self.assertIn("--ink-2: var(--cta-label)", realistic)
+        self.assertGreaterEqual(contrast("#FBF9F5", "#1F5F5B"), 4.5)
+        self.assertGreaterEqual(contrast("#CBBE9A", "#0B0B17"), 4.5)
+
+    def test_home_download_group_and_notes_follow_main_content(self):
+        for filename, name in (("index.html", "Descargar PDF"), ("en/index.html", "Download PDF")):
+            source = (ROOT / filename).read_text()
+            section = re.search(r'<section\b[^>]*id="lista"[^>]*>(.*?)</section>', source, re.S)[1]
+            group = re.search(r'<p class="link-row checklist-controls">(.*?)</p>', section)[1]
+            nodes = Page(group).nodes
+            links = [a for tag, a in nodes if tag == "a"]
+            self.assertEqual(len(links), 2)
+            self.assertEqual(links[1]["aria-label"], name)
+            self.assertTrue(links[1]["href"].endswith("ophiasoul-lista-de-verificacion.pdf"))
+            svg = next(a for tag, a in nodes if tag == "svg")
+            self.assertGreaterEqual(int(svg["width"]), 24)
+            self.assertGreaterEqual(int(svg["height"]), 24)
+            self.assertGreater(section.index('<p class="small">'), section.index('class="link-row checklist-controls"'))
+            evidence = source.split('<figure class="review-evidence">', 1)[1].split('</figure>', 1)[0]
+            self.assertEqual(len(Page(evidence).elements("li")), 8)
+            self.assertEqual(len(Page(evidence).elements("p")), 0)
+        css = (ROOT / "assets/site.css").read_text()
+        self.assertRegex(css, r'\.checklist-controls \.pdf-download\s*\{[^}]*min-width: 44px; min-height: 44px')
+        self.assertRegex(css, r'\.slider, \.lever, \.department-lever, \.department-card\s*\{\s*touch-action: pan-y')
+
     def test_served_pages_do_not_use_the_retired_product_names(self):
         for path in served_html():
             self.assertNotRegex(path.read_text(), re.compile(
@@ -75,10 +112,8 @@ class DesignAuditChecks(unittest.TestCase):
             for horizon in (18, 24):
                 with self.subTest(lang=lang, horizon=horizon):
                     source = build.render_calculator_path(dataset, totals, horizon)
-                    expected = dataset["pathReadout"].format(
-                        month=12, hours=build.calculator_number(totals["savedHours"]),
-                        value="$" + build.calculator_number(totals["savedValue"]))
-                    self.assertIn(f'<p id="path-readout" class="path-readout">{html.escape(expected)}</p>', source)
+                    expected = build.calculator_path_readout(dataset, 12, totals["savedHours"], totals["savedValue"])
+                    self.assertTrue(f'<p id="path-readout" class="path-readout">{expected}</p>' in source)
                     nodes = {a["id"]: a for _, a in Page(source).nodes if "id" in a}
                     self.assertEqual(nodes["path-marker"]["style"],
                                      f'left:{(10 + 220 * 12 / horizon) / 240 * 100:.2f}%;'
@@ -349,10 +384,11 @@ if (true) /a\/\/b/.test(url); // remove'''
             self.assertTrue(all("disabled" in control for control in inputs))
             self.assertEqual(sum(control.get("type") == "number" for control in inputs), 14)
             self.assertIn(f'data-cur="{currency}"', source)
-            self.assertIn(f'id="r-savedValue">{monthly}</dd>', source)
-            self.assertIn(f'id="r-annualValue">{yearly}</dd>', source)
-            self.assertIn(f'id="r-savedHours">{saved_hours} h</dd>', source)
-            self.assertIn(f'id="r-technicalHours">{technical_hours} h</dd>', source)
+            nodes = {a["id"]: a for _, a in parsed.nodes if "id" in a}
+            for key, exact in (("savedValue", monthly), ("annualValue", yearly),
+                               ("savedHours", saved_hours), ("technicalHours", technical_hours)):
+                self.assertEqual(nodes["r-" + key]["data-exact"], exact.replace("$", "").replace(",", ""))
+                self.assertIn(exact.replace("$", ""), nodes["r-" + key]["aria-label"])
             self.assertEqual([c["value"] for c in inputs if c.get("type") == "radio" and "checked" in c], ["mid", "24"])
             self.assertEqual(len([c for c in inputs if c.get("role") == "switch" and c.get("aria-checked") == "true"]), 7)
             ranges = [c for c in inputs if c.get("type") == "range"]
@@ -448,7 +484,7 @@ if (true) /a\/\/b/.test(url); // remove'''
             self.assertIn(declaration, css_rules[".calculator-notes"])
         for property_name in ("border-top:", "padding-top:"):
             self.assertNotIn(property_name, css_rules[".starting-figures"])
-        for declaration in ("font-size: 0.75rem", "text-align: right", "color: var(--ink-2-card)",
+        for declaration in ("font-size: var(--fs-body)", "text-align: left", "color: var(--ink-2-card)",
                             "line-height: var(--lh-read)"):
             self.assertIn(declaration, css_rules[".starting-figures"])
 

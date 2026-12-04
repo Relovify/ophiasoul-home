@@ -6,13 +6,13 @@ layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
 alt: caio.html
-description: Your AI process working in 4 months, with a clear strategy for what comes next.
+description: Your first AI process working in 4 months, with a clear strategy for what comes next.
 ---
 
 == 01 · cover · screens=1 ==
 %% English product page is indexed with its Spanish pair.
 label: AI Systems Leadership and Design
-# Foundational AI process, live in four months.
+# Your first AI process working in 4 months.
 
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 
@@ -34,7 +34,7 @@ Trying it is easy. The hard part is a real business process that runs every day,
 
 Ophiasoul takes on your company's AI leadership part time and leads the transformation from within, without the long-term commitment of a full-time executive.
 
-James, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
+The founder, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
 == 04 · steps · id=recorrido · art=gears ==
 ## How it works

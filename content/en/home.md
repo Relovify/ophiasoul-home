@@ -6,7 +6,7 @@ layout: screens
 scope: ophiasoul
 gate: document
 alt: index.html
-description: AI Systems Leadership and Design for mid-sized companies, with your foundational AI process in production in four months.
+description: AI Systems Leadership and Design for mid-sized companies: your first AI process working in 4 months.
 ---
 
 == 01 · cover · screens=1 ==
@@ -15,7 +15,7 @@ description: AI Systems Leadership and Design for mid-sized companies, with your
 
 ! Be there for your people.
 
-AI Systems Leadership and Design for mid-sized companies, with your foundational AI process in production in four months.
+AI Systems Leadership and Design for mid-sized companies: your first AI process working in 4 months.
 
 >> [Book a call](booking:)
 
@@ -46,7 +46,7 @@ We prepare every person for the transition, not only the process.
 
 tab: How we work
 
-That leaves us more time for what matters.
+Our own work, on our own sites: the loop we use to review, decide and ship the changes to this site, and a card from the review page, translated.
 
 %% DRAFT: the eight labels, alt text, evidence caption and link text require the founder's approval.
 1. Site review
@@ -59,9 +59,7 @@ That leaves us more time for what matters.
 8. Go to deploy
 
 evidence-title: The home page doesn't say what we offer
-evidence-question: The question: use the proposed text for the home page?
-evidence-answers: Yes (recommended)|Change it|No
-evidence-caption: Our own work, on our own sites: the loop we use to review, decide and ship the changes to this site, and a card from the review page, translated.
+evidence-caption: That leaves us more time for what matters.
 
 == 05 · steps · id=recorrido · art=gears ==
 ## How it works
@@ -72,7 +70,6 @@ flow-labels: AI Operating Blueprint|Build|In production
 
 - Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
 - By the end of month 4 at the latest :: In production, with a named owner on your side.
-- 60 days later :: We read the agreed metric.
 
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 > If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
@@ -93,7 +90,7 @@ tab: Checklist
 
 The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
 
-Free, with no sign-up.
+^ Free, with no sign-up.
 
 [See the checklist (in Spanish)](../lista-de-verificacion) [Download the PDF (in Spanish)](ophiasoul-lista-de-verificacion.pdf)
 

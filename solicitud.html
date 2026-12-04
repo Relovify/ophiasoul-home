@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Solicitud de conversación · Ophiasoul</title>
-<!-- brand: ophiasoul . scope: lead-intake-f1 . tier: public . gate: interactive . ground: mix . style: ophiasoul carousel character -->
+
 <link rel="stylesheet" href="assets/site.css">
 <style>
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:300;font-display:swap;src:url(assets/font-1282c1723c.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:500;font-display:swap;src:url(assets/font-3240bf6637.woff) format("woff")}
-/* Tokens: the light ground of the site as it is on ophiasoul-home main (assets/site.css :root, light block). */
+ 
 :root{--ground:#FBF9F5;--band:#F3EFE9;--head:#15172F;--ink:#25294A;--soft:#555B87;--gold:#B79A56;--gold-d:#604B24;--mark:#75602F;--line:#C2A96A;--field-line:#887A58;--field:#FBF9F5;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B;--cta-label:#FBF9F5;--step-on:#75602F;--rim-1:#D8C58D;--rim-2:#B79A56;--rim-3:#75602F;--select-bg:#D8C58D;--select-ink:#15172F;--error:#9B2C2C;--font:"Albert Sans","Helvetica Neue",Arial,sans-serif;--mark-shadow:drop-shadow(0 10px 22px rgba(21,23,47,.18))}
 *,*::before,*::after{box-sizing:border-box}
 ::selection{background:var(--select-bg);color:var(--select-ink)}
@@ -26,7 +26,7 @@ body{margin:0;overflow-x:clip;background:var(--band);color:var(--ink);font-famil
 .step{display:flex;flex:1;flex-direction:column;max-width:42rem}
 .js .step{display:none}
 .js .step.is{display:flex}
-/* scripting off: the questions show one after another; the buttons, the review and the thanks need the script */
+ 
 html:not(.js) .step+.step{margin-top:40px}
 html:not(.js) .step .nav,html:not(.js) #review,html:not(.js) .step[data-i="10"]{display:none}
 .noscript{border-left:2px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0 0}
@@ -35,12 +35,12 @@ h1{font-weight:300;font-size:clamp(30px,7vw,43px);line-height:1.2;letter-spacing
 h1 span{display:block;color:var(--head);font-size:.72em;line-height:1.3;margin-top:6px}
 h2{font-weight:300;font-size:clamp(24px,5.4vw,34px);line-height:1.3;margin:0 0 14px;text-wrap:balance;color:var(--head)}
 [tabindex="-1"]:focus:not(:focus-visible){outline:none}
-p{margin:0 0 14px;max-width:32rem}
-.q{font-weight:300;font-size:clamp(21px,4.8vw,27px);line-height:1.45;margin:0 0 18px;max-width:34em;color:var(--head)}
+p{margin:0 0 14px;}
+.q{margin:0 0 18px;}
 .mark{width:96px;height:96px;margin:0 0 18px;filter:var(--mark-shadow)}
 .panel{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:6px 0 18px}
 .panel p:last-child{margin:0}
-label{display:block;font-size:.875rem;line-height:1.7;color:var(--ink);margin:0 0 6px}
+label{display:block;margin:0 0 6px}
 textarea,input{width:100%;font:inherit;color:var(--ink);caret-color:var(--link);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
 textarea{min-height:190px;resize:vertical;line-height:1.6}
 textarea:focus,input:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
@@ -56,7 +56,7 @@ button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:1
 button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 button:disabled{opacity:.6;cursor:progress}
 button[aria-busy="true"]{opacity:.6;cursor:progress}
-.note{font-size:.9375rem;color:var(--soft);margin:14px 0 0}
+.note{margin:14px 0 0}
 .err{color:var(--error);font-size:1rem;margin:10px 0 0;min-height:1.6em}
 a{color:var(--link)}
 .rev{border-top:1px solid var(--line);padding:14px 0}
@@ -69,9 +69,9 @@ a{color:var(--link)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.step.is{animation:in .22s ease-out}}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-/* Mix ground: the first and the last screen on obsidian inside the gold frame, every reading screen
-   light. Values: the dark block of assets/site.css (ground, inks, hairline, link, progress, grain, gears). The script puts .end on the card while the first or the last screen shows. Screen only: print
-   stays light. The gears sit to the right of the text column and only where that column leaves room. */
+ 
+
+
 .intake-panel{position:relative;isolation:isolate}
 @media screen{
 :root[data-ground="light"] .intake-panel.end{--ground:#0B0B17;--band:#15172F;--head:#EEE6D2;--ink:#EEE6D2;--soft:#CBBE9A;--gold-d:#CBBE9A;--mark:#B79A56;--line:#75602F;--field:#0B0B17;--link:#6B77FF;--cta-label:#EEE6D2;--step-on:#4B5BFF;--select-bg:#D4C98F;--select-ink:#0B0B17;--mark-shadow:drop-shadow(0 8px 12px rgba(0,0,0,.55));color:var(--ink);color-scheme:dark}
@@ -84,7 +84,7 @@ a{color:var(--link)}
 
 select{width:100%;min-height:calc(1.7em + 26px);font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
 select:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
-.hint{font-size:.9375rem;line-height:1.6;color:var(--soft);margin:6px 0 0;max-width:62ch}
+.hint{margin:6px 0 0;}
 .extra{margin-top:18px}
 .fields>div{display:flex;flex-direction:column;justify-content:flex-end}
 .consents{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--band);padding:12px 20px 16px;margin:20px 0 0}
@@ -94,16 +94,33 @@ select:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(-
 .forget{margin:18px 0 0}
 .forget button{min-height:40px;padding:6px 16px;font-size:13px}
 h1:focus,h2:focus,.q:focus{outline:none}
-/* Taste TS-OPH-3 and TS-OPH-2: a link answers the pointer; on a phone a footer link is a 44 px tap target */
+ 
 a:hover{text-decoration-thickness:2px}
 @media (max-width:619px),(pointer:coarse){.intake-foot a{display:inline-flex;align-items:center;min-height:44px}}
-/* Shared chrome stays outside the intake panel. */
+ 
 .bar { margin-bottom: 0; }
 .intake-shell { min-height: auto; padding: 24px 0 0; }
 .intake-panel { border: 0; border-radius: 0; margin: 0; box-shadow: none; padding-top: 24px; }
 .intake-start { justify-content: flex-start; }
 .intake-start > span { display: none; }
 .foot p { max-width: none; }
+</style>
+<style id="paragraph-system">
+.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-lead, .statement-line, .q {
+  font-size: var(--fs-h3, 1.375rem); font-weight: 300; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-list, li, .pairs {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-note, .field label, .lever label, .department-lever label, .department-readout dt, .headline-stat dt, .share-caption, .path-horizon legend, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .technical-caption, .path-caption, .path-readout, .path-months, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
+.text-source, .segment-source, #fuentes li, #sources li {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
 </style>
 </head>
 <body>
@@ -119,18 +136,22 @@ a:hover{text-decoration-thickness:2px}
   <section class="step" data-i="0">
   <h1>Cuéntame de un proceso de negocio,<span>y vemos si una llamada tiene sentido.</span></h1>
   <p>Hola. Soy Jaime, de Ophiasoul.</p><p>Antes de hablar, cuéntame de tu empresa.</p><p>Son seis preguntas sobre cómo compra tu empresa. Basta con respuestas cortas; deja en blanco las que no sepas responder.</p>
-  <p class="note">Contacto, empresa, proceso y seis preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
+  
   <div class="nav intake-start"><span></span><button type="button" class="go" data-action="next">Empezar</button></div>
-  <noscript><p class="noscript">Este formulario necesita JavaScript para enviarse. Si no lo tienes activo, escríbeme tus respuestas a <a href="mailto:gtm@ophiasoul.ai?subject=Solicitud%20de%20conversaci%C3%B3n">gtm@ophiasoul.ai</a>.</p></noscript>
+  
   <div class="panel"><p class="kicker">Qué pasa después</p><p>Leo tus respuestas yo mismo y te respondo por correo, con horarios para una llamada de 30 minutos o con una respuesta por escrito.</p></div>
+<p class="note">Contacto, empresa, proceso y seis preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
+<noscript><p class="noscript">Este formulario necesita JavaScript para enviarse. Si no lo tienes activo, escríbeme tus respuestas a <a href="mailto:gtm@ophiasoul.ai?subject=Solicitud%20de%20conversaci%C3%B3n">gtm@ophiasoul.ai</a>.</p></noscript>
 </section><section class="step" data-i="1">
   <h2>¿A quién le contesto?</h2>
   <div class="fields"><div><label for="c-first_name">Nombre</label><input id="c-first_name" name="first_name" type="text" autocomplete="given-name" maxlength="120" data-field data-label="Nombre"></div><div><label for="c-last_name">Apellido <span>(opcional)</span></label><input id="c-last_name" name="last_name" type="text" autocomplete="family-name" maxlength="120" data-field data-label="Apellido"></div><div class="wide"><label for="c-email">Correo de trabajo</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" data-field data-label="Correo de trabajo"></div><div><label for="c-phone">WhatsApp o teléfono <span>(opcional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="120" data-field data-label="WhatsApp o teléfono"></div></div>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="2">
   <h2>Tu empresa y el proceso</h2>
   <div class="fields"><div class="wide"><label for="c-process_named">Un proceso de negocio</label><input id="c-process_named" name="process_named" type="text" autocomplete="off" maxlength="200" data-field data-label="Un proceso de negocio" aria-describedby="h-process"><p class="hint" id="h-process">El que más horas le cuesta a tu equipo. Por ejemplo: cotizaciones, reportes o seguimiento a pedidos.</p></div><div class="wide"><label for="c-company_name">Empresa <span>(opcional)</span></label><input id="c-company_name" name="company_name" type="text" autocomplete="organization" maxlength="120" data-field data-label="Empresa"></div><div><label for="c-industry">Industria o giro <span>(opcional)</span></label><input id="c-industry" name="industry" type="text" autocomplete="off" maxlength="120" data-field data-label="Industria o giro"></div><div><label for="c-employees_band">Empleados <span>(opcional)</span></label><select id="c-employees_band" name="employees_band" data-field data-label="Empleados"><option value="">Elige un rango</option><option value="1-50">1 a 50</option><option value="51-100">51 a 100</option><option value="101-500">101 a 500</option><option value="501-1000">501 a 1,000</option><option value="1001+">Más de 1,000</option></select></div></div>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section>
 <section class="step" data-i="3" data-n="01">
   <p class="kicker">Quién decide · Quién firma</p>
@@ -138,30 +159,35 @@ a:hover{text-decoration-thickness:2px}
   <label for="q01_firma">Tu respuesta</label>
   <textarea id="q01_firma" name="q01_firma" maxlength="4000" aria-describedby="l-q01_firma" data-field data-label="01 · Quién firma"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="4" data-n="02">
   <p class="kicker">Quién decide · Presupuesto</p>
   <p class="q" id="l-q02_presupuesto">¿Hay un monto por debajo del cual un director pueda contratar un estudio o un piloto con su presupuesto, sin orden de compra?</p>
   <label for="q02_presupuesto">Tu respuesta</label>
   <textarea id="q02_presupuesto" name="q02_presupuesto" maxlength="4000" aria-describedby="l-q02_presupuesto" data-field data-label="02 · Presupuesto"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="5" data-n="03">
   <p class="kicker">Proveedores y pagos · Alta de proveedor</p>
   <p class="q" id="l-q03_alta_proveedor">¿Quién da de alta a un proveedor nuevo en tu empresa: la oficina local, compras regionales o la casa matriz?</p>
   <label for="q03_alta_proveedor">Tu respuesta</label>
   <textarea id="q03_alta_proveedor" name="q03_alta_proveedor" maxlength="4000" aria-describedby="l-q03_alta_proveedor" data-field data-label="03 · Alta de proveedor"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="6" data-n="04">
   <p class="kicker">Proveedores y pagos · Tiempo hasta el primer pago</p>
   <p class="q" id="l-q04_tiempos">Para el último proveedor local que tu empresa dio de alta, ¿cuánto tiempo pasó desde «queremos trabajar contigo» hasta el primer pago?</p>
   <label for="q04_tiempos">Tu respuesta</label>
   <textarea id="q04_tiempos" name="q04_tiempos" maxlength="4000" aria-describedby="l-q04_tiempos" data-field data-label="04 · Tiempo hasta el primer pago"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="7" data-n="05">
   <p class="kicker">Proveedores y pagos · Moneda y factura</p>
   <p class="q" id="l-q05_factura">¿Tu empresa puede pagarle a un proveedor en dólares estadounidenses o necesita un CFDI en pesos de una empresa mexicana?</p>
   <label for="q05_factura">Tu respuesta</label>
   <textarea id="q05_factura" name="q05_factura" maxlength="4000" aria-describedby="l-q05_factura" data-field data-label="05 · Moneda y factura"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="8" data-n="06">
   <p class="kicker">TI y seguridad · Cuestionario de proveedores</p>
   <p class="q" id="l-q06_ti">¿Tu área de TI o de seguridad de la información revisa a cada proveedor nuevo con un cuestionario?</p>
@@ -169,13 +195,15 @@ a:hover{text-decoration-thickness:2px}
   <textarea id="q06_ti" name="q06_ti" maxlength="4000" aria-describedby="l-q06_ti" data-field data-label="06 · Cuestionario de proveedores"></textarea>
   <div class="extra"><label for="it_contact">Área o puesto de TI que haría esa revisión <span>(opcional)</span></label><input id="it_contact" name="it_contact" type="text" autocomplete="off" maxlength="120" aria-describedby="h-it" data-field data-label="Área o puesto de TI que haría esa revisión"><p class="hint" id="h-it">Solo el área o el puesto, sin nombres.</p></div>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Revisar</button></div>
+
 </section><section class="step" id="review" data-i="9" data-full>
   <h2>Revisa antes de enviar</h2>
   <div id="rev"></div>
   <fieldset class="consents" id="consents" data-need="Marca la casilla de respuesta por correo: sin ella no puedo responderte." data-need-phone="Si eliges WhatsApp, agrega tu número." data-need-process="Indica el proceso de negocio. Una línea basta." data-yes="sí" data-no="no"><legend>Permiso para responderte</legend><label class="ck" for="consent_email"><input type="checkbox" id="consent_email" data-consent data-label="Respuesta por correo"><span>Acepto que Ophiasoul me responda por correo sobre esta solicitud.</span></label><label class="ck" for="consent_whatsapp"><input type="checkbox" id="consent_whatsapp" data-consent data-label="Respuesta por WhatsApp"><span>Acepto que Ophiasoul también me escriba por WhatsApp sobre esta solicitud, al número que di.</span></label><p class="hint">Para enviar, marca la casilla de respuesta por correo. Puedes revocar tu consentimiento cuando quieras escribiendo a privacy@ophiasoul.ai.</p></fieldset>
   <p class="err" id="err" role="alert"></p>
-  <p class="note">Al enviar aceptas el <a href="aviso-de-privacidad">aviso de privacidad</a>. No te enviamos publicidad ni te inscribimos en listas.</p>
+  
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="send">Enviar</button></div>
+<p class="note">Al enviar aceptas el <a href="aviso-de-privacidad">aviso de privacidad</a>. No te enviamos publicidad ni te inscribimos en listas.</p>
 </section><section class="step" data-i="10" data-full>
   <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
   <div id="done-sent" hidden><h2>Gracias. Ya tengo tu solicitud.</h2><p>Te respondo por correo a más tardar el siguiente día hábil, con horarios para la llamada o con una respuesta por escrito.</p></div>
@@ -184,7 +212,7 @@ a:hover{text-decoration-thickness:2px}
     <div class="nav"><button type="button" class="ghost" data-action="copy">Copiar respuestas</button><button type="button" class="go" data-action="download">Descargar una copia</button></div>
     <p class="forget"><button type="button" class="ghost" data-action="forget" data-done="Respuestas borradas de este dispositivo">Borrar mis respuestas de este dispositivo</button></p>
   </div>
-  <p class="note">Tu tiempo vuelve a ser tuyo.</p>
+<p class="note">Tu tiempo vuelve a ser tuyo.</p>
 </section>
 </main></div>
 <footer class="foot">

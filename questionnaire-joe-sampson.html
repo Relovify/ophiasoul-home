@@ -7,12 +7,12 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>SEO and lead generation · Ophiasoul</title>
-<!-- brand: ophiasoul . scope: vendor-questionnaire . tier: public . gate: interactive . ground: mix . style: ophiasoul carousel character -->
+
 <style>
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:300;font-display:swap;src:url(assets/font-1282c1723c.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:500;font-display:swap;src:url(assets/font-3240bf6637.woff) format("woff")}
-/* Tokens: the light ground of the site as it is on ophiasoul-home main (assets/site.css :root, light block). */
+ 
 :root{--ground:#FBF9F5;--band:#F3EFE9;--head:#15172F;--ink:#25294A;--soft:#555B87;--gold:#B79A56;--gold-d:#604B24;--mark:#75602F;--line:#C2A96A;--field-line:#887A58;--field:#FBF9F5;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B;--cta-label:#FBF9F5;--step-on:#75602F;--step-off:#C2A96A}
 *,*::before,*::after{box-sizing:border-box}
 ::selection{background:#D8C58D;color:#15172F}
@@ -35,12 +35,12 @@ h1{font-weight:300;font-size:clamp(30px,7vw,43px);line-height:1.2;letter-spacing
 h1 span{display:block;color:var(--head);font-size:.72em;line-height:1.3;margin-top:6px}
 h2{font-weight:300;font-size:clamp(24px,5.4vw,34px);line-height:1.3;margin:0 0 14px;text-wrap:balance;color:var(--head)}
 [tabindex="-1"]:focus:not(:focus-visible){outline:none}
-p{margin:0 0 14px;max-width:32rem}
-.q{font-weight:300;font-size:clamp(21px,4.8vw,27px);line-height:1.45;margin:0 0 18px;max-width:34em;color:var(--head)}
+p{margin:0 0 14px;}
+.q{margin:0 0 18px;}
 .mark{width:96px;height:96px;margin:0 0 18px;filter:drop-shadow(0 10px 22px rgba(21,23,47,.18))}
 .panel{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:6px 0 18px}
 .panel p:last-child{margin:0}
-label{display:block;font-size:.875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+label{display:block;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
 textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
 textarea{min-height:190px;resize:vertical;line-height:1.6}
 textarea:focus,input:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
@@ -53,7 +53,7 @@ button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:1
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--field-line)}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 button:disabled{opacity:.6;cursor:progress}
-.note{font-size:.9375rem;color:var(--soft);margin:14px 0 0}
+.note{margin:14px 0 0}
 .err{color:#8A2F2A;font-size:1rem;margin:10px 0 0;min-height:1.6em}
 a{color:var(--link)}
 .rev{border-top:1px solid var(--line);padding:14px 0}
@@ -77,9 +77,26 @@ a{color:var(--link)}
 @media screen and (min-width:940px){
 :root[data-ground="mix"] .card.end::before{content:"";position:absolute;top:72px;right:0;z-index:-1;width:clamp(0px,calc(100% - 46rem - 72px),460px);aspect-ratio:599/711;pointer-events:none;background:url(assets/art-gears-dark.webp) right top/contain no-repeat;opacity:.58;-webkit-mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%)}
 }
-/* Taste TS-OPH-3 and TS-OPH-2: a link answers the pointer; on a phone a footer link is a 44 px tap target */
+ 
 a:hover{text-decoration-thickness:2px}
 @media (max-width:619px),(pointer:coarse){.foot a{display:inline-flex;align-items:center;min-height:44px}}
+</style>
+<style id="paragraph-system">
+.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-lead, .statement-line, .q {
+  font-size: var(--fs-h3, 1.375rem); font-weight: 300; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-list, li, .pairs {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-note, .field label, .lever label, .department-lever label, .department-readout dt, .headline-stat dt, .share-caption, .path-horizon legend, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .technical-caption, .path-caption, .path-readout, .path-months, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
+.text-source, .segment-source, #fuentes li, #sources li {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
 </style>
 </head>
 <body>
@@ -92,138 +109,161 @@ a:hover{text-decoration-thickness:2px}
   <h1>SEO and lead generation for Ophiasoul:<span>scope, pricing and terms.</span></h1>
   <p>Hi Joe. I run Ophiasoul. We offer mid-market companies AI Systems Leadership and Design: a two-week AI Operating Blueprint for one business process, followed by a monthly retainer.</p><p>Our buyers are owners, chief executives and finance heads of mid-market companies, mostly in Mexico. Most of our copy is in Spanish, with English for multinationals.</p><p>I read joesampson.com, so several questions refer to what you publish. This does not commit us to any volume of work. Short answers are fine; leave anything that does not apply blank.</p>
   <div class="panel"><p class="kicker">What I am looking for</p><p>Qualified conversations with decision-makers, booked as 30-minute calls with me; a site the right buyers find through search engines and AI answer tools; and outreach that sounds like us, follows consent rules and protects our domains.</p></div>
-  <p class="note">20 questions. Your answers are saved on this device as you type.</p>
+  
   <div class="nav"><span></span><button type="button" class="go" data-action="next">Start</button></div>
+<p class="note">20 questions. Your answers are saved on this device as you type.</p>
 </section><section class="step" data-i="1">
   <h2>Who should I reply to?</h2>
   <div class="fields"><div><label for="c-first_name">First name</label><input id="c-first_name" name="first_name" type="text" autocomplete="given-name" maxlength="120" data-field data-label="First name"></div><div><label for="c-last_name">Last name <span>(optional)</span></label><input id="c-last_name" name="last_name" type="text" autocomplete="family-name" maxlength="120" data-field data-label="Last name"></div><div class="wide"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" data-field data-label="Email"></div><div><label for="c-phone">Phone <span>(optional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="120" data-field data-label="Phone"></div><div class="wide"><label for="c-company_name">Business name <span>(optional)</span></label><input id="c-company_name" name="company_name" type="text" autocomplete="organization" maxlength="120" data-field data-label="Business name"></div></div>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="2" data-n="01">
   <p class="kicker">You and your practice · Who does the work</p>
   <p class="q" id="l-q01_who_does_the_work">Your site says one person, no handoffs. Would that apply to ongoing search work and outreach? How many hours a week could you give us? What, if anything, would you delegate?</p>
   <label for="q01_who_does_the_work">Your answer</label>
   <textarea id="q01_who_does_the_work" name="q01_who_does_the_work" maxlength="4000" aria-describedby="l-q01_who_does_the_work" data-field data-label="01 · Who does the work"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="3" data-n="02">
   <p class="kicker">You and your practice · Languages</p>
   <p class="q" id="l-q02_languages">Can you write and reply in Mexican Spanish for executives? If not, who would do it, and who would review it?</p>
   <label for="q02_languages">Your answer</label>
   <textarea id="q02_languages" name="q02_languages" maxlength="4000" aria-describedby="l-q02_languages" data-field data-label="02 · Languages"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="4" data-n="03">
   <p class="kicker">You and your practice · Similar clients</p>
   <p class="q" id="l-q03_similar_clients">Your site speaks to people whose business is their name: architects, consultants, coaches, agents. Ours is a business-to-business sale above USD 5,000 to company owners. Which of your clients are most similar? Have you worked with any in Mexico or Latin America?</p>
   <label for="q03_similar_clients">Your answer</label>
   <textarea id="q03_similar_clients" name="q03_similar_clients" maxlength="4000" aria-describedby="l-q03_similar_clients" data-field data-label="03 · Similar clients"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="5" data-n="04">
   <p class="kicker">You and your practice · Overlap</p>
   <p class="q" id="l-q04_overlap">You sell AI workflows of your own, such as the AI Receptionist and the Site Bot. We sell AI operations to mid-market companies. Where do you see overlap, and how would you handle a lead that fits both of us?</p>
   <label for="q04_overlap">Your answer</label>
   <textarea id="q04_overlap" name="q04_overlap" maxlength="4000" aria-describedby="l-q04_overlap" data-field data-label="04 · Overlap"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="6" data-n="05">
   <p class="kicker">Lead generation · Channels</p>
   <p class="q" id="l-q05_channels">Which channels do you run yourself: LinkedIn, email, WhatsApp, calls, paid ads? Which would you advise against for us?</p>
   <label for="q05_channels">Your answer</label>
   <textarea id="q05_channels" name="q05_channels" maxlength="4000" aria-describedby="l-q05_channels" data-field data-label="05 · Channels"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="7" data-n="06">
   <p class="kicker">Lead generation · Contact list</p>
   <p class="q" id="l-q06_the_list">How do you build a contact list for a specific market segment? Where does the data come from, and how do you check its accuracy?</p>
   <label for="q06_the_list">Your answer</label>
   <textarea id="q06_the_list" name="q06_the_list" maxlength="4000" aria-describedby="l-q06_the_list" data-field data-label="06 · Contact list"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="8" data-n="07">
   <p class="kicker">Lead generation · Lead qualification</p>
   <p class="q" id="l-q07_qualifying">You argue a website should turn the wrong people away. How would you define a qualified lead and a booked call for us? Who would decide if we disagreed?</p>
   <label for="q07_qualifying">Your answer</label>
   <textarea id="q07_qualifying" name="q07_qualifying" maxlength="4000" aria-describedby="l-q07_qualifying" data-field data-label="07 · Lead qualification"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="9" data-n="08">
   <p class="kicker">Lead generation · Volume</p>
   <p class="q" id="l-q08_volume">For a list of 500 named decision-makers, what would you estimate for one month: replies, booked calls and calls actually held?</p>
   <label for="q08_volume">Your answer</label>
   <textarea id="q08_volume" name="q08_volume" maxlength="4000" aria-describedby="l-q08_volume" data-field data-label="08 · Volume"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="10" data-n="09">
   <p class="kicker">Lead generation · Sending</p>
   <p class="q" id="l-q09_sending">Do messages go from our accounts and domains or from yours? How do you protect sender reputation and account standing?</p>
   <label for="q09_sending">Your answer</label>
   <textarea id="q09_sending" name="q09_sending" maxlength="4000" aria-describedby="l-q09_sending" data-field data-label="09 · Sending"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="11" data-n="10">
   <p class="kicker">Lead generation · Consent</p>
   <p class="q" id="l-q10_consent">How do you handle opt-outs and personal data under Mexico&#x27;s data protection law (LFPDPPP)? Who would be the data controller?</p>
   <label for="q10_consent">Your answer</label>
   <textarea id="q10_consent" name="q10_consent" maxlength="4000" aria-describedby="l-q10_consent" data-field data-label="10 · Consent"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="12" data-n="11">
   <p class="kicker">Lead generation · CRM and data</p>
   <p class="q" id="l-q11_crm">We run our own CRM. Would you work inside our account, or in your own Lead CRM and client portal? Who owns the contact data in each case?</p>
   <label for="q11_crm">Your answer</label>
   <textarea id="q11_crm" name="q11_crm" maxlength="4000" aria-describedby="l-q11_crm" data-field data-label="11 · CRM and data"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="13" data-n="12">
   <p class="kicker">Search visibility · Your SEO Scorecard</p>
   <p class="q" id="l-q12_scorecard">Your Discovery includes an SEO Scorecard. Would you start by running it on ophiasoul.ai/caio? What does it measure?</p>
   <label for="q12_scorecard">Your answer</label>
   <textarea id="q12_scorecard" name="q12_scorecard" maxlength="4000" aria-describedby="l-q12_scorecard" data-field data-label="12 · Your SEO Scorecard"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="14" data-n="13">
   <p class="kicker">Search visibility · First 90 days</p>
   <p class="q" id="l-q13_first_90_days">For a new site in Spanish and English, outline your first 90 days of work, in order.</p>
   <label for="q13_first_90_days">Your answer</label>
   <textarea id="q13_first_90_days" name="q13_first_90_days" maxlength="4000" aria-describedby="l-q13_first_90_days" data-field data-label="13 · First 90 days"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="15" data-n="14">
   <p class="kicker">Search visibility · Content</p>
   <p class="q" id="l-q14_content">Who writes the content? How do we review it before publication, and how do you keep it accurate to what we do?</p>
   <label for="q14_content">Your answer</label>
   <textarea id="q14_content" name="q14_content" maxlength="4000" aria-describedby="l-q14_content" data-field data-label="14 · Content"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="16" data-n="15">
   <p class="kicker">Search visibility · Links</p>
   <p class="q" id="l-q15_links">How do you earn links? Do you ever buy or trade them?</p>
   <label for="q15_links">Your answer</label>
   <textarea id="q15_links" name="q15_links" maxlength="4000" aria-describedby="l-q15_links" data-field data-label="15 · Links"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="17" data-n="16">
   <p class="kicker">Search visibility · AI answer tools</p>
   <p class="q" id="l-q16_ai_answer_tools">How do you approach and measure visibility in AI answer tools such as ChatGPT, Gemini and Perplexity?</p>
   <label for="q16_ai_answer_tools">Your answer</label>
   <textarea id="q16_ai_answer_tools" name="q16_ai_answer_tools" maxlength="4000" aria-describedby="l-q16_ai_answer_tools" data-field data-label="16 · AI answer tools"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="18" data-n="17">
   <p class="kicker">Price and terms · Pricing</p>
   <p class="q" id="l-q17_pricing">Your work is fixed price: Discovery from USD 500, sprints from USD 500 for two weeks or USD 1,000 a month. Which option fits ongoing lead generation? Would you charge per booked call or as a share of results?</p>
   <label for="q17_pricing">Your answer</label>
   <textarea id="q17_pricing" name="q17_pricing" maxlength="4000" aria-describedby="l-q17_pricing" data-field data-label="17 · Pricing"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="19" data-n="18">
   <p class="kicker">Price and terms · Term and extra costs</p>
   <p class="q" id="l-q18_term">What are your minimum term, notice period and setup fee, if any? What do tools and ad spend add on top of your fee?</p>
   <label for="q18_term">Your answer</label>
   <textarea id="q18_term" name="q18_term" maxlength="4000" aria-describedby="l-q18_term" data-field data-label="18 · Term and extra costs"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="20" data-n="19">
   <p class="kicker">Price and terms · Ownership</p>
   <p class="q" id="l-q19_ownership">If we stop, who keeps the accounts, the contact data, the content and the reports?</p>
   <label for="q19_ownership">Your answer</label>
   <textarea id="q19_ownership" name="q19_ownership" maxlength="4000" aria-describedby="l-q19_ownership" data-field data-label="19 · Ownership"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
+
 </section><section class="step" data-i="21" data-n="20">
   <p class="kicker">Price and terms · Results and references</p>
   <p class="q" id="l-q20_proof">Can you share one result with numbers and explain how it was measured? Can you also share two clients I can call?</p>
   <label for="q20_proof">Your answer</label>
   <textarea id="q20_proof" name="q20_proof" maxlength="4000" aria-describedby="l-q20_proof" data-field data-label="20 · Results and references"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Review</button></div>
+
 </section><section class="step" id="review" data-i="22" data-full>
   <h2>Review before sending</h2>
   <div id="rev"></div>
   <p class="err" id="err" role="alert"></p>
-  <p class="note">By sending you accept our <a href="aviso-de-privacidad">privacy notice</a> (in Spanish).</p>
+  
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="send">Send answers</button></div>
+<p class="note">By sending you accept our <a href="aviso-de-privacidad">privacy notice</a> (in Spanish).</p>
 </section><section class="step" data-i="23" data-full>
   <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
   <div id="done-sent" hidden><h2>Thank you, Joe.</h2><p>I have your answers. I will reply once I have read them.</p></div>
@@ -231,7 +271,7 @@ a:hover{text-decoration-thickness:2px}
     <textarea id="fallback-text" readonly aria-label="Review before sending"></textarea>
     <div class="nav"><button type="button" class="ghost" data-action="copy">Copy again</button><button type="button" class="go" data-action="download">Download a copy</button></div>
   </div>
-  <p class="note">More Time for What Matters.</p>
+<p class="note">More Time for What Matters.</p>
 </section>
   <div class="foot"><span>Ophiasoul · Oficinas Valle, S.A. de C.V.</span><span><a href="aviso-de-privacidad">Privacy notice</a></span><span>© 2026 Ophiasoul. All rights reserved.</span></div>
 </main></div>

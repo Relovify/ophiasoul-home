@@ -7,12 +7,12 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Capacidad de ingeniería · Ophiasoul</title>
-<!-- brand: ophiasoul . scope: vendor-questionnaire . tier: public . gate: interactive . ground: mix . style: ophiasoul carousel character -->
+
 <style>
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:300;font-display:swap;src:url(assets/font-1282c1723c.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:500;font-display:swap;src:url(assets/font-3240bf6637.woff) format("woff")}
-/* Tokens: the light ground of the site as it is on ophiasoul-home main (assets/site.css :root, light block). */
+ 
 :root{--ground:#FBF9F5;--band:#F3EFE9;--head:#15172F;--ink:#25294A;--soft:#555B87;--gold:#B79A56;--gold-d:#604B24;--mark:#75602F;--line:#C2A96A;--field-line:#887A58;--field:#FBF9F5;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B;--cta-label:#FBF9F5;--step-on:#75602F;--step-off:#C2A96A}
 *,*::before,*::after{box-sizing:border-box}
 ::selection{background:#D8C58D;color:#15172F}
@@ -35,12 +35,12 @@ h1{font-weight:300;font-size:clamp(30px,7vw,43px);line-height:1.2;letter-spacing
 h1 span{display:block;color:var(--head);font-size:.72em;line-height:1.3;margin-top:6px}
 h2{font-weight:300;font-size:clamp(24px,5.4vw,34px);line-height:1.3;margin:0 0 14px;text-wrap:balance;color:var(--head)}
 [tabindex="-1"]:focus:not(:focus-visible){outline:none}
-p{margin:0 0 14px;max-width:32rem}
-.q{font-weight:300;font-size:clamp(21px,4.8vw,27px);line-height:1.45;margin:0 0 18px;max-width:34em;color:var(--head)}
+p{margin:0 0 14px;}
+.q{margin:0 0 18px;}
 .mark{width:96px;height:96px;margin:0 0 18px;filter:drop-shadow(0 10px 22px rgba(21,23,47,.18))}
 .panel{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:6px 0 18px}
 .panel p:last-child{margin:0}
-label{display:block;font-size:.875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+label{display:block;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
 textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
 textarea{min-height:190px;resize:vertical;line-height:1.6}
 textarea:focus,input:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
@@ -53,7 +53,7 @@ button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:1
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--field-line)}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 button:disabled{opacity:.6;cursor:progress}
-.note{font-size:.9375rem;color:var(--soft);margin:14px 0 0}
+.note{margin:14px 0 0}
 .err{color:#8A2F2A;font-size:1rem;margin:10px 0 0;min-height:1.6em}
 a{color:var(--link)}
 .rev{border-top:1px solid var(--line);padding:14px 0}
@@ -77,9 +77,26 @@ a{color:var(--link)}
 @media screen and (min-width:940px){
 :root[data-ground="mix"] .card.end::before{content:"";position:absolute;top:72px;right:0;z-index:-1;width:clamp(0px,calc(100% - 46rem - 72px),460px);aspect-ratio:599/711;pointer-events:none;background:url(assets/art-gears-dark.webp) right top/contain no-repeat;opacity:.58;-webkit-mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%)}
 }
-/* Taste TS-OPH-3 and TS-OPH-2: a link answers the pointer; on a phone a footer link is a 44 px tap target */
+ 
 a:hover{text-decoration-thickness:2px}
 @media (max-width:619px),(pointer:coarse){.foot a{display:inline-flex;align-items:center;min-height:44px}}
+</style>
+<style id="paragraph-system">
+.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-lead, .statement-line, .q {
+  font-size: var(--fs-h3, 1.375rem); font-weight: 300; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-list, li, .pairs {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-note, .field label, .lever label, .department-lever label, .department-readout dt, .headline-stat dt, .share-caption, .path-horizon legend, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .technical-caption, .path-caption, .path-readout, .path-months, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
+.text-source, .segment-source, #fuentes li, #sources li {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
 </style>
 </head>
 <body>
@@ -92,84 +109,98 @@ a:hover{text-decoration-thickness:2px}
   <h1>Capacidad de ingeniería subcontratada:<span>equipo, tarifas y condiciones.</span></h1>
   <p>Hola, Manuel. Dirijo Ophiasoul. Vendemos Dirección de IA y diseño de sistemas a empresas medianas.</p><p>Cada cliente empieza con un Anteproyecto Operativo de IA y sigue con una Dirección Operativa de IA.</p><p>Nosotros vendemos, diseñamos y aprobamos cada entrega. Un equipo de ingeniería construye los sistemas por proyecto, como subcontratista bajo nuestro contrato.</p><p>Leí clickfocus.mx. Varias preguntas retoman lo que publicas. Esto no implica un compromiso de volumen. Bastan respuestas cortas; puedes dejar en blanco lo que no aplique.</p>
   <div class="panel"><p class="kicker">El escenario</p><p>Empezamos con uno o dos ingenieros por proyecto, durante algunas semanas. En nuestro escenario alto, un mes pico podría requerir entre 25 y 34 ingenieros de tiempo completo.</p></div>
-  <p class="note">11 preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
+  
   <div class="nav"><span></span><button type="button" class="go" data-action="next">Empezar</button></div>
+<p class="note">11 preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
 </section><section class="step" data-i="1">
   <h2>¿Cómo te contactamos?</h2>
   <div class="fields"><div><label for="c-first_name">Nombre</label><input id="c-first_name" name="first_name" type="text" autocomplete="given-name" maxlength="120" data-field data-label="Nombre"></div><div><label for="c-last_name">Apellido <span>(opcional)</span></label><input id="c-last_name" name="last_name" type="text" autocomplete="family-name" maxlength="120" data-field data-label="Apellido"></div><div class="wide"><label for="c-email">Correo</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" data-field data-label="Correo"></div><div><label for="c-phone">WhatsApp o teléfono <span>(opcional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="120" data-field data-label="WhatsApp o teléfono"></div><div class="wide"><label for="c-company_name">Empresa <span>(opcional)</span></label><input id="c-company_name" name="company_name" type="text" autocomplete="organization" maxlength="120" data-field data-label="Empresa" value="ClickFocus"></div></div>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="2" data-n="01">
   <p class="kicker">Tu equipo · Equipo</p>
   <p class="q" id="l-q01_equipo">Tu sitio describe un equipo sénior con más de 85 años de experiencia combinada en diseño, desarrollo, música y marketing. ¿Cuántas personas se dedican hoy a ingeniería? ¿Cuántas de ellas trabajan de tiempo completo?</p>
   <label for="q01_equipo">Tu respuesta</label>
   <textarea id="q01_equipo" name="q01_equipo" maxlength="4000" aria-describedby="l-q01_equipo" data-field data-label="01 · Equipo"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="3" data-n="02">
   <p class="kicker">Tu equipo · Agentes desarrollados</p>
   <p class="q" id="l-q02_agentes">En tu sitio muestras agentes construidos para Realvirtual, Grupo Eurodesign y Sub-Zero y Wolf México. ¿Con qué modelos, herramientas y servicios de nube los construyes? ¿Quién los mantiene después de la entrega?</p>
   <label for="q02_agentes">Tu respuesta</label>
   <textarea id="q02_agentes" name="q02_agentes" maxlength="4000" aria-describedby="l-q02_agentes" data-field data-label="02 · Agentes desarrollados"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="4" data-n="03">
   <p class="kicker">Tarifa y disponibilidad · Tarifa</p>
   <p class="q" id="l-q03_tarifa">En tu sitio, todo tiene precio fijo en MXN más IVA. Bajo nuestro contrato, ¿prefieres precio fijo por entregable, tarifa por hora o por día? Indica tu tarifa por nivel: intermedio, sénior y líder.</p>
   <label for="q03_tarifa">Tu respuesta</label>
   <textarea id="q03_tarifa" name="q03_tarifa" maxlength="4000" aria-describedby="l-q03_tarifa" data-field data-label="03 · Tarifa"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="5" data-n="04">
   <p class="kicker">Tarifa y disponibilidad · Disponibilidad</p>
   <p class="q" id="l-q04_disponibilidad">¿Con cuántos ingenieros podrías empezar, y qué tan pronto?</p>
   <label for="q04_disponibilidad">Tu respuesta</label>
   <textarea id="q04_disponibilidad" name="q04_disponibilidad" maxlength="4000" aria-describedby="l-q04_disponibilidad" data-field data-label="04 · Disponibilidad"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="6" data-n="05">
   <p class="kicker">Tarifa y disponibilidad · Capacidad máxima</p>
   <p class="q" id="l-q05_pico">¿Cuántas horas semanales, en total, puede programar tu equipo con seguridad? Si un mes pico requiriera 25 ingenieros o más, ¿cómo lo cubrirías? ¿Qué regla pedirías para escalonar los arranques?</p>
   <label for="q05_pico">Tu respuesta</label>
   <textarea id="q05_pico" name="q05_pico" maxlength="4000" aria-describedby="l-q05_pico" data-field data-label="05 · Capacidad máxima"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="7" data-n="06">
   <p class="kicker">Tarifa y disponibilidad · Crecer y reducir</p>
   <p class="q" id="l-q06_crecer_reducir">¿Cuánto tiempo necesitas para sumar ingenieros? ¿Con cuánto aviso podemos reducir el equipo?</p>
   <label for="q06_crecer_reducir">Tu respuesta</label>
   <textarea id="q06_crecer_reducir" name="q06_crecer_reducir" maxlength="4000" aria-describedby="l-q06_crecer_reducir" data-field data-label="06 · Crecer y reducir"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="8" data-n="07">
   <p class="kicker">Compromiso y pagos · Compromiso mínimo</p>
   <p class="q" id="l-q07_compromiso_minimo">¿Qué mínimo pides en horas, plazo y tamaño de equipo?</p>
   <label for="q07_compromiso_minimo">Tu respuesta</label>
   <textarea id="q07_compromiso_minimo" name="q07_compromiso_minimo" maxlength="4000" aria-describedby="l-q07_compromiso_minimo" data-field data-label="07 · Compromiso mínimo"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="9" data-n="08">
   <p class="kicker">Compromiso y pagos · Pagos</p>
   <p class="q" id="l-q08_pagos">¿Cuál es tu ciclo de facturación y tu plazo de pago? ¿Pides anticipo?</p>
   <label for="q08_pagos">Tu respuesta</label>
   <textarea id="q08_pagos" name="q08_pagos" maxlength="4000" aria-describedby="l-q08_pagos" data-field data-label="08 · Pagos"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="10" data-n="09">
   <p class="kicker">Alcance y seguridad · Alcance y propiedad</p>
   <p class="q" id="l-q09_alcance_propiedad">Tu sitio promete dominio, código y cuentas a nombre del cliente. En un proyecto nuestro, ¿qué considerarías trabajo específico del cliente? ¿Qué reutilizarías entre clientes (por ejemplo, Vatia o la mensajería unificada)? ¿De quién sería cada parte?</p>
   <label for="q09_alcance_propiedad">Tu respuesta</label>
   <textarea id="q09_alcance_propiedad" name="q09_alcance_propiedad" maxlength="4000" aria-describedby="l-q09_alcance_propiedad" data-field data-label="09 · Alcance y propiedad"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="11" data-n="10">
   <p class="kicker">Alcance y seguridad · Seguridad y accesos</p>
   <p class="q" id="l-q10_seguridad_accesos">¿Cómo manejas la confidencialidad, el tratamiento de datos y la asignación de personas fijas al proyecto? ¿Puede tu equipo trabajar en las cuentas y la nube del cliente, además de las propias?</p>
   <label for="q10_seguridad_accesos">Tu respuesta</label>
   <textarea id="q10_seguridad_accesos" name="q10_seguridad_accesos" maxlength="4000" aria-describedby="l-q10_seguridad_accesos" data-field data-label="10 · Seguridad y accesos"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Siguiente</button></div>
+
 </section><section class="step" data-i="12" data-n="11">
   <p class="kicker">Alcance y seguridad · Marca blanca y clientes</p>
   <p class="q" id="l-q11_marca_blanca">ClickFocus también vende agentes de IA a empresas en México. ¿Aceptarías trabajar bajo nuestra marca y contrato? ¿Cómo evitaríamos competir por el mismo cliente?</p>
   <label for="q11_marca_blanca">Tu respuesta</label>
   <textarea id="q11_marca_blanca" name="q11_marca_blanca" maxlength="4000" aria-describedby="l-q11_marca_blanca" data-field data-label="11 · Marca blanca y clientes"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="next">Revisar</button></div>
+
 </section><section class="step" id="review" data-i="13" data-full>
   <h2>Revisa antes de enviar</h2>
   <div id="rev"></div>
   <p class="err" id="err" role="alert"></p>
-  <p class="note">Al enviar aceptas el <a href="aviso-de-privacidad">aviso de privacidad</a>.</p>
+  
   <div class="nav"><button type="button" class="ghost" data-action="back">Atrás</button><button type="button" class="go" data-action="send">Enviar respuestas</button></div>
+<p class="note">Al enviar aceptas el <a href="aviso-de-privacidad">aviso de privacidad</a>.</p>
 </section><section class="step" data-i="14" data-full>
   <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
   <div id="done-sent" hidden><h2>Gracias, Manuel.</h2><p>Recibí tus respuestas. Te contesto en cuanto las lea.</p></div>
@@ -177,7 +208,7 @@ a:hover{text-decoration-thickness:2px}
     <textarea id="fallback-text" readonly aria-label="Revisa antes de enviar"></textarea>
     <div class="nav"><button type="button" class="ghost" data-action="copy">Copiar otra vez</button><button type="button" class="go" data-action="download">Descargar una copia</button></div>
   </div>
-  <p class="note">Tu tiempo vuelve a ser tuyo.</p>
+<p class="note">Tu tiempo vuelve a ser tuyo.</p>
 </section>
   <div class="foot"><span>Ophiasoul · Oficinas Valle, S.A. de C.V.</span><span><a href="aviso-de-privacidad">Aviso de privacidad</a></span><span>© 2026 Ophiasoul. Todos los derechos reservados.</span></div>
 </main></div>

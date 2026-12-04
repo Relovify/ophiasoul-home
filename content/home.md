@@ -6,7 +6,7 @@ layout: screens
 scope: ophiasoul
 gate: document
 alt: en/index.html
-description: Dirección de IA y diseño de sistemas para empresas medianas: tu proceso con IA funcionando en 4 meses.
+description: Dirección de IA y diseño de sistemas para empresas medianas: tu primer proceso con IA funcionando en 4 meses.
 ---
 
 == 01 · cover · screens=1 ==
@@ -14,7 +14,7 @@ description: Dirección de IA y diseño de sistemas para empresas medianas: tu p
 
 ! Estar presente para los tuyos.
 
-Dirección de IA y diseño de sistemas para empresas medianas: tu proceso con IA funcionando en 4 meses.
+Dirección de IA y diseño de sistemas para empresas medianas: tu primer proceso con IA funcionando en 4 meses.
 
 >> [Agendar llamada](booking:)
 
@@ -48,7 +48,7 @@ Preparamos a todas las personas para la transición, no solo el proceso.
 
 tab: Cómo trabajamos
 
-Así nos queda más tiempo para lo que importa.
+Nuestro propio trabajo, en nuestros propios sitios: el ciclo con el que revisamos, decidimos y publicamos los cambios de este sitio, y una tarjeta de la página de revisión, traducida.
 
 %% BORRADOR: las ocho etiquetas, el texto alternativo, el pie de la evidencia y el texto del enlace requieren la aprobación del fundador.
 1. Revisión del sitio
@@ -61,9 +61,7 @@ Así nos queda más tiempo para lo que importa.
 8. Visto bueno para publicar
 
 evidence-title: La portada no dice qué ofrecemos
-evidence-question: La pregunta: ¿usamos el texto propuesto para la portada?
-evidence-answers: Sí (recomendado)|Cambiarlo|No
-evidence-caption: Nuestro propio trabajo, en nuestros propios sitios: el ciclo con el que revisamos, decidimos y publicamos los cambios de este sitio, y una tarjeta de la página de revisión, traducida.
+evidence-caption: Así nos queda más tiempo para lo que importa.
 
 == 05 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
@@ -74,7 +72,6 @@ flow-labels: Anteproyecto Operativo de IA|Construcción|En producción
 
 - Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
 - A más tardar al cierre del mes 4 :: En producción, con un responsable nombrado de tu lado.
-- 60 días después :: Lectura de la métrica acordada.
 
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 > Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
@@ -95,7 +92,7 @@ tab: Lista de verificación
 
 Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.
 
-Sin costo y sin registro.
+^ Sin costo y sin registro.
 
 [Ver la lista de verificación](lista-de-verificacion) [Descargar PDF](ophiasoul-lista-de-verificacion.pdf)
 

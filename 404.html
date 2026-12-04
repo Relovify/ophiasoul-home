@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
 <title>Ophiasoul</title>
-<!-- brand: ophiasoul . scope: ophiasoul . tier: public . lane: light -->
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>
-  // A link that arrives with a capital letter, a trailing slash or trailing punctuation goes to the page it meant.
+   
   (function () {
     var pages = ['caio', 'aviso-de-privacidad', 'lista-de-verificacion', 'solicitud'];
     var p = decodeURIComponent(location.pathname).toLowerCase().replace(/\.html$/, '').replace(/^\/+|[\/\s.,;:!?)\]>"']+$/g, '');
@@ -26,8 +26,25 @@
   }
   img { width:min(240px, 55vw); height:auto; filter:drop-shadow(0 6px 14px rgba(117,96,47,.18)); }
   h1 { margin:0; font-weight:300; font-size:1.25rem; letter-spacing:.32em; text-transform:uppercase; padding-left:.32em; }
-  p { margin:0; font-size:1rem; line-height:1.7; color:#555B87; }
+  p{ margin:0;    }
   a { color:#3F4FF0; }
+</style>
+<style id="paragraph-system">
+.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-lead, .statement-line, .q {
+  font-size: var(--fs-h3, 1.375rem); font-weight: 300; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-list, li, .pairs {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-note, .field label, .lever label, .department-lever label, .department-readout dt, .headline-stat dt, .share-caption, .path-horizon legend, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .technical-caption, .path-caption, .path-readout, .path-months, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
+.text-source, .segment-source, #fuentes li, #sources li {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
 </style>
 </head>
 <body>

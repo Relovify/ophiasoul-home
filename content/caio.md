@@ -6,12 +6,12 @@ layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
 alt: en/caio.html
-description: Tu proceso con IA funcionando en 4 meses, con una estrategia clara para lo que sigue.
+description: Tu primer proceso con IA funcionando en 4 meses, con una estrategia clara para lo que sigue.
 ---
 
 == 01 · cover · screens=1 ==
 label: Dirección de IA y diseño de sistemas
-# Proceso con IA funcionando en cuatro meses.
+# Tu primer proceso con IA funcionando en 4 meses.
 
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 

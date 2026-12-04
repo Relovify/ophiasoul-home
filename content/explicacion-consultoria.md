@@ -37,7 +37,7 @@ En inglés, a este papel se le llama Chief AI Officer fraccional.
 == 04 · text · id=promesa ==
 ## Lo que prometemos, por escrito.
 
-Tu proceso con IA funcionando en 4 meses, con una estrategia clara para lo que sigue.
+Tu primer proceso con IA funcionando en 4 meses, con una estrategia clara para lo que sigue.
 
 %% The guarantee is a small footnote, never a headline (James's E3 note on D-20261202-01).
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
