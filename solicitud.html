@@ -14,21 +14,15 @@
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/font-b6bd8738ed.woff) format("woff")}
 @font-face{font-family:"Albert Sans";font-style:normal;font-weight:500;font-display:swap;src:url(assets/font-3240bf6637.woff) format("woff")}
 /* Tokens: the light ground of the site as it is on ophiasoul-home main (assets/site.css :root, light block). */
-:root{--ground:#FBF9F5;--band:#F3EFE9;--head:#15172F;--ink:#25294A;--soft:#555B87;--gold:#B79A56;--gold-d:#604B24;--mark:#75602F;--line:#C2A96A;--field-line:#887A58;--field:#FBF9F5;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B;--cta-label:#FBF9F5;--step-on:#75602F;--step-off:#C2A96A;--rim-1:#D8C58D;--rim-2:#B79A56;--rim-3:#75602F;--select-bg:#D8C58D;--select-ink:#15172F;--error:#9B2C2C;--font:"Albert Sans","Helvetica Neue",Arial,sans-serif;--mark-shadow:drop-shadow(0 10px 22px rgba(21,23,47,.18))}
+:root{--ground:#FBF9F5;--band:#F3EFE9;--head:#15172F;--ink:#25294A;--soft:#555B87;--gold:#B79A56;--gold-d:#604B24;--mark:#75602F;--line:#C2A96A;--field-line:#887A58;--field:#FBF9F5;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B;--cta-label:#FBF9F5;--step-on:#75602F;--rim-1:#D8C58D;--rim-2:#B79A56;--rim-3:#75602F;--select-bg:#D8C58D;--select-ink:#15172F;--error:#9B2C2C;--font:"Albert Sans","Helvetica Neue",Arial,sans-serif;--mark-shadow:drop-shadow(0 10px 22px rgba(21,23,47,.18))}
 *,*::before,*::after{box-sizing:border-box}
 ::selection{background:var(--select-bg);color:var(--select-ink)}
 html{background:var(--band);overflow-x:clip}
 body{margin:0;overflow-x:clip;background:var(--band);color:var(--ink);font-family:var(--font);font-weight:400;font-size:1.09375rem;line-height:1.7;-webkit-text-size-adjust:100%}
 .intake-shell{min-height:100vh;min-height:100dvh;padding:16px;display:flex;max-width:90rem;margin:0 auto}
 .intake-panel{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground);border:3px solid var(--gold);border-radius:12px;padding:0 clamp(20px,6vw,72px) 22px}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0 13px;border-bottom:1px solid var(--gold);font-weight:300;font-size:1.1875rem;line-height:1.2;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
-.head .count{font-weight:500;font-size:.9375rem;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.prog{position:relative;display:flex;justify-content:space-between;align-items:center;height:14px;padding-top:4px;margin-bottom:32px}
-.prog::before,.prog::after{content:"";position:absolute;left:3px;top:calc(50% + 2px);height:1px;transform:translateY(-50%)}
-.prog::before{right:3px;background:var(--step-off)}
-.prog::after{width:calc((100% - 6px) * var(--done-n, 0));background:var(--step-on);height:2px}
-.prog i{flex:none;position:relative;z-index:1;width:6px;height:6px;border-radius:50%;background:var(--ground);box-shadow:inset 0 0 0 1px var(--step-off)}
-.prog i.on{background:var(--step-on);box-shadow:none}
+.count{display:block;margin-bottom:16px;font-weight:500;font-size:.9375rem;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+.count:empty{display:none}
 .step{display:flex;flex:1;flex-direction:column;max-width:42rem}
 .js .step{display:none}
 .js .step.is{display:flex}
@@ -80,7 +74,7 @@ a{color:var(--link)}
    stays light. The gears sit to the right of the text column and only where that column leaves room. */
 .intake-panel{position:relative;isolation:isolate}
 @media screen{
-:root[data-ground="light"] .intake-panel.end{--ground:#0B0B17;--band:#15172F;--head:#EEE6D2;--ink:#EEE6D2;--soft:#CBBE9A;--gold-d:#CBBE9A;--mark:#B79A56;--line:#75602F;--field:#0B0B17;--link:#6B77FF;--cta-label:#EEE6D2;--step-on:#4B5BFF;--step-off:#75602F;--select-bg:#D4C98F;--select-ink:#0B0B17;--mark-shadow:drop-shadow(0 8px 12px rgba(0,0,0,.55));color:var(--ink);color-scheme:dark}
+:root[data-ground="light"] .intake-panel.end{--ground:#0B0B17;--band:#15172F;--head:#EEE6D2;--ink:#EEE6D2;--soft:#CBBE9A;--gold-d:#CBBE9A;--mark:#B79A56;--line:#75602F;--field:#0B0B17;--link:#6B77FF;--cta-label:#EEE6D2;--step-on:#4B5BFF;--select-bg:#D4C98F;--select-ink:#0B0B17;--mark-shadow:drop-shadow(0 8px 12px rgba(0,0,0,.55));color:var(--ink);color-scheme:dark}
 :root[data-ground="light"] .intake-panel.end h1 span,:root[data-ground="light"] .intake-panel.end h2{color:#D4C98F}
 :root[data-ground="light"] .intake-panel.end::after{content:"";position:absolute;inset:0;z-index:2;border-radius:9px;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.90 0 0 0 0 0.82 0 0 0 0.9 -0.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.096'/%3E%3C/svg%3E")}
 }
@@ -107,7 +101,6 @@ a:hover{text-decoration-thickness:2px}
 .bar { margin-bottom: 0; }
 .intake-shell { min-height: auto; padding: 24px 0 0; }
 .intake-panel { border: 0; border-radius: 0; margin: 0; box-shadow: none; padding-top: 24px; }
-.intake-panel .head { padding-top: 0; }
 .intake-start { justify-content: flex-start; }
 .intake-start > span { display: none; }
 .foot p { max-width: none; }
@@ -122,10 +115,8 @@ a:hover{text-decoration-thickness:2px}
     </div>
   </header>
 <div class="intake-shell"><main class="card intake-panel" id="main-content" tabindex="-1">
-  <div class="head"><span>Ophiasoul</span><span class="count" aria-live="polite"></span></div>
-  <div class="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <span class="count" aria-live="polite"></span>
   <section class="step" data-i="0">
-  <img class="mark" src="assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
   <p class="kicker">Solicitud de conversación</p>
   <h1>Cuéntame de un proceso de negocio,<span>y vemos si una llamada tiene sentido.</span></h1>
   <p>Hola. Soy Jaime, de Ophiasoul.</p><p>Antes de hablar, cuéntame de tu empresa.</p><p>Son seis preguntas sobre cómo compra tu empresa. Basta con respuestas cortas; deja en blanco las que no sepas responder.</p>
