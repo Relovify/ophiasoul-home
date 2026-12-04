@@ -546,11 +546,11 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .sample-calc .dash-head h3 { margin: 0; }
 .sample-calc .dash-head { gap: 8px; }
 .company-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.company-option { position: relative; min-width: 0; cursor: pointer; container-type: inline-size; }
+.company-option { position: relative; min-width: 0; width: min(100%, 176px); justify-self: center; cursor: pointer; container-type: inline-size; }
 .company-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .company-face { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6px; width: 100%; aspect-ratio: 1; line-height: 1.2;
   border: 2px solid var(--field-line); border-radius: 50%; background: var(--field); color: var(--ink); text-align: center; }
-.company-face > svg { width: clamp(24px, 22cqi, 64px); height: clamp(24px, 22cqi, 64px); flex-shrink: 0; color: var(--accent-text); }
+.company-face > svg { width: clamp(24px, 30cqi, 64px); height: clamp(24px, 30cqi, 64px); flex-shrink: 0; color: var(--accent-text); }
 .company-face b { max-width: 80%; font-size: clamp(0.75rem, 10cqi, 1rem); }
 .company-tokens { display: flex; justify-content: center; align-items: center; gap: 0.45em; font-size: clamp(0.625rem, 8cqi, var(--fs-caption)); }
 .company-token { display: inline-flex; align-items: center; gap: 0.2em; white-space: nowrap; }
