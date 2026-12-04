@@ -985,6 +985,64 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                     {"people": "Personas", "cost": "$/h", "repetitive": "Repetitivas", "saved": "Ahorradas", "month-value": "$ al mes"})
     short_label = lambda key: f'<span class="metric-label" aria-hidden="true">{short_labels[key]}</span>'
 
+    # All market parameters come from this language's dataset.
+    monthly_hours = f'{dataset["hoursPerMonth"]:,g}'
+    percent = lambda value: f"{value * 100:g}%"
+    rates = sorted({department["firstYearRate"] for department in dataset["departments"]})
+    first_year_rates = " · ".join(
+        percent(rate) + (" " + ", ".join(labels[d["key"]].lower() for d in dataset["departments"]
+                                       if d["firstYearRate"] == rate) if rate != rates[0] else "")
+        for rate in rates)
+    scores = [department["automationScore"] for department in dataset["departments"]]
+    source_year = re.search(r"\((\d{4})\)", dataset["technicalNote"]).group(1)
+    automation_range = (f'{min(scores) * 100:g}–{percent(max(scores))} '
+                        f'({"ILO" if lang == "en" else "OIT"} {source_year})')
+    team_label = "Team hours" if lang == "en" else "Horas del equipo"
+    year_label = "$ a year" if lang == "en" else "$ al año"
+    technical_label = "Technical $ a month" if lang == "en" else "$ técnico al mes"
+    ceiling_label = "technical ceiling" if lang == "en" else "techo técnico"
+
+    def method_step(key: str, caption: str, accessible: str = "") -> str:
+        name = f' aria-label="{html.escape(accessible, quote=True)}"' if accessible else ""
+        return (f'<span class="method-step"{name}>{glyph(key, "", True)}'
+                f'<span>{html.escape(caption)}</span></span>')
+
+    def method_operator(parameter: str, cost: bool = False) -> str:
+        value = method_step("cost", short_labels["cost"], labels["cost"]) if cost else html.escape(parameter)
+        return f'<span class="method-operator"><span>×</span>{value}<span>→</span></span>'
+
+    formula_lines = ([
+        f"Per department: team hours equal people multiplied by {monthly_hours} hours per month.",
+        f"Repetitive hours (the technical ceiling) equal team hours multiplied by {automation_range}.",
+        f"Technical value a month equals repetitive hours multiplied by {labels['cost'].lower()} ($/h).",
+        f"Saved hours equal team hours multiplied by {first_year_rates}.",
+        f"Value a month equals saved hours multiplied by {labels['cost'].lower()} ($/h).",
+        "Value a year equals value a month multiplied by 12.",
+    ] if lang == "en" else [
+        f"Por departamento: las horas del equipo son las personas multiplicadas por {monthly_hours} horas al mes.",
+        f"Las horas repetitivas (el techo técnico) son las horas del equipo multiplicadas por {automation_range}.",
+        f"El valor técnico al mes son las horas repetitivas multiplicadas por el {labels['cost'].lower()} ($/h).",
+        f"Las horas ahorradas son las horas del equipo multiplicadas por {first_year_rates}.",
+        f"El valor al mes son las horas ahorradas multiplicadas por el {labels['cost'].lower()} ($/h).",
+        "El valor al año es el valor al mes multiplicado por 12.",
+    ])
+    method_diagram = (
+        '<figure class="method-diagram">'
+        f'<figcaption>{"How the calculator works" if lang == "en" else "Cómo calcula la calculadora"}</figcaption>'
+        '<div class="method-visual" aria-hidden="true">'
+        f'<div class="method-start">{method_step("people", short_labels["people"])}'
+        f'{method_operator(monthly_hours + " h")}{method_step("people", team_label)}</div>'
+        f'<div class="method-branch method-realistic"><span class="method-origin">{team_label}</span>'
+        f'{method_operator(first_year_rates)}'
+        f'{method_step("saved", short_labels["saved"])}{method_operator("", cost=True)}'
+        f'{method_step("month-value", short_labels["month-value"])}{method_operator("12")}'
+        f'{method_step("month-value", year_label)}</div>'
+        f'<div class="method-branch method-ceiling"><span class="method-origin">{team_label}</span>'
+        f'{method_operator(automation_range)}'
+        f'{method_step("repetitive", short_labels["repetitive"] + " (" + ceiling_label + ")")}'
+        f'{method_operator("", cost=True)}{method_step("month-value", technical_label)}</div></div>'
+        '<ol class="sr-only">' + ''.join(f'<li>{html.escape(line)}</li>' for line in formula_lines) + '</ol></figure>')
+
     icons = (
         '<path d="M16 5l9 5-9 5-9-5zM7 16l9 5 9-5M7 22l9 5 9-5"/>',
         '<rect x="6" y="7" width="20" height="20" rx="2"/><path d="M11 7V4h10v3M11 13h10M11 18h3m4 0h3M11 23h3m4 0h3"/>',
@@ -1047,13 +1105,14 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         classes = "headline-stat headline-stat-hero" if key == "savedValue" else "headline-stat"
         return (f'<div class="{classes}"><dt>{caption}</dt><dd id="r-{key}">{value}</dd></div>')
 
+    starting_figures = f'<p class="starting-figures">{html.escape(dataset["startingFiguresNote"])}</p>'
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
                  f'<h3 id="realistic-title">{label("realistic")}</h3>'
                  f'<dl class="headline-results" aria-live="polite" aria-atomic="true">'
                  f'{result("savedValue", label("month-value") + f" ({currency})", True)}'
                  f'{result("savedHours", label("month-hours"))}'
                  f'{result("annualValue", label("year-value") + f" ({currency})", True)}</dl>'
-                 f'<div class="department-shares">{"".join(bars)}</div></div>')
+                 f'<div class="department-shares">{"".join(bars)}</div>{starting_figures}</div>')
     team_hours = round(math.fsum(company["people"]) * dataset["hoursPerMonth"], 1)
     technical = (f'<div class="estimate technical" aria-labelledby="technical-title">'
                  f'<h3 id="technical-title">{label("technical")}</h3>'
@@ -1079,10 +1138,9 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                           for segment in dataset["segments"])
     segment_source = (f'<p class="segment-source">{html.escape(dataset["segmentSource"])}</p>'
                       if "segmentSource" in dataset else '')
-    starting_figures = f'<p class="starting-figures">{html.escape(dataset["startingFiguresNote"])}</p>'
     notes = (f'<details class="fold calculator-notes calculator-notes-fold">'
              f'<summary>{"Notes and sources" if lang == "en" else "Notas y fuentes"}</summary>'
-             f'<div class="fold-body">'
+             f'<div class="fold-body">{method_diagram}'
              f'<ul class="dots segment-definitions">{definitions}</ul>{segment_source}'
              f'<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>{hints}'
              f'<p id="realistic-note">{label("realistic-note")}</p><p id="technical-note">{label("technical-note")}</p>'
@@ -1106,7 +1164,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             f'aria-label="{"Results" if lang == "en" else "Resultados"}">{realistic}{technical}</div>'
             f'{summary}<div class="department-controls">'
             f'<div class="department-grid">{"".join(cards)}</div>'
-            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{starting_figures}{notes}</div></div>')
+            f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>{notes}</div></div>')
 
 
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es") -> str:

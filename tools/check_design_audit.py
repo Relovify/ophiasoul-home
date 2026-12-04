@@ -5,7 +5,7 @@ from pathlib import Path
 import importlib.util
 import re
 import unittest
-from check_scroll_motion import rules
+from check_scroll_motion import contrast, rules
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("site_build", ROOT / "build.py")
@@ -183,9 +183,29 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("white-space: nowrap", css_rules[".department-readout dt"])
         self.assertNotIn("display: grid", css_rules[".calculator-notes"])
         for declaration in ("border-top: 1px solid var(--hairline)", "padding-top: 16px"):
-            self.assertIn(declaration, css_rules[".starting-figures"])
+            self.assertIn(declaration, css_rules[".calculator-notes"])
         for property_name in ("border-top:", "padding-top:"):
-            self.assertNotIn(property_name, css_rules[".calculator-notes"])
+            self.assertNotIn(property_name, css_rules[".starting-figures"])
+        for declaration in ("font-size: 0.75rem", "text-align: right", "color: var(--ink-2-card)",
+                            "line-height: var(--lh-read)"):
+            self.assertIn(declaration, css_rules[".starting-figures"])
+
+    def test_method_diagram_stacks_on_phones_and_caption_ink_has_aa_contrast(self):
+        parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
+        light = next(body for selector, body, context in parsed_rules if selector == ":root" and not context)
+        dark = next(body for selector, body, context in parsed_rules
+                    if selector.startswith(':root[data-ground="dark"]') and context == ("@media screen",))
+        tokens = lambda body: dict(re.findall(r"(--[\w-]+):\s*(#[0-9A-Fa-f]{6})", body))
+        for theme in (tokens(light), {**tokens(light), **tokens(dark)}):
+            for background in ("--card", "--ground", "--band"):
+                self.assertGreaterEqual(contrast(theme["--ink-2-card"], theme[background]), 4.5)
+        phone_rules = {selector: body for selector, body, context in parsed_rules
+                       if context == ("@media (max-width: 700px)",)}
+        self.assertIn("grid-template-columns: minmax(0, 1fr)",
+                      phone_rules[".method-visual, .method-start, .method-branch"])
+        self.assertIn("width: min(100%, 12rem)", phone_rules[".method-step"])
+        self.assertIn("max-width: 100%", phone_rules[".method-operator"])
+        self.assertIn("display: block", phone_rules[".method-origin"])
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):

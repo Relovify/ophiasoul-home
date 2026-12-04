@@ -115,6 +115,9 @@ for lang, dataset in datasets.items():
         with patch.object(build, "load_calculator_data", return_value=changed):
             rendered = build.render_calculator(items, "", lang)
         assert ("data-calculator-placeholder" in rendered) == (status == "placeholder")
+        changed_diagram = rendered.split('<figure class="method-diagram">', 1)[1].split('</figure>', 1)[0]
+        assert '>100 h<' in changed_diagram and '>25%<' in changed_diagram
+        assert f'>50–50% ({"ILO" if lang == "en" else "OIT"} ' in changed_diagram
         if status == "placeholder":
             assert rendered.index(changed["placeholderNotice"]) < rendered.index('class="dash-head"')
     for show_boundary in (True, False):
@@ -273,11 +276,59 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         starting_paragraph = f'<p class="starting-figures">{starting_note}</p>'
         page_text = "".join(text for text, _ in Calculator(source).text)
         assert page_text.count(datasets[lang]["startingFiguresNote"]) == 1, (prefix + filename, "starting figures count")
-        assert (starting_paragraph + '<details class="fold calculator-notes calculator-notes-fold"') in visible, filename
+        assert (starting_paragraph + '</div><div class="estimate technical"') in visible, filename
         starting_paths = [path for (tag, attrs), path in zip(parsed.nodes, parsed.paths)
                           if tag == "p" and "starting-figures" in attrs.get("class", "").split()]
         assert len(starting_paths) == 1, filename
         assert not any(tag == "details" or "hidden" in attrs for tag, attrs in starting_paths[0]), filename
+        assert starting_paths[0][-1][0] == "div"
+        assert {"estimate", "realistic"} <= set(starting_paths[0][-1][1].get("class", "").split()), filename
+        # Check the diagram independently against the JSON, including its text alternative.
+        diagram_nodes = [(tag, a, path) for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                         if "method-diagram" in a.get("class", "").split()]
+        assert len(diagram_nodes) == 1, filename
+        diagram_tag, _, diagram_path = diagram_nodes[0]
+        assert diagram_tag == "figure" and is_notes(diagram_path), filename
+        assert diagram_path[-1][1].get("class") == "fold-body", filename
+        assert '<div class="fold-body"><figure class="method-diagram">' in visible, filename
+        diagram = Calculator(re.search(r'<figure class="method-diagram">.*?</figure>', visible, re.S)[0])
+        figcaption = "How the calculator works" if lang == "en" else "Cómo calcula la calculadora"
+        assert f'<figcaption>{figcaption}</figcaption>' in visible
+        data = datasets[lang]
+        hours_parameter = f'{data["hoursPerMonth"]:,g}'
+        distinct_rates = sorted({d["firstYearRate"] for d in data["departments"]})
+        department_labels = {it["id"]: it["text"] for page in build.load_pages(None)
+                             if page["meta"]["lang"] == lang
+                             for block in page["blocks"] for it in block["items"] if it["type"] == "calc-label"}
+        rate_parameter = " · ".join(
+            f"{rate * 100:g}%" + (" " + ", ".join(department_labels[d["key"]].lower()
+                                                for d in data["departments"] if d["firstYearRate"] == rate)
+                                 if rate != distinct_rates[0] else "") for rate in distinct_rates)
+        scores = [d["automationScore"] for d in data["departments"]]
+        source_year = re.search(r"\((\d{4})\)", data["technicalNote"])[1]
+        range_parameter = f'{min(scores) * 100:g}–{max(scores) * 100:g}% ({"ILO" if lang == "en" else "OIT"} {source_year})'
+        visual = lambda path: any("method-visual" in a.get("class", "").split() for _, a in path)
+        assert [a for tag, a in diagram.nodes if a.get("class") == "method-visual"] == [
+            {"class": "method-visual", "aria-hidden": "true"}]
+        visual_text = [text for text, path in diagram.text if visual(path)]
+        for parameter in (hours_parameter + " h", rate_parameter, range_parameter):
+            assert visual_text.count(parameter) == 1, (filename, parameter)
+        for (_, a), path in zip(diagram.nodes, diagram.paths):
+            if a.get("class") == "method-step":
+                assert visual(path), filename
+        cost_name = "Loaded cost per hour" if lang == "en" else "Costo por hora con prestaciones"
+        cost_steps = [a for _, a in diagram.nodes if a.get("class") == "method-step" and "aria-label" in a]
+        assert len(cost_steps) == 2 and all(a["aria-label"] == cost_name for a in cost_steps)
+        assert [a for tag, a in diagram.nodes if tag == "ol"] == [{"class": "sr-only"}]
+        formula_items = [path for (tag, _), path in zip(diagram.nodes, diagram.paths) if tag == "li"]
+        assert len(formula_items) == 6
+        assert all(path[-1] == ("ol", {"class": "sr-only"}) and not visual(path) for path in formula_items)
+        lines = re.findall(r'<li>(.*?)</li>', html.unescape(re.search(
+            r'<ol class="sr-only">(.*?)</ol>', visible, re.S)[1]))
+        assert hours_parameter in lines[0] and range_parameter in lines[1] and rate_parameter in lines[3]
+        assert cost_name.lower() in lines[2] and cost_name.lower() in lines[4] and "12" in lines[5]
+        team_words = "team hours multiplied by" if lang == "en" else "horas del equipo multiplicadas por"
+        assert team_words in lines[1] and team_words in lines[3], filename
         assert 'id="mid-definition"' not in visible
         note_ids = {"micro-limit", "hint-people", "hint-cost", "realistic-note",
                     "technical-note", "hours-basis", "calculator-rate", "browser-note",
@@ -336,15 +387,18 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert len(readouts) == 3
             assert all(f'>{short_labels[i + 2]}</span>' in dt for i, dt in enumerate(readouts))
         assert ('Technically automatable (ceiling)' if lang == "en" else 'Técnicamente automatizable (techo)') in outside
-        # Card illustrations and token glyphs are decorative. Other SVGs keep full names and tooltips.
+        # Card illustrations, token glyphs and the diagram are decorative.
         icons = [a for tag, a in parsed.nodes if tag == "svg"]
         token_count = sum(len(s["tokens"]) for s in datasets[lang]["segments"])
-        assert len(icons) == 49 + token_count, (filename, len(icons))
-        assert sum(icon.get("aria-hidden") == "true" for icon in icons) == 4 + token_count
+        diagram_icon_count = len([a for tag, a in diagram.nodes if tag == "svg"])
+        assert diagram_icon_count == 9
+        assert len(icons) == 49 + token_count + diagram_icon_count, (filename, len(icons))
+        assert sum(icon.get("aria-hidden") == "true" for icon in icons) == 4 + token_count + diagram_icon_count
         for icon in icons:
             if icon.get("aria-hidden") == "true":
                 icon_path = next(path for (_, attrs), path in zip(parsed.nodes, parsed.paths) if attrs is icon)
-                assert any("company-face" in attrs.get("class", "").split() for _, attrs in icon_path)
+                assert any({"company-face", "method-visual"} & set(attrs.get("class", "").split())
+                           for _, attrs in icon_path)
                 continue
             assert icon.get("role") == "img" and icon.get("aria-label", "").strip()
             assert "aria-hidden" not in icon
@@ -354,8 +408,9 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert f'id="value-f-people-{index}" for="f-people-{index}">{datasets[lang]["companies"]["mid"]["people"][index]:g}</output>' in visible
             assert re.search(f'id="value-f-cost-{index}"[^>]*>\\$[\\d,.]+/h</output>', visible)
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
-print("PASS: each calculator shows its starting figures note once, outside and directly before the closed notes fold.")
-print("PASS: closed notes retain all four definitions; department labels are hidden from assistive technology; icons retain names and titles.")
+print("PASS: each calculator shows its starting figures note once, as the realistic panel's last child.")
+print("PASS: notes start with a dataset-driven method diagram and six accessible formula lines in both languages.")
+print("PASS: closed notes retain all four definitions; department labels and diagram glyphs are decorative; other icons retain names and titles.")
 
 # This runs the actual site script against controls changed without input/change events.
 subprocess.run(["node", "tools/check_design_audit.mjs"], cwd=root, check=True)
