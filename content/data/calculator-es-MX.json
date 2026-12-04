@@ -8,7 +8,7 @@
   "startingFiguresNote": "Las cifras iniciales son valores típicos del mercado para cada tamaño de empresa, según nuestras fuentes.",
   "pathTitle": "Un camino posible",
   "pathCaption": "Ilustración, no pronóstico. Cada paso depende del Anteproyecto y de que cada fase funcione.",
-  "pathHorizonLabel": "Horizonte",
+  "pathHorizonLabel": "Tiempo supuesto para llegar al techo técnico",
   "pathHorizonOption": "{months} meses",
   "pathMonthsWord": "meses",
   "pathRealisticLabel": "Nivel mensual al mes 12",
@@ -16,7 +16,7 @@
   "pathMonthLabel": "Mes",
   "pathHoursLabel": "Horas al mes",
   "pathValueLabel": "Valor al mes (MXN)",
-  "pathReadout": "Mes {month} · {hours} h · {value} MXN al mes",
+  "pathReadout": "Valor ilustrativo de capacidad · Mes {month} · {hours} h · {value} MXN al mes",
   "pathDescription": "Nivel mensual al mes 12: {savedHours} horas al mes ({savedValue} MXN). Automatizable (techo): {technicalHours} horas al mes ({technicalValue} MXN). Camino ilustrativo del mes 0 al techo en el mes {horizon}.",
   "pathKeyboardHint": "Usa las flechas izquierda y derecha para explorar un mes a la vez.",
   "departments": [

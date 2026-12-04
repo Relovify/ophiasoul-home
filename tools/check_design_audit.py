@@ -2,6 +2,7 @@
 """Offline checks for generated metadata, keyboard targets and calculator fallback."""
 from html.parser import HTMLParser
 from pathlib import Path
+from fnmatch import fnmatchcase
 import html
 import importlib.util
 import re
@@ -14,6 +15,25 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("site_build", ROOT / "build.py")
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
+
+
+def served_html():
+    excludes = []
+    in_exclude = False
+    for line in (ROOT / "_config.yml").read_text(encoding="utf-8").splitlines():
+        if re.match(r"^exclude:\s*(?:#.*)?$", line):
+            in_exclude = True
+        elif line and not line[0].isspace() and not line.startswith("#"):
+            in_exclude = False
+        elif in_exclude and re.match(r"\s+-\s+", line):
+            value = re.sub(r"\s+-\s+", "", line, count=1)
+            excludes.append(re.split(r"\s+#", value, maxsplit=1)[0].strip().strip("\"'").strip("/"))
+    for path in sorted(ROOT.rglob("*.html")):
+        relative = path.relative_to(ROOT)
+        candidates = [relative.as_posix(), *(parent.as_posix() for parent in relative.parents)]
+        if path.is_file() and not any(fnmatchcase(candidate, excluded)
+                                      for candidate in candidates for excluded in excludes):
+            yield path
 
 
 class Page(HTMLParser):
@@ -30,6 +50,88 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_served_pages_do_not_use_the_retired_product_names(self):
+        for path in served_html():
+            self.assertNotRegex(path.read_text(), re.compile(
+                r"Dirección de IA a tiempo parcial|Fractional AI leadership|fractional Chief AI Officer", re.I),
+                path.relative_to(ROOT).as_posix())
+
+    def test_home_copy_allowance_stops_at_the_required_product_name(self):
+        pages = build.load_pages(None)
+        home = next(page for page in pages if page["meta"]["output"] == "index.html")
+        block = next(block for block in home["blocks"] if block["options"].get("id") == "direccion")
+        next(item for item in block["items"] if item["type"] == "para")["text"] += " palabra."
+        problems, _ = build.check_site(pages)
+        self.assertTrue(any(problem.rule == "fold-long-material" and
+                            "154 words of running text; the most is 153" in problem.message
+                            for problem in problems))
+        self.assertEqual(build.LONG_LIMITS["prose_words"], 150)
+
+    def test_path_fallback_starts_at_month_twelve_on_both_horizons(self):
+        for lang in ("es", "en"):
+            dataset = build.load_calculator_data(lang)
+            company = dataset["companies"]["mid"]
+            totals = build.calculator_totals(company["people"], company["costPerHour"], dataset)
+            for horizon in (18, 24):
+                with self.subTest(lang=lang, horizon=horizon):
+                    source = build.render_calculator_path(dataset, totals, horizon)
+                    expected = dataset["pathReadout"].format(
+                        month=12, hours=build.calculator_number(totals["savedHours"]),
+                        value="$" + build.calculator_number(totals["savedValue"]))
+                    self.assertIn(f'<p id="path-readout" class="path-readout">{html.escape(expected)}</p>', source)
+                    nodes = {a["id"]: a for _, a in Page(source).nodes if "id" in a}
+                    self.assertEqual(nodes["path-marker"]["style"],
+                                     f'left:{(10 + 220 * 12 / horizon) / 240 * 100:.2f}%;'
+                                     f'top:{(140 - 120 * totals["savedHours"] / totals["technicalHours"]) / 160 * 100:.2f}%')
+                    self.assertTrue(nodes["path-curve"]["d"].endswith("230,20.00"))
+
+    def test_only_home_and_product_language_pairs_are_indexed(self):
+        expected = {"index.html", "caio.html", "en/index.html", "en/caio.html"}
+        indexed = set()
+        for path in served_html():
+            relative = path.relative_to(ROOT).as_posix()
+            parsed = Page(path.read_text())
+            robots = [a.get("content", "").lower() for a in parsed.elements("meta")
+                      if a.get("name", "").lower() == "robots"]
+            if any("noindex" in re.split(r"[\s,]+", content) for content in robots):
+                self.assertNotIn(relative, expected, relative)
+                continue
+            indexed.add(relative)
+            self.assertIn(relative, expected, relative)
+            spanish = relative.removeprefix("en/")
+            english = "en/" + spanish
+            links = parsed.elements("link")
+            alternates = [a for a in links if a.get("rel") == "alternate" and "hreflang" in a]
+            self.assertEqual(len(alternates), 3, relative)
+            self.assertEqual({a["hreflang"]: a["href"] for a in alternates}, {
+                "es": build.page_url(spanish), "en": build.page_url(english),
+                "x-default": build.page_url(spanish),
+            }, relative)
+            self.assertEqual([a["href"] for a in links if a.get("rel") == "canonical"],
+                             [build.page_url(relative)], relative)
+        self.assertEqual(indexed, expected)
+
+    def test_heading_keys_exist_only_in_home_hero_h1s(self):
+        found = []
+        for path in served_html():
+            relative = path.relative_to(ROOT).as_posix()
+            parsed = MotionPage(path.read_text())
+            for node in parsed.with_class("key"):
+                headings = [parent for parent in node["parents"] if re.fullmatch(r"h[1-6]", parent["tag"])]
+                if not headings:
+                    continue
+                self.assertEqual([h["tag"] for h in headings], ["h1"], relative)
+                self.assertTrue(any(parent["tag"] == "section" and
+                                    "cover" in parent["attrs"].get("class", "").split()
+                                    for parent in headings[0]["parents"]), relative)
+                found.append(relative)
+        self.assertEqual(sorted(found), ["en/index.html", "index.html"])
+        for name in ("solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
+            styles = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", (ROOT / name).read_text(), re.S))
+            for selector, body, _ in rules(styles):
+                if "h1 span" in selector:
+                    self.assertRegex(body, r"color:\s*var\(--head\)\s*(?:;|$)", name)
+
     def test_first_paint_header_has_hero_clearance(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
         for selector, context in (

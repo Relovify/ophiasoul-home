@@ -131,7 +131,7 @@ Light is the rule in force for every customer-facing page (D-20261113-16 · Ligh
 
 English pages live in `content/en/` and are built to `en/` (`ophiasoul.ai/en/`, `ophiasoul.ai/en/caio`). Each page names its twin in the other language in its settings, as `alt: en/index.html` or `alt: index.html`. The header's ES / EN switch links to that twin; a page with no twin links to the other language's home. Links inside an English page are written from its folder: `caio` is the English /caio, `../lista-de-verificacion` is the Spanish checklist.
 
-The English pages keep `noindex` until James approves their text and they are added to `INDEXED`. Once both twins are indexed, the build writes the `hreflang` links between them by itself.
+The English home and product pages are indexed with their Spanish twins. The build writes their `hreflang` links automatically. The English conditions page keeps `noindex`.
 
 ## The header button and the booking calendar
 
@@ -145,7 +145,7 @@ Use `evidence=review-loop` on a `text` block for a static HTML card beside an ei
 
 ## Search engines
 
-Only the home page and `/caio` may be indexed (`INDEXED` at the top of `build.py`). The build also writes `robots.txt` and `sitemap.xml` at the top of the site from that list, so the sitemap names exactly the indexed pages. Each needs a `description:` line in its page settings: one sentence that is already on the page or ratified, never new marketing copy. The build writes it as the page's description and its link preview (Open Graph). Every other page, `/solicitud` included, and every preview keeps `noindex`; the build refuses to write a page that breaks this.
+Only the home page and `/caio`, in Spanish and English, may be indexed (`INDEXED` at the top of `build.py`). The build also writes `robots.txt` and `sitemap.xml` at the top of the site from that list, so the sitemap names exactly the indexed pages. Each needs a `description:` line in its page settings: one sentence that is already on the page or ratified, never new marketing copy. The build writes it as the page's description and its link preview (Open Graph). Every other page, `/solicitud` included, and every preview keeps `noindex`; the build refuses to write a page that breaks this.
 
 ## Publishing
 

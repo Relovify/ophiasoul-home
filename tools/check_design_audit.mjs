@@ -127,7 +127,7 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
       for (const month of [18, 24]) elements.get('path-horizon-' + month).checked = month === value;
       handlers.change({ target });
     },
-    chartEvent(event, details = {}) { elements.get('path-chart').events[event](details); },
+    chartEvent(event, details = {}) { elements.get('path-chart').events[event]?.(details); },
     include(i, checked) { const target = elements.get('include-' + i); target.checked = checked; handlers.change({ target }); },
     step(i, delta) { const target = calc.querySelector('button[data-index="' + i + '"][data-delta="' + delta + '"]'); handlers.click({ target }); },
     key(id, key) { let prevented = false; handlers.keydown({ target: elements.get(id), key, preventDefault() { prevented = true; } }); return prevented; },
@@ -238,11 +238,14 @@ for (const lang of ['es', 'en']) {
       const y = 140 - 120 * interpolate(month, horizon, t.savedHours, t.technicalHours) / Math.max(t.technicalHours, 1);
       assert.equal(parseFloat(f.elements.get('path-marker').style.top).toFixed(6), (y / 160 * 100).toFixed(6));
     };
+    assertReadout(12, 24);
+    f.horizon(18); assertReadout(12, 18);
+    f.horizon(24); assertReadout(12, 24);
     for (const segment of Object.keys(expected[lang])) {
       f.select(segment);
       for (const horizon of [18, 24]) {
         f.horizon(horizon);
-        assertReadout(horizon, horizon);
+        assertReadout(12, horizon);
         const t = totals(), body = f.elements.get('path-table-body').innerHTML;
         const rows = [...body.matchAll(/<tr data-month="(\d+)"><th scope="row">\d+<\/th><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)];
         assert.deepEqual(rows.map(r => Number(r[1])), horizon === 24 ? [0, 6, 12, 18, 24] : [0, 6, 12, 18]);
@@ -259,24 +262,32 @@ for (const lang of ['es', 'en']) {
           assertReadout(month, horizon);
         }
         f.chartEvent('pointerdown', { clientX: 10 + 220 * 6.2 / horizon }); assertReadout(6, horizon);
-        f.chartEvent('pointerleave'); assertReadout(horizon, horizon);
+        f.chartEvent('pointerleave'); assertReadout(6, horizon);
         f.chartEvent('pointerdown', { clientX: 10 + 220 * 6 / horizon, pointerType: 'touch' });
         f.chartEvent('pointerleave', { pointerType: 'touch' }); assertReadout(6, horizon);
-        f.chartEvent('pointerleave', { pointerType: 'mouse' }); assertReadout(horizon, horizon);
+        f.chartEvent('pointerleave', { pointerType: 'mouse' }); assertReadout(6, horizon);
+        f.chartEvent('pointerdown', { clientX: 230 }); assertReadout(horizon, horizon);
         assert(f.key('path-chart', 'ArrowLeft')); assertReadout(horizon - 1, horizon);
         assert(f.key('path-chart', 'ArrowRight')); assertReadout(horizon, horizon);
         f.key('path-chart', 'ArrowRight'); assertReadout(horizon, horizon);
         f.chartEvent('pointermove', { clientX: -100 }); assertReadout(0, horizon);
         f.key('path-chart', 'ArrowLeft'); assertReadout(0, horizon);
+        f.chartEvent('pointerdown', { clientX: 10 + 220 * 12 / horizon }); assertReadout(12, horizon);
       }
     }
+    f.chartEvent('pointerdown', { clientX: 10 + 220 * 20 / 24 }); assertReadout(20, 24);
+    f.horizon(18); assertReadout(18, 18);
+    f.horizon(24); assertReadout(18, 24);
+    f.key('path-chart', 'ArrowLeft'); assertReadout(17, 24);
+    f.horizon(18); assertReadout(17, 18);
+    f.horizon(24); assertReadout(17, 24);
     for (const update of [() => f.set('f-people-0', '2.5'), () => f.set('f-cost-0', '100'), () => f.include(0, false)]) {
       const old = f.elements.get('path-curve').getAttribute('d') + f.elements.get('path-description').textContent;
-      update(); assertReadout(24, 24);
+      update(); assertReadout(17, 24);
       assert.notEqual(f.elements.get('path-curve').getAttribute('d') + f.elements.get('path-description').textContent, old);
     }
     for (let i = 0; i < 7; i++) f.include(i, false);
-    assertReadout(24, 24);
+    assertReadout(17, 24);
     assert(f.elements.get('calculator-path').hidden);
     assert(!f.elements.get('calculator-empty').hidden);
     assert(f.elements.get('path-plot').classList.contains('path-labels-close'));
@@ -288,7 +299,7 @@ for (const lang of ['es', 'en']) {
     f.emit('resize'); assert(!f.elements.get('path-plot').classList.contains('path-labels-close'));
     f.elements.get('path-horizon-18').checked = true;
     f.elements.get('path-horizon-24').checked = false;
-    f.emit('pageshow', { persisted: true }); assertReadout(18, 18);
+    f.emit('pageshow', { persisted: true }); assertReadout(17, 18);
   });
   check(lang + ': summary follows edits and observers; hidden figures use whole localized units', () => {
     const f = fixture(lang, '', null, true); f.run();

@@ -1,17 +1,18 @@
 ---
 output: en/caio.html
 lang: en
-title: AI systems leadership and design · Ophiasoul
+title: AI Systems Leadership and Design · Ophiasoul
 layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
 alt: caio.html
+description: We deliver systems that work.
 ---
 
 == 01 · cover · screens=1 ==
-%% DRAFT (2026-12-01): English text drafted from the ratified Spanish; the headline is the ruled English promise line (D-20261129-01). James has not approved the page. It keeps noindex until he does.
-label: AI systems leadership and design
-# Foundational AI process, *live in four months.*
+%% English product page is indexed with its Spanish pair.
+label: AI Systems Leadership and Design
+# Foundational AI process, live in four months.
 
 %% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
 
@@ -31,9 +32,9 @@ Trying it is easy. The hard part is a real business process that runs every day,
 == 03 · text · id=direccion · long=allowed ==
 ## What AI Systems Leadership and Design is
 
-Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
+Ophiasoul takes on your company's AI leadership part time and leads the transformation from within, without the long-term commitment of a full-time executive.
 
-James, as your fractional Chief AI Officer, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
+James, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
 == 04 · steps · id=recorrido · art=gears ==
 ## How it works

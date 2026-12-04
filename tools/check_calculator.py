@@ -364,6 +364,13 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         for field in ("savedHours", "technicalHours", "savedValue", "technicalValue"):
             assert build.calculator_number(initial[field]) in description, (filename, field)
         assert "24" in description
+        readout = ''.join(text for text, path in parsed.text if path and path[-1][1].get("id") == "path-readout")
+        assert readout == datasets[lang]["pathReadout"].format(
+            month=12, hours=build.calculator_number(initial["savedHours"]),
+            value="$" + build.calculator_number(initial["savedValue"])), filename
+        assert by_id["path-marker"]["style"] == (
+            f'left:{(10 + 220 * 12 / 24) / 240 * 100:.2f}%;'
+            f'top:{(140 - 120 * initial["savedHours"] / initial["technicalHours"]) / 160 * 100:.2f}%'), filename
         assert page_text.count(datasets[lang]["pathCaption"]) == 1, filename
         panel_text = ''.join(text for text, path in parsed.text
                              if any(a.get("class") == "estimate possible-path" for _, a in path))

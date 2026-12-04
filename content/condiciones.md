@@ -11,7 +11,7 @@ alt: en/conditions.html
 == 01 · cover ==
 %% D-20261202-12 (James, 2026-12-02T16:22Z): every disclaimer lives behind one link, «Condiciones», never in a title or
 %% a main paragraph. Each text below is the ruled wording that stood on the pages before; only its place changed.
-# Lo que prometemos y *sus condiciones*
+# Lo que prometemos y sus condiciones
 
 == 02 · text · id=cuatro-meses ==
 ## Los 4 meses
@@ -40,6 +40,6 @@ Esta lista no sustituye la revisión de tu área legal.
 == 06 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Dirección Operativa de IA](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Dirección de IA y diseño de sistemas](caio)
 
 pill: reLovify

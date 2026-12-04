@@ -8,7 +8,7 @@
   "startingFiguresNote": "Starting figures are typical market values for each company size, from our sources.",
   "pathTitle": "A possible path",
   "pathCaption": "Illustration, not a forecast. Each step depends on the Blueprint and on each phase working.",
-  "pathHorizonLabel": "Horizon",
+  "pathHorizonLabel": "Assumed time to reach the technical ceiling",
   "pathHorizonOption": "{months} months",
   "pathMonthsWord": "months",
   "pathRealisticLabel": "Monthly level at month 12",
@@ -16,7 +16,7 @@
   "pathMonthLabel": "Month",
   "pathHoursLabel": "Hours a month",
   "pathValueLabel": "Value a month (USD)",
-  "pathReadout": "Month {month} · {hours} h · {value} a month",
+  "pathReadout": "Illustrative capacity value · Month {month} · {hours} h · {value} USD a month",
   "pathDescription": "Monthly level at month 12: {savedHours} hours a month ({savedValue}). Automatable (ceiling): {technicalHours} hours a month ({technicalValue}). Illustrative path from month 0 to the ceiling at month {horizon}.",
   "pathKeyboardHint": "Use the Left and Right arrow keys to explore one month at a time.",
   "departments": [

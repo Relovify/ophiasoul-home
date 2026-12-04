@@ -10,8 +10,8 @@ alt: condiciones.html
 
 == 01 · cover ==
 %% DRAFT (2026-12-02): the English twin of /condiciones, each text taken from the English draft pages. James has not
-%% approved the English pages; this one keeps noindex like them.
-# What we promise and *its conditions*
+%% approved this page; it keeps noindex. The English home and product pages are indexed.
+# What we promise and its conditions
 
 == 02 · text · id=four-months ==
 ## The 4 months

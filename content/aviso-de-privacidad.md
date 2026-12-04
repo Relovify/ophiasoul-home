@@ -10,7 +10,7 @@ register: legal
 
 == 01 · cover ==
 label: Aviso de privacidad integral
-# Tus datos *son tuyos.*
+# Tus datos son tuyos.
 
 ! Aquí verás qué datos tratamos, para qué, con quién los compartimos y cómo pedirnos cualquier cambio.
 
@@ -154,6 +154,6 @@ Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 Última actualización: 28 de noviembre de 2026
 
-[Dirección Operativa de IA](caio)
+[Dirección de IA y diseño de sistemas](caio)
 
 pill: reLovify

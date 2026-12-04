@@ -1,12 +1,12 @@
 ---
 output: index.html
 lang: es
-title: Ophiasoul · Dirección de IA a tiempo parcial para empresas
+title: Ophiasoul · Dirección de IA y diseño de sistemas para empresas
 layout: screens
 scope: ophiasoul
 gate: document
 alt: en/index.html
-description: Ophiasoul asume la dirección de inteligencia artificial de tu empresa a tiempo parcial, desde dentro, con tu proceso con IA funcionando en 4 meses.
+description: Dirección de IA y diseño de sistemas para empresas medianas: tu proceso con IA funcionando en 4 meses.
 ---
 
 == 01 · cover · screens=1 ==
@@ -14,12 +14,12 @@ description: Ophiasoul asume la dirección de inteligencia artificial de tu empr
 
 ! Estar presente para los tuyos.
 
-Dirección Operativa de IA para empresas medianas: tu proceso con IA funcionando en 4 meses.
+Dirección de IA y diseño de sistemas para empresas medianas: tu proceso con IA funcionando en 4 meses.
 
 >> [Agendar llamada](booking:)
 
 == 02 · text · id=direccion · long=allowed ==
-## Entregamos *sistemas que funcionan.*
+## Entregamos sistemas que funcionan.
 
 tab: Qué entregamos
 
@@ -28,23 +28,23 @@ Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lide
 Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año (unos USD 5 a 100 millones). La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
 
 %% OS3 of D-20261201-15 (SEO content rulings), approved word for word; long=allowed keeps its first paragraph whole.
-### ¿Qué es la dirección de IA a tiempo parcial?
+### ¿Qué es la Dirección de IA y diseño de sistemas?
 
 Quien asesora desde fuera no ocupa un lugar en tu organización y solo da recomendaciones. Un director de inteligencia artificial de tiempo completo cuesta más de lo que una empresa mediana puede sostener cuando no es, ella misma, una empresa de IA. Ophiasoul trabaja dentro de tu empresa durante unos meses, como parte del equipo, sin el compromiso a largo plazo ni el costo de una contratación de tiempo completo.
 
 En inglés, a este papel se le llama Chief AI Officer fraccional.
 
-[Dirección Operativa de IA](caio)
+[Dirección de IA y diseño de sistemas](caio)
 
 == 03 · text · id=personas · layout=stack ==
-## Primero potenciamos a la persona, *luego el proceso.*
+## Primero potenciamos a la persona, luego el proceso.
 
 tab: Personas primero
 
 Preparamos a todas las personas para la transición, no solo el proceso.
 
 == 04 · text · id=nosotros · evidence=review-loop ==
-## Operamos nuestra empresa *con lo que construimos.*
+## Operamos nuestra empresa con lo que construimos.
 
 tab: Cómo trabajamos
 
@@ -114,6 +114,6 @@ Hablemos del proceso que más horas le cuesta a tu equipo.
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección Operativa de IA](caio) [Quién está detrás](quien-esta-detras) [Cómo trabajamos](explicacion-consultoria)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio) [Quién está detrás](quien-esta-detras) [Cómo trabajamos](explicacion-consultoria)
 
 pill: reLovify

@@ -1,7 +1,7 @@
 ---
 output: caio.html
 lang: es
-title: Dirección Operativa de IA · Ophiasoul
+title: Dirección de IA y diseño de sistemas · Ophiasoul
 layout: screens
 scope: ai-infrastructure/ophiasoul-offer
 gate: interactive
@@ -10,8 +10,8 @@ description: Tu proceso con IA funcionando en 4 meses, con una estrategia clara 
 ---
 
 == 01 · cover · screens=1 ==
-label: Dirección y diseño de sistemas de IA
-# Proceso con IA *funcionando en cuatro meses.*
+label: Dirección de IA y diseño de sistemas
+# Proceso con IA funcionando en cuatro meses.
 
 %% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
 
@@ -29,11 +29,11 @@ En muchas empresas la IA ya está en pilotos, en cuentas personales y en pruebas
 Probarla es fácil. Lo difícil es que un proceso de negocio real funcione todos los días, con un responsable de tu lado y con tus datos a nombre de tu empresa.
 
 == 03 · text · id=direccion · long=allowed ==
-## Qué es la Dirección Operativa de IA
+## Qué es la Dirección de IA y diseño de sistemas
 
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo. Incluye una estrategia clara para lo que sigue.
 
-Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado dentro de la Dirección Operativa de IA, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
+Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
 
 == 04 · steps · id=recorrido · art=gears ==
 ## Cómo funciona

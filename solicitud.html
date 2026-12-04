@@ -32,7 +32,7 @@ html:not(.js) .step .nav,html:not(.js) #review,html:not(.js) .step[data-i="10"]{
 .noscript{border-left:2px solid var(--gold);padding:4px 0 4px 16px;margin:16px 0 0}
 .kicker{font-weight:500;font-size:.9375rem;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d);margin:0 0 12px}
 h1{font-weight:300;font-size:clamp(30px,7vw,43px);line-height:1.2;letter-spacing:.01em;margin:0 0 20px;text-wrap:balance;color:var(--head)}
-h1 span{display:block;color:var(--gold-d);font-size:.72em;line-height:1.3;margin-top:6px}
+h1 span{display:block;color:var(--head);font-size:.72em;line-height:1.3;margin-top:6px}
 h2{font-weight:300;font-size:clamp(24px,5.4vw,34px);line-height:1.3;margin:0 0 14px;text-wrap:balance;color:var(--head)}
 [tabindex="-1"]:focus:not(:focus-visible){outline:none}
 p{margin:0 0 14px;max-width:32rem}
@@ -47,7 +47,7 @@ textarea:focus,input:focus{outline:2px solid var(--blue);outline-offset:2px;bord
 .fields{display:grid;gap:16px 20px;grid-template-columns:1fr}
 @media(min-width:620px){.fields{grid-template-columns:1fr 1fr}.fields .wide{grid-column:1/-1}}
 .nav{margin-top:auto;padding-top:24px;display:flex;gap:12px;justify-content:space-between;align-items:center}
-button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:13px 24px;letter-spacing:.08em;text-transform:uppercase;font-size:.9375rem;line-height:1.3;font-weight:500}
+button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:13px 24px;font-size:.9375rem;line-height:1.3;font-weight:500}
 .go{color:var(--cta-label);border:2px solid transparent;background:linear-gradient(var(--cta),var(--cta)) padding-box,linear-gradient(135deg,var(--rim-1),var(--rim-2),var(--rim-3)) border-box}
 .go:active{background:linear-gradient(var(--cta),var(--cta)) padding-box,linear-gradient(135deg,var(--rim-3),var(--rim-2),var(--rim-1)) border-box}
 .go:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
@@ -75,7 +75,7 @@ a{color:var(--link)}
 .intake-panel{position:relative;isolation:isolate}
 @media screen{
 :root[data-ground="light"] .intake-panel.end{--ground:#0B0B17;--band:#15172F;--head:#EEE6D2;--ink:#EEE6D2;--soft:#CBBE9A;--gold-d:#CBBE9A;--mark:#B79A56;--line:#75602F;--field:#0B0B17;--link:#6B77FF;--cta-label:#EEE6D2;--step-on:#4B5BFF;--select-bg:#D4C98F;--select-ink:#0B0B17;--mark-shadow:drop-shadow(0 8px 12px rgba(0,0,0,.55));color:var(--ink);color-scheme:dark}
-:root[data-ground="light"] .intake-panel.end h1 span,:root[data-ground="light"] .intake-panel.end h2{color:#D4C98F}
+:root[data-ground="light"] .intake-panel.end h1 span,:root[data-ground="light"] .intake-panel.end h2{color:var(--head)}
 :root[data-ground="light"] .intake-panel.end::after{content:"";position:absolute;inset:0;z-index:2;border-radius:9px;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.90 0 0 0 0 0.82 0 0 0 0.9 -0.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.096'/%3E%3C/svg%3E")}
 }
 @media screen and (min-width:940px){
@@ -117,7 +117,6 @@ a:hover{text-decoration-thickness:2px}
 <div class="intake-shell"><main class="card intake-panel" id="main-content" tabindex="-1">
   <span class="count" aria-live="polite"></span>
   <section class="step" data-i="0">
-  <p class="kicker">Solicitud de conversación</p>
   <h1>Cuéntame de un proceso de negocio,<span>y vemos si una llamada tiene sentido.</span></h1>
   <p>Hola. Soy Jaime, de Ophiasoul.</p><p>Antes de hablar, cuéntame de tu empresa.</p><p>Son seis preguntas sobre cómo compra tu empresa. Basta con respuestas cortas; deja en blanco las que no sepas responder.</p>
   <p class="note">Contacto, empresa, proceso y seis preguntas. Tus respuestas se guardan en este dispositivo mientras escribes.</p>
@@ -192,7 +191,7 @@ a:hover{text-decoration-thickness:2px}
     <div class="wrap">
       <i class="accent-line"></i>
       <p class="foot-identity"><span>Ophiasoul</span><span>Oficinas Valle, S.A. de C.V.</span></p>
-      <p class="foot-links"><a href="aviso-de-privacidad">Aviso de privacidad</a><a href="caio">Dirección Operativa de IA</a></p>
+      <p class="foot-links"><a href="aviso-de-privacidad">Aviso de privacidad</a><a href="caio">Dirección de IA y diseño de sistemas</a></p>
       <p>© 2026 Ophiasoul. Todos los derechos reservados.</p>
       <span class="pill"><img class="chip" width="28" height="28" src="assets/img-68a74ac78e.png" loading="lazy" decoding="async" alt=""><b>reLovify</b></span>
     </div>

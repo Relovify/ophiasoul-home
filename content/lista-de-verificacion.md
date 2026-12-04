@@ -8,8 +8,7 @@ gate: document
 ---
 
 == 01 · cover ==
-label: Lista de verificación
-# Cómo usa tu proveedor de IA *los datos de tu empresa*
+# Cómo usa tu proveedor de IA los datos de tu empresa
 
 ! Quince preguntas para pedir por escrito antes de firmar o renovar.
 
@@ -114,6 +113,6 @@ Entregamos sistemas que funcionan.
 == 11 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones#lista) [Dirección Operativa de IA](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones#lista) [Dirección de IA y diseño de sistemas](caio)
 
 pill: reLovify

@@ -293,7 +293,7 @@ GATES = ("interactive", "document")
 META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register", "description", "alt")
 # The other language of a page (`alt:` in its settings, the output of its twin, as `en/index.html`). The header's
 # language switch links to it; a page with no twin links to the other language's home. English pages live in
-# content/en/ and are built to en/. They keep noindex until they are added to INDEXED.
+# content/en/ and are built to en/. The home and product pages are indexed in both languages.
 LANG_HOME = {"es": "index.html", "en": "en/index.html"}
 LANG_NAMES = {"es": ("ES", "Español", "Idioma"), "en": ("EN", "English", "Language")}
 # The language switch shows flags (James, D-20261202-12: «like a flag, so it's more visual»; the Mexican flag for
@@ -314,7 +314,7 @@ FLAGS = {
 }
 # The only pages search engines may index, and only as published (never the previews). Every other page keeps
 # `noindex`, /solicitud included. An indexed page needs `description:`, one sentence already on the page or ratified.
-INDEXED = ("index.html", "caio.html")
+INDEXED = ("index.html", "caio.html", "en/index.html", "en/caio.html")
 SITE_URL = "https://ophiasoul.ai/"
 # Stylesheet rules that set reading text: each must take its line height from the --lh-read token.
 READING_RULES = ("body", ".small", "h3", ".field label", ".hint", ".res .k", ".foot")
@@ -714,6 +714,9 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
         if long_allowed and legal:
             out.append(Problem(name, number, "structure", "`long=allowed` is not needed in a legal notice; remove it"))
         lim = dict(LIMITS, **LONG_LIMITS) if (legal or long_allowed) else LIMITS
+        if long_allowed and meta.get("output") == "index.html" and options.get("id") == "direccion":
+            # Keep the approved home copy intact with the longer product link label.
+            lim = dict(lim, prose_words=153)
         first_problem = len(out)
 
         flat = list(items)
@@ -1137,8 +1140,8 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
         savedHours=number(totals["savedHours"]), savedValue=money(totals["savedValue"]),
         technicalHours=number(totals["technicalHours"]), technicalValue=money(totals["technicalValue"]),
         horizon=horizon)
-    readout = dataset["pathReadout"].format(month=horizon, hours=number(totals["technicalHours"]),
-                                           value=money(totals["technicalValue"]))
+    readout = dataset["pathReadout"].format(month=12, hours=number(totals["savedHours"]),
+                                           value=money(totals["savedValue"]))
     ticks, rows = [], []
     for month in range(0, horizon + 1, 6):
         ticks.append(f'<span style="left:{x(month) / 240 * 100:.2f}%">{month}</span>')
@@ -1164,7 +1167,7 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
             f'<line id="path-realistic-line" class="path-realistic-line" x1="10" x2="230" y1="{saved_y:.2f}" y2="{saved_y:.2f}"/>'
             f'<line id="path-ceiling-line" class="path-ceiling-line" x1="10" x2="230" y1="{ceiling_y:.2f}" y2="{ceiling_y:.2f}"/>'
             f'<path id="path-curve" class="path-curve" d="{curve}"/>'
-            f'</svg><span id="path-marker" class="path-marker" aria-hidden="true" style="left:{230 / 240 * 100:.2f}%;top:{ceiling_y / 160 * 100:.2f}%"></span>'
+            f'</svg><span id="path-marker" class="path-marker" aria-hidden="true" style="left:{x(12) / 240 * 100:.2f}%;top:{saved_y / 160 * 100:.2f}%"></span>'
             f'<span id="path-realistic-label" class="path-level path-level-realistic" style="top:{saved_y / 160 * 100:.2f}%">'
             f'<span>{esc(dataset["pathRealisticLabel"])}</span><span id="path-realistic-value">{number(totals["savedHours"])} h</span></span>'
             f'<span id="path-ceiling-label" class="path-level path-level-ceiling" style="top:{ceiling_y / 160 * 100:.2f}%">'

@@ -1,47 +1,48 @@
 ---
 output: en/index.html
 lang: en
-title: Ophiasoul · Fractional AI leadership for companies
+title: Ophiasoul · AI Systems Leadership and Design for companies
 layout: screens
 scope: ophiasoul
 gate: document
 alt: index.html
+description: AI Systems Leadership and Design for mid-sized companies, with your foundational AI process in production in four months.
 ---
 
 == 01 · cover · screens=1 ==
-%% DRAFT (2026-12-01): English text drafted from the ratified Spanish and the Story Canon; James has not approved it. The page keeps noindex until he does.
+%% English home page is indexed with its Spanish pair.
 # Your time is *yours again.*
 
 ! Be there for your people.
 
-Fractional AI leadership for mid-sized companies, with your foundational AI process in production in four months.
+AI Systems Leadership and Design for mid-sized companies, with your foundational AI process in production in four months.
 
 >> [Book a call](booking:)
 
 == 02 · text · id=direccion · long=allowed ==
-## We deliver *systems that work.*
+## We deliver systems that work.
 
 tab: What we deliver
 
-Ophiasoul steps in as your fractional Chief AI Officer, leading the transformation from within, without the long-term commitment of a full-time executive.
+Ophiasoul takes on your company's AI leadership part time and leads the transformation from within, without the long-term commitment of a full-time executive.
 
 By mid-sized we mean USD 5–100 million in annual sales. Mexico's official “mediana” (medium) class ends at about USD 13 million (MXN 250 million).
 
-### What is a fractional Chief AI Officer?
+### What is AI Systems Leadership and Design?
 
 An outside advisor holds no place in your organization and only gives recommendations. A full-time Chief AI Officer costs more than a mid-sized company can carry when it is not itself an AI company. Ophiasoul works inside your company for a few months, as part of the team, without the long-term commitment or the cost of a full-time hire.
 
 [AI Systems Leadership and Design](caio)
 
 == 03 · text · id=personas · layout=stack ==
-## First, we augment the person, *then the process.*
+## First, we augment the person, then the process.
 
 tab: People first
 
 We prepare every person for the transition, not only the process.
 
 == 04 · text · id=nosotros · evidence=review-loop ==
-## We run our company *on what we build.*
+## We run our company on what we build.
 
 tab: How we work
 

@@ -231,7 +231,7 @@
     var el = function (id) { return document.getElementById(id); };
     var put = function (id, text) { if (el(id).textContent !== text) { el(id).textContent = text; } };
     var hoursText = function (value) { return num.format(value) + ' h'; };
-    var pathHorizon = 24, pathMonth = 24, pathTotals;
+    var pathHorizon = 24, pathMonth = 12, pathTotals;
     var pathValue = function (month, realistic, ceiling) {
       if (month <= 12) {
         var t = month / 12;
@@ -286,7 +286,7 @@
       if (el('path-ticks').innerHTML !== ticks) { el('path-ticks').innerHTML = ticks; }
       if (el('path-table-body').innerHTML !== rows) { el('path-table-body').innerHTML = rows; }
       pathLabelSpacing();
-      pathReadout(pathHorizon);
+      pathReadout(pathMonth);
     };
     var pathPointer = function (event) {
       var rect = el('path-plot').getBoundingClientRect();
@@ -294,7 +294,6 @@
     };
     el('path-chart').addEventListener('pointermove', pathPointer);
     el('path-chart').addEventListener('pointerdown', pathPointer);
-    el('path-chart').addEventListener('pointerleave', function (event) { if (event.pointerType !== 'touch') { pathReadout(pathHorizon); } });
     window.addEventListener('resize', pathLabelSpacing);
     var sample = function () {
       var company = model.companies[segment];
