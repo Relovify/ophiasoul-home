@@ -1198,8 +1198,15 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         "{sales}", company["salesText"]).replace("{frontline}", calculator_number(company["frontline"]))
     frontline_label = "front line, excluded from the calculation" if lang == "en" else "de primera línea, fuera del cálculo"
     sales_label = "Sales" if lang == "en" else "Ventas"
+    selected = next(segment for segment in dataset["segments"] if segment["key"] == "mid")
+    selected_tokens = ''.join(
+        f'<span aria-hidden="true"> · </span><span class="company-token" data-icon="{token["icon"]}">'
+        f'{glyph({"people": "people", "money": "month-value"}[token["icon"]], labels["people"] if token["icon"] == "people" else sales_label)}'
+        f'<span id="selected-company-{token["icon"]}">{html.escape(token["text"])}</span></span>'
+        for token in selected["tokens"])
     head = (f'<div class="dash-head"><h3 id="segment-label" class="sr-only">{label("segment")}</h3>'
             f'<div class="company-picker" role="radiogroup" aria-labelledby="segment-label">{"".join(options)}</div>'
+            f'<p class="company-selection"><span id="selected-company-name">{html.escape(selected["label"])}</span>{selected_tokens}</p>'
             f'<div class="company-summary"><span>{glyph("people", labels["people"])}'
             f'<span id="sample-staff">{calculator_number(company["staff"])}</span></span>'
             f'<span>{glyph("month-value", sales_label)}<span id="sample-sales">{html.escape(company["salesText"])}</span></span>'

@@ -298,6 +298,9 @@
     window.addEventListener('resize', pathLabelSpacing);
     var sample = function () {
       var company = model.companies[segment];
+      var selected = model.segments.filter(function (size) { return size.key === segment; })[0];
+      put('selected-company-name', selected.label);
+      selected.tokens.forEach(function (token) { put('selected-company-' + token.icon, token.text); });
       put('company-sample', model.sampleLine.replace('{staff}', num.format(company.staff))
         .replace('{sales}', company.salesText)
         .replace('{frontline}', num.format(company.frontline)));

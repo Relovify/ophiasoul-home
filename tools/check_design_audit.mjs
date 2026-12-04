@@ -173,6 +173,11 @@ for (const lang of ['es', 'en']) {
     for (const segment of Object.keys(expected[lang])) {
       f.select(segment);
       assertTotals(f, segment);
+      const selected = f.model.segments.find(size => size.key === segment);
+      assert.equal(f.elements.get('selected-company-name').textContent, selected.label);
+      for (const token of selected.tokens) {
+        assert.equal(f.elements.get('selected-company-' + token.icon).textContent, token.text);
+      }
       const company = f.model.companies[segment];
       f.model.departments.forEach((d, i) => {
         const people = f.elements.get('f-people-' + i), cost = f.elements.get('f-cost-' + i);

@@ -2,6 +2,7 @@
 """Offline checks for generated metadata, keyboard targets and calculator fallback."""
 from html.parser import HTMLParser
 from pathlib import Path
+import html
 import importlib.util
 import re
 import unittest
@@ -268,6 +269,36 @@ if (true) /a\/\/b/.test(url); // remove'''
                 self.assertIn('<div class="headline-stat headline-stat-hero">', headline)
                 self.assertEqual(re.findall(r'id="r-([^"]+)"', headline),
                                  ["savedValue", "savedHours", "annualValue"])
+
+    def test_phone_company_options_are_circles_with_visually_hidden_tokens(self):
+        parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
+        phone = {selector: body for selector, body, context in parsed_rules
+                 if context == ("@media (width < 600px)",)}
+        self.assertRegex(phone[".company-option"], r"(?:^|;)\s*aspect-ratio:\s*1\s*;")
+        tokens = phone[".company-face .company-tokens"]
+        for declaration in ("position: absolute", "width: 1px", "height: 1px", "clip-path: inset(50%)"):
+            self.assertIn(declaration, tokens)
+        self.assertNotRegex(tokens, r"(?:display:\s*none|visibility:\s*hidden)")
+        self.assertIn("font-size: 12px", phone[".company-face b"])
+        base = {selector: body for selector, body, context in parsed_rules if not context}
+        self.assertIn("repeat(4, minmax(0, 1fr))", base[".company-picker"])
+        self.assertIn("display: none", base[".company-selection"])
+        self.assertIn("display: flex", phone[".company-selection"])
+        self.assertIn("white-space: nowrap", phone[".company-selection"])
+        for lang in ("es", "en"):
+            dataset = build.load_calculator_data(lang)
+            for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+                path = prefix + ("en/" if lang == "en" else "") + "caio.html"
+                source = (ROOT / path).read_text()
+                self.assertLess(source.index('class="company-picker"'), source.index('class="company-selection"'))
+                self.assertLess(source.index('class="company-selection"'), source.index('class="company-summary"'))
+                options = source.split('class="company-picker"', 1)[1].split('</div>', 1)[0]
+                for segment in dataset["segments"]:
+                    self.assertIn(html.escape(segment["boundary"], quote=True), options)
+                selected = next(segment for segment in dataset["segments"] if segment["key"] == "mid")
+                self.assertIn(f'id="selected-company-name">{selected["label"]}</span>', source)
+                for token in selected["tokens"]:
+                    self.assertIn(f'id="selected-company-{token["icon"]}">{html.escape(token["text"])}</span>', source)
 
     def test_calculator_notes_use_quiet_type_and_cards_do_not_stretch(self):
         css_rules = {selector: body for selector, body, context in rules((ROOT / "assets/site.css").read_text()) if not context}
