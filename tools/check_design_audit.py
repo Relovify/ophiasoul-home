@@ -245,19 +245,17 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("order: 6", base[".calculator-notes"])
         self.assertIn("margin-top: -12px", phone[".possible-path"])
         self.assertIn("margin-top: -8px", phone[".calculator-notes"])
-        for declaration in ("grid-column: 1 / -1", "grid-row: 3",
-                            "grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)"):
-            self.assertIn(declaration, desktop[".possible-path"])
-        for selector, row in ((".possible-path > h3", 1), (".possible-path > .path-caption", 2),
-                              (".possible-path > .path-horizon", 3), (".possible-path > .path-readout", 4)):
-            self.assertIn("grid-column: 1", desktop[selector])
-            self.assertIn(f"grid-row: {row}", desktop[selector])
-        self.assertIn("grid-column: 2", desktop[".possible-path > .path-chart"])
-        self.assertIn("grid-row: 1 / 5", desktop[".possible-path > .path-chart"])
+        for declaration in ("grid-column: 1", "grid-row: 3",
+                            "grid-template-columns: minmax(0, 1fr)"):
+            self.assertIn(declaration, [part.strip() for part in desktop[".possible-path"].split(";")])
+        for selector in (".possible-path > h3", ".possible-path > .path-caption",
+                         ".possible-path > .path-horizon", ".possible-path > .path-readout",
+                         ".possible-path > .path-chart"):
+            self.assertNotIn(selector, desktop)
         self.assertIn("height: 200px", desktop[".possible-path .path-plot"])
         self.assertIn("height: 100%", desktop[".possible-path .path-plot svg"])
         for declaration in ("grid-column: 1", "grid-row: 4"):
-            self.assertIn(declaration, desktop[".calculator-notes"])
+            self.assertIn(declaration, [part.strip() for part in desktop[".calculator-notes"].split(";")])
         for declaration in ("grid-column: 1", "grid-row: 2"):
             self.assertIn(declaration, desktop[".department-controls"])
         for declaration in ("grid-column: 2", "grid-row: 2", "position: sticky",

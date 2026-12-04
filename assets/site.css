@@ -700,12 +700,7 @@ details.calculator-notes-fold > summary { margin: 0; font-size: var(--fs-label);
   .department-controls { grid-column: 1; grid-row: 2; }
   .calc.dash.sample-calc > .dash-out { grid-column: 2; grid-row: 2; position: sticky; top: calc(var(--bar-h) + 16px);
     max-height: calc(100dvh - var(--bar-h) - 32px); overflow-y: auto; }
-  .possible-path { grid-column: 1 / -1; grid-row: 3; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 24px; }
-  .possible-path > h3 { grid-column: 1; grid-row: 1; }
-  .possible-path > .path-caption { grid-column: 1; grid-row: 2; }
-  .possible-path > .path-horizon { grid-column: 1; grid-row: 3; }
-  .possible-path > .path-readout { grid-column: 1; grid-row: 4; }
-  .possible-path > .path-chart { grid-column: 2; grid-row: 1 / 5; align-self: center; }
+  .possible-path { grid-column: 1; grid-row: 3; grid-template-columns: minmax(0, 1fr); }
   .possible-path .path-plot { height: 200px; }
   .possible-path .path-plot svg { height: 100%; }
   .calculator-notes { grid-column: 1; grid-row: 4; }
