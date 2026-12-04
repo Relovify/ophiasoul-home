@@ -7,7 +7,7 @@ import re
 import unittest
 from unittest.mock import patch
 import tempfile
-from check_scroll_motion import contrast, rules
+from check_scroll_motion import Page as MotionPage, contrast, rules
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("site_build", ROOT / "build.py")
@@ -336,6 +336,27 @@ if (true) /a\/\/b/.test(url); // remove'''
         self.assertTrue(any(selector == ".path-horizon, .path-marker" and "display: none" in body
                             and context == ("@media print",) for selector, body, context in parsed_rules))
 
+    def test_calculator_uses_dom_order_in_every_media_context(self):
+        hooks = set()
+        for file in ("caio.html", "en/caio.html"):
+            page = MotionPage((ROOT / file).read_text())
+            calculator = next(node for node in page.nodes
+                              if {"calc", "dash", "sample-calc"} <= set(node["attrs"].get("class", "").split()))
+            for node in page.nodes:
+                if (node is calculator or any(parent is node for parent in calculator["parents"])
+                        or any(parent is calculator for parent in node["parents"])):
+                    hooks.update("." + name for name in node["attrs"].get("class", "").split())
+                    if "id" in node["attrs"]:
+                        hooks.add("#" + node["attrs"]["id"])
+        for selectors, body, context in rules((ROOT / "assets/site.css").read_text()):
+            for selector in selectors.split(","):
+                selector_hooks = set(re.findall(r"[.#][\w-]+", selector))
+                # Conservatively include shared hooks and broad element/universal rules.
+                if not selector_hooks or hooks & selector_hooks:
+                    for value in re.findall(r"(?:^|;)\s*order\s*:\s*([^;]+)", body):
+                        with self.subTest(selector=selector, context=context):
+                            self.assertRegex(value.strip(), r"^[+-]?0+(?:\s*!important)?$")
+
     def test_possible_path_desktop_grid_and_phone_order(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
         base = {selector: body for selector, body, context in parsed_rules if not context}
@@ -345,9 +366,14 @@ if (true) /a\/\/b/.test(url); // remove'''
                  if context == ("@media screen and (max-width: 959px)",)}
         self.assertIn("display: grid", base[".calculator-workspace"])
         self.assertIn("grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr)", desktop[".calculator-workspace"])
+        for child, column in (("department-controls", 1), ("dash-out", 2)):
+            body = desktop[f".calc.dash.sample-calc .calculator-workspace > .{child}"]
+            self.assertRegex(body, rf"(?:^|;)\s*grid-column:\s*{column}\s*;")
+            self.assertRegex(body, r"(?:^|;)\s*grid-row:\s*1\s*;")
         for declaration in ("position: sticky", "max-height: calc(100dvh - var(--bar-h) - 32px)", "overflow-y: auto"):
             self.assertIn(declaration, desktop[".calc.dash.sample-calc .calculator-workspace > .dash-out"])
         self.assertIn("grid-column: 1 / -1", base[".possible-path"])
+        self.assertIn("grid-column: 1 / -1", base[".calculator-notes"])
         self.assertIn("max-width: 66ch", base[".calculator-notes > .fold-body"])
         self.assertIn("padding-bottom: calc(96px", phone[".calc.dash.sample-calc.summary-showing"])
         self.assertNotIn(".calc.dash.sample-calc", phone)
