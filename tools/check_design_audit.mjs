@@ -678,4 +678,36 @@ check('button shine handles hover, focus and tap as one pass and clears on reduc
   b.handlers.pointerdown({}); f.reduce(true); assert(!b.classList.contains('motion-shining'));
   b.handlers.pointerdown({}); assert(!b.classList.contains('motion-shining'));
 });
+check('named logo loops wait for fonts, keep 32 px per second on resize and pause off screen', () => {
+  for (const observer of [false, true]) {
+    let ready, callback, observed, width = 3031.22;
+    const handlers = {}, values = {};
+    const row = { getBoundingClientRect: () => ({ width }) };
+    const strip = { classList: classes(''), style: { setProperty: (key, value) => { values[key] = value; } },
+      querySelector: selector => selector === '.logo-row' ? row : null };
+    const document = { documentElement: { classList: classes('') }, fonts: { ready: { then(fn) { ready = fn; } } },
+      querySelector: () => null, querySelectorAll: selector => selector === '.logo-strip' ? [strip] : [], addEventListener() {} };
+    const window = { requestAnimationFrame: fn => fn(), addEventListener(event, fn) { (handlers[event] ??= []).push(fn); },
+      matchMedia: () => ({ matches: true, addEventListener() {} }) };
+    if (observer) window.IntersectionObserver = class {
+      constructor(fn) { callback = fn; }
+      observe(target) { observed = target; }
+    };
+    runInNewContext(script, { document, window });
+    assert.equal(values['--logo-duration'], undefined);
+    ready();
+    assert.equal(parseFloat(values['--logo-duration']) * 32, width);
+    for (width of [2935.22, 3031.22]) {
+      handlers.resize.forEach(fn => fn());
+      assert.equal(parseFloat(values['--logo-duration']) * 32, width);
+    }
+    if (observer) {
+      assert.equal(observed, strip);
+      callback([{ target: strip, isIntersecting: false }]);
+      assert(strip.classList.contains('logo-strip-idle'));
+      callback([{ target: strip, isIntersecting: true }]);
+      assert(!strip.classList.contains('logo-strip-idle'));
+    } else { assert(!strip.classList.contains('logo-strip-idle')); }
+  }
+});
 console.log(`${passed} behavior checks passed. Browser rendering and native range behavior are not tested.`);

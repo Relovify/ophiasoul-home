@@ -1094,19 +1094,35 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
  
 .logo-strip { padding: 32px 0; color: var(--ink, #25294A); min-width: 0; width: 100%; }
 .logo-strip .label { font: 400 0.9375rem/1.7 var(--font, "Albert Sans", sans-serif); margin: 0 16px 20px; }
-.logo-clip { width: 100%; overflow: hidden; }
-.logo-scroll { display: flex; width: max-content; animation: logo-drift 60s linear infinite; }
-.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 36px; padding-right: 36px; }
+.logo-clip { width: 100%; overflow: hidden; --logo-fade: clamp(48px, 7.5vw, 96px);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--logo-fade), #000 calc(100% - var(--logo-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--logo-fade), #000 calc(100% - var(--logo-fade)), transparent); }
+.logo-scroll { display: flex; width: max-content; animation: logo-drift var(--logo-duration, 95s) linear infinite; }
+.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 32px; padding-right: 32px; }
+.logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; height: 26px; }
+.logo-name { font: 400 0.9375rem/26px "Albert Sans", sans-serif; color: var(--ink-2, #555B87); white-space: nowrap; }
 .logo-row svg { display: block; flex: 0 0 auto; width: 24px; height: 24px; opacity: 0.55; }
-.logo-strip:hover .logo-scroll, .logo-strip:focus-within .logo-scroll { animation-play-state: paused; }
+.logo-strip:hover .logo-scroll, .logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll { animation-play-state: paused; }
 @keyframes logo-drift { to { transform: translateX(-50%); } }
 @media (max-width: 479px) { .logo-row svg { width: 20px; height: 20px; } }
 @media (prefers-reduced-motion: reduce) {
+  .logo-clip { -webkit-mask-image: none; mask-image: none; }
   .logo-scroll { width: 100%; animation: none; }
   .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 0 16px; }
   .logo-row[aria-hidden="true"] { display: none; }
 }
  
+.estimate.estimate-ivory { background: #FBF9F5; border-color: var(--hairline); color: #25294A;
+  --ink: #25294A; --ink-2: #555B87; --ink-2-card: #555B87; --key: #1F5F5B; --head-1: #25294A; --link: #3F4FF0; }
+.estimate-ivory .share-track { background: #E5E0D6; }
+.estimate-ivory .share-track > span { background: #1F5F5B; }
+.estimate-ivory .share-caption > span:last-child { color: #1F5F5B; }
+.estimate-ivory .gross-value-note a { color: var(--link); }
+.panel-compare { padding-top: calc(var(--bar-h) + 32px); }
+.panel-compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.panel-compare-column { min-width: 0; }
+.panel-caption { margin: 0 0 16px; font-size: var(--fs-h3); }
+@media (min-width: 768px) { .panel-compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .company-face { position: relative; isolation: isolate; border: 0; background: transparent; font-family: var(--font); cursor: pointer; min-height: 44px; }
 .company-circle { position: absolute; inset: 0; z-index: -1; border: 2px solid var(--field-line); border-radius: 50%; background: var(--field); transform: scale(0.6); transition: transform 250ms ease; }
 .company-face > svg { transform: scale(0.6); transition: transform 250ms ease; }

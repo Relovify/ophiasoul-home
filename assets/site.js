@@ -29,6 +29,25 @@
   follow();
   root.classList.add('header-ready');
 
+  Array.prototype.forEach.call(document.querySelectorAll('.logo-strip'), function (strip) {
+    var row = strip.querySelector('.logo-row');
+    function measureLogos() {
+      var width = row.getBoundingClientRect().width;
+      if (width > 0) { strip.style.setProperty('--logo-duration', (width / 32) + 's'); }
+    }
+    var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(function () {
+      measureLogos();
+      window.addEventListener('resize', measureLogos);
+    });
+    if (window.IntersectionObserver) {
+      var logoObserver = new window.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { entry.target.classList.toggle('logo-strip-idle', !entry.isIntersecting); });
+      });
+      logoObserver.observe(strip);
+    }
+  });
+
   Array.prototype.forEach.call(document.querySelectorAll('.section-tabs-row'), function (row) {
     function fadeEdges() {
       row.style.setProperty('--fade-left', row.scrollLeft > 1 ? '24px' : '0px');

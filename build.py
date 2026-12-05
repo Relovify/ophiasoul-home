@@ -194,13 +194,13 @@ def logo_strip(lang: str) -> str:
         svg = (ASSETS / "logos" / (slug + ".svg")).read_text().strip()
         svg = re.sub(r"<title>.*?</title>", "", svg, flags=re.S)
         svg = re.sub(r'\s(?:fill|role|aria-label)="[^"]*"', "", svg)
-        svg = svg.replace("<svg ", f'<svg fill="currentColor" role="img" aria-label="{name}" ', 1)
-        logos.append(svg)
-    row = "".join(logos)
+        svg = svg.replace("<svg ", '<svg fill="currentColor" aria-hidden="true" ', 1)
+        logos.append(f'<span class="logo-item">{svg}<span class="logo-name">{html.escape(name)}</span></span>')
+    row = "\n".join(logos)
     heading = "What we work with" if lang == "en" else "Con qué trabajamos"
     return (f'<section class="logo-strip" id="work-with" aria-label="{heading}"><div class="wrap"><h2 class="label" id="work-with-title">{heading}</h2></div>'
-            f'<div class="logo-clip"><div class="logo-scroll"><div class="logo-row">{row}</div>'
-            f'<div class="logo-row" aria-hidden="true">{row}</div></div></div></section>')
+            f'<div class="logo-clip"><div class="logo-scroll"><div class="logo-row">\n{row}\n</div>'
+            f'<div class="logo-row" aria-hidden="true">\n{row}\n</div></div></div></section>')
 
 
 def check_served_assets(files: dict[Path, str]) -> list[str]:
@@ -251,14 +251,20 @@ def check_served_html() -> list[str]:
             if not strip:
                 errors.append(f"{relative.as_posix()} has no logo strip")
             else:
-                for _, name in LOGOS:
-                    if f'aria-label="{name}"' not in strip[0]:
-                        errors.append(f"{relative.as_posix()} is missing logo {name}")
-                logos = re.findall(r'<svg\b[^>]*>', strip[0])
-                if len(logos) != 48 or any('fill="currentColor"' not in logo or 'role="img"' not in logo for logo in logos):
-                    errors.append(f"{relative.as_posix()} has invalid logo fills, roles or count")
-                if '<title>' in strip[0] or len(re.findall(r'class="logo-row"', strip[0])) != 2 or 'class="logo-row" aria-hidden="true"' not in strip[0]:
+                rows = re.findall(r'<div class="logo-row"([^>]*)>(.*?)</div>', strip[0], re.S)
+                if '<title>' in strip[0] or len(rows) != 2 or rows[0][0] or rows[1][0] != ' aria-hidden="true"':
                     errors.append(f"{relative.as_posix()} has invalid logo rows or titles")
+                for _, row in rows:
+                    items = re.findall(r'<span class="logo-item">(<svg\b[^>]*>.*?</svg>)<span class="logo-name">([^<]*)</span></span>', row, re.S)
+                    if ([html.unescape(name) for _, name in items] != [name for _, name in LOGOS]
+                            or len(re.findall(r'<svg\b', row)) != len(LOGOS)
+                            or row.count('class="logo-item"') != len(LOGOS)
+                            or row.count('class="logo-name"') != len(LOGOS)):
+                        errors.append(f"{relative.as_posix()} has invalid logo items or names")
+                    for svg, _ in items:
+                        tag = svg.split('>', 1)[0]
+                        if 'fill="currentColor"' not in tag or 'aria-hidden="true"' not in tag or re.search(r'\s(?:role|aria-label)=', tag):
+                            errors.append(f"{relative.as_posix()} has invalid decorative logo attributes")
             if "<!--" in source:
                 errors.append(f"{relative.as_posix()} contains an HTML comment")
             if any(re.search(rf"\b{re.escape(name)}\b", source) for name in PRIVATE_NAMES):
@@ -1309,7 +1315,7 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
             f'<tbody id="path-table-body">{"".join(rows)}</tbody></table></div>')
 
 
-def render_calculator(items: list[dict], ext: str, lang: str) -> str:
+def render_calculator(items: list[dict], ext: str, lang: str, panel_only: bool = False) -> str:
     labels = {it["id"]: it["text"] for it in items if it["type"] == "calc-label"}
     dataset = load_calculator_data(lang)
     labels.update({"rate": dataset["rateLine"],
@@ -1560,6 +1566,8 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
              "Valor bruto de la capacidad liberada, antes de costos de implementación y operación; no es un ahorro garantizado.")
     gross_note = f'<p class="gross-value-note">{gross} {conditions}</p>'
     realistic = realistic[:-6] + gross_note + '</div>'
+    if panel_only:
+        return realistic
     mid_focus = next((it["text"] for it in items if it["type"] == "mid-focus"), "")
     focus_note = f'<p class="mid-focus">{html.escape(mid_focus)}</p>' if mid_focus else ""
     hours_term, hours_separator, hours_definition = dataset["hoursBasis"].partition(": ")
@@ -1965,6 +1973,25 @@ def load_pages(only: list[str] | None) -> list[dict]:
     return pages
 
 
+def render_panel_compare(page: dict, ground: str, art: str, site: dict | None, known: set) -> str:
+    lang = page["meta"]["lang"]
+    compare = dict(page, meta=dict(page["meta"], output=("en/" if lang == "en" else "") + "caio-panel-compare.html"))
+    shell = render_page(compare, ground, preview=False, art=art, site=site, known=known)
+    items = next(block["items"] for block in page["blocks"] if any(it["type"] == "calc-label" for it in block["items"]))
+    panel = render_calculator(items, "", lang, panel_only=True)
+    captions = ("Current panel (teal)", "Ivory variant") if lang == "en" else ("Panel actual (verde azulado)", "Variante marfil")
+    columns = []
+    for variant, caption in zip(("teal", "ivory"), captions):
+        copy = re.sub(r'\b(id|aria-labelledby)="([^"]+)"',
+                      lambda m: f'{m[1]}="' + ' '.join(variant + '-' + key for key in m[2].split()) + '"', panel)
+        if variant == "ivory":
+            copy = copy.replace('class="estimate realistic"', 'class="estimate realistic estimate-ivory"', 1)
+        columns.append(f'<div class="panel-compare-column"><h2 class="panel-caption">{caption}</h2>{copy}</div>')
+    section = '<section class="slide panel-compare"><div class="wrap panel-compare-grid">' + ''.join(columns) + '</div></section>'
+    shell = re.sub(r'(<main\b[^>]*>).*?(</main>)', lambda m: m[1] + section + m[2], shell, flags=re.S)
+    return shell.replace('name="robots" content="noindex"', 'name="robots" content="noindex, nofollow"')
+
+
 def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art: str = "off", site: dict | None = None) -> dict[Path, str]:
     """Every file a build writes, with its text."""
     files: dict[Path, str] = {}
@@ -1974,6 +2001,8 @@ def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art:
             continue
         out_name = page["meta"]["output"]
         files[ROOT / out_name] = render_page(page, ground, preview=False, art=art, site=site, known=known)
+        if out_name in ("caio.html", "en/caio.html"):
+            files[ROOT / out_name.replace("caio.html", "caio-panel-compare.html")] = render_panel_compare(page, ground, art, site, known)
         for g in GROUNDS:
             files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art, site=site, known=known)
     if not only:
@@ -2134,9 +2163,13 @@ def main(argv: list[str] | None = None) -> int:
         path = ROOT / name
         source = path.read_text(encoding="utf-8")
         logo_css = re.search(r"/\* logo-strip:start \*/(.*?)/\* logo-strip:end \*/", (SRC / "site.css").read_text(), re.S)[1]
+        source = source.replace('<script src="assets/site.js" defer></script>', '')
         source = re.sub(r'<style id="logo-system">.*?</style>\s*', "", source, flags=re.S)
         source = re.sub(r'<section class="logo-strip".*?</section>\s*', "", source, flags=re.S)
+        if 'font-b6bd8738ed.woff' not in source:
+            logo_css = '@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-b6bd8738ed.woff) format("woff"); }\n' + logo_css
         source = source.replace("</head>", '<style id="logo-system">' + logo_css + '</style></head>')
+        source = source.replace("</head>", '<script src="assets/site.js" defer></script></head>')
         source = re.sub(r'(?=<(?:footer|div) class="foot")', lambda _: logo_strip("en" if name.startswith("questionnaire") else "es"), source, count=1)
         source = re.sub(r'<style id="paragraph-system">.*?</style>(?:\s|\\n)*', "", source, flags=re.S)
         # Remove local paragraph declarations that the named set replaces.
@@ -2170,7 +2203,7 @@ def main(argv: list[str] | None = None) -> int:
         if path.suffix != ".html":
             continue
         published_indexed = path.relative_to(ROOT).as_posix() in INDEXED
-        if not published_indexed and 'name="robots" content="noindex"' not in text:
+        if not published_indexed and not re.search(r'<meta name="robots" content="noindex(?:, nofollow)?">', text):
             sys.exit(f"build.py: {path.name} would be built without noindex; refusing")
         if published_indexed and ('name="robots"' in text or not re.search(r'<meta name="description" content="[^"]{20,}">', text)):
             sys.exit(f"build.py: {path.name} is indexed and needs its one-sentence `description:`; refusing")

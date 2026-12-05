@@ -51,6 +51,67 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_panel_compare_pages_are_static_private_and_match_default_results(self):
+        sitemap = (ROOT / "sitemap.xml").read_text()
+        for lang in ("es", "en"):
+            folder = "en/" if lang == "en" else ""
+            filename = folder + "caio-panel-compare.html"
+            path = ROOT / filename
+            self.assertTrue(path.is_file(), filename)
+            source = path.read_text()
+            parsed = Page(source)
+            self.assertIn({"name": "robots", "content": "noindex, nofollow"}, parsed.elements("meta"))
+            ids = [a["id"] for _, a in parsed.nodes if "id" in a]
+            self.assertEqual(len(ids), len(set(ids)), filename)
+            page = MotionPage(source)
+            panels = page.with_class("estimate")
+            self.assertEqual(len(panels), 2)
+            self.assertEqual(panels[0]["attrs"]["class"], "estimate realistic")
+            self.assertEqual(panels[1]["attrs"]["class"], "estimate realistic estimate-ivory")
+            self.assertEqual(panels[0]["text"], panels[1]["text"])
+            default = MotionPage((ROOT / folder / "caio.html").read_text()).with_class("realistic")[0]
+            self.assertEqual(panels[0]["text"], default["text"])
+            headlines = [n["text"] for n in page.nodes if n["attrs"].get("id", "").endswith("r-savedValue")]
+            self.assertEqual(len(headlines), 2)
+            self.assertEqual(headlines[0], headlines[1])
+            captions = [n["text"] for n in page.with_class("panel-caption")]
+            self.assertEqual(captions, ["Current panel (teal)", "Ivory variant"] if lang == "en" else
+                             ["Panel actual (verde azulado)", "Variante marfil"])
+            self.assertNotIn("caio-panel-compare", sitemap)
+            for ground in build.GROUNDS:
+                self.assertFalse((ROOT / "preview" / ground / filename).exists())
+            for other in served_html():
+                if other == path:
+                    continue
+                for tag, attrs in Page(other.read_text()).nodes:
+                    if tag == "link" and attrs.get("rel") == "canonical" and attrs.get("href") == build.page_url(other.relative_to(ROOT).as_posix()):
+                        continue
+                    for attribute in ("href", "src", "action"):
+                        target = urlsplit(attrs.get(attribute, "")).path.removesuffix(".html").rstrip("/")
+                        self.assertNotEqual(Path(target).name, Path(filename).stem, str(other))
+
+    def test_named_strip_and_ivory_panel_contrast_and_layout_rules(self):
+        self.assertEqual(build.check_served_html(), [])
+        for ink, ground in (("#555B87", "#FBF9F5"), ("#CBBE9A", "#0B0B17")):
+            self.assertGreaterEqual(contrast(ink, ground), 4.5)
+        for ink in ("#25294A", "#555B87", "#1F5F5B", "#3F4FF0"):
+            self.assertGreaterEqual(contrast(ink, "#FBF9F5"), 4.5)
+        css = (ROOT / "src/site.css").read_text()
+        strip = re.search(r"/\* logo-strip:start \*/(.*?)/\* logo-strip:end \*/", css, re.S)[1]
+        self.assertIn("translateX(-50%)", strip)
+        self.assertIn(".logo-strip:focus-within .logo-scroll", strip)
+        self.assertIn(".logo-strip-idle .logo-scroll", strip)
+        self.assertIn("height: 26px", strip)
+        parsed_rules = list(rules(css))
+        reduced = {selector: body for selector, body, context in parsed_rules
+                   if context == ("@media (prefers-reduced-motion: reduce)",)}
+        self.assertIn("animation: none", reduced[".logo-scroll"])
+        self.assertIn("mask-image: none", reduced[".logo-clip"])
+        self.assertIn("display: none", reduced['.logo-row[aria-hidden="true"]'])
+        self.assertTrue(any(selector == ".panel-compare-grid" and "repeat(2, minmax(0, 1fr))" in body
+                            and context == ("@media (min-width: 768px)",)
+                            for selector, body, context in parsed_rules))
+
     def test_shared_paragraph_styles_and_local_note_contrast(self):
         css = (ROOT / "src/site.css").read_text()
         shared = re.search(r"/\* paragraph-system:start \*/(.*?)/\* paragraph-system:end \*/", css, re.S)[1].strip()
