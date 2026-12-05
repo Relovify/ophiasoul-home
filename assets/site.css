@@ -723,6 +723,7 @@ details.calculator-notes-fold > summary { margin: 0; font-size: var(--fs-label);
 .automation-scores th, .automation-scores td { padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--hairline); }
 .automation-scores th:nth-child(2) { width: 5rem; }
 .gross-value-note { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-read); }
+.gross-value-note a { color: inherit; text-decoration: underline; }
 .technical meter { appearance: none; background: var(--band); border: 0; border-radius: 3px; height: 6px; }
 .technical meter::-webkit-meter-bar { background: var(--band); border: 0; border-radius: 3px; height: 6px; }
 .technical meter::-webkit-meter-optimum-value,
@@ -879,7 +880,10 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   font-size: var(--fs-caption); line-height: 1.5; color: var(--ink); text-align: center; }
 .flow-labels li { min-width: 0; hyphens: none; overflow-wrap: normal; word-break: normal; }
 @media (max-width: 48em) {
-  .flow-labels { gap: 6px; font-size: 11px; }
+  .flow-labels { gap: 6px; }
+}
+@media (width < 30em) {
+  .flow-labels li { font-size: 12px; }
 }
 .band-ground, .band-edge { display: none; }
 .section-tabs { position: sticky; top: var(--bar-h); z-index: 4; height: 3rem; background: var(--ground); border-bottom: 1px solid var(--hairline); }
