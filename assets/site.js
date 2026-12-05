@@ -255,7 +255,7 @@
       var attrs = figureAttrs(value, monetary);
       return '<span data-exact="' + attrs['data-exact'] + '" aria-label="' + attrs['aria-label'] + '">' + headline(value, monetary) + '</span>';
     };
-    var pathHorizon = 24, pathMonth = 12, pathTotals;
+    var pathHorizon = 24, pathMonth = 12, pathTotals, latestEstimate;
     var pathValue = function (month, realistic, ceiling) {
       if (month <= 12) {
         var t = month / 12;
@@ -403,6 +403,9 @@
         put('row-repetitive-' + i, hoursText(row.repetitive));
         put('row-saved-' + i, hoursText(row.saved));
         put('row-money-' + i, money.format(row.savedValue));
+        put('department-summary-' + i, model.pathCeilingLabel + ' ' + hoursText(row.repetitive) + ' · ' +
+          (english ? 'Saved' : 'Ahorradas') + ' ' + hoursText(row.saved) + ' · ' +
+          (english ? '$ a month' : '$ al mes') + ' ' + money.format(row.savedValue));
         put('share-money-' + i, money.format(row.savedValue));
         Object.keys(row).forEach(function (key) {
           put('exact-' + key + '-' + i, key === 'saved' || key === 'repetitive' ? hoursText(row[key]) : money.format(row[key]) + ' ' + currency);
@@ -425,11 +428,38 @@
       });
       putFigure('summary-money', totals.savedValue, true);
       putFigure('summary-hours', totals.savedHours);
-      rows.forEach(function (row, i) {
-        el('share-bar-' + i).style.width = String(totals.savedValue > 0 ? row.savedValue / totals.savedValue * 100 : 0) + '%';
+      var percentages = rows.map(function (row, i) {
+        var share = totals.savedValue > 0 ? row.savedValue / totals.savedValue * 100 : 0;
+        return { index: i, whole: Math.floor(share), fraction: share % 1 };
       });
+      var remainder = totals.savedValue > 0 ? 100 - percentages.reduce(function (sum, row) { return sum + row.whole; }, 0) : 0;
+      percentages.slice().sort(function (a, b) { return b.fraction - a.fraction; }).slice(0, remainder)
+        .forEach(function (row) { percentages[row.index].whole += 1; });
+      rows.forEach(function (row, i) {
+        var share = totals.savedValue > 0 ? row.savedValue / totals.savedValue * 100 : 0;
+        el('share-bar-' + i).style.width = String(share) + '%';
+        put('share-percent-' + i, String(percentages[i].whole) + (english ? '%' : ' %'));
+        el('share-' + i).setAttribute('data-value', String(row.savedValue));
+      });
+      rows.map(function (row, i) { return { value: row.savedValue, index: i }; })
+        .sort(function (a, b) { return b.value - a.value; })
+        .forEach(function (row) { el('department-shares').appendChild(el('share-' + row.index)); });
       el('technical-meter').max = team || 1;
       el('technical-meter').value = totals.technicalHours;
+      var percentage = team ? Math.round(totals.technicalHours / team * 100) : 0;
+      var meterText = percentage + (english ? "% of the team's office hours" : ' % de las horas de oficina del equipo');
+      el('technical-meter').setAttribute('aria-valuemin', '0');
+      el('technical-meter').setAttribute('aria-valuemax', String(team || 1));
+      el('technical-meter').setAttribute('aria-valuenow', String(totals.technicalHours));
+      el('technical-meter').setAttribute('aria-valuetext', meterText);
+      el('technical-fill').style.width = String(team ? totals.technicalHours / team * 100 : 0) + '%';
+      put('technical-percent', meterText);
+      radios.forEach(function (radio) {
+        var chosen = radio.checked, button = el('choose-' + radio.value);
+        button.classList.toggle('is-chosen', chosen);
+        button.setAttribute('aria-pressed', String(chosen));
+      });
+      latestEstimate = { totals: totals, rows: rows, team: team };
       put('team-hours', hoursText(team));
       el('calculator-empty').hidden = team > 0;
       el('calculator-path').hidden = team === 0;
@@ -562,7 +592,16 @@
       else if (input.getAttribute('role') === 'switch') { readControls(); calc(); }
     });
     calcBox.addEventListener('click', function (event) {
-      var button = event.target;
+      var button = event.target.closest('button');
+      if (!button) { return; }
+      if (button.hasAttribute('data-segment')) { pick(button.getAttribute('data-segment')); return; }
+      if (button.classList.contains('department-toggle')) {
+        var body = el(button.getAttribute('aria-controls')), open = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(open));
+        body.hidden = !open;
+        el('department-summary-' + button.id.replace('toggle-', '')).hidden = open;
+        return;
+      }
       if (!button.classList.contains('people-step') || button.disabled) { return; }
       var input = el('f-people-' + button.getAttribute('data-index'));
       el('value-' + input.id).setAttribute('data-draft', 'false');
@@ -576,12 +615,14 @@
       if (input === el('path-chart') && (key === 'ArrowLeft' || key === 'ArrowRight')) {
         event.preventDefault();
         pathReadout(pathMonth + (key === 'ArrowLeft' ? -1 : 1));
-      } else if (input.name === 'company-segment' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(key) !== -1) {
+      } else if ((input.name === 'company-segment' || input.hasAttribute('data-segment')) && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(key) !== -1) {
         event.preventDefault();
-        var index = radios.indexOf(input), offset = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+        var current = input.getAttribute('data-segment');
+        var index = current ? radios.findIndex(function (radio) { return radio.value === current; }) : radios.indexOf(input);
+        var offset = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
         index = key === 'Home' ? 0 : key === 'End' ? radios.length - 1 : (index + offset + radios.length) % radios.length;
         pick(radios[index].value);
-        radios[index].focus();
+        (current ? el('choose-' + radios[index].value) : radios[index]).focus();
       } else if (input.type === 'range' && input.classList.contains('cost-input') && !input.disabled) {
         var direction = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[key];
         if (direction || key === 'Home' || key === 'End') {
@@ -600,6 +641,13 @@
     readControls();
     Array.prototype.forEach.call(calcBox.querySelectorAll('input, button'), function (control) { control.disabled = false; });
     calc();
+    var firstIncluded = included.indexOf(true);
+    model.departments.forEach(function (department, i) {
+      var open = i === firstIncluded;
+      el('toggle-' + i).setAttribute('aria-expanded', String(open));
+      el('department-body-' + i).hidden = !open;
+      el('department-summary-' + i).hidden = open;
+    });
     el('path-horizon').hidden = false;
      
     if (window.IntersectionObserver) {
@@ -634,6 +682,229 @@
     }
     window.addEventListener('pageshow', function (event) {
       if (event.persisted) { readControls(); calc(); }
+    });
+
+    const LEAD_ENDPOINT = 'https://services.leadconnectorhq.com/hooks/ugiDnryvjiZWtsY54tRj/webhook-trigger/uY7PRGwPSGiR99fC5bLb';
+    var pdfLibraries;
+    var estimateTitle = english ? 'Estimate of the time and money AI can win back' : 'Estimación de tiempo y dinero recuperable con IA';
+    function estimateSnapshot() {
+      var totals = {};
+      Object.keys(latestEstimate.totals).forEach(function (key) { totals[key] = exactWhole(latestEstimate.totals[key]); });
+      var estimate = {
+        totals: totals, segment: segment, horizon: pathHorizon,
+        segmentLabel: model.segments.filter(function (item) { return item.key === segment; })[0].label,
+        date: new Date(), rows: [], points: [],
+        headlines: Array.from(document.querySelectorAll('.headline-results .headline-stat')).map(function (stat) {
+          return { label: stat.querySelector('dt').textContent.trim(), value: stat.querySelector('dd').textContent.trim() };
+        }),
+        columns: ['people', 'cost', 'repetitive', 'saved', 'month-value'].map(function (key) {
+          var label = el('department-body-0').querySelector(key === 'people' || key === 'cost' ? '.lever-label label[id="label-f-' + key + '-0"]' : '.department-readout dt');
+          if (key === 'repetitive') { return model.pathCeilingLabel; }
+          if (key === 'saved') { return english ? 'Saved' : 'Ahorradas'; }
+          if (key === 'month-value') { return english ? '$ a month' : '$ al mes'; }
+          return label.querySelector('.metric-label').textContent.trim();
+        }),
+      };
+      ['email', 'first_name', 'last_name', 'company_name'].forEach(function (key) { estimate[key] = el('estimate-' + key).value.trim(); });
+      estimate.consent = el('estimate-consent').checked;
+      model.departments.forEach(function (department, i) {
+        if (!included[i]) { return; }
+        var row = latestEstimate.rows[i];
+        estimate.rows.push({ name: el('dept-' + department.key).textContent.trim(), people: people[i], cost: costs[i],
+          technical: Math.round(row.repetitive), saved: Math.round(row.saved), value: Math.round(row.savedValue) });
+      });
+      for (var month = 0; month <= estimate.horizon; month++) {
+        estimate.points.push({ month: month, hours: pathValue(month, latestEstimate.totals.savedHours, latestEstimate.totals.technicalHours) });
+      }
+      return estimate;
+    }
+    function estimatePayload(estimate) {
+      var t = estimate.totals;
+      var answers = [
+        (english ? 'Segment: ' : 'Segmento: ') + estimate.segmentLabel,
+        (english ? 'Horizon: ' : 'Horizonte: ') + estimate.horizon + (english ? ' months' : ' meses'),
+        model.pathRealisticLabel + ': ' + hoursText(t.savedHours) + ', ' + money.format(t.savedValue) + ' ' + currency,
+        (english ? 'Annualized value at month 12: ' : 'Valor anualizado al mes 12: ') + money.format(t.annualValue) + ' ' + currency,
+        model.pathCeilingLabel + ': ' + hoursText(t.technicalHours),
+      ];
+      estimate.rows.forEach(function (row) {
+        answers.push(row.name + ': ' + estimate.columns[0] + ' ' + decimals.format(row.people) + ', ' +
+          estimate.columns[1] + ' ' + hourlyMoney.format(row.cost) + ' ' + currency + ', ' +
+          estimate.columns[2] + ' ' + hoursText(row.technical) + ', ' + estimate.columns[3] + ' ' + hoursText(row.saved) + ', ' +
+          estimate.columns[4] + ' ' + money.format(row.value) + ' ' + currency);
+      });
+      var payload = {
+        form_id: 'calculadora-c1', tags: 'calculadora', language: english ? 'en' : 'es',
+        source_url: window.location.href.split('#')[0], submitted_at: estimate.date.toISOString(), email: estimate.email,
+        first_name: estimate.first_name, last_name: estimate.last_name, company_name: estimate.company_name,
+        consent_email: estimate.consent ? 'yes' : '', segment: estimate.segment, horizon_months: estimate.horizon,
+        saved_hours_month: t.savedHours, saved_value_month: t.savedValue, annual_value: t.annualValue,
+        technical_hours_month: t.technicalHours, currency: currency, answers_text: answers.join(' · ').replace(/\s*[\r\n]+\s*/g, ' '),
+      };
+      var body = new URLSearchParams();
+      Object.keys(payload).forEach(function (key) {
+        var value = String(payload[key]).trim();
+        if (value) { body.set(key, value); }
+      });
+      return body;
+    }
+    function loadPdfLibraries(base) {
+      if (!pdfLibraries) {
+        pdfLibraries = Promise.all(['pdf-lib.min.js', 'fontkit.umd.min.js'].map(function (name) {
+          return new Promise(function (resolve, reject) {
+            var script = document.createElement('script');
+            script.src = new URL('vendor/' + name, base).href;
+            script.addEventListener('load', resolve, { once: true });
+            script.addEventListener('error', function () { script.remove(); reject(new Error('PDF library unavailable')); }, { once: true });
+            document.head.appendChild(script);
+          });
+        })).catch(function (error) { pdfLibraries = null; throw error; });
+      }
+      return pdfLibraries;
+    }
+    async function estimatePdf(estimate) {
+      var base = new URL('.', document.querySelector('script[src$="site.js"]').src);
+      await loadPdfLibraries(base);
+      var lib = window.PDFLib, pdf = await lib.PDFDocument.create();
+      pdf.registerFontkit(window.fontkit);
+      pdf.setTitle(estimateTitle);
+      pdf.setCreationDate(estimate.date);
+      var bytes = await Promise.all(['font-b6bd8738ed.woff', 'font-1282c1723c.woff', '../glyph.png'].map(async function (path) {
+        var response = await fetch(new URL(path, base));
+        if (!response.ok) { throw new Error('PDF asset unavailable'); }
+        return response.arrayBuffer();
+      }));
+      var textFont = await pdf.embedFont(bytes[0], { subset: true });
+      var displayFont = await pdf.embedFont(bytes[1], { subset: true });
+      var fallback = await pdf.embedFont(lib.StandardFonts.Helvetica);
+      var mark = await pdf.embedPng(bytes[2]);
+      var page = pdf.addPage([612, 792]), y = 746;
+      var ink = lib.rgb(37 / 255, 41 / 255, 74 / 255), ground = lib.rgb(251 / 255, 249 / 255, 245 / 255);
+      var gold = lib.rgb(183 / 255, 154 / 255, 86 / 255), teal = lib.rgb(31 / 255, 95 / 255, 91 / 255);
+      page.drawRectangle({ x: 0, y: 0, width: 612, height: 792, color: ground });
+      page.drawImage(mark, { x: 532, y: 728, width: 36, height: 36 });
+      function supported(text, preferred) {
+        var font = Array.from(text).every(function (char) { return preferred.getCharacterSet().includes(char.codePointAt(0)); }) ? preferred : fallback;
+        var safe = Array.from(text).map(function (char) { return font.getCharacterSet().includes(char.codePointAt(0)) ? char : '?'; }).join('');
+        return { text: safe, font: font };
+      }
+      function draw(text, x, at, size, preferred, color) {
+        var face = supported(String(text), preferred || textFont);
+        page.drawText(face.text, { x: x, y: at, size: size, font: face.font, color: color || ink });
+      }
+      function lines(text, size, width, preferred) {
+        var output = [], line = '';
+        String(text).split(/\s+/).forEach(function (word) {
+          var next = line ? line + ' ' + word : word, face = supported(next, preferred || textFont);
+          if (line && face.font.widthOfTextAtSize(face.text, size) > width) { output.push(line); line = word; }
+          else { line = next; }
+        });
+        if (line) { output.push(line); }
+        return output;
+      }
+      function paragraph(text, size, width, preferred, leading) {
+        lines(text, size, width, preferred).forEach(function (line) { draw(line, 44, y, size, preferred); y -= leading || size * 1.35; });
+      }
+      function heading(text) { y -= 9; draw(text, 44, y, 12, displayFont); y -= 18; }
+      paragraph(estimateTitle, 21, 468, displayFont, 24);
+      y -= 6;
+      if (estimate.company_name) { paragraph((english ? 'Prepared for: ' : 'Preparada para: ') + estimate.company_name, 9, 524); }
+      paragraph((english ? 'Date: ' : 'Fecha: ') + new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(estimate.date), 9, 524);
+      heading(english ? 'Your inputs' : 'Datos ingresados');
+      paragraph((english ? 'Segment: ' : 'Segmento: ') + estimate.segmentLabel, 9, 524);
+      y -= 5;
+      var xs = [44, 220, 278, 357, 442, 503], widths = [168, 50, 72, 78, 54, 65];
+      var headers = [english ? 'Area' : 'Área'].concat(estimate.columns);
+      headers.forEach(function (label, i) { lines(label, 7, widths[i]).forEach(function (line, n) { draw(line, xs[i], y - n * 9, 7); }); });
+      y -= 30;
+      estimate.rows.forEach(function (row) {
+        var cells = [row.name, decimals.format(row.people), hourlyMoney.format(row.cost), hoursText(row.technical), hoursText(row.saved), money.format(row.value)];
+        cells.forEach(function (cell, i) { lines(cell, 8, widths[i]).forEach(function (line, n) { draw(line, xs[i], y - n * 9, 8); }); });
+        page.drawLine({ start: { x: 44, y: y - 9 }, end: { x: 568, y: y - 9 }, thickness: 0.3, color: gold });
+        y -= 24;
+      });
+      heading(english ? 'Results' : 'Resultados');
+      estimate.headlines.forEach(function (stat, i) {
+        var x = 44 + i * 178;
+        lines(stat.label, 8, 165).forEach(function (line, n) { draw(line, x, y - n * 10, 8); });
+        draw(stat.value, x, y - 35, 17, displayFont);
+      });
+      y -= 53;
+      heading(english ? 'A possible path' : 'Un camino posible');
+      var chartTop = y, chartBottom = y - 64;
+      var maxHours = Math.max(1, estimate.points[estimate.points.length - 1].hours);
+      var point = function (p) { return { x: 60 + p.month / estimate.horizon * 492, y: chartBottom + p.hours / maxHours * 60 }; };
+      page.drawLine({ start: { x: 60, y: chartBottom }, end: { x: 552, y: chartBottom }, thickness: 0.5, color: gold });
+      estimate.points.forEach(function (p, i) {
+        var here = point(p);
+        if (i) { page.drawLine({ start: point(estimate.points[i - 1]), end: here, thickness: 1.5, color: teal }); }
+        if (p.month % 6 === 0) {
+          page.drawCircle({ x: here.x, y: here.y, size: 2.5, color: teal });
+          draw(String(p.month), here.x - 4, chartBottom - 12, 7);
+          if (p.month) { draw(headline(p.hours), here.x - 24, here.y + 7, 7); }
+        }
+      });
+      draw(english ? 'months' : 'meses', 510, chartBottom - 25, 7);
+      y = chartTop - 96;
+      heading(english ? 'Assumptions and sources' : 'Supuestos y fuentes');
+      var assumptions = [model.hoursBasis, model.realisticNote, model.technicalNote, model['rateLine'], model.noteUnderCalculator].join(' ');
+      paragraph(assumptions, 7, 524, textFont, 9);
+      var sourceText = model.sources.map(function (source) { return source.title; }).join(' · ');
+      var sourceLines = lines(sourceText, 6, 524);
+      var sourceRoom = Math.max(1, Math.floor((y - 96) / 8));
+      sourceLines.slice(0, sourceRoom).forEach(function (line) { draw(line, 44, y, 6); y -= 8; });
+      y = Math.min(y - 12, 87);
+      var talk = english ? "Let's talk about this estimate" : 'Platiquemos sobre esta estimación';
+      draw(talk, 44, y, 11, displayFont, teal);
+      var booking = document.querySelector('.bar a.cta').href;
+      page.node.addAnnot(pdf.context.register(pdf.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [44, y - 3, 350, y + 13],
+        Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: lib.PDFString.of(booking) } })));
+      y -= 18;
+      paragraph(document.querySelector('.gross-value-note').textContent.trim(), 6.5, 524, textFont, 8);
+      paragraph(model.pathCaption, 6.5, 524, textFont, 8);
+      return pdf.save();
+    }
+    el('estimate-open').hidden = false;
+    el('estimate-open').addEventListener('click', function () {
+      var open = el('estimate-form').hidden;
+      el('estimate-form').hidden = !open;
+      el('estimate-open').setAttribute('aria-expanded', String(open));
+      if (open) { el('estimate-email').focus(); }
+    });
+    el('estimate-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var email = el('estimate-email');
+      email.value = email.value.trim();
+      if (!email.value || !email.validity.valid) {
+        put('estimate-email-error', english ? 'Enter a valid email address.' : 'Escribe un correo válido.');
+        el('estimate-email-error').hidden = false;
+        email.setAttribute('aria-invalid', 'true');
+        email.focus();
+        return;
+      }
+      email.setAttribute('aria-invalid', 'false');
+      el('estimate-email-error').hidden = true;
+      put('estimate-status', '');
+      var estimate = estimateSnapshot();
+      if (LEAD_ENDPOINT) {
+        try { fetch(LEAD_ENDPOINT, { method: 'POST', body: estimatePayload(estimate), keepalive: true }).catch(function () {}); }
+        catch (error) {   }
+      }
+      el('estimate-submit').disabled = true;
+      try {
+        var pdfBytes = await estimatePdf(estimate);
+        var url = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = english ? 'ophiasoul-estimate.pdf' : 'ophiasoul-estimacion.pdf';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        put('estimate-status', english ? 'Done. Your estimate is downloading.' : 'Listo. Tu estimación se está descargando.');
+      } catch (error) {
+        put('estimate-status', english ? 'Could not create the PDF. Please try again.' : 'No se pudo crear el PDF. Inténtalo de nuevo.');
+      } finally { el('estimate-submit').disabled = false; }
     });
 
     var sourcesId = locale === 'en-US' ? 'sources' : 'fuentes';

@@ -52,6 +52,9 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     node.hidden = 'hidden' in a;
     node.style = { setProperty(key, value) { this[key] = value; } };
     node.events = {};
+    node.children = [];
+    node.appendChild = child => { node.children = node.children.filter(item => item !== child); node.children.push(child); return child; };
+    node.closest = selector => selector === 'button' && match[1] === 'button' ? node : null;
     node.addEventListener = (event, handler) => { node.events[event] = handler; };
     node.getBoundingClientRect = () => ({ top: a.id === 'calc-summary' ? 804 : 0, bottom: 160, left: 0, width: 240, height: 160 });
     node.focus = () => { doc.activeElement = node; };
@@ -259,8 +262,13 @@ for (const lang of ['es', 'en']) {
   });
   check(lang + ': all four samples retain exact defaults and page currency through repeated restores', () => {
     const f = fixture(lang);
-    assert.equal(f.controls.length, 55);
-    assert(f.controls.every(c => c.disabled && c.getAttribute('autocomplete') === 'off'));
+    assert.equal(f.controls.length, 73);
+    const modelControls = f.controls.filter(c => !/^(?:estimate-|choose-|toggle-)/.test(c.id || ''));
+    assert.equal(modelControls.length, 55);
+    assert(modelControls.every(c => c.disabled && c.getAttribute('autocomplete') === 'off'));
+    for (const [id, completion] of Object.entries({ email: 'email', first_name: 'given-name', last_name: 'family-name', company_name: 'organization' })) {
+      assert.equal(f.elements.get('estimate-' + id).getAttribute('autocomplete'), completion);
+    }
     assert.equal(f.radios.filter(r => r.checked)[0].value, 'mid');
     f.run();
     for (const segment of Object.keys(expected[lang])) {
@@ -581,7 +589,8 @@ for (const lang of ['es', 'en']) {
 check('calculator initialization failure leaves controls disabled', () => {
   const f = fixture('es', 'calculator');
   assert.throws(() => f.run());
-  assert(f.controls.every(c => c.disabled));
+  assert(f.controls.filter(c => !/^estimate-/.test(c.id || '')).every(c => c.disabled));
+  assert(f.elements.get('estimate-open').hidden && f.elements.get('estimate-form').hidden);
 });
 check('header follows scrolling after successful initialization', () => {
   const f = fixture(); f.run();

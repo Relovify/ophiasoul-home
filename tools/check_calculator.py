@@ -236,10 +236,13 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         definitions = visible.split('<dl class="calculator-definitions">', 1)[1].split('</dl>', 1)[0]
         assert definitions.count('class="segment-definition"') == 4
         for segment in datasets[lang]["segments"]:
-            card = next(card for card in re.findall(r'<label class="company-option">(.*?)</label>', visible)
+            card = next(card for card in re.findall(r'<div class="company-option">(.*?)</div>', visible)
                         if f'id="segment-{segment["key"]}"' in card)
             boundary = html.escape(segment["boundary"])
-            assert f'<span class="company-face" title="{boundary}">' in card
+            button = next(a for tag, a in Calculator(card).nodes if tag == "button" and a.get("data-segment") == segment["key"])
+            assert button["title"] == segment["boundary"]
+            assert button["aria-pressed"] == str(segment["key"] == "mid").lower()
+            assert ("is-chosen" in button["class"].split()) == (segment["key"] == "mid")
             assert f'<b>{html.escape(segment["label"])}</b>' in card
             assert f'<span class="sr-only">{boundary}</span>' in card
             assert '<span class="company-tokens" aria-hidden="true">' in card
@@ -280,14 +283,18 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert re.search(r'id="r-' + key + r'"[^>]*>' + re.escape(shown) + r'</dd>', visible), (filename, key)
             assert ("exact:" if lang == "en" else "exacto:") in attrs["aria-label"]
         assert len([a for tag, a in parsed.nodes if a.get("class") == "department-card"]) == 7
-        assert len([a for tag, a in parsed.nodes if a.get("role") == "radiogroup"]) == 1
+        assert len([a for tag, a in parsed.nodes if a.get("role") == "group" and a.get("aria-labelledby") == "segment-label"]) == 1
         controls = [a for tag, a in parsed.nodes if tag in ("input", "button")]
-        assert len(controls) == 55
-        assert all(a.get("autocomplete") == "off" and "disabled" in a for a in controls)
+        assert len(controls) == 73
+        model_controls = [a for a in controls if not re.match(r"^(?:estimate-|choose-|toggle-)", a.get("id", ""))]
+        assert len(model_controls) == 55
+        assert all(a.get("autocomplete") == "off" and "disabled" in a for a in model_controls)
+        for key, completion in (("email", "email"), ("first_name", "given-name"), ("last_name", "family-name"), ("company_name", "organization")):
+            assert next(a for a in controls if a.get("id") == "estimate-" + key)["autocomplete"] == completion
         for control in controls:
             if control.get("type") == "range":
                 assert control.get("aria-valuetext") and control.get("aria-labelledby") and control.get("aria-describedby")
-        assert [a["id"] for _, a in parsed.nodes if "aria-live" in a] == ["calculator-status"]
+        assert [a["id"] for _, a in parsed.nodes if "aria-live" in a] == ["estimate-status", "calculator-status"]
         assert len(re.findall(r'id="share-bar-\d" style="width:[\d.]+%"', visible)) == 7
         assert len(re.findall(r'id="exact-(?:total-)?[\w-]+"', calculator[1].split('</dl>', 1)[0])) == 33
         sources_id = "sources" if lang == "en" else "fuentes"
@@ -298,8 +305,9 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         # The live team-hours caption stays under the meter; notes share one final block.
         caption = "Team office hours a month" if lang == "en" else "Horas de oficina del equipo al mes"
         team_hours = math.fsum(datasets[lang]["companies"]["mid"]["people"]) * datasets[lang]["hoursPerMonth"]
-        assert (f'</meter><p class="technical-caption">{caption}: '
-                f'<span id="team-hours">{build.calculator_number(team_hours)} h</span></p>') in visible, filename
+        assert (f'<div class="technical-scale"><span>0 h</span><div>'
+                f'<span id="team-hours">{build.calculator_number(team_hours)} h</span>'
+                f'<p class="technical-caption">{caption}</p></div></div>') in visible, filename
         team_paths = [path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == "team-hours"]
         assert len(team_paths) == 1 and any("technical" in a.get("class", "").split() for _, a in team_paths[0]), filename
         assert 'class="result-currency"' not in visible, filename
@@ -363,7 +371,8 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         calculator_children = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
                                if path and path[-1][1].get("class") == "calc dash sample-calc"]
         results_child = next(i for i, (_, a) in enumerate(calculator_children) if a.get("class") == "calculator-workspace")
-        assert calculator_children[results_child + 1][1].get("class") == "estimate possible-path", filename
+        assert calculator_children[results_child + 1][1].get("class") == "estimate-download", filename
+        assert calculator_children[results_child + 2][1].get("class") == "estimate possible-path", filename
         by_id = {a["id"]: a for _, a in parsed.nodes if "id" in a}
         chart = by_id["path-svg"]
         assert chart["role"] == "img"
@@ -506,9 +515,9 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         else:
             assert not source_paragraphs, filename
         for phrase in ("Office staff in this area, not the front line.", "Salary plus benefits and payroll taxes, per hour.",
-                       "Your changes stay in your browser.") if lang == "en" else (
+                       "Your changes stay in your browser until you request a download with your email.") if lang == "en" else (
                        "Personal de oficina en esta área, sin la primera línea.", "Sueldo más prestaciones e impuestos sobre nómina, por hora.",
-                       "Tus cambios se quedan en tu navegador."):
+                       "Tus cambios se quedan en tu navegador hasta que pides descargarlos con tu correo."):
             assert phrase in inside and phrase not in outside, (filename, phrase)
         notes_index = next(i for i, (_, a) in enumerate(parsed.nodes) if "calculator-notes" in a.get("class", "").split())
         assert parsed.paths[notes_index][-1][1].get("class") == "calc dash sample-calc", filename

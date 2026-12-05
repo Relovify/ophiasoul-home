@@ -614,8 +614,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .technical-caption { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2-card); }
 .department-shares { display: grid; gap: 6px; }
 .share-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-bottom: 3px; }
-.share-track { height: 6px; border-radius: 3px; background: var(--band); overflow: hidden; }
-.share-track > span { display: block; height: 100%; background: var(--cta-fill); }
+.share-track { height: 6px; border-radius: 3px; background: rgba(251,249,245,0.18); overflow: hidden; }
+.share-track > span { display: block; height: 100%; background: #FBF9F5; }
 .starting-figures { margin: 0; font-size: var(--fs-body); font-weight: 400; line-height: var(--lh-read); color: var(--ink-2-card); text-align: left; max-width: 66ch; }
 .path-caption { text-align: left; }
 .possible-path { grid-column: 1 / -1; }
@@ -875,6 +875,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .flow-pulse { fill: #F3DFA0; transform: translateX(400px); }
 .flow-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0;
   font-size: var(--fs-caption); line-height: 1.5; color: var(--ink); text-align: center; }
+.flow-labels li { min-width: 0; hyphens: manual; overflow-wrap: normal; }
 .statement-word { display: inline-block; }
 .band-ground, .band-edge { display: none; }
 .section-tabs { position: sticky; top: var(--bar-h); z-index: 4; height: 3rem; background: var(--ground); border-bottom: 1px solid var(--hairline); }
@@ -1085,3 +1086,49 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
 .checklist-answer p { margin: 0; }
 @media (min-width: 620px) { .contrast-cards, .package-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 940px) { .contrast-cards, .package-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* logo-strip:start */
+.logo-strip { padding: 32px 0; color: var(--ink, #25294A); min-width: 0; width: 100%; }
+.logo-strip .label { font: 400 0.9375rem/1.7 var(--font, "Albert Sans", sans-serif); margin: 0 16px 20px; }
+.logo-clip { width: 100%; overflow: hidden; }
+.logo-scroll { display: flex; width: max-content; animation: logo-drift 60s linear infinite; }
+.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 36px; padding-right: 36px; }
+.logo-row svg { display: block; flex: 0 0 auto; width: 24px; height: 24px; opacity: 0.55; }
+.logo-strip:hover .logo-scroll, .logo-strip:focus-within .logo-scroll { animation-play-state: paused; }
+@keyframes logo-drift { to { transform: translateX(-50%); } }
+@media (max-width: 479px) { .logo-row svg { width: 20px; height: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-scroll { width: 100%; animation: none; }
+  .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 0 16px; }
+  .logo-row[aria-hidden="true"] { display: none; }
+}
+/* logo-strip:end */
+.company-face { position: relative; isolation: isolate; border: 0; background: transparent; font-family: var(--font); cursor: pointer; min-height: 44px; }
+.company-circle { position: absolute; inset: 0; z-index: -1; border: 2px solid var(--field-line); border-radius: 50%; background: var(--field); transform: scale(0.6); transition: transform 250ms ease; }
+.company-face > svg { transform: scale(0.6); transition: transform 250ms ease; }
+.company-face:not(.is-chosen) { color: var(--ink-2-card); }
+.company-face:not(.is-chosen) svg { color: var(--ink-2-card); }
+.company-option input:checked + .company-face { border: 0; background: transparent; padding: 6px; transform: none; }
+.company-face.is-chosen .company-circle { transform: scale(1); border: 3px solid transparent; background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2), var(--rim-3)) border-box; }
+.company-face.is-chosen > svg { transform: scale(1); }
+.department-head { grid-template-columns: minmax(0, 1fr) 44px; }
+.department-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.department-summary { margin: 8px 0 0; }
+[id^="department-body-"] { display: grid; gap: 12px; min-width: 0; }
+.department-summary[hidden], [id^="department-body-"][hidden], #estimate-form[hidden] { display: none; }
+.technical-meter { position: relative; min-height: 54px; background: var(--band); border-radius: 6px; overflow: hidden; }
+#technical-fill { display: block; position: absolute; inset: 0 auto 0 0; background: var(--hairline); }
+#technical-percent { display: block; position: relative; padding: 8px; font-size: var(--fs-caption); line-height: 1.4; color: var(--ink); max-width: 100%; }
+.technical-scale { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-caption); }
+.technical-scale > div { text-align: right; }
+.shares-heading { margin: 12px 0 0; font-size: var(--fs-caption); font-weight: 400; }
+.share-caption::after, .share-caption span::after { content: none; }
+.department-share[hidden] { display: none; }
+.estimate-download { min-width: 0; }
+.estimate-download button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--hairline); border-radius: 8px; color: var(--cta-label); background: var(--cta-fill); font: inherit; cursor: pointer; }
+#estimate-form { display: grid; gap: 8px; max-width: 32rem; margin-top: 16px; }
+#estimate-form > input { min-width: 0; width: 100%; min-height: 44px; box-sizing: border-box; padding: 8px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--field); color: var(--ink); font: inherit; }
+.estimate-consent { display: flex; align-items: flex-start; gap: 8px; }
+.estimate-consent input { width: 22px; height: 22px; flex: 0 0 auto; }
+.estimate-error { color: var(--error); }
+@media (prefers-reduced-motion: reduce) { .company-circle, .company-face > svg { transition: none; } }

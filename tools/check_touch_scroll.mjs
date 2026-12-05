@@ -43,6 +43,7 @@ try {
   // Keep the test local even when a page includes an external resource.
   await context.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
   const page = await context.newPage();
+  await page.route('**/hooks/**/webhook-trigger/**', route => route.fulfill({ status: 200, body: '{}' }));
   const cdp = await context.newCDPSession(page);
   const swipe = async (start, dx, dy) => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: start.x, y: start.y }] });

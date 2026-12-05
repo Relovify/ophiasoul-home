@@ -216,12 +216,12 @@ class DesignAuditChecks(unittest.TestCase):
                 product = (ROOT / prefix / lang / "caio.html").read_text()
                 home_sections = [a["id"] for a in Page(home).elements("section")]
                 product_sections = [a["id"] for a in Page(product).elements("section")]
-                self.assertEqual(home_sections, ["b01", "nosotros", "personas", "paquetes", "quien", "lista", "agenda"])
-                self.assertEqual(product_sections, ["b01", "partida", "direccion", "calc", "paquetes", "recorrido", "nombre", "agenda"])
+                self.assertEqual(home_sections, ["b01", "nosotros", "personas", "paquetes", "quien", "lista", "agenda", "work-with"])
+                self.assertEqual(product_sections, ["b01", "partida", "direccion", "calc", "paquetes", "recorrido", "nombre", "agenda", "work-with"])
                 # Package names are card headings required on both pages.
                 home_section_headings = {n["text"] for n in MotionPage(home).nodes if n["tag"] in ("h1", "h2")}
                 product_section_headings = {n["text"] for n in MotionPage(product).nodes if n["tag"] in ("h1", "h2")}
-                self.assertEqual(home_section_headings & product_section_headings, {"Next step" if lang else "Siguiente paso"})
+                self.assertEqual(home_section_headings & product_section_headings, {"Next step" if lang else "Siguiente paso", "What we work with" if lang else "Con qué trabajamos"})
                 for source in (home, product):
                     cards = re.findall(r'<article class="package-card">(.*?)</article>', source, re.S)
                     self.assertEqual(len(cards), 3)
@@ -316,6 +316,9 @@ if (true) /a\/\/b/.test(url); // remove'''
     def test_asset_guard_rejects_comments_and_internal_codes(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:
             assets = Path(folder)
+            for subfolder in ("logos", "vendor"):
+                (assets / subfolder).mkdir()
+                (assets / subfolder / "NOTICE.txt").write_text("Fixture notice")
             for name, source in (
                 ('extra.css', '/* private note */ a {}'),
                 ('extra.js', 'const a = 1; // private note'),
@@ -450,7 +453,9 @@ if (true) /a\/\/b/.test(url); // remove'''
         ):
             source = (ROOT / file).read_text()
             parsed = Page(source)
-            inputs = parsed.elements("input")
+            all_inputs = parsed.elements("input")
+            self.assertEqual(len(all_inputs), 46)
+            inputs = [control for control in all_inputs if not control.get("id", "").startswith("estimate-")]
             self.assertEqual(len(inputs), 41)
             self.assertTrue(all("disabled" in control for control in inputs))
             self.assertEqual(sum(control.get("type") == "number" for control in inputs), 14)
@@ -475,7 +480,7 @@ if (true) /a\/\/b/.test(url); // remove'''
                     self.assertEqual(control["step"], "any")
                     self.assertEqual(control["data-step"], "0.5" if currency == "USD" else "5")
                     self.assertIn("data-cost", control)
-            self.assertEqual([a.get("id") for _, a in parsed.nodes if "aria-live" in a], ["calculator-status"])
+            self.assertEqual([a.get("id") for _, a in parsed.nodes if "aria-live" in a], ["estimate-status", "calculator-status"])
             self.assertIn('<dl class="sr-only exact-results">', source)
 
     def test_every_calculator_control_disables_autocomplete(self):
@@ -486,8 +491,13 @@ if (true) /a\/\/b/.test(url); // remove'''
                     calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)[0]
                     parsed = Page(calculator)
                     controls = parsed.elements("input") + parsed.elements("button")
-                    self.assertEqual(len(controls), 55)
-                    self.assertTrue(all(control.get("autocomplete") == "off" for control in controls))
+                    self.assertEqual(len(controls), 73)
+                    model_controls = [control for control in controls if not re.match(r"^(?:estimate-|choose-|toggle-)", control.get("id", ""))]
+                    self.assertEqual(len(model_controls), 55)
+                    self.assertTrue(all(control.get("autocomplete") == "off" for control in model_controls))
+                    nodes = {control.get("id"): control for control in controls}
+                    for key, completion in (("email", "email"), ("first_name", "given-name"), ("last_name", "family-name"), ("company_name", "organization")):
+                        self.assertEqual(nodes["estimate-" + key]["autocomplete"], completion)
 
     def test_calculator_figures_do_not_break_inside_numbers(self):
         css_rules = {selector: body for selector, body, _ in rules((ROOT / "assets/site.css").read_text())}
@@ -526,7 +536,7 @@ if (true) /a\/\/b/.test(url); // remove'''
                 source = (ROOT / path).read_text()
                 self.assertLess(source.index('class="company-picker"'), source.index('class="company-selection"'))
                 self.assertLess(source.index('class="company-selection"'), source.index('class="company-summary"'))
-                options = source.split('class="company-picker"', 1)[1].split('</div>', 1)[0]
+                options = source.split('class="company-picker"', 1)[1].split('class="company-selection"', 1)[0]
                 for segment in dataset["segments"]:
                     self.assertIn(html.escape(segment["boundary"], quote=True), options)
                 selected = next(segment for segment in dataset["segments"] if segment["key"] == "mid")
@@ -669,7 +679,10 @@ if (true) /a\/\/b/.test(url); // remove'''
                     source = (ROOT / (prefix + file)).read_text()
                     self.assertIn(caption, source)
                     parsed = Page(source)
-                    self.assertEqual(len(parsed.elements("meter")), 1)
+                    meters = [a for _, a in parsed.nodes if a.get("role") == "meter"]
+                    self.assertEqual(len(meters), 1)
+                    self.assertEqual(meters[0]["aria-valuemin"], "0")
+                    self.assertGreater(float(meters[0]["aria-valuemax"]), float(meters[0]["aria-valuenow"]))
                     self.assertIn(sales, source)
                     self.assertEqual(len(re.findall(r'id="share-bar-\d" style="width:[\d.]+%"', source)), 7)
                     self.assertEqual(source.count(f'id="{anchor}"'), 1)

@@ -14,7 +14,7 @@ label: Aviso de privacidad integral
 
 ! Aquí verás qué datos tratamos, para qué, con quién los compartimos y cómo pedirnos cualquier cambio.
 
-^ Versión del 28 de noviembre de 2026
+^ Versión del 5 de diciembre de 2026
 
 == 02 · text · id=responsable ==
 ## Quién es responsable de tus datos
@@ -36,6 +36,7 @@ Solo los que tú nos das, y solo cuando decides darlos.
 - **Al pedir tu factura (CFDI):** razón social, RFC, régimen fiscal, código postal fiscal, uso del CFDI y correo.
 - **Al escribirnos por WhatsApp o por correo:** tu nombre, tu teléfono o tu correo, y lo que nos escribas.
 - **Al enviar un formulario de este sitio** (la solicitud de conversación o un cuestionario): tu nombre, tu correo de trabajo, tu empresa, lo que nos cuentas de ella y de su proceso, tus respuestas y, si lo das, tu teléfono.
+- **Al descargar tu estimación de la calculadora:** tu correo de trabajo y, si los das, tu nombre, tu apellido y tu empresa, junto con las cifras de tu estimación.
 
 **Datos sensibles:** no te pedimos ninguno, como los de tu salud, tus creencias o tu origen. Te pedimos no enviárnoslos.
 
@@ -52,11 +53,14 @@ Este sitio solo recoge los datos que tú escribes y envías en uno de sus formul
 - Si grabamos la llamada, tener notas fieles de lo que hablamos, para preparar tu propuesta y darle seguimiento.
 - Responder y dar seguimiento a la conversación que iniciaste por WhatsApp, por correo o con un formulario de este sitio.
 - Preparar tu propuesta, cobrar el servicio que contrates y emitir tu factura.
+- Registrar la estimación que descargaste y, si nos escribes sobre ella, responderte.
 - Cumplir nuestras obligaciones fiscales y legales.
 
 ### Finalidades secundarias
 
-Ninguna. No te enviamos publicidad, no te inscribimos en listas ni en secuencias automáticas, y no vendemos ni rentamos tus datos. Si algún día quisiéramos usarlos para algo distinto, te pediremos tu consentimiento antes.
+Solo una, y solo si la aceptas: si al descargar tu estimación marcas la casilla de seguimiento, te escribiremos por correo sobre esa estimación. Si no la marcas, no te enviaremos correos de seguimiento. Puedes retirar tu consentimiento cuando quieras, respondiendo a cualquiera de esos correos o escribiendo a [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai). Negarte a esta finalidad no afecta las demás.
+
+Fuera de eso, no te enviamos publicidad, no te inscribimos en listas ni en secuencias automáticas, y no vendemos ni rentamos tus datos.
 
 ### Tu consentimiento
 
@@ -138,7 +142,9 @@ Puedes presentar una solicitud de protección de datos ante la Secretaría Antic
 == 12 · text · id=cookies ==
 ## Cookies y rastreo
 
-Este sitio no usa cookies, herramientas de analítica ni píxeles de publicidad. Las tipografías vienen dentro de la página, así que al cargarla no se envía tu dirección IP a servicios como Google Fonts. La calculadora de este sitio hace sus cuentas en tu navegador y no nos envía nada.
+Este sitio no usa cookies, herramientas de analítica ni píxeles de publicidad. Las tipografías vienen dentro de la página, así que al cargarla no se envía tu dirección IP a servicios como Google Fonts.
+
+La calculadora de este sitio hace sus cuentas en tu navegador. Solo nos envía tu estimación y tus datos de contacto si pides descargarla con tu correo.
 
 GitHub, que aloja el sitio, puede registrar datos técnicos de tu visita, como tu dirección IP, para operar y proteger su servicio. Nosotros no recibimos ese registro.
 
@@ -152,7 +158,7 @@ Publicamos cualquier cambio en esta página, con su fecha. Si un cambio afecta l
 == 14 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-Última actualización: 28 de noviembre de 2026
+Última actualización: 5 de diciembre de 2026
 
 [Dirección de IA y diseño de sistemas](caio)
 

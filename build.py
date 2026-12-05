@@ -183,14 +183,39 @@ def planned_assets() -> dict[Path, str]:
             for name in ("site.css", "site.js")}
 
 
+LOGOS = list(zip(
+    "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner 1password kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush".split(),
+    ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "1Password", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush"]))
+
+
+def logo_strip(lang: str) -> str:
+    logos = []
+    for slug, name in LOGOS:
+        svg = (ASSETS / "logos" / (slug + ".svg")).read_text().strip()
+        svg = re.sub(r"<title>.*?</title>", "", svg, flags=re.S)
+        svg = re.sub(r'\s(?:fill|role|aria-label)="[^"]*"', "", svg)
+        svg = svg.replace("<svg ", f'<svg fill="currentColor" role="img" aria-label="{name}" ', 1)
+        logos.append(svg)
+    row = "".join(logos)
+    heading = "What we work with" if lang == "en" else "Con qué trabajamos"
+    return (f'<section class="logo-strip" id="work-with" aria-label="{heading}"><div class="wrap"><h2 class="label" id="work-with-title">{heading}</h2></div>'
+            f'<div class="logo-clip"><div class="logo-scroll"><div class="logo-row">{row}</div>'
+            f'<div class="logo-row" aria-hidden="true">{row}</div></div></div></section>')
+
+
 def check_served_assets(files: dict[Path, str]) -> list[str]:
     errors = []
+    for notice in ("logos/NOTICE.txt", "vendor/NOTICE.txt"):
+        if not (ASSETS / notice).is_file():
+            errors.append(f"Missing assets/{notice}")
     for path in sorted(set(ASSETS.rglob("*")) | files.keys()):
         if path.suffix not in (".css", ".js"):
             continue
         source = files[path] if path in files else path.read_text(encoding="utf-8")
         if strip_comments(source, path.suffix == ".js") != source:
             errors.append(f"{path.relative_to(ROOT)} contains a comment")
+        if path.parent == ASSETS / "vendor" and "sourceMappingURL" in source:
+            errors.append(f"{path.relative_to(ROOT)} contains a source map reference")
         if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
             errors.append(f"{path.relative_to(ROOT)} contains an internal code")
         if any(re.search(rf"\b{re.escape(name)}\b", source) for name in PRIVATE_NAMES):
@@ -222,6 +247,18 @@ def check_served_html() -> list[str]:
             source = path.read_text(encoding="utf-8")
             if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
                 errors.append(f"{relative.as_posix()} contains an internal code")
+            strip = re.search(r'<section class="logo-strip".*?</section>', source, re.S)
+            if not strip:
+                errors.append(f"{relative.as_posix()} has no logo strip")
+            else:
+                for _, name in LOGOS:
+                    if f'aria-label="{name}"' not in strip[0]:
+                        errors.append(f"{relative.as_posix()} is missing logo {name}")
+                logos = re.findall(r'<svg\b[^>]*>', strip[0])
+                if len(logos) != 48 or any('fill="currentColor"' not in logo or 'role="img"' not in logo for logo in logos):
+                    errors.append(f"{relative.as_posix()} has invalid logo fills, roles or count")
+                if '<title>' in strip[0] or len(re.findall(r'class="logo-row"', strip[0])) != 2 or 'class="logo-row" aria-hidden="true"' not in strip[0]:
+                    errors.append(f"{relative.as_posix()} has invalid logo rows or titles")
             if "<!--" in source:
                 errors.append(f"{relative.as_posix()} contains an HTML comment")
             if any(re.search(rf"\b{re.escape(name)}\b", source) for name in PRIVATE_NAMES):
@@ -1309,11 +1346,11 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         tokens = ''.join(f'<span class="company-token" data-icon="{token["icon"]}">'
                          f'{glyph({"people": "people", "money": "month-value"}[token["icon"]], "", True)}'
                          f'<span>{html.escape(token["text"])}</span></span>' for token in segment["tokens"])
-        options.append(f'<label class="company-option"><input type="radio" name="company-segment" '
+        options.append(f'<div class="company-option"><input type="radio" name="company-segment" '
                        f'id="segment-{key}" value="{key}"{" checked" if key == "mid" else ""} '
-                       f'autocomplete="off" disabled><span class="company-face" title="{boundary}">{building}'
+                       f'autocomplete="off" disabled tabindex="-1" aria-hidden="true"><button type="button" id="choose-{key}" data-segment="{key}" disabled autocomplete="off" aria-pressed="{str(key == "mid").lower()}" class="company-face{" is-chosen" if key == "mid" else ""}" title="{boundary}"><span class="company-circle" aria-hidden="true"></span>{building}'
                        f'<b>{html.escape(segment["label"])}</b><span class="company-tokens" aria-hidden="true">{tokens}</span>'
-                       f'</span><span class="sr-only">{boundary}</span></label>')
+                       f'</button><span class="sr-only">{boundary}</span></div>')
     sample = dataset["sampleLine"].replace("{staff}", calculator_number(company["staff"])).replace(
         "{sales}", company["salesText"]).replace("{frontline}", calculator_number(company["frontline"]))
     frontline_label = "front line, excluded from the calculation" if lang == "en" else "de primera línea, fuera del cálculo"
@@ -1325,7 +1362,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         f'<span id="selected-company-{token["icon"]}">{html.escape(token["text"])}</span></span>'
         for token in selected["tokens"])
     head = (f'<div class="dash-head"><h3 id="segment-label" class="sr-only">{label("segment")}</h3>'
-            f'<div class="company-picker" role="radiogroup" aria-labelledby="segment-label">{"".join(options)}</div>'
+            f'<div class="company-picker" role="group" aria-labelledby="segment-label">{"".join(options)}</div>'
             f'<p class="company-selection"><span id="selected-company-name">{html.escape(selected["label"])}</span>{selected_tokens}</p>'
             f'<div class="company-summary"><span>{glyph("people", labels["people"])}'
             f'<span id="sample-staff">{calculator_number(company["staff"])}</span></span>'
@@ -1445,18 +1482,18 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                             f'value="{round(value) if is_cost else value:g}" autocomplete="off" disabled></div>'
                             f'</div><div class="{"people-track" if not is_cost else "cost-track"}">{slider}</div></div>')
         cards.append(f'<article class="department-card" id="department-{index}" aria-labelledby="dept-{key}">'
-                     f'<div class="department-head">{calculator_icon(icons[index], labels[key], decorative=True)}<h3 id="dept-{key}">{label(key)}</h3>'
+                     f'<div class="department-head"><h3 id="dept-{key}"><button type="button" class="department-toggle" disabled autocomplete="off" id="toggle-{index}" aria-expanded="true" aria-controls="department-body-{index}">{calculator_icon(icons[index], labels[key], decorative=True)}{label(key)}</button></h3>'
                      f'<label class="include-toggle"><input id="include-{index}" type="checkbox" role="switch" '
                      f'aria-checked="true" aria-label="{label("include")} {label(key)}" checked autocomplete="off" disabled>'
-                     f'<span aria-hidden="true"></span></label></div>{"".join(controls)}'
+                     f'<span aria-hidden="true"></span></label></div><p class="department-summary text-note" id="department-summary-{index}" hidden></p><div id="department-body-{index}">{"".join(controls)}'
                      f'<dl class="department-readout"><div><dt>{glyph("repetitive", labels["repetitive"], True)}{short_label("repetitive")}<span class="sr-only">{label("repetitive")}</span></dt>'
                      f'<dd id="row-repetitive-{index}">{hours(row["repetitive"])}</dd></div>'
                      f'<div><dt>{glyph("saved", labels["saved"], True)}{short_label("saved")}<span class="sr-only">{label("saved")}</span></dt><dd id="row-saved-{index}">{hours(row["saved"])}</dd></div>'
-                     f'<div><dt>{glyph("month-value", labels["month-value"], True)}{short_label("month-value")}<span class="sr-only">{label("month-value")} ({currency})</span></dt><dd id="row-money-{index}">{money(row["savedValue"])}</dd></div></dl></article>')
+                     f'<div><dt>{glyph("month-value", labels["month-value"], True)}{short_label("month-value")}<span class="sr-only">{label("month-value")} ({currency})</span></dt><dd id="row-money-{index}">{money(row["savedValue"])}</dd></div></dl></div></article>')
         share = row["savedValue"] / initial["savedValue"] * 100
         bars.append(f'<div class="department-share" id="share-{index}"><div class="share-caption"><span>{label(key)}</span>'
                     f'<span><span class="sr-only">{label("month-value")} ({currency}) </span>'
-                    f'<span id="share-money-{index}">{money(row["savedValue"])}</span></span></div>'
+                    f'<span id="share-money-{index}">{money(row["savedValue"])}</span> · <span id="share-percent-{index}">{round(share)}{"%" if lang == "en" else " %"}</span></span></div>'
                     f'<div class="share-track" aria-hidden="true"><span id="share-bar-{index}" style="width:{round(share, 2):.2f}%"></span></div></div>')
         for field, caption in (("repetitive", label("repetitive")), ("technicalValue", label("technical") + f" ({currency})"),
                                ("saved", label("saved")), ("savedValue", label("month-value") + f" ({currency})")):
@@ -1468,6 +1505,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         classes = "headline-stat headline-stat-hero" if key == "savedValue" else "headline-stat"
         return (f'<div class="{classes}"><dt>{caption}</dt><dd id="r-{key}" {calculator_figure_attrs(initial[key], dataset, monetary)}>{value}</dd></div>')
 
+    bars = [bars[i] for i in sorted(range(len(bars)), key=lambda i: initial["rows"][i]["savedValue"], reverse=True)]
     starting_figures = f'<p class="starting-figures">{html.escape(dataset["startingFiguresNote"])}</p>'
     realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
                  f'<h3 id="realistic-title">{label("realistic")}</h3>'
@@ -1475,16 +1513,18 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                  f'{result("savedValue", label("month-value") + f" ({currency})", True)}'
                  f'{result("savedHours", label("month-hours"))}'
                  f'{result("annualValue", label("year-value") + f", {currency}", True)}</dl>'
-                 f'<div class="department-shares">{"".join(bars)}</div>{starting_figures}</div>')
+                 f'<h4 class="shares-heading">{"Where the value comes from" if lang == "en" else "De dónde sale el valor"}</h4><div class="department-shares" id="department-shares">{"".join(bars)}</div>{starting_figures}</div>')
     team_hours = round(math.fsum(company["people"]) * dataset["hoursPerMonth"], 1)
+    technical_percent = round(initial["technicalHours"] / team_hours * 100) if team_hours else 0
+    meter_text = (f"{technical_percent}% of the team's office hours" if lang == "en" else
+                  f"{technical_percent} % de las horas de oficina del equipo")
     technical = (f'<div class="estimate technical" aria-labelledby="technical-title">'
                  f'<h3 id="technical-title">{label("technical")}</h3>'
                  f'<dl>{result("technicalHours", label("month-hours"))}'
                  f'{result("technicalValue", label("month-value") + f" ({currency})", True)}</dl>'
-                 f'<meter id="technical-meter" min="0" max="{team_hours}" value="{round(initial["technicalHours"], 1)}" '
-                 f'aria-label="{label("technical")}: {label("team-hours")}"></meter>'
-                 f'<p class="technical-caption">{label("team-hours")}: '
-                 f'<span id="team-hours">{calculator_number(team_hours)} h</span></p></div>')
+                 f'<div id="technical-meter" class="technical-meter" role="meter" aria-valuemin="0" aria-valuemax="{team_hours}" aria-valuenow="{round(initial["technicalHours"], 1)}" aria-valuetext="{meter_text}" aria-label="{label("technical")}"><span id="technical-fill" style="width:{initial["technicalHours"] / team_hours * 100:.2f}%"></span><span id="technical-percent">{meter_text}</span></div>'
+                 f'<div class="technical-scale"><span>0 h</span><div><span id="team-hours">{calculator_number(team_hours)} h</span>'
+                 f'<p class="technical-caption">{label("team-hours")}</p></div></div></div>')
     for key, caption in (("technicalHours", label("technical")), ("technicalValue", label("technical") + f" ({currency})"),
                          ("savedHours", label("saved")), ("savedValue", label("month-value") + f" ({currency})"),
                          ("annualValue", label("year-value") + f", {currency}")):
@@ -1534,7 +1574,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
              f'<h4>{"Assumptions" if lang == "en" else "Supuestos"}</h4>'
              f'{focus_note}<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>'
              f'<p id="calculator-rate">{label("rate")}</p>{score_table}{method_diagram}'
-             f'<p id="browser-note">{"Your changes stay in your browser." if lang == "en" else "Tus cambios se quedan en tu navegador."}</p>'
+             f'<p id="browser-note">{"Your changes stay in your browser until you request a download with your email." if lang == "en" else "Tus cambios se quedan en tu navegador hasta que pides descargarlos con tu correo."}</p>'
              f'<h4>{"Limits" if lang == "en" else "Límites"}</h4>'
              f'<p id="calculator-disclaimer">{inline(dataset["noteUnderCalculator"], ext)}</p>'
              f'<p id="calculator-conditions">{gross[:-1]} {conditions}.</p>'
@@ -1551,13 +1591,28 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     market = ("U.S. model, in USD. Switching language changes the market and resets the example." if lang == "en" else
               "Modelo de México, en MXN. Cambiar de idioma cambia el mercado y reinicia el ejemplo.")
     empty = "Turn on a department and add staff." if lang == "en" else "Activa un área y añade personal."
+    download_label = "Download my estimate" if lang == "en" else "Descargar mi estimación"
+    fields = [("email", "Work email" if lang == "en" else "Correo de trabajo", "email", "email"),
+              ("first_name", "First name (optional)" if lang == "en" else "Nombre (opcional)", "text", "given-name"),
+              ("last_name", "Last name (optional)" if lang == "en" else "Apellido (opcional)", "text", "family-name"),
+              ("company_name", "Company (optional)" if lang == "en" else "Empresa (opcional)", "text", "organization")]
+    form_fields = "".join(f'<label for="estimate-{key}">{caption}</label><input id="estimate-{key}" name="{key}" type="{kind}" autocomplete="{completion}"' +
+                          (' required aria-describedby="estimate-email-error"' if key == "email" else '') + '>' for key, caption, kind, completion in fields)
+    privacy = ('See how we handle your data in our <a href="../aviso-de-privacidad">Privacy notice</a>.' if lang == "en" else
+               'Consulta cómo tratamos tus datos en el <a href="aviso-de-privacidad">Aviso de privacidad</a>.')
+    download = (f'<div class="estimate-download"><button type="button" id="estimate-open" aria-expanded="false" aria-controls="estimate-form" hidden>{download_label}</button>'
+                f'<form id="estimate-form" hidden novalidate>{form_fields}<p id="estimate-email-error" class="estimate-error" hidden></p>'
+                f'<label class="estimate-consent"><input type="checkbox" id="estimate-consent" name="consent_email">'
+                f'{"Send me follow-up about this estimate by email." if lang == "en" else "Quiero recibir seguimiento por correo sobre esta estimación."}</label>'
+                f'<p class="text-note">{privacy}</p><button type="submit" id="estimate-submit">{"Download PDF" if lang == "en" else "Descargar PDF"}</button></form>'
+                '<p id="estimate-status" role="status" aria-live="polite"></p></div>')
     return (f'<div class="calc dash sample-calc" data-cur="{currency}" data-model="{data}">{notice}{head}'
             f'<div class="calculator-workspace"><div class="department-controls">'
             f'<div class="department-grid">{"".join(cards)}</div></div>'
             f'<div class="dash-out" id="calculator-results" tabindex="0" role="region" '
             f'aria-label="{"Results" if lang == "en" else "Resultados"}">'
             f'<p id="calculator-empty" hidden>{empty}</p>{realistic}{technical}</div></div>'
-            f'{render_calculator_path(dataset, initial)}{summary}'
+            f'{download}{render_calculator_path(dataset, initial)}{summary}'
             f'<p id="calculator-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>'
             f'<dl class="sr-only exact-results">{"".join(accessible)}</dl>'
             f'<p class="small calculator-market">{market}</p>{notes}</div>')
@@ -1700,7 +1755,7 @@ def offer_flow(items: list[dict]) -> str:
             '<path class="flow-track" d="M100 24H500"/>'
             + ''.join(f'<circle class="flow-node" cx="{x}" cy="24" r="9"/>' for x in (100, 300, 500))
             + '<circle class="flow-pulse" cx="100" cy="24" r="3"/></svg>'
-            '<ol class="flow-labels">' + ''.join(f'<li>{html.escape(label)}</li>' for label in labels) + '</ol></div>')
+            '<ol class="flow-labels">' + ''.join('<li>' + html.escape(label).replace('Anteproyecto', 'Ante­proyecto').replace('Construcción', 'Cons­trucción').replace('producción', 'pro­ducción').replace('Blueprint', 'Blue­print') + '</li>' for label in labels) + '</ol></div>')
 
 
 def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None,
@@ -1807,7 +1862,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             elif it["type"] == "pill":
                 rows.append("<p>© 2026 Ophiasoul. " + ("All rights reserved." if lang == "en" else "Todos los derechos reservados.") + "</p>")
                 rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" loading="lazy" decoding="async" alt=""><b>{inline(it["text"], ext)}</b></span>')
-        foot = ('<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
+        foot = (logo_strip(lang) + '<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
     # the header: the mark and the name (the home link), the language switch, and the call to action on every page
     brand_inner = (f'<img class="bar-mark" width="32" height="32" src="{assets}{MARK}" alt="">'
@@ -2092,6 +2147,11 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
         path = ROOT / name
         source = path.read_text(encoding="utf-8")
+        logo_css = re.search(r"/\* logo-strip:start \*/(.*?)/\* logo-strip:end \*/", (SRC / "site.css").read_text(), re.S)[1]
+        source = re.sub(r'<style id="logo-system">.*?</style>\s*', "", source, flags=re.S)
+        source = re.sub(r'<section class="logo-strip".*?</section>\s*', "", source, flags=re.S)
+        source = source.replace("</head>", '<style id="logo-system">' + logo_css + '</style></head>')
+        source = re.sub(r'(?=<(?:footer|div) class="foot")', lambda _: logo_strip("en" if name.startswith("questionnaire") else "es"), source, count=1)
         source = re.sub(r'<style id="paragraph-system">.*?</style>(?:\s|\\n)*', "", source, flags=re.S)
         # Remove local paragraph declarations that the named set replaces.
         def clean_text_rule(match):

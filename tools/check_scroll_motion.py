@@ -148,7 +148,7 @@ class ScrollMotionChecks(unittest.TestCase):
                 labels = product.with_class('flow-labels')[0]
                 for node in product.nodes:
                     if node['tag'] == 'li' and labels in node['parents']:
-                        self.assertIn(node['text'].casefold(), product_original)
+                        self.assertIn(node['text'].replace('\u00ad', '').casefold(), product_original)
                 statement = page.with_class('scroll-statement')[0]
                 block = next(b for b in content['blocks'] if b['options'].get('id') == 'personas')
                 heading = next(it['text'] for it in block['items'] if it['type'] == 'title')
