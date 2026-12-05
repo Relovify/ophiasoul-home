@@ -64,13 +64,16 @@ class DesignAuditChecks(unittest.TestCase):
                 continue
             declarations = {selector: body for selector, body, _ in parsed}
             for selector, body, _ in parsed:
+                if ":disabled" in selector:
+                    self.assertNotRegex(body, r"(?:^|;)\s*opacity\s*:", (name, selector))
                 if selector == ":root" or selector.endswith(".end"):
                     tokens = dict(re.findall(r"(--[\w-]+):\s*(#[0-9A-Fa-f]{6})", body))
                     for button in (".go:disabled", ".ghost:disabled"):
                         disabled = declarations[button]
                         ink = tokens[re.search(r"color:var\((--[\w-]+)\)", disabled)[1]]
                         fill = tokens[re.search(r"--cta:var\((--[\w-]+)\)", disabled)[1]] if button.startswith(".go") else tokens["--ground"]
-                        opacity = float(re.search(r"opacity:([\d.]+)", disabled)[1])
+                        opacity_match = re.search(r"opacity\s*:\s*([\d.]+)", disabled)
+                        opacity = float(opacity_match[1]) if opacity_match else 1
                         def composite(colour):
                             return "#" + "".join(f"{round(opacity * int(colour[i:i + 2], 16) + (1 - opacity) * int(tokens['--ground'][i:i + 2], 16)):02x}"
                                                  for i in (1, 3, 5))

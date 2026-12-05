@@ -2318,9 +2318,9 @@ def main(argv: list[str] | None = None) -> int:
         source = re.sub(
             r'button:disabled\{[^{}]*\}(?:\s*\.go:disabled\{[^{}]*\})?'
             r'(?:\s*\.ghost:disabled\{[^{}]*\})?(?:\s*button\[aria-busy="true"\]\{[^{}]*\})?',
-            'button:disabled{opacity:.6;cursor:not-allowed}\n'
-            '.go:disabled{--cta:var(--band);color:var(--soft);opacity:1}\n'
-            '.ghost:disabled{color:var(--soft);border-color:var(--soft);opacity:1}\n'
+            'button:disabled{cursor:not-allowed}\n'
+            '.go:disabled{--cta:var(--band);color:var(--soft)}\n'
+            '.ghost:disabled{color:var(--soft);border-color:var(--soft)}\n'
             'button[aria-busy="true"]{opacity:.6;cursor:progress}', source)
         logo_css = re.search(r"/\* logo-strip:start \*/(.*?)/\* logo-strip:end \*/", (SRC / "site.css").read_text(), re.S)[1]
         source = source.replace('<script src="assets/site.js" defer></script>', '')
