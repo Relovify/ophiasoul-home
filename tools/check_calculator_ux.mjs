@@ -6,7 +6,7 @@ await withBrowser(async ({ context, base }) => {
   const page = await context.newPage();
   await interceptLead(page);
   for (const lang of ['es', 'en']) {
-    for (const width of [320, 375, 768, 1280]) {
+    for (const width of [320, 375, 599, 600, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${base}/${lang === 'en' ? 'en/' : ''}caio.html`);
       await page.waitForFunction(() => !document.querySelector('.slider').disabled);
@@ -42,6 +42,7 @@ await withBrowser(async ({ context, base }) => {
             const cx = (ring.left + ring.right) / 2, cy = (ring.top + ring.bottom) / 2;
             const radius = Math.min(ring.width, ring.height) / 2 - border - 3;
             const chosen = face.classList.contains('is-chosen');
+            const phone = matchMedia('(width < 600px)').matches;
             const walker = document.createTreeWalker(face, NodeFilter.SHOW_TEXT);
             const results = [];
             let node;
@@ -53,9 +54,18 @@ await withBrowser(async ({ context, base }) => {
               // The phone boundary tokens are visually clipped.
               const tokens = node.parentElement.closest('.company-tokens');
               const clipped = tokens && getComputedStyle(tokens).clipPath === 'inset(50%)';
+              const label = node.parentElement.closest('b');
+              const wholeWords = !label || [...node.textContent.matchAll(/\S+/gu)].every(word => {
+                const wordRange = document.createRange();
+                wordRange.setStart(node, word.index);
+                wordRange.setEnd(node, word.index + word[0].length);
+                const rects = [...wordRange.getClientRects()];
+                return rects.length > 0 && rects.every(rect => Math.abs(rect.top - rects[0].top) < 0.5);
+              });
               results.push({
-                label: node.textContent.trim(), fontSize: parseFloat(style.fontSize),
-                fits: clipped || [...range.getClientRects()].every(rect => chosen ?
+                label: node.textContent.trim(), fontSize: parseFloat(style.fontSize), wholeWords,
+                fits: clipped || [...range.getClientRects()].every(rect => chosen && phone && label ?
+                  rect.top >= ring.bottom : chosen ?
                   [[rect.left, rect.top], [rect.right, rect.top], [rect.left, rect.bottom], [rect.right, rect.bottom]]
                     .every(([x, y]) => Math.hypot(x - cx, y - cy) <= radius) :
                   (rect.left >= ring.left - 0.5 && rect.right <= ring.right + 0.5 && rect.top >= ring.top - 0.5 && rect.bottom <= ring.bottom + 0.5) ||
@@ -67,6 +77,7 @@ await withBrowser(async ({ context, base }) => {
           assert(text.length > 0, 'Segment text is missing');
           for (const node of text) {
             assert(node.fontSize >= 11, `${mode} ${lang} ${width} ${segment}: ${node.label} font below 11 px`);
+            assert(node.wholeWords, `${mode} ${lang} ${width} ${segment}: ${node.label} splits a word across lines`);
             assert(node.fits, `${mode} ${lang} ${width} ${segment}: ${node.label} crosses the ring`);
           }
         }

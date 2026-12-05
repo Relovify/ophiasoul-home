@@ -215,6 +215,7 @@ html:not(.header-ready) .slide.cover { padding-top: max(24px, 8vh); }
 }
 a.wordmark { padding-block: 6px; margin-block: -6px; }    
 .bar-mark { display: block; flex: none; width: 32px; height: 32px; filter: var(--bar-mark-shadow); }
+.wordmark picture, .foot-brand picture { display: flex; flex: none; width: 32px; height: 32px; }
 .bar-end { display: flex; align-items: center; gap: 10px; flex: none; }
  
 
@@ -1114,12 +1115,14 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
 .company-option input:checked + .company-face { border: 0; background: transparent; padding: 6px; transform: none; }
 .company-face.is-chosen .company-circle { transform: scale(1); border: 3px solid transparent; background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2), var(--rim-3)) border-box; }
 .company-face.is-chosen > svg { transform: scale(1); }
-.company-face.is-chosen b { max-width: 70%; overflow-wrap: anywhere; }
-.company-face.is-chosen .company-tokens { max-width: 70%; font-size: 12px; }
+.company-face.is-chosen b { max-width: 70%; }
+.company-face.is-chosen .company-tokens { max-width: 70%; font-size: 11px; }
+.company-face .company-token { white-space: nowrap; }
+.company-face .company-token > span { overflow-wrap: normal; }
 @media (width < 600px) {
-  .company-picker { column-gap: 0; }
-  .company-face.is-chosen > svg { position: absolute; top: 10%; width: clamp(12px, 20cqi, 32px); height: clamp(12px, 20cqi, 32px); }
-  .company-face.is-chosen b { position: absolute; top: calc(50% + 1px); left: 50%; width: 70%; transform: translate(-50%, -50%); font-size: clamp(11px, 14cqi, 12px); line-height: 1.1; }
+  .company-picker { column-gap: 0; padding-bottom: 34px; }
+  .company-face.is-chosen > svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: clamp(12px, 20cqi, 32px); height: clamp(12px, 20cqi, 32px); }
+  .company-face.is-chosen b { position: absolute; top: calc(100% + 4px); left: 0; width: 100%; max-width: 100%; color: var(--accent-text); }
 }
 .department-head { grid-template-columns: minmax(0, 1fr) 44px; }
 .department-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }

@@ -277,6 +277,8 @@ GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidi
 # brand-assets/ophiasoul/ref/ophiasoul-glyph-metal.png (2048 px): the drawing is kept, only the margin changes.
 # The files before this (img-74f46da066.png, img-06a2a52f6e.png) filled about 80 %.
 MARK = "img-1e10bae4b7.png"       # ophiasoul-glyph-metal-480 at 86 % fill, transparent
+MARK_NAV = "img-9a1d95c33d.png"   # the same mark at 128 px, for header and footer
+MARK_NAV_WEBP = "img-9a1d95c33d.webp"
 MARK_MASK = "hero-metal-mask.png"  # binary alpha from MARK; made by tools/make_hero_mask.py
 MARK_SM = "img-66d46b2fa2.png"    # the same mark at 240 px, for phones at 1x (Taste TS-OPH-26)
 MARK_WEBP = "img-1e10bae4b7.webp"
@@ -1851,7 +1853,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     foot = ""
     for block in footers:
         tagline = "Your time is yours again. Be there for your loved ones." if lang == "en" else "Tu tiempo vuelve a ser tuyo. Estar presente para los tuyos."
-        rows = [f'<div class="foot-brand"><img width="32" height="32" src="{assets}{MARK}" loading="lazy" decoding="async" alt="">'
+        rows = [f'<div class="foot-brand"><picture><source type="image/webp" srcset="{assets}{MARK_NAV_WEBP}"><img width="32" height="32" src="{assets}{MARK_NAV}" loading="lazy" decoding="async" alt=""></picture>'
                 f'<p class="text-note foot-tagline">{tagline}</p></div>']
         for it in block["items"]:
             if it["type"] == "para" and LINK_RE.sub("", it["text"]).strip() == "" and len(LINK_RE.findall(it["text"])) > 1:
@@ -1868,7 +1870,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         foot = (logo_strip(lang) + '<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
     # the header: the mark and the name (the home link), the language switch, and the call to action on every page
-    brand_inner = (f'<img class="bar-mark" width="32" height="32" src="{assets}{MARK}" alt="">'
+    brand_inner = (f'<picture><source type="image/webp" srcset="{assets}{MARK_NAV_WEBP}"><img class="bar-mark" width="32" height="32" src="{assets}{MARK_NAV}" alt=""></picture>'
                    f'<span class="wordmark-text">Ophiasoul</span>')
     name_tag = (f'<span class="wordmark">{brand_inner}</span>' if is_home
                 else f'<a class="wordmark" href="{href_to(target_key(here, "index"), ext, here)}">{brand_inner}</a>')
@@ -2117,7 +2119,7 @@ def main(argv: list[str] | None = None) -> int:
     art = site.get("art", "off")
     if art not in ART_VALUES:
         sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
-    for needed in (SRC / "site.css", SRC / "site.js", ASSETS / MARK, ASSETS / MARK_MASK, ASSETS / MARK_SM, ASSETS / MARK_WEBP, ASSETS / MARK_SM_WEBP, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
+    for needed in (SRC / "site.css", SRC / "site.js", ASSETS / MARK, ASSETS / MARK_NAV, ASSETS / MARK_NAV_WEBP, ASSETS / MARK_MASK, ASSETS / MARK_SM, ASSETS / MARK_WEBP, ASSETS / MARK_SM_WEBP, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
                    *(ASSETS / f for f in SEASONS.get(season_on(site), ()))):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")
