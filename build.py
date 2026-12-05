@@ -1068,6 +1068,44 @@ def css_rules(css: str) -> list[tuple[list[str], str]]:
     return [([s.strip() for s in sel.split(",")], body) for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
 
 
+def albert_sans_fonts() -> tuple[str, ...]:
+    """Use the stylesheet's weight-to-asset mapping, so font renames carry through."""
+    fonts = {}
+    for selectors, body in css_rules((SRC / "site.css").read_text(encoding="utf-8")):
+        if selectors != ["@font-face"]:
+            continue
+        face = dict(re.findall(r"([\w-]+)\s*:\s*([^;]+)", body))
+        if face.get("font-family", "").strip().strip("\"'") != "Albert Sans":
+            continue
+        weight = face.get("font-weight", "").strip()
+        if weight in ("300", "400", "500") and face.get("font-style", "normal").strip() == "normal":
+            match = re.search(r"url\(\s*[\"']?([^\"')\s]+)", face.get("src", ""))
+            if not match or weight in fonts:
+                sys.exit(f"build.py: Albert Sans weight {weight} needs one font asset")
+            fonts[weight] = match[1]
+    if set(fonts) != {"300", "400", "500"}:
+        sys.exit("build.py: Albert Sans needs font assets for weights 300, 400 and 500")
+    return tuple(fonts[weight] for weight in ("300", "400", "500"))
+
+
+def check_font_preloads(path: Path, source: str) -> None:
+    """Refuse missing, extra, misplaced or unresolved font preloads."""
+    head = re.search(r"<head>(.*?)</head>", source, re.S)
+    links = list(re.finditer(r"<link\b[^>]*>", head[1] if head else ""))
+    preloads = [link for link in links if 'rel="preload"' in link[0]]
+    stylesheets = [link for link in links if 'rel="stylesheet"' in link[0]]
+    assets = posixpath.relpath(ASSETS, path.parent) + "/"
+    expected = {f'<link rel="preload" href="{assets}{font}" as="font" type="font/woff" crossorigin>'
+                for font in albert_sans_fonts()}
+    if (len(preloads) != 3 or {link[0] for link in preloads} != expected or not stylesheets
+            or any(link.start() >= stylesheets[0].start() for link in preloads)):
+        sys.exit(f"build.py: {path.relative_to(ROOT)} needs exactly three Albert Sans font preloads before the stylesheet")
+    for link in preloads:
+        href = re.search(r'href="([^"]+)"', link[0])[1]
+        if not (path.parent / href).is_file():
+            sys.exit(f"build.py: {path.relative_to(ROOT)} preloads a missing font: {href}")
+
+
 def check_css() -> list[Problem]:
     """The reading rules the stylesheet must keep: measure, line height, left-aligned text."""
     page = "assets/site.css"
@@ -2015,6 +2053,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     gate = f" . gate: {meta['gate']}" if meta.get("gate") else ""
     title_text = html.escape(meta["title"], quote=False)
     joined = "\n\n  ".join(sections)
+    font_preloads = "\n".join(f'<link rel="preload" href="{assets}{font}" as="font" type="font/woff" crossorigin>'
+                              for font in albert_sans_fonts())
     return f"""<!doctype html>
 <html lang="{html.escape(meta['lang'], quote=True)}" data-ground="{ground}" data-layout="{html.escape(meta['layout'], quote=True)}" data-art="{art}"{' data-home="true"' if is_home else ""}>
 <head>
@@ -2026,6 +2066,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 <meta name="theme-color" content="#FBF9F5">
 {robots}
 <link rel="icon" type="image/png" href="{favicon}">
+{font_preloads}
 <link rel="stylesheet" href="{assets}site.css">
 <script src="{assets}site.js" defer></script>
 </head>
@@ -2076,6 +2117,8 @@ def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art:
         files[ROOT / out_name] = render_page(page, ground, preview=False, art=art, site=site, known=known)
         for g in GROUNDS:
             files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art, site=site, known=known)
+    for path, source in files.items():
+        check_font_preloads(path, source)
     if not only:
         files.update(crawl_files())
     return files
