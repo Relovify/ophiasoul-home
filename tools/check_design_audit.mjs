@@ -42,6 +42,7 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
   const elements = new Map(), controls = [];
   for (const match of source.matchAll(/<([\w-]+)\b([^>]*)>/g)) {
     const a = attrs(match[2]);
+    if (a.class === 'logo-toggle') continue;
     if (!a.id && !['input', 'button'].includes(match[1])) continue;
     const node = input(a);
     node.textContent = '';
@@ -603,80 +604,10 @@ check('header initialization failure never enables hiding', () => {
   assert(!f.html.classList.contains('header-ready'));
 });
 
-function motionFixture({ reduced = false, observer = true, broken = false } = {}) {
-  const node = (kind, top) => ({
-    kind, classList: classes(kind), style: { values: {}, setProperty(k, v) { this.values[k] = v; } }, handlers: {}, children: [],
-    getBoundingClientRect: () => ({ top, bottom: top + 100 }),
-    closest(selector) { return this.classList.contains(selector.slice(1)) ? this : null; },
-    matches(selector) { return selector.split(',').some(s => s.trim() === ':focus-visible' || this.classList.contains(s.trim().slice(1))); },
-    addEventListener(event, handler) { this.handlers[event] = handler; },
-    appendChild(child) { this.children.push(child); }, setAttribute() {},
-  });
-  const above = node('heading', 100), below = node('heading', 1100), card = node('card', 1200),
-    tick = node('tick', 1300), divider = node('wrap', 1400), button = node('cta', 100);
-  const all = [above, below, card, tick, divider, button];
-  const root = { classList: classes('') }, observed = new Set(), docHandlers = {}, queries = [];
-  let callback, preferenceChanged, threshold;
-  const preference = { matches: reduced, addEventListener(event, handler) { preferenceChanged = handler; } };
-  const win = { scrollY: 0, innerHeight: 900, addEventListener() {}, matchMedia: () => preference };
-  if (observer) win.IntersectionObserver = class {
-    constructor(fn, options) { if (broken) throw Error('observer unavailable'); callback = fn; threshold = options.threshold; }
-    observe(el) { observed.add(el); } unobserve(el) { observed.delete(el); } disconnect() { observed.clear(); }
-  };
-  const doc = {
-    documentElement: root, querySelector: () => null,
-    createElement: () => node('', 0), addEventListener(event, handler) { docHandlers[event] = handler; },
-    querySelectorAll(selector) {
-      queries.push(selector);
-      if (selector === '.slide:not(.cover)') return [{ querySelectorAll: () => [above, below, card] }];
-      if (selector.startsWith('.tick,')) return [tick, divider];
-      if (selector === '.cta') return [button];
-      if (selector.startsWith('.motion-reveal,')) return all.filter(el => ['motion-reveal', 'motion-line', 'motion-divider'].some(c => el.classList.contains(c)));
-      if (selector === '.motion-shining') return all.filter(el => el.classList.contains('motion-shining'));
-      return [];
-    },
-  };
-  runInNewContext(script, { document: doc, window: win });
-  return { root, above, below, card, tick, divider, button, observed, threshold, queries,
-    enter(el, ratio = 0.15) { callback([{ target: el, isIntersecting: true, intersectionRatio: ratio }]); },
-    reduce(on) { preference.matches = on; preferenceChanged(); },
-    focus(el) { docHandlers.focusin({ target: el }); },
-  };
-}
-check('reveals skip the cover and above-fold content; cards start their own stagger; entries reveal once', () => {
-  const f = motionFixture();
-  assert(f.root.classList.contains('js-motion'));
-  assert(f.queries.includes('.slide:not(.cover)'));
-  assert(!f.above.classList.contains('motion-reveal'));
-  assert(f.below.classList.contains('motion-reveal'));
-  assert.equal(f.below.style.values['--motion-delay'], '0ms');
-  assert.equal(f.card.style.values['--motion-delay'], '0ms');
-  assert.equal(f.threshold, 0.15);
-  f.enter(f.below, 0.14); assert(!f.below.classList.contains('motion-visible'));
-  f.enter(f.below); assert(f.below.classList.contains('motion-visible')); assert(!f.observed.has(f.below));
-  f.enter(f.tick); f.enter(f.divider);
-  assert(f.tick.classList.contains('motion-visible')); assert(f.divider.classList.contains('motion-visible'));
-  f.focus(f.card); assert(f.card.classList.contains('motion-visible')); assert(!f.observed.has(f.card));
-});
-check('missing or failed observers and reduced motion never enable hidden starting states', () => {
-  for (const options of [{ observer: false }, { broken: true }, { reduced: true }]) {
-    assert(!motionFixture(options).root.classList.contains('js-motion'));
+check('removed decorative controllers cannot opt content into hidden states', () => {
+  for (const token of ['motion-reveal', 'motion-visible', 'motion-shining', 'button-shine', 'section-tabs', '--band-opacity']) {
+    assert(!script.includes(token), token);
   }
-  const f = motionFixture(); f.reduce(true);
-  assert(!f.root.classList.contains('js-motion')); assert.equal(f.observed.size, 0);
-  assert(f.below.classList.contains('motion-visible'));
-  f.reduce(false); assert(f.root.classList.contains('js-motion'));
-  assert(!f.observed.has(f.below), 'reveals do not replay after a preference change');
-});
-check('button shine handles hover, focus and tap as one pass and clears on reduced motion', () => {
-  const f = motionFixture(), b = f.button;
-  assert.equal(b.children.length, 1);
-  for (const [event, data] of [['pointerenter', { pointerType: 'mouse' }], ['focus', {}], ['pointerdown', { pointerType: 'touch' }]]) {
-    b.handlers[event](data); assert(b.classList.contains('motion-shining'));
-    b.children[0].handlers.animationend(); assert(!b.classList.contains('motion-shining'));
-  }
-  b.handlers.pointerdown({}); f.reduce(true); assert(!b.classList.contains('motion-shining'));
-  b.handlers.pointerdown({}); assert(!b.classList.contains('motion-shining'));
 });
 check('named logo loops wait for fonts, keep 32 px per second on resize and pause off screen', () => {
   for (const observer of [false, true]) {

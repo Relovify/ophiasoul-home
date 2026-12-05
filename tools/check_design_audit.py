@@ -51,85 +51,30 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
-    def test_realistic_heading_contrast_from_css_on_both_panel_variants(self):
-        # Check the CSS bindings offline; the browser check also measures the cascade.
-        css = (ROOT / "src/site.css").read_text()
+    def test_realistic_heading_contrast_on_both_real_ivory_pages(self):
         styles = {}
-        for selector, body, context in rules(css):
+        for selector, body, context in rules((ROOT / "src/site.css").read_text()):
             if not context:
                 styles.setdefault(selector, {}).update(re.findall(r"(?:^|;)\s*([\w-]+):\s*([^;]+)", body))
-        teal_heading = styles[".estimate.realistic:not(.estimate-ivory) h3"]["color"]
-        self.assertEqual(teal_heading, "var(--cta-label)")
-        ivory_heading = styles["h3"]["color"]
-        self.assertEqual(ivory_heading, "var(--accent-text)")
-        for folder in ("", "en/"):
-            for name in ("caio.html", "caio-panel-compare.html"):
-                filename = folder + name
+        self.assertEqual(styles[".estimate-ivory h3"]["color"], "#1F5F5B")
+        self.assertNotIn(".estimate.realistic:not(.estimate-ivory) h3", styles)
+        for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+            for folder in ("", "en/"):
+                filename = prefix + folder + "caio.html"
                 page = MotionPage((ROOT / filename).read_text())
                 panels = page.with_class("realistic")
-                self.assertEqual(len(panels), 2 if "compare" in name else 1, filename)
-                for panel in panels:
-                    ivory = "estimate-ivory" in panel["attrs"]["class"].split()
-                    panel_style = dict(styles[".estimate.realistic"])
-                    if ivory:
-                        panel_style.update(styles[".estimate.estimate-ivory"])
-                    tokens = dict(styles[":root"])
-                    tokens.update({key: value for key, value in panel_style.items() if key.startswith("--")})
-
-                    def resolve(value):
-                        while value.startswith("var("):
-                            value = tokens[value[4:-1]]
-                        self.assertRegex(value, r"^#[0-9A-Fa-f]{6}$")
-                        return value
-
-                    headings = [node for node in page.nodes if node["tag"] == "h3" and panel in node["parents"]]
-                    self.assertEqual(len(headings), 1, filename)
-                    ink = resolve(ivory_heading if ivory else teal_heading)
-                    ground = resolve(panel_style["background"])
-                    self.assertEqual((ink, ground), ("#1F5F5B", "#FBF9F5") if ivory else
-                                     ("#FBF9F5", "#1F5F5B"))
-                    ratio = contrast(ink, ground)
-                    self.assertGreaterEqual(ratio, 4.5, f"{filename}: {ink} on {ground}")
-                    print(f"{filename}: {'ivory' if ivory else 'teal'} realistic h3 = {ratio:.2f}:1")
-
-    def test_panel_compare_pages_are_static_private_and_match_default_results(self):
-        sitemap = (ROOT / "sitemap.xml").read_text()
-        for lang in ("es", "en"):
-            folder = "en/" if lang == "en" else ""
-            filename = folder + "caio-panel-compare.html"
-            path = ROOT / filename
-            self.assertTrue(path.is_file(), filename)
-            source = path.read_text()
-            parsed = Page(source)
-            self.assertIn({"name": "robots", "content": "noindex, nofollow"}, parsed.elements("meta"))
-            ids = [a["id"] for _, a in parsed.nodes if "id" in a]
-            self.assertEqual(len(ids), len(set(ids)), filename)
-            page = MotionPage(source)
-            panels = page.with_class("estimate")
-            self.assertEqual(len(panels), 2)
-            self.assertEqual(panels[0]["attrs"]["class"], "estimate realistic")
-            self.assertEqual(panels[1]["attrs"]["class"], "estimate realistic estimate-ivory")
-            self.assertEqual(panels[0]["text"], panels[1]["text"])
-            default = MotionPage((ROOT / folder / "caio.html").read_text()).with_class("realistic")[0]
-            self.assertEqual(panels[0]["text"], default["text"])
-            headlines = [n["text"] for n in page.nodes if n["attrs"].get("id", "").endswith("r-savedValue")]
-            self.assertEqual(len(headlines), 2)
-            self.assertEqual(headlines[0], headlines[1])
-            captions = [n["text"] for n in page.with_class("panel-caption")]
-            self.assertEqual(captions, ["Current panel (teal)", "Ivory variant"] if lang == "en" else
-                             ["Panel actual (verde azulado)", "Variante marfil"])
-            self.assertNotIn("caio-panel-compare", sitemap)
-            for ground in build.GROUNDS:
-                self.assertFalse((ROOT / "preview" / ground / filename).exists())
-            for other in served_html():
-                if other == path:
-                    continue
-                for tag, attrs in Page(other.read_text()).nodes:
-                    if tag == "link" and attrs.get("rel") == "canonical" and attrs.get("href") == build.page_url(other.relative_to(ROOT).as_posix()):
-                        continue
-                    for attribute in ("href", "src", "action"):
-                        target = urlsplit(attrs.get(attribute, "")).path.removesuffix(".html").rstrip("/")
-                        self.assertNotEqual(Path(target).name, Path(filename).stem, str(other))
+                self.assertEqual(len(panels), 1, filename)
+                self.assertIn("estimate-ivory", panels[0]["attrs"]["class"].split())
+                headings = [n for n in page.nodes if n["tag"] == "h3" and panels[0] in n["parents"]]
+                self.assertEqual(len(headings), 1)
+                panel_style = styles[".estimate.estimate-ivory"]
+                ink, ground = styles[".estimate-ivory h3"]["color"], panel_style["background"]
+                self.assertEqual((ink, ground), ("#1F5F5B", "#FBF9F5"))
+                self.assertEqual(panel_style["--key"], ink)
+                self.assertEqual(panel_style["--hairline"], "#C2A96A")
+                ratio = contrast(ink, ground)
+                self.assertGreaterEqual(ratio, 4.5)
+                print(f"{filename}: ivory realistic h3 = {ratio:.2f}:1")
 
     def test_named_strip_and_ivory_panel_contrast_and_layout_rules(self):
         self.assertEqual(build.check_served_html(), [])
@@ -149,9 +94,6 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("animation: none", reduced[".logo-scroll"])
         self.assertIn("mask-image: none", reduced[".logo-clip"])
         self.assertIn("display: none", reduced['.logo-row[aria-hidden="true"]'])
-        self.assertTrue(any(selector == ".panel-compare-grid" and "repeat(2, minmax(0, 1fr))" in body
-                            and context == ("@media (min-width: 768px)",)
-                            for selector, body, context in parsed_rules))
 
     def test_shared_paragraph_styles_and_local_note_contrast(self):
         css = (ROOT / "src/site.css").read_text()
@@ -163,31 +105,24 @@ class DesignAuditChecks(unittest.TestCase):
         for filename in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
             source = (ROOT / filename).read_text()
             self.assertEqual(re.search(r'<style id="paragraph-system">\s*(.*?)\s*</style>', source, re.S)[1], shared)
-        # The teal result and dark intake covers retain their local readable inks.
-        realistic = next(body for selector, body, _ in rules(css) if selector == ".estimate.realistic")
-        self.assertIn("--ink-2: var(--cta-label)", realistic)
+        # The ivory result and dark intake covers retain their local readable inks.
+        realistic = next(body for selector, body, _ in rules(css) if selector == ".estimate.estimate-ivory")
+        self.assertIn("--ink-2: #555B87", realistic)
         self.assertGreaterEqual(contrast("#FBF9F5", "#1F5F5B"), 4.5)
         self.assertGreaterEqual(contrast("#CBBE9A", "#0B0B17"), 4.5)
 
-    def test_home_download_group_and_notes_follow_main_content(self):
-        for filename, name in (("index.html", "Descargar PDF"), ("en/index.html", "Download PDF")):
+    def test_home_checklist_moves_into_faq_without_pdf(self):
+        for filename in ("index.html", "en/index.html"):
             source = (ROOT / filename).read_text()
-            section = re.search(r'<section\b[^>]*id="lista"[^>]*>(.*?)</section>', source, re.S)[1]
-            group = re.search(r'<p class="link-row checklist-controls">(.*?)</p>', section)[1]
-            nodes = Page(group).nodes
-            links = [a for tag, a in nodes if tag == "a"]
-            self.assertEqual(len(links), 2)
-            self.assertEqual(links[1]["aria-label"], name)
-            self.assertTrue(links[1]["href"].endswith("ophiasoul-lista-de-verificacion.pdf"))
-            svg = next(a for tag, a in nodes if tag == "svg")
-            self.assertGreaterEqual(int(svg["width"]), 24)
-            self.assertGreaterEqual(int(svg["height"]), 24)
-            self.assertGreater(section.index('<p class="small">'), section.index('class="link-row checklist-controls"'))
-            contrasts = source.split('<ol class="contrast-cards" role="list">', 1)[1].split('</ol>', 1)[0]
-            self.assertEqual(len(Page(contrasts).elements("li")), 9)
-            self.assertEqual(len(Page(contrasts).elements("p")), 18)
+            page = MotionPage(source)
+            details = next(n for n in page.nodes if n["tag"] == "details" and n["attrs"].get("id") == "lista")
+            links = [n for n in page.nodes if n["tag"] == "a" and details in n["parents"]]
+            self.assertEqual(len(links), 1)
+            self.assertIn("lista-de-verificacion", links[0]["attrs"]["href"])
+            self.assertNotRegex(source, r'href="[^"]+\.pdf')
+            self.assertEqual(len(page.with_class("tag")), 9)
+            self.assertEqual(len([n for n in page.nodes if "data-tag-copy" in n["attrs"]]), 9)
         css = (ROOT / "assets/site.css").read_text()
-        self.assertRegex(css, r'\.checklist-controls \.pdf-download\s*\{[^}]*min-width: 44px; min-height: 44px')
         self.assertRegex(css, r'\.slider, \.lever, \.department-lever, \.department-card\s*\{\s*touch-action: pan-y')
 
     def test_served_pages_do_not_use_the_retired_product_names(self):
@@ -230,10 +165,11 @@ class DesignAuditChecks(unittest.TestCase):
             close = next(n for n in page.nodes if n["attrs"].get("id") == "agenda")
             note = next(n for n in page.nodes if n["attrs"].get("id") == note_id)
             self.assertLess(page.nodes.index(close), page.nodes.index(note))
-            self.assertEqual(" ".join(close["text"].split()), " ".join(agenda["text"].split()))
+            heading = next(n for n in page.nodes if n["tag"] == "h2" and close in n["parents"])
+            self.assertEqual(heading["text"], "Siguiente paso")
+            self.assertIn("Hablemos del proceso que más horas le cuesta a tu equipo.", close["text"])
             for cls in ("art-gears", "cover-mark", "cta"):
-                self.assertEqual(len([n for n in page.with_class(cls) if close in n["parents"]]),
-                                 len([n for n in home.with_class(cls) if agenda in n["parents"]]))
+                self.assertEqual(len([n for n in page.with_class(cls) if close in n["parents"]]), 1)
         page = MotionPage((ROOT / "lista-de-verificacion.html").read_text())
         download = page.with_class("file")[0]
         self.assertIn("cta", download["attrs"]["class"].split())
@@ -339,9 +275,9 @@ class DesignAuditChecks(unittest.TestCase):
                 source = (ROOT / prefix / lang / 'index.html').read_text()
                 for section in ('b01', 'agenda'):
                     body = source.split(f'id="{section}"', 1)[1].split('</section>', 1)[0]
-                    self.assertEqual(len([a for a in Page(body).elements('a') if a.get('class') == 'cta']), 1)
-                cards = source.split('<ol class="contrast-cards" role="list">', 1)[1].split('</ol>', 1)[0]
-                self.assertEqual(cards.count('class="contrast-card"'), 9)
+                    self.assertEqual(len([a for a in Page(body).elements('a') if 'cta' in a.get('class', '').split()]), 1)
+                cards = re.search(r'<div class="tagpanel".*?</section>', source, re.S)[0]
+                self.assertEqual(cards.count("data-tag-copy="), 9)
                 self.assertNotRegex(cards, r'<(?:input|button|img|svg)\b')
                 self.assertIn('Every action verified against evidence.' if lang else 'Cada acción se verifica con evidencia.', cards)
                 self.assertNotIn('review-evidence', source)
@@ -354,18 +290,18 @@ class DesignAuditChecks(unittest.TestCase):
                 product = (ROOT / prefix / lang / "caio.html").read_text()
                 home_sections = [a["id"] for a in Page(home).elements("section")]
                 product_sections = [a["id"] for a in Page(product).elements("section")]
-                self.assertEqual(home_sections, ["b01", "nosotros", "personas", "paquetes", "quien", "lista", "agenda", "work-with"])
+                self.assertEqual(home_sections, ["b01", "work-with", "personas", "recorrido", "nosotros", "paquetes", "preguntas", "agenda"])
                 self.assertEqual(product_sections, ["b01", "partida", "direccion", "calc", "paquetes", "recorrido", "nombre", "agenda", "work-with"])
                 # Package names are card headings required on both pages.
                 home_section_headings = {n["text"] for n in MotionPage(home).nodes if n["tag"] in ("h1", "h2")}
                 product_section_headings = {n["text"] for n in MotionPage(product).nodes if n["tag"] in ("h1", "h2")}
-                self.assertEqual(home_section_headings & product_section_headings, {"Next step" if lang else "Siguiente paso", "What we work with" if lang else "Con qué trabajamos"})
+                self.assertEqual(home_section_headings & product_section_headings, {"[line to approve]" if lang else "Con qué trabajamos"})
                 for source in (home, product):
                     cards = re.findall(r'<article class="package-card">(.*?)</article>', source, re.S)
                     self.assertEqual(len(cards), 3)
                     for card in cards:
                         self.assertEqual(len(Page(card).elements("h3")), 1)
-                        buttons = [a for a in Page(card).elements("a") if a.get("class") == "cta"]
+                        buttons = [a for a in Page(card).elements("a") if "cta" in a.get("class", "").split()]
                         self.assertEqual(len(buttons), 1)
                         self.assertNotRegex(card, r"[$€£]|(?:USD|MXN)\s*\d")
                 guarantee = "If, for reasons on our side," if lang else "Si por causas nuestras"
@@ -376,7 +312,10 @@ class DesignAuditChecks(unittest.TestCase):
                 self.assertNotIn("By mid-sized we mean" if lang else "Por empresa mediana entendemos",
                                  " ".join(n["text"] for n in MotionPage(product).nodes if n["tag"] == "p"))
                 self.assertIn("USD 5 million to 100 million in annual revenue." if lang else "Ventas de MXN 95 a 1,900 millones al año.", product.split('id="calc"', 1)[1].split("</section>", 1)[0])
-                self.assertNotIn("By mid-sized" if lang else "Por empresa mediana", home)
+                if lang:
+                    self.assertNotIn("By mid-sized", home)
+                else:
+                    self.assertIn("Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año", home)
                 self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime, como tu director de inteligencia artificial", product)
                 if lang:
                     self.assertRegex(home, r'<a hreflang="es" lang="es" href="[^"]*quien-esta-detras(?:\.html)?">Meet Jaime</a>')
@@ -504,7 +443,7 @@ if (true) /a\/\/b/.test(url); // remove'''
         self.assertIn('--ml-lift: 32px;', body)
         self.assertLessEqual(112 * .96 + 8 + 32, 160)
         for lang in ('', 'en/'):
-            for name, section in (('home', 'personas'), ('home', 'lista')):
+            for name, section in (('home', 'personas'), ('home', 'preguntas')):
                 page = build.parse_page(ROOT / 'content' / lang / (name + '.md'))
                 block = next(b for b in page['blocks'] if b['options'].get('id') == section)
                 self.assertEqual(block['options'].get('layout'), 'stack')
@@ -537,19 +476,9 @@ if (true) /a\/\/b/.test(url); // remove'''
                 self.assertTrue(any("screen" in c and "min-width: 60em" in c and "min-height: 45em" in c for c in context))
                 self.assertIn("min-height:", body)
 
-    def test_hero_entrance_is_visible_without_scripts_and_screen_motion_only(self):
+    def test_hero_content_is_still_and_visible_without_scripts(self):
         css = (ROOT / "assets/site.css").read_text()
-        entrance = re.search(r"@keyframes hero-content-enter\s*\{(.*?)\n  \}", css, re.S)[1]
-        self.assertEqual(set(re.findall(r"([\w-]+):", entrance)), {"transform", "opacity"})
-        self.assertIn("from { transform: translateY(4px); opacity: 0.92; }", entrance)
-        self.assertIn("to { transform: translateY(0); opacity: 1; }", entrance)
-        animations = [(selector, body, context) for selector, body, context in rules(css)
-                      if "animation:" in body and "hero-content-enter" in body]
-        self.assertEqual(len(animations), 1)
-        selector, body, context = animations[0]
-        self.assertEqual(selector, '[data-layout="screens"] .slide.cover .cover-text')
-        self.assertIn("160ms", body)
-        self.assertEqual(context, ("@media screen and (prefers-reduced-motion: no-preference)",))
+        self.assertNotIn("hero-content-enter", css)
         for selector, body, _ in rules(css):
             if "cover-text" in selector:
                 self.assertNotRegex(body, r"(?:opacity|visibility|display)\s*:")

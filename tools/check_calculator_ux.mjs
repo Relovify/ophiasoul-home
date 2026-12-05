@@ -5,7 +5,7 @@ for (const mode of ['desktop', 'touch']) {
 await withBrowser(async ({ context, base }) => {
   const page = await context.newPage();
   await interceptLead(page);
-  for (const filename of ['caio.html', 'en/caio.html', 'caio-panel-compare.html', 'en/caio-panel-compare.html']) {
+  for (const filename of ['caio.html', 'en/caio.html']) {
     for (const width of [320, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${base}/${filename}`);
@@ -24,8 +24,9 @@ await withBrowser(async ({ context, base }) => {
             ink, ground, contrast: (light + 0.05) / (dark + 0.05) };
         });
       });
-      assert.equal(panels.length, filename.includes('compare') ? 2 : 1, `${filename}: missing realistic panel`);
+      assert.equal(panels.length, 1, `${filename}: missing realistic panel`);
       for (const panel of panels) {
+        assert.equal(panel.variant, 'ivory', `${filename}: realistic panel must use ivory`);
         assert(panel.contrast >= 4.5,
           `${mode} ${filename} ${width} px ${panel.variant}: h3 ${panel.ink} on ${panel.ground} = ${panel.contrast}:1, below 4.5:1`);
       }

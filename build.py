@@ -197,10 +197,14 @@ def logo_strip(lang: str) -> str:
         svg = svg.replace("<svg ", '<svg fill="currentColor" aria-hidden="true" ', 1)
         logos.append(f'<span class="logo-item">{svg}<span class="logo-name">{html.escape(name)}</span></span>')
     row = "\n".join(logos)
-    heading = "What we work with" if lang == "en" else "Con qué trabajamos"
+    home = parse_page(CONTENT / ("en/home.md" if lang == "en" else "home.md"))
+    controls = next(b["items"] for b in home["blocks"] if b["options"].get("id") == "work-with")
+    heading = html.escape(next(it["text"] for it in controls if it["type"] == "title"))
+    pause = html.escape(next(it["text"] for it in controls if it["type"] == "carousel-pause"), quote=True)
     return (f'<section class="logo-strip" id="work-with" aria-label="{heading}"><div class="wrap"><h2 class="label" id="work-with-title">{heading}</h2></div>'
-            f'<div class="logo-clip"><div class="logo-scroll"><div class="logo-row">\n{row}\n</div>'
-            f'<div class="logo-row" aria-hidden="true">\n{row}\n</div></div></div></section>')
+            f'<div class="logo-controls"><div class="logo-clip" tabindex="0" role="region" aria-labelledby="work-with-title"><div class="logo-scroll"><div class="logo-row">\n{row}\n</div>'
+            f'<div class="logo-row" aria-hidden="true">\n{row}\n</div></div></div>'
+            f'<button class="logo-toggle" type="button" aria-pressed="false" aria-label="{pause}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path class="i-pause" d="M3 2v8M9 2v8" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-play" d="M3 1l8 5-8 5z" fill="currentColor"/></svg></button></div></section>')
 
 
 def check_served_assets(files: dict[Path, str]) -> list[str]:
@@ -223,6 +227,30 @@ def check_served_assets(files: dict[Path, str]) -> list[str]:
     return errors
 
 
+def check_home_html(source: str) -> list[str]:
+    errors = []
+    expected = ["b01", "work-with", "personas", "recorrido", "nosotros", "paquetes", "preguntas", "agenda"]
+    if re.findall(r'<section\b[^>]*\bid="([^"]+)"', source) != expected:
+        errors.append("home section order differs from the approved structure")
+    for pattern, count, name in ((r'<h1\b', 1, "h1"), (r'<details\b', 7, "FAQ items"),
+                                 (r'<summary\b', 7, "FAQ summaries"), (r'<button\b[^>]*\bdata-tag=', 9, "tag buttons"),
+                                 (r'<button\b[^>]*class="logo-toggle"', 1, "carousel toggle"),
+                                 (r'<a\b[^>]*class="cta hero-cta"', 1, "hero CTA")):
+        if len(re.findall(pattern, source)) != count:
+            errors.append(f"home needs {count} {name}")
+    if 'id="tagpanel" aria-live="polite"' not in source:
+        errors.append("home tag panel needs polite live updates")
+    if 'class="logo-clip" tabindex="0" role="region" aria-labelledby="work-with-title"' not in source:
+        errors.append("home carousel viewport needs keyboard focus and a label")
+    for tag in re.findall(r'<button\b[^>]*>', source):
+        if 'data-tag=' in tag or 'class="logo-toggle"' in tag:
+            if not re.search(r'aria-pressed="(?:true|false)"', tag):
+                errors.append("home toggle controls need aria-pressed")
+    if re.search(r'section-tabs|mark-sheen|band-ground|href="[^\"]+\.pdf', source):
+        errors.append("home contains a removed feature")
+    return errors
+
+
 def check_served_html() -> list[str]:
     """Check public HTML, including hand-written pages, using Pages exclusions."""
     excludes = []
@@ -238,6 +266,9 @@ def check_served_html() -> list[str]:
             excludes.append(value)
 
     errors = []
+    for retired in ("caio-panel-compare.html", "en/caio-panel-compare.html"):
+        if (ROOT / retired).exists():
+            errors.append(f"{retired} must not ship")
     for path in sorted(ROOT.rglob("*.html")):
         relative = path.relative_to(ROOT)
         candidates = [relative.as_posix(), *(parent.as_posix() for parent in relative.parents)]
@@ -245,6 +276,8 @@ def check_served_html() -> list[str]:
             continue
         if path.is_file():
             source = path.read_text(encoding="utf-8")
+            if path.name == "index.html":
+                errors.extend(f"{relative.as_posix()}: {error}" for error in check_home_html(source))
             if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
                 errors.append(f"{relative.as_posix()} contains an internal code")
             strip = re.search(r'<section class="logo-strip".*?</section>', source, re.S)
@@ -285,7 +318,6 @@ GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidi
 MARK = "img-1e10bae4b7.png"       # ophiasoul-glyph-metal-480 at 86 % fill, transparent
 MARK_NAV = "img-9a1d95c33d.png"   # the same mark at 128 px, for header and footer
 MARK_NAV_WEBP = "img-9a1d95c33d.webp"
-MARK_MASK = "hero-metal-mask.png"  # binary alpha from MARK; made by tools/make_hero_mask.py
 MARK_SM = "img-66d46b2fa2.png"    # the same mark at 240 px, for phones at 1x (Taste TS-OPH-26)
 MARK_WEBP = "img-1e10bae4b7.webp"
 MARK_SM_WEBP = "img-66d46b2fa2.webp"
@@ -407,7 +439,7 @@ OPTION_KEYS = ("id", "long", "art", "screens", "layout")   # screens=1|2: deskto
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |field |result |weeks:|pill:|of:|tab:|flow-labels:|mid-focus:|package:|package-note:|answer:|legend:)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |field |result |weeks:|pill:|of:|tab:|flow-labels:|mid-focus:|package:|package-note:|answer:|legend:|outcome:|phase:|tag:|mark-alt:|carousel-pause:)")
 
 
 class Problem:
@@ -542,10 +574,21 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
         elif line.startswith("label:"):
             items.append({"type": "label", "text": line[6:].strip()})
             i += 1
-        elif line.startswith(("tab:", "flow-labels:", "mid-focus:")):
+        elif line.startswith(("tab:", "flow-labels:", "mid-focus:", "mark-alt:", "carousel-pause:")):
             text, i = gather(i)
             key, value = text.split(":", 1)
             items.append({"type": key, "text": value.strip()})
+        elif line.startswith(("outcome: ", "phase: ", "tag: ")):
+            key, value = line.split(": ", 1)
+            values = value.split(" :: ")
+            if len(values) not in ((3, 4) if key == "outcome" else (3,)):
+                errors.append((number, "structure", f"invalid {key} directive"))
+            items.append({"type": key, "values": values})
+            i += 1
+        elif line.startswith("contact: "):
+            text, href = line[9:].split(" :: ", 1)
+            items.append({"type": "contact", "text": text, "href": href})
+            i += 1
         elif line.startswith("- vs: "):
             pairs = []
             while i < n and lines[i].strip().startswith("- vs: "):
@@ -746,6 +789,16 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
 
     # a page that sells ends in its next step
     body = [b for b in page["blocks"] if b["kind"] != "footer"]
+    if meta.get("output") in ("index.html", "en/index.html"):
+        expected_ids = ["b01", "work-with", "personas", "recorrido", "nosotros", "paquetes", "preguntas", "agenda"]
+        if [b["options"].get("id") for b in body] != expected_ids:
+            out.append(Problem(name, "", "structure", "home sections must follow the approved eight-section order"))
+        all_items = [it for b in body for it in b["items"]]
+        for directive, count in (("outcome", 3), ("phase", 3), ("tag", 9), ("fold", 7), ("carousel-pause", 1), ("mark-alt", 1)):
+            if sum(it["type"] == directive for it in all_items) != count:
+                out.append(Problem(name, "", "structure", f"home needs {count} {directive} items"))
+        if any(it["type"] == "tab" for it in all_items):
+            out.append(Problem(name, "", "structure", "home must not have section tabs"))
     if meta.get("layout") == "screens" and body:
         last = body[-1]
         if last["kind"] != "close" or not any(it["type"] == "button" for it in last["items"]):
@@ -830,7 +883,7 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
             out.append(Problem(name, number, "point-first",
                                f"the title has {words(titles[0]['text'])} words; the most is {lim['title_words']}. Say the point in the title and move the rest into the text."))
         after_title = [it for it in content_items if it["type"] != "title"]
-        if after_title and after_title[0]["type"] == "fold":
+        if after_title and after_title[0]["type"] == "fold" and not (meta.get("output") in ("index.html", "en/index.html") and options.get("id") == "preguntas"):
             out.append(Problem(name, number, "point-first", "the block opens with a collapsed section; show the point first, then fold the detail"))
         if after_title and after_title[0]["type"] == "para" and words(after_title[0]["text"]) > lim["lead_words"]:
             out.append(Problem(name, number, "point-first",
@@ -911,6 +964,11 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                     check_text_unit(it["text"], "a heading", number, out, name, lim, key_ok=t == "title")
                     if not folded:
                         shown += words(it["text"])
+                elif t in ("outcome", "phase", "tag"):
+                    for value in it["values"][(1 if t == "outcome" else 0):]:
+                        check_text_unit(value, f"a {t} line", number, out, name, lim)
+                    # Tag explanations share one selected panel. All remain readable without JS.
+                    shown += words(it["values"][0]) if t == "tag" else sum(words(v) for v in it["values"][1:])
                 elif t == "field":
                     shown += words(it["label"]) + words(it.get("hint", ""))
                 elif t == "result":
@@ -962,7 +1020,7 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                     for card in it["cards"]:
                         for value in card.values():
                             found += [h for _, h in LINK_RE.findall(value)]
-                if it["type"] == "button":
+                if it["type"] in ("button", "contact"):
                     found.append(it["href"])
                 if it["type"] == "fold":
                     found += links(it["items"])
@@ -1050,6 +1108,9 @@ def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
         out_path = page["meta"].get("output", page["name"] + ".html")
         outputs[target_key("", out_path[:-5])] = page["name"]
         anchors[page["name"]] = block_ids(page)
+    if (ROOT / "solicitud.html").is_file():
+        outputs["solicitud"] = "solicitud"
+        anchors["solicitud"] = set(re.findall(r'\bid="([^"]+)"', (ROOT / "solicitud.html").read_text()))
     for page in pages:
         problems += check_page(page, outputs, anchors, notes)
     problems += check_css()
@@ -1315,7 +1376,7 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
             f'<tbody id="path-table-body">{"".join(rows)}</tbody></table></div>')
 
 
-def render_calculator(items: list[dict], ext: str, lang: str, panel_only: bool = False) -> str:
+def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     labels = {it["id"]: it["text"] for it in items if it["type"] == "calc-label"}
     dataset = load_calculator_data(lang)
     labels.update({"rate": dataset["rateLine"],
@@ -1516,7 +1577,7 @@ def render_calculator(items: list[dict], ext: str, lang: str, panel_only: bool =
 
     bars = [bars[i] for i in sorted(range(len(bars)), key=lambda i: initial["rows"][i]["savedValue"], reverse=True)]
     starting_figures = f'<p class="starting-figures">{html.escape(dataset["startingFiguresNote"])}</p>'
-    realistic = (f'<div class="estimate realistic" aria-labelledby="realistic-title">'
+    realistic = (f'<div class="estimate realistic estimate-ivory" aria-labelledby="realistic-title">'
                  f'<h3 id="realistic-title">{label("realistic")}</h3>'
                  f'<dl class="headline-results">'
                  f'{result("savedValue", label("month-value") + f" ({currency})", True)}'
@@ -1566,8 +1627,6 @@ def render_calculator(items: list[dict], ext: str, lang: str, panel_only: bool =
              "Valor bruto de la capacidad liberada, antes de costos de implementación y operación; no es un ahorro garantizado.")
     gross_note = f'<p class="gross-value-note">{gross} {conditions}</p>'
     realistic = realistic[:-6] + gross_note + '</div>'
-    if panel_only:
-        return realistic
     mid_focus = next((it["text"] for it in items if it["type"] == "mid-focus"), "")
     focus_note = f'<p class="mid-focus">{html.escape(mid_focus)}</p>' if mid_focus else ""
     hours_term, hours_separator, hours_definition = dataset["hoursBasis"].partition(": ")
@@ -1630,15 +1689,41 @@ def render_calculator(items: list[dict], ext: str, lang: str, panel_only: bool =
 CHECK_ICON = '<svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg>'
 
 
+def outcome_art(kind: str, labels: str = "") -> str:
+    drawings = {'time': '<svg class="demo b-time" viewBox="0 0 220 120" aria-hidden="true">\n<line class="rail" x1="20" y1="70" x2="200" y2="70"/><line class="tk" x1="20" y1="78" x2="20" y2="88"/><line class="tk" x1="29" y1="78" x2="29" y2="83"/><line class="tk" x1="38" y1="78" x2="38" y2="83"/><line class="tk" x1="47" y1="78" x2="47" y2="83"/><line class="tk" x1="56" y1="78" x2="56" y2="83"/><line class="tk" x1="65" y1="78" x2="65" y2="88"/><line class="tk" x1="74" y1="78" x2="74" y2="83"/><line class="tk" x1="83" y1="78" x2="83" y2="83"/><line class="tk" x1="92" y1="78" x2="92" y2="83"/><line class="tk" x1="101" y1="78" x2="101" y2="83"/><line class="tk" x1="110" y1="78" x2="110" y2="88"/><line class="tk" x1="119" y1="78" x2="119" y2="83"/><line class="tk" x1="128" y1="78" x2="128" y2="83"/><line class="tk" x1="137" y1="78" x2="137" y2="83"/><line class="tk" x1="146" y1="78" x2="146" y2="83"/><line class="tk" x1="155" y1="78" x2="155" y2="88"/><line class="tk" x1="164" y1="78" x2="164" y2="83"/><line class="tk" x1="173" y1="78" x2="173" y2="83"/><line class="tk" x1="182" y1="78" x2="182" y2="83"/><line class="tk" x1="191" y1="78" x2="191" y2="83"/><line class="tk" x1="200" y1="78" x2="200" y2="88"/>\n<line class="fill" x1="20" y1="70" x2="200" y2="70" pathLength="100"/>\n<g class="needle"><path class="body" d="M146 60 l-5 -8 h10 z"/><line class="rail-strong" x1="146" y1="60" x2="146" y2="70"/></g>\n</svg>', 'flow': '<svg class="demo b-flow" viewBox="0 0 220 120" aria-hidden="true">\n<line class="rail" x1="16" y1="60" x2="204" y2="60"/>\n<circle class="n n1" cx="40" cy="60" r="6"/><circle class="n n2" cx="110" cy="60" r="6"/><circle class="n n3" cx="180" cy="60" r="6"/>\n<rect class="mk" x="14" y="55" width="4" height="10" rx="1" transform="translate(186 0)"/>\n<text x="40" y="86" text-anchor="middle"></text>\n<text x="110" y="42" text-anchor="middle"></text>\n<text x="180" y="86" text-anchor="middle"></text>\n</svg>', 'log': '<svg class="demo b-log" viewBox="0 0 220 120" aria-hidden="true">\n<line class="rail" x1="26" y1="18" x2="26" y2="108"/><g class="row r1"><line class="tk" x1="22" y1="30" x2="30" y2="30"/><path class="log-tick" d="M42 30 l4 4 l8 -8"/><line class="log-bar" x1="64" y1="30" x2="144" y2="30"/></g><g class="row r2"><line class="tk" x1="22" y1="52" x2="30" y2="52"/><path class="log-tick" d="M42 52 l4 4 l8 -8"/><line class="log-bar" x1="64" y1="52" x2="122" y2="52"/></g><g class="row r3"><line class="tk" x1="22" y1="74" x2="30" y2="74"/><path class="log-tick" d="M42 74 l4 4 l8 -8"/><line class="log-bar" x1="64" y1="74" x2="156" y2="74"/></g><g class="row r4"><line class="tk" x1="22" y1="96" x2="30" y2="96"/><path class="log-tick" d="M42 96 l4 4 l8 -8"/><line class="log-bar" x1="64" y1="96" x2="114" y2="96"/></g>\n</svg>'}
+    art = drawings[kind]
+    if kind == "flow":
+        names = iter(labels.split("|"))
+        art = re.sub(r"(<text[^>]*>).*?(</text>)", lambda m: m[1] + html.escape(next(names)) + m[2], art)
+    return art
+
+
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es", pdf_icon: bool = False) -> str:
     parts: list[str] = []
     calc_done = False
     seen_calc = False
+    groups = set()
 
     items = [it for it in items if not (it["type"] == "para" and it.get("style") in ("small", "terms"))] + [it for it in items if it["type"] == "para" and it.get("style") in ("small", "terms")]
     for it in items:
         t = it["type"]
-        if t in ("title", "label", "tab", "flow-labels", "mid-focus"):
+        if t in ("title", "label", "tab", "flow-labels", "mid-focus", "mark-alt", "carousel-pause"):
+            continue
+        if t in ("outcome", "phase", "tag"):
+            if t in groups:
+                continue
+            groups.add(t)
+            rows = [i["values"] for i in items if i["type"] == t]
+            if t == "outcome":
+                cards = ''.join(f'<article class="outcome-card"><div class="stage">{outcome_art(row[0], row[3] if len(row) > 3 else "")}</div><h3>{inline(row[1], ext)}</h3><p>{inline(row[2], ext)}</p></article>' for row in rows)
+                parts.append('<div class="outcome-cards">' + cards + '</div>')
+            elif t == "phase":
+                phases = ''.join(f'<li><p class="phase-label">{inline(a, ext)}</p><h3>{inline(b, ext)}</h3><p>{inline(c, ext)}</p></li>' for a, b, c in rows)
+                parts.append('<ol class="home-phases">' + phases + '</ol>')
+            else:
+                buttons = ''.join(f'<li><button type="button" class="tag" data-tag="{i}" aria-pressed="{str(i == 0).lower()}" aria-controls="tagpanel">{inline(a, ext)}</button></li>' for i, (a, _, _) in enumerate(rows))
+                panels = ''.join(f'<div data-tag-copy="{i}"><p class="was">{inline(b, ext)}</p><p class="is">{inline(c, ext)}</p></div>' for i, (_, b, c) in enumerate(rows))
+                parts.append('<div class="capabilities"><ul class="tags">' + buttons + '</ul><div class="tagpanel" id="tagpanel" aria-live="polite">' + panels + '</div></div>')
             continue
         if t == "calc-label":
             if not calc_done:
@@ -1679,6 +1764,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             if lang == "en" and LINK_RE.fullmatch(it["text"].strip()) and it["text"].endswith("(../quien-esta-detras)"):
                 text = text.replace("<a ", '<a hreflang="es" lang="es" ', 1)
             parts.append(f"<p{attr}>{icon}{text}</p>")
+        elif t == "contact":
+            parts.append(f'<p class="contact-link"><a href="{html.escape(href_for(it["href"], ext), quote=True)}">{html.escape(it["text"])}</a></p>')
         elif t == "answer":
             parts.append(f'<div class="checklist-answer">{CHECK_ICON}<p>{inline(it["text"], ext)}</p></div>')
         elif t == "contrasts":
@@ -1690,7 +1777,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             cards = []
             for card in it["cards"]:
                 note = f'<p class="small terms">{inline(card["note"], ext)}</p>' if card.get("note") else ""
-                button = render_cta("Let's talk" if lang == "en" else "Platiquemos", BOOKING_HREF, cta_icon)
+                button = render_cta("Let's talk" if lang == "en" else "Platiquemos", BOOKING_HREF, cta_icon, " cta-outline" if kind == "home" else "")
                 cards.append(f'<article class="package-card"><h3>{inline(card["title"], ext)}</h3>'
                              f'<p>{inline(card["text"], ext)}</p>{note}<p class="action">{button}</p></article>')
             parts.append('<div class="package-cards">' + "".join(cards) + '</div>')
@@ -1722,6 +1809,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
                 parts.append('<p class="action">' + render_cta(inline(it["text"], ext), href, cta_icon) + '</p>')
         elif t == "fold":
             inner = render_items(it["items"], ext, assets, kind, cta_icon, lang)
+            if kind == "home":
+                inner = inner.replace("\n", " ")
             anchor = f' id="{html.escape(it["id"], quote=True)}"' if it.get("id") else ""
             parts.append(f'<details class="fold"{anchor}><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
         elif t == "pill":
@@ -1748,7 +1837,7 @@ def offer_flow(items: list[dict]) -> str:
             '<stop offset="1" stop-color="#75602F"/></linearGradient></defs>'
             '<path class="flow-track" d="M100 24H500"/>'
             + ''.join(f'<circle class="flow-node" cx="{x}" cy="24" r="9"/>' for x in (100, 300, 500))
-            + '<circle class="flow-pulse" cx="100" cy="24" r="3"/></svg>'
+            + '</svg>'
             '<ol class="flow-labels">' + ''.join('<li>' + html.escape(label) + '</li>' for label in labels) + '</ol></div>')
 
 
@@ -1770,23 +1859,12 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     UP = up
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
-    hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
-    # A home hero keeps the original 480 px grid at every density to align with its hard-edged CSS mask.
+    # Keep the original 480px home mark at every density.
     hero_sources = "" if is_home else f' srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px"'
     hero_webp_sources = hero_sources.replace(".png", ".webp") if hero_sources else f' srcset="{assets}{MARK_WEBP}"'
     lang = meta["lang"]
     body_blocks = [b for b in page["blocks"] if b["kind"] != "footer"]
     footers = [b for b in page["blocks"] if b["kind"] == "footer"]
-    tab_blocks = [b for b in body_blocks if b["kind"] != "cover" and any(it["type"] == "title" for it in b["items"])]
-    tabs = ""
-    if is_home and len(tab_blocks) >= 4:
-        links = []
-        for block in tab_blocks:
-            anchor = html.escape(block["options"].get("id") or f"b{block['number']}", quote=True)
-            heading = next(it["text"] for it in block["items"] if it["type"] == "tab")
-            links.append(f'<a href="#{anchor}">{html.escape(plain(heading))}</a>')
-        tabs = '<nav class="section-tabs"><div class="wrap section-tabs-row">' + ''.join(links) + '</div></nav>'
-
     sections: list[str] = []
     for block in body_blocks:
         kind, items = block["kind"], block["items"]
@@ -1794,13 +1872,26 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         screen_min = f' data-screens="{block["options"]["screens"]}"' if kind in ("cover", "calculator", "close") and "screens" in block["options"] else ""
         title = next((it for it in items if it["type"] == "title"), None)
         label = next((it for it in items if it["type"] == "label"), None)
-        layers = art == "on" and (meta["layout"] == "screens" or kind in ("cover", "close"))
+        layers = art == "on" and (kind in ("cover", "close") or (not is_home and meta["layout"] == "screens"))
         memory = f'    {memory_layers(len(sections))}\n' if layers else ""
-        if layers and meta["layout"] == "screens" and kind != "close":   # the carousel's close carries no progress
+        if layers and not is_home and meta["layout"] == "screens" and kind != "close":   # the carousel's close carries no progress
             memory += f'    {memory_progress(len(sections) + 1, len(body_blocks))}\n'
 
         geared = art == "on" and kind not in ("cover", "close") and block["options"].get("art") == "gears"
         gears = '    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" and (kind in ("cover", "close") or geared) else ""
+        if is_home and sid == "work-with":
+            sections.append(logo_strip(lang))
+            continue
+        if is_home and kind not in ("cover",):
+            rest = render_items(items, ext, assets, "home", cta_icon, lang)
+            heading = inline(title["text"], ext) if title else ""
+            heading_class = ' class="statement"' if sid == "personas" else ""
+            label_html = f'<p class="label">{inline(label["text"], ext)}</p>' if label else '<span></span>'
+            sections.append(
+                f'<section class="slide home-section {kind}{" layered" if layers else ""}" id="{sid}" aria-labelledby="h-{sid}"{screen_min} data-slide>'
+                + gears + memory + '<div class="wrap"><div class="home-heading">' + label_html
+                + f'<h2 id="h-{sid}"{heading_class}>{heading}</h2></div><div class="body">{rest}</div></div></section>')
+            continue
         if kind == "cover":
             head = ""
             if label:
@@ -1808,15 +1899,19 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             head += f'<h1 id="h-{sid}">{inline(title["text"], ext)}</h1>' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
             rest = render_items(items, ext, assets, "cover", cta_icon, lang)
+            rays = '<canvas class="hero-rays" aria-hidden="true"></canvas>' if is_home else ""
+            mark_alt = html.escape(next((it["text"] for it in items if it["type"] == "mark-alt"), ""), quote=True)
+            if is_home:
+                head = re.sub(r"<(p|h1) ", r"<\1 data-clear ", head).replace('<hr class="tick" aria-hidden="true">', "")
+                head = head.replace("en tiempo", "en&nbsp;tiempo")
+                rest = rest.replace('<p>', '<p data-clear>').replace('class="cta"', 'class="cta hero-cta" data-clear')
             sections.append(
                 f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
-                + gears + memory +
+                + rays + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
-                f'      <div class="cover-mark"><picture><source type="image/webp"{hero_webp_sources}><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} fetchpriority="high" alt=""></picture>{hero_sheen}</div>\n'
+                f'      <div class="cover-mark"><picture><source type="image/webp"{hero_webp_sources}><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} fetchpriority="high" alt="{mark_alt}"></picture></div>\n'
                 f'    </div>\n  </section>')
-            if tabs:
-                sections[-1] += '\n  ' + tabs
         else:
             statement = ' class="statement"' if title and ((is_home and sid == "personas") or "*" in title["text"]) else ""
             heading = inline(title["text"], ext) if title else ""
@@ -1832,12 +1927,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             else:
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
             band = kind == "close" and (is_home or Path(meta["output"]).stem in ("quien-esta-detras", "lista-de-verificacion"))
-            tone = ('    <div class="band-ground" aria-hidden="true"></div>'
-                    '<span class="band-edge band-entry" aria-hidden="true"></span>'
-                    '<span class="band-edge band-exit" aria-hidden="true"></span>\n') if band else ""
             sections.append(
                 f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
-                + tone + gears + memory + inner + '  </section>')
+                + gears + memory + inner + '  </section>')
 
     foot = ""
     for block in footers:
@@ -1856,7 +1948,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             elif it["type"] == "pill":
                 rows.append("<p>© 2026 Ophiasoul. " + ("All rights reserved." if lang == "en" else "Todos los derechos reservados.") + "</p>")
                 rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" loading="lazy" decoding="async" alt=""><b>{inline(it["text"], ext)}</b></span>')
-        foot = (logo_strip(lang) + '<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
+        foot = (("" if is_home else logo_strip(lang)) + '<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
     # the header: the mark and the name (the home link), the language switch, and the call to action on every page
     brand_inner = (f'<picture><source type="image/webp" srcset="{assets}{MARK_NAV_WEBP}"><img class="bar-mark" width="32" height="32" src="{assets}{MARK_NAV}" alt=""></picture>'
@@ -1880,7 +1972,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         if cta_short:
             label = (f'<span class="cta-full">{label}</span>'
                      f'<span class="cta-short">{html.escape(cta_short, quote=False)}</span>')
-        head_cta = render_cta(label, cta_href, cta_icon, " cta-head" + (" has-short" if cta_short else ""))
+        head_cta = render_cta(label, cta_href, cta_icon, " cta-head" + (" cta-outline" if is_home else "") + (" has-short" if cta_short else ""))
     bar_end = f'<div class="bar-end">{switch}{head_cta}</div>'
 
     lane = "lane: light" if ground == "light" else f"ground: {ground}"
@@ -1924,7 +2016,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     title_text = html.escape(meta["title"], quote=False)
     joined = "\n\n  ".join(sections)
     return f"""<!doctype html>
-<html lang="{html.escape(meta['lang'], quote=True)}" data-ground="{ground}" data-layout="{html.escape(meta['layout'], quote=True)}" data-art="{art}">
+<html lang="{html.escape(meta['lang'], quote=True)}" data-ground="{ground}" data-layout="{html.escape(meta['layout'], quote=True)}" data-art="{art}"{' data-home="true"' if is_home else ""}>
 <head>
 <meta charset="utf-8">
 <title>{title_text}</title>
@@ -1973,25 +2065,6 @@ def load_pages(only: list[str] | None) -> list[dict]:
     return pages
 
 
-def render_panel_compare(page: dict, ground: str, art: str, site: dict | None, known: set) -> str:
-    lang = page["meta"]["lang"]
-    compare = dict(page, meta=dict(page["meta"], output=("en/" if lang == "en" else "") + "caio-panel-compare.html"))
-    shell = render_page(compare, ground, preview=False, art=art, site=site, known=known)
-    items = next(block["items"] for block in page["blocks"] if any(it["type"] == "calc-label" for it in block["items"]))
-    panel = render_calculator(items, "", lang, panel_only=True)
-    captions = ("Current panel (teal)", "Ivory variant") if lang == "en" else ("Panel actual (verde azulado)", "Variante marfil")
-    columns = []
-    for variant, caption in zip(("teal", "ivory"), captions):
-        copy = re.sub(r'\b(id|aria-labelledby)="([^"]+)"',
-                      lambda m: f'{m[1]}="' + ' '.join(variant + '-' + key for key in m[2].split()) + '"', panel)
-        if variant == "ivory":
-            copy = copy.replace('class="estimate realistic"', 'class="estimate realistic estimate-ivory"', 1)
-        columns.append(f'<div class="panel-compare-column"><h2 class="panel-caption">{caption}</h2>{copy}</div>')
-    section = '<section class="slide panel-compare"><div class="wrap panel-compare-grid">' + ''.join(columns) + '</div></section>'
-    shell = re.sub(r'(<main\b[^>]*>).*?(</main>)', lambda m: m[1] + section + m[2], shell, flags=re.S)
-    return shell.replace('name="robots" content="noindex"', 'name="robots" content="noindex, nofollow"')
-
-
 def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art: str = "off", site: dict | None = None) -> dict[Path, str]:
     """Every file a build writes, with its text."""
     files: dict[Path, str] = {}
@@ -2001,8 +2074,6 @@ def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art:
             continue
         out_name = page["meta"]["output"]
         files[ROOT / out_name] = render_page(page, ground, preview=False, art=art, site=site, known=known)
-        if out_name in ("caio.html", "en/caio.html"):
-            files[ROOT / out_name.replace("caio.html", "caio-panel-compare.html")] = render_panel_compare(page, ground, art, site, known)
         for g in GROUNDS:
             files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art, site=site, known=known)
     if not only:
@@ -2129,7 +2200,7 @@ def main(argv: list[str] | None = None) -> int:
     art = site.get("art", "off")
     if art not in ART_VALUES:
         sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
-    for needed in (SRC / "site.css", SRC / "site.js", ASSETS / MARK, ASSETS / MARK_NAV, ASSETS / MARK_NAV_WEBP, ASSETS / MARK_MASK, ASSETS / MARK_SM, ASSETS / MARK_WEBP, ASSETS / MARK_SM_WEBP, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
+    for needed in (SRC / "site.css", SRC / "site.js", ASSETS / MARK, ASSETS / MARK_NAV, ASSETS / MARK_NAV_WEBP, ASSETS / MARK_SM, ASSETS / MARK_WEBP, ASSETS / MARK_SM_WEBP, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
                    *(ASSETS / f for f in SEASONS.get(season_on(site), ()))):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")
@@ -2202,6 +2273,9 @@ def main(argv: list[str] | None = None) -> int:
     for path, text in files.items():
         if path.suffix != ".html":
             continue
+        if path.name == "index.html":
+            for error in check_home_html(text):
+                sys.exit(f"build.py: {path.relative_to(ROOT)}: {error}; refusing")
         published_indexed = path.relative_to(ROOT).as_posix() in INDEXED
         if not published_indexed and not re.search(r'<meta name="robots" content="noindex(?:, nofollow)?">', text):
             sys.exit(f"build.py: {path.name} would be built without noindex; refusing")

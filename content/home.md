@@ -9,41 +9,60 @@ alt: en/index.html
 description: Dirección de IA y diseño de sistemas para empresas medianas: tu primer proceso con IA funcionando en 4 meses.
 ---
 
-== 01 · cover · screens=1 ==
+== 01 · cover · id=b01 · screens=1 ==
 # IA implementada en tu empresa, *en tiempo y forma.*
 
-! Recupera tiempo e inviértelo donde más rinde para tu empresa.
+label: Dirección de IA y diseño de sistemas
 
-Dirección de IA y diseño de sistemas para empresas medianas: tu primer proceso con IA funcionando en 4 meses.
+mark-alt: Símbolo de Ophiasoul
+
+Tu primer proceso con IA funcionando en 4 meses.
 
 >> [Platiquemos](booking:)
 
-== 02 · text · id=nosotros · layout=stack · long=allowed ==
-## Operamos nuestra empresa con lo que construimos.
+== 02 · text · id=work-with · layout=stack ==
+## Con qué trabajamos
 
-tab: Cómo trabajamos
-
-- vs: alucinaciones :: Cada acción se verifica con evidencia.
-- vs: acciones a ciegas :: Registros y artefactos de cada paso.
-- vs: modelos externos que aprenden con tus datos :: Filtros de privacidad, procesamiento local cuando es posible, tu propiedad intelectual protegida y actualizaciones continuas de seguridad.
-- vs: pagar el modelo más caro para todo :: El modelo y el esfuerzo adecuados para cada paso, con modelos abiertos cuando bastan.
-- vs: configuraciones por defecto :: Modelo y esfuerzo dinámicos, manejo del contexto e higiene de sesiones para que cada token rinda más.
-- vs: un contexto promedio :: El contexto especializado y privado de tu empresa, a tu nombre.
-- vs: cero gobernanza :: Gobernanza a la medida, con registros auditables y responsables claros.
-- vs: trabajo que espera a las personas :: Velocidad de IA en comunicación, captura, procesamiento y publicación, con una persona que aprueba lo que importa.
-- vs: contenido genérico de IA :: Criterio, empatía, emoción y autenticidad en las rúbricas con las que evaluamos cada resultado.
+carousel-pause: Pausar el carrusel
 
 == 03 · text · id=personas · layout=stack ==
 ## Primero potenciamos a la persona, luego el proceso.
 
-tab: Personas primero
+label: Personas primero
 
 Preparamos a todas las personas para la transición, no solo el proceso.
 
-== 04 · text · id=paquetes · layout=stack ==
+outcome: time :: Recupera tiempo :: Inviértelo donde más rinde para tu empresa.
+outcome: flow :: Funcionando :: El proceso acordado está en uso real en tu operación. :: captura|procesamiento|publicación
+outcome: log :: Lo que queda a tu nombre :: Un registro exportable de cada acción automatizada.
+
+
+== 04 · text · id=recorrido · layout=stack ==
+## Entregamos sistemas que funcionan.
+
+label: Cómo funciona
+
+phase: Antes :: Anteproyecto Operativo de IA :: En dos semanas, con línea base y propuesta por escrito.
+phase: Meses 2 y 3 :: Construcción :: Evaluaciones y registro exportable.
+phase: Desde el mes 4 :: En producción :: Mejoras, reporte mensual, gestión del cambio y hoja de ruta.
+
+== 05 · text · id=nosotros · layout=stack ==
+## Operamos nuestra empresa con lo que construimos.
+
+tag: Evidencia :: En vez de alucinaciones :: Cada acción se verifica con evidencia.
+tag: Registros y artefactos :: En vez de acciones a ciegas :: Registros y artefactos de cada paso.
+tag: Filtros de privacidad :: En vez de modelos externos que aprenden con tus datos :: Filtros de privacidad, procesamiento local cuando es posible, tu propiedad intelectual protegida y actualizaciones continuas de seguridad.
+tag: Modelos abiertos cuando bastan :: En vez de pagar el modelo más caro para todo :: El modelo y el esfuerzo adecuados para cada paso, con modelos abiertos cuando bastan.
+tag: Higiene de sesiones :: En vez de configuraciones por defecto :: Modelo y esfuerzo dinámicos, manejo del contexto e higiene de sesiones para que cada token rinda más.
+tag: Contexto especializado y privado :: En vez de un contexto promedio :: El contexto especializado y privado de tu empresa, a tu nombre.
+tag: Gobernanza a la medida :: En vez de cero gobernanza :: Gobernanza a la medida, con registros auditables y responsables claros.
+tag: Velocidad de IA :: En vez de trabajo que espera a las personas :: Velocidad de IA en comunicación, captura, procesamiento y publicación, con una persona que aprueba lo que importa.
+tag: Criterio y autenticidad :: En vez de contenido genérico de IA :: Criterio, empatía, emoción y autenticidad en las rúbricas con las que evaluamos cada resultado.
+
+== 06 · text · id=paquetes · layout=stack ==
 ## Cómo trabajamos contigo
 
-tab: Paquetes
+label: Paquetes
 
 package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, medido en horas y dinero.
 package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses.
@@ -51,41 +70,51 @@ package: Proyectos a la medida :: Desarrollos más grandes, con alcance y precio
 
 [Ver Dirección de IA y diseño de sistemas](caio)
 
-== 05 · text · id=quien ==
-## Quién está detrás
+== 07 · text · id=preguntas · layout=stack · long=allowed ==
+## Preguntas frecuentes
 
-tab: Quién está detrás
++++ ¿Qué es la Dirección de IA y diseño de sistemas?
+Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
++++
 
-Detrás de Ophiasoul está Jaime.
++++ ¿Para qué tamaño de empresa?
+Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año (unos USD 5 a 100 millones).
++++
 
-Dirige contigo tu programa de IA, desde dentro de tu operación.
++++ ¿Qué entrega el Anteproyecto?
+Un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
++++
 
-[Conoce a Jaime](quien-esta-detras)
++++ ¿Y si no funciona en 4 meses?
+Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. [Condiciones](condiciones#garantia)
++++
 
-== 06 · text · id=lista · layout=stack ==
-## Lista de verificación para tu proveedor de IA
++++ ¿De quién es lo que se construye?
+Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
++++
 
-tab: Lista de verificación
-
++++ ¿Qué le pregunto a mi proveedor de IA? {#lista}
 Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.
 
-^ Sin costo y sin registro.
+[Ver la lista de verificación](lista-de-verificacion) · Sin costo y sin registro.
++++
 
-[Ver la lista de verificación](lista-de-verificacion) [Descargar PDF](ophiasoul-lista-de-verificacion.pdf)
++++ ¿Quién está detrás?
+Detrás de Ophiasoul está Jaime. Dirige contigo tu programa de IA, desde dentro de tu operación.
 
-== 07 · close · id=agenda · screens=1 ==
-## Siguiente paso
+[Conoce a Jaime](quien-esta-detras)
++++
 
-tab: Siguiente paso
+== 08 · close · id=agenda · screens=1 ==
+## Hablemos del proceso que más horas le cuesta a tu equipo.
 
-Hablemos del proceso que más horas le cuesta a tu equipo.
+label: Siguiente paso
 
-%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
 >> [Platiquemos](booking:)
 
-^? El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
+¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](solicitud)
 
-== 08 · footer ==
+== 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio) [Quién está detrás](quien-esta-detras) [Cómo trabajamos](explicacion-consultoria)

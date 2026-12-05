@@ -9,42 +9,60 @@ alt: index.html
 description: AI Systems Leadership and Design for mid-sized companies: your first AI process working in 4 months.
 ---
 
-== 01 · cover · screens=1 ==
-%% English home page is indexed with its Spanish pair.
+== 01 · cover · id=b01 · screens=1 ==
 # AI implemented in your company, *on time and as agreed.*
 
-! Win back time and invest it where it pays most for your company.
+label: AI Systems Leadership and Design
 
-AI Systems Leadership and Design for mid-sized companies: your first AI process working in 4 months.
+mark-alt: [line to approve]
+
+Your first AI process working in 4 months.
 
 >> [Let's talk](booking:)
 
-== 02 · text · id=nosotros · layout=stack · long=allowed ==
-## We run our company on what we build.
+== 02 · text · id=work-with · layout=stack ==
+## [line to approve]
 
-tab: How we work
-
-- vs: hallucinations :: Every action verified against evidence.
-- vs: actions no one can see :: Records and artifacts for every step.
-- vs: external models training on your data :: Privacy filters, local processing where possible, your IP protected and ongoing security updates.
-- vs: paying for the priciest model for everything :: The right model and effort for each step, with open models where they suffice.
-- vs: defaults :: Dynamic model and effort settings, context management and session hygiene so every token does more work.
-- vs: average context :: Your company's own specialised, private context, in your name.
-- vs: no governance :: Governance built for you, with auditable records and clear accountability.
-- vs: work that waits on people :: AI speed in communication, intake, processing and publishing, with a person approving what matters.
-- vs: generic AI output :: Judgment, empathy, emotion and authenticity built into the rubrics we use to evaluate every result.
+carousel-pause: [line to approve]
 
 == 03 · text · id=personas · layout=stack ==
 ## First, we augment the person, then the process.
 
-tab: People first
+label: People first
 
 We prepare every person for the transition, not only the process.
 
-== 04 · text · id=paquetes · layout=stack ==
+outcome: time :: Win back time :: Invest it where it pays most for your company.
+outcome: flow :: Running :: The agreed process is in real use in your operation. :: intake|processing|publishing
+outcome: log :: What stays in your name :: An exportable log of every automated action.
+
+
+== 04 · text · id=recorrido · layout=stack ==
+## We deliver systems that work.
+
+label: How it works
+
+phase: Before :: AI Operating Blueprint :: In two weeks, with a baseline and written proposal.
+phase: Months 2 and 3 :: Build :: Evaluations and an exportable log.
+phase: From month 4 :: In production :: Improvements, monthly report, change management and roadmap.
+
+== 05 · text · id=nosotros · layout=stack ==
+## We run our company on what we build.
+
+tag: Evidence :: Instead of hallucinations :: Every action verified against evidence.
+tag: Records and artifacts :: Instead of actions no one can see :: Records and artifacts for every step.
+tag: Privacy filters :: Instead of external models training on your data :: Privacy filters, local processing where possible, your IP protected and ongoing security updates.
+tag: Open models where they suffice :: Instead of paying for the priciest model for everything :: The right model and effort for each step, with open models where they suffice.
+tag: Session hygiene :: Instead of defaults :: Dynamic model and effort settings, context management and session hygiene so every token does more work.
+tag: Specialised, private context :: Instead of average context :: Your company's own specialised, private context, in your name.
+tag: Governance built for you :: Instead of no governance :: Governance built for you, with auditable records and clear accountability.
+tag: AI speed :: Instead of work that waits on people :: AI speed in communication, intake, processing and publishing, with a person approving what matters.
+tag: Judgment and authenticity :: Instead of generic AI output :: Judgment, empathy, emotion and authenticity built into the rubrics we use to evaluate every result.
+
+== 06 · text · id=paquetes · layout=stack ==
 ## How we work with you
 
-tab: Packages
+label: Packages
 
 package: AI Operating Blueprint :: One business process in two weeks, measured in hours and money.
 package: AI Operating Leadership :: Your first AI process in production in 4 months.
@@ -52,41 +70,55 @@ package: Custom projects :: Bigger builds, scoped and priced based on the measur
 
 [See AI Systems Leadership and Design](caio)
 
-== 05 · text · id=quien ==
-## Who's behind it
+== 07 · text · id=preguntas · layout=stack · long=allowed ==
+## [line to approve]
 
-tab: Who's behind it
++++ [line to approve]
+Jaime, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
++++
 
++++ [line to approve]
+[line to approve]
++++
+
++++ [line to approve]
+One business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
++++
+
++++ [line to approve]
+If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. [Conditions](conditions#guarantee)
++++
+
++++ [line to approve]
+Code, accounts and data in your company's name, with exit clauses, under the three intellectual-property annexes of every proposal.
++++
+
++++ [line to approve] {#lista}
+The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
+
+[See the checklist (in Spanish)](../lista-de-verificacion)
+
+Free, with no sign-up.
++++
+
++++ Who's behind it
 Behind Ophiasoul is Jaime.
 
 He leads your AI program alongside you, from within your company.
 
 [Meet Jaime](../quien-esta-detras)
++++
 
-== 06 · text · id=lista · layout=stack ==
-## A checklist for your AI vendor
+== 08 · close · id=agenda · screens=1 ==
+## Let's talk about the process that costs your team the most hours.
 
-tab: Checklist
+label: Next step
 
-The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
-
-^ Free, with no sign-up.
-
-[See the checklist (in Spanish)](../lista-de-verificacion) [Download the PDF (in Spanish)](ophiasoul-lista-de-verificacion.pdf)
-
-== 07 · close · id=agenda · screens=1 ==
-## Next step
-
-tab: Next step
-
-Let's talk about the process that costs your team the most hours.
-
-%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
 >> [Let's talk](booking:)
 
-^? The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
+contact: [line to approve] :: ../solicitud
 
-== 08 · footer ==
+== 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Privacy notice (in Spanish)](../aviso-de-privacidad) [Conditions](conditions) [AI Systems Leadership and Design](caio)

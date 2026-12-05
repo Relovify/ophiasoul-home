@@ -69,46 +69,6 @@ def contrast(a, b):
 
 
 class ScrollMotionChecks(unittest.TestCase):
-    def test_band_ground_wins_screen_cascade_on_every_generated_theme(self):
-        # Resolve the simple section background selectors in this sheet, including specificity.
-        # This is an offline cascade check, not a browser rendering measurement.
-        for prefix, ground in (('', 'mix'), ('preview/light/', 'light'),
-                               ('preview/dark/', 'dark'), ('preview/mix/', 'mix')):
-            for lang in ('', 'en/'):
-                page = Page((ROOT / prefix / lang / 'index.html').read_text())
-                root = next(n for n in page.nodes if n['tag'] == 'html')
-                self.assertEqual(root['attrs']['data-ground'], ground)
-                band = page.with_class('scroll-band')[0]
-                classes = set(band['attrs']['class'].split())
-                siblings = [n for n in page.nodes if n['tag'] == band['tag'] and
-                            n['parents'] and n['parents'][-1] is band['parents'][-1]]
-                candidates = []
-                for order, (selectors, body, context) in enumerate(rules(CSS)):
-                    if any(c.startswith('@media') and c != '@media screen' for c in context):
-                        continue
-                    declarations = re.findall(r'(?:^|;)\s*background(?:-color)?:\s*([^;]+)', body)
-                    if not declarations:
-                        continue
-                    for selector in selectors.split(','):
-                        selector = selector.strip()
-                        compound = selector.split()[-1]
-                        if not re.fullmatch(r'(?:\.[\w-]+)+(?::nth-of-type\(even\))?', compound):
-                            continue
-                        if not set(re.findall(r'\.([\w-]+)', compound)) <= classes:
-                            continue
-                        if ':nth-of-type(even)' in compound and (siblings.index(band) + 1) % 2:
-                            continue
-                        theme = re.search(r'\[data-ground="([^"]+)"\]', selector)
-                        if theme and theme[1] != ground:
-                            continue
-                        layout = re.search(r'\[data-layout="([^"]+)"\]', selector)
-                        if layout and not any(n['attrs'].get('data-layout') == layout[1] for n in band['parents']):
-                            continue
-                        specificity = len(re.findall(r'\.[\w-]+|\[[^]]+\]|:(?!:)[\w-]+', selector))
-                        candidates.append((specificity, order, declarations[-1]))
-                self.assertEqual(max(candidates)[2], '#FBF9F5', prefix + lang)
-                print(f'{prefix}{lang}index.html: screen band ground #FBF9F5 at overlay opacity 0.')
-
     def test_connector_uses_non_degenerate_user_space_gradient(self):
         self.assertIn('stroke: url(#flow-track-metal)',
                       next(body for sel, body, _ in rules(CSS) if sel == '.flow-track'))
@@ -129,95 +89,74 @@ class ScrollMotionChecks(unittest.TestCase):
                 for start, end in ((109, 291), (309, 491)):
                     self.assertTrue(float(attrs['x1']) <= start < end <= float(attrs['x2']))
 
-    def test_home_markup_keeps_words_and_has_one_band_and_six_real_tabs(self):
-        for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
-            for lang in ('', 'en/'):
-                source = (ROOT / prefix / lang / 'index.html').read_text()
+    def test_home_structure_and_no_script_fallback_in_every_theme(self):
+        for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+            for lang in ("", "en/"):
+                source = (ROOT / prefix / lang / "index.html").read_text()
                 page = Page(source)
-                content = build.parse_page(ROOT / 'content' / lang / 'home.md')
-                original = (ROOT / 'content' / lang / 'home.md').read_text().casefold()
-                self.assertNotIn('js-motion', source)
-                self.assertNotIn('statement-pending', source)
-                self.assertEqual(len(page.with_class('scroll-band')), 1)
-                self.assertEqual(page.with_class('scroll-band')[0]['attrs']['id'], 'agenda')
-                product = Page((ROOT / prefix / lang / 'caio.html').read_text())
-                product_original = (ROOT / 'content' / lang / 'caio.md').read_text().casefold()
-                self.assertEqual(len(page.with_class('flow-node')), 0)
-                self.assertEqual(len(product.with_class('flow-node')), 3)
-                self.assertEqual(len(product.with_class('flow-pulse')), 1)
-                labels = product.with_class('flow-labels')[0]
+                root = next(n for n in page.nodes if n["tag"] == "html")
+                expected_ground = "light" if prefix == "preview/light/" else "dark" if prefix == "preview/dark/" else "mix"
+                self.assertEqual(root["attrs"]["data-ground"], expected_ground)
+                sections = [n["attrs"]["id"] for n in page.nodes if n["tag"] == "section"]
+                self.assertEqual(sections, ["b01", "work-with", "personas", "recorrido", "nosotros", "paquetes", "preguntas", "agenda"])
+                self.assertEqual(len([n for n in page.nodes if n["tag"] == "h1"]), 1)
+                self.assertEqual(len([n for n in page.nodes if n["tag"] == "details"]), 7)
+                self.assertEqual(len([n for n in page.nodes if n["tag"] == "summary"]), 7)
+                self.assertEqual(len(page.with_class("outcome-card")), 3)
+                self.assertEqual(len(page.with_class("home-phases")), 1)
+                self.assertEqual(len(page.with_class("tag")), 9)
+                self.assertEqual([n["attrs"]["aria-pressed"] for n in page.with_class("tag")], ["true"] + ["false"] * 8)
+                copies = [n for n in page.nodes if "data-tag-copy" in n["attrs"]]
+                self.assertEqual(len(copies), 9)
+                self.assertTrue(all("hidden" not in n["attrs"] and n["text"].strip() for n in copies))
+                self.assertEqual(page.with_class("tagpanel")[0]["attrs"]["aria-live"], "polite")
+                viewport = page.with_class("logo-clip")[0]["attrs"]
+                self.assertEqual(viewport["tabindex"], "0")
+                self.assertEqual(viewport["aria-labelledby"], "work-with-title")
+                toggle = page.with_class("logo-toggle")[0]["attrs"]
+                self.assertEqual(toggle["aria-pressed"], "false")
+                self.assertEqual(toggle["aria-label"], "[line to approve]" if lang else "Pausar el carrusel")
+                statement = next(n for n in page.nodes if n["attrs"].get("id") == "h-personas")
+                self.assertEqual(statement["tag"], "h2")
+                self.assertIn("statement", statement["attrs"].get("class", ""))
+                product = Page((ROOT / prefix / lang / "caio.html").read_text())
+                self.assertEqual(len(product.with_class("flow-node")), 3)
+                self.assertEqual(len(product.with_class("flow-pulse")), 0)
+                labels = product.with_class("flow-labels")[0]
+                original = (ROOT / "content" / lang / "caio.md").read_text().casefold()
                 for node in product.nodes:
-                    if node['tag'] == 'li' and labels in node['parents']:
-                        self.assertNotIn('\u00ad', node['text'])
-                        self.assertIn(node['text'].casefold(), product_original)
-                statement = next(n for n in page.nodes if n['attrs'].get('id') == 'h-personas')
-                self.assertEqual(statement['tag'], 'h2')
-                self.assertIn('statement', statement['attrs'].get('class', '').split())
-                block = next(b for b in content['blocks'] if b['options'].get('id') == 'personas')
-                heading = next(it['text'] for it in block['items'] if it['type'] == 'title')
-                self.assertEqual(statement['text'], build.plain(heading))
-                nav = page.with_class('section-tabs')[0]
-                links = [n for n in page.nodes if n['tag'] == 'a' and nav in n['parents']]
-                headings = {n['attrs']['id']: n['text'] for n in page.nodes if n['tag'] == 'h2'}
-                self.assertEqual(len(links), 6)
-                for link in links:
-                    block = next(b for b in content['blocks'] if b['options'].get('id') == link['attrs']['href'][1:])
-                    self.assertEqual(link['text'], next(it['text'] for it in block['items'] if it['type'] == 'tab'))
-                    self.assertNotIn('aria-current', link['attrs'])
+                    if node["tag"] == "li" and labels in node["parents"]:
+                        self.assertNotIn("\u00ad", node["text"])
+                        self.assertIn(node["text"].casefold(), original)
 
-    def test_served_pages_have_no_word_reveal_markup(self):
-        for path in list(ROOT.glob('*.html')) + list((ROOT / 'en').glob('*.html')) + list((ROOT / 'preview').rglob('*.html')):
-            for token in ('statement-word', 'statement-pending', 'scroll-statement'):
+    def test_served_pages_have_no_reveals_tabs_or_tone_overlays(self):
+        for path in list(ROOT.glob("*.html")) + list((ROOT / "en").glob("*.html")) + list((ROOT / "preview").rglob("*.html")):
+            for token in ("statement-word", "statement-pending", "scroll-statement", "motion-reveal", "section-tabs", "band-ground", "band-edge", "mark-sheen", "flow-pulse"):
                 self.assertNotIn(token, path.read_text(), str(path))
+        self.assertNotIn("animation-timeline", CSS)
+        self.assertNotIn("section-tone", CSS)
+        self.assertNotIn("offer-pulse", CSS)
 
-    def test_new_and_previous_hidden_motion_states_are_screen_only(self):
-        targets = ('header-ready', 'count-final', 'button-shine::after', 'motion-reveal', 'motion-line')
-        for selector, body, context in rules(CSS):
-            if any(t in selector for t in targets) and re.search(r'opacity:\s*0(?:;|\s)', body):
-                self.assertTrue(any(c.startswith('@media screen') for c in context), selector)
-        additions = CSS.split('/* Scroll additions:', 1)[1].split('/* Site motion:', 1)[0]
-        for selector, body, context in rules(additions):
-            if 'animation:' in body:
-                self.assertTrue(any(c.startswith('@media screen and (prefers-reduced-motion: no-preference)') for c in context))
-        self.assertIn('height: 3rem', next(body for sel, body, _ in rules(CSS) if sel == '.section-tabs'))
-        self.assertIn('.section-tabs, .band-ground, .band-edge { display: none; }', CSS)
-
-    def test_new_keyframes_only_change_opacity_and_transform(self):
-        for name in ('offer-pulse', 'section-tone'):
-            body = re.search(r'@keyframes ' + name + r' \{(.*?)\n\}', CSS, re.S)[1]
-            self.assertLessEqual(set(re.findall(r'([\w-]+):', body)), {'opacity', 'transform'})
-        self.assertIn('offer-pulse 5.4s linear infinite', CSS)
-        self.assertIn('66.666667%, 100%', CSS)
-        self.assertIn('animation-timeline: view(block 0px)', CSS)
-        self.assertIn('entry 20%, exit 80% { opacity: 1; }', CSS)
-        self.assertRegex((ROOT / '_config.yml').read_text(), r'(?m)^  - tools$')
-
-    def test_band_geometry_keeps_all_visible_text_over_opaque_dark(self):
-        self.assertIn('padding-top: calc(24vh + 48px)', CSS)
-        self.assertIn('padding-bottom: calc(24vh + var(--ml-w)', CSS)
-        self.assertIn('height: 20vh', CSS)
-        samples = 0
-        for viewport in (320, 480, 900, 1440):
-            for height in (viewport, viewport * 2, viewport * 5, viewport * 10):
-                for top in range(-height, viewport + 1, 2):
-                    bottom = top + height
-                    alpha = max(0, min(1, (viewport - top) / (viewport * .2), bottom / (viewport * .2)))
-                    # Use only the minimum clearance; actual bottom padding is larger.
-                    text_top, text_bottom = top + .24 * viewport, bottom - .24 * viewport
-                    if text_top < viewport and text_bottom > 0:
-                        self.assertEqual(alpha, 1)
-                    samples += 1
-        print(f'\nBand geometry: {samples} scroll samples; all potentially visible text has opacity 1 behind it.')
-
-    def test_dark_palette_body_and_links_exceed_aa(self):
-        body = next(body for selector, body, _ in rules(CSS) if '.slide.scroll-band' in selector and '--ink:' in body)
-        ground = re.search(r'\.band-ground \{[^}]*background: (#[0-9A-F]+);', CSS)[1]
-        for token in ('ink', 'ink-2', 'head-1', 'head-2', 'accent-text', 'link'):
-            ink = re.search(r'--' + token + r': (#[0-9A-F]+);', body)[1]
+    def test_static_dark_close_uses_opaque_ground_and_aa_inks(self):
+        dark = next(body for selector, body, context in rules(CSS)
+                    if selector.startswith(':root[data-ground="dark"]') and context == ("@media screen",))
+        ground = re.search(r"--ground: (#[0-9A-F]+);", dark)[1]
+        self.assertEqual(ground, "#0B0B17")
+        for token in ("ink", "ink-2", "head-1", "head-2", "accent-text", "link"):
+            ink = re.search(r"--" + token + r": (#[0-9A-F]+);", dark)[1]
             ratio = contrast(ink, ground)
             self.assertGreaterEqual(ratio, 4.5, token)
-            print(f'{token}: {ink} on {ground} = {ratio:.2f}:1')
+            print(f"{token}: {ink} on {ground} = {ratio:.2f}:1")
+        self.assertNotRegex(CSS, r"(?:band-opacity|section-tone)")
+        for filename in ("caio-panel-compare.html", "en/caio-panel-compare.html"):
+            self.assertFalse((ROOT / filename).exists())
+        self.assertRegex((ROOT / "_config.yml").read_text(), r"(?m)^  - tools$")
+
+    def test_header_hidden_states_stay_screen_only(self):
+        for selector, body, context in rules(CSS):
+            if "header-ready" in selector and re.search(r"opacity:\s*0(?:;|\s)", body):
+                self.assertTrue(any(c.startswith("@media screen") for c in context), selector)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main(verbosity=2)
