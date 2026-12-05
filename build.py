@@ -276,6 +276,7 @@ def check_served_html() -> list[str]:
             continue
         if path.is_file():
             source = path.read_text(encoding="utf-8")
+            errors.extend(check_gears_preload(path, source))
             if path.name == "index.html":
                 errors.extend(f"{relative.as_posix()}: {error}" for error in check_home_html(source))
             if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
@@ -1093,7 +1094,7 @@ def check_font_preloads(path: Path, source: str) -> None:
     """Refuse missing, extra, misplaced or unresolved font preloads."""
     head = re.search(r"<head>(.*?)</head>", source, re.S)
     links = list(re.finditer(r"<link\b[^>]*>", head[1] if head else ""))
-    preloads = [link for link in links if 'rel="preload"' in link[0]]
+    preloads = [link for link in links if 'rel="preload"' in link[0] and 'as="image"' not in link[0]]
     stylesheets = [link for link in links if 'rel="stylesheet"' in link[0]]
     assets = posixpath.relpath(ASSETS, path.parent) + "/"
     expected = {f'<link rel="preload" href="{assets}{font}" as="font" type="font/woff" crossorigin>'
@@ -1105,6 +1106,31 @@ def check_font_preloads(path: Path, source: str) -> None:
         href = re.search(r'href="([^"]+)"', link[0])[1]
         if not (path.parent / href).is_file():
             sys.exit(f"build.py: {path.relative_to(ROOT)} preloads a missing font: {href}")
+
+
+def check_gears_preload(path: Path, source: str) -> list[str]:
+    """Check the phone gears preload on dark-ground homes and forbid it elsewhere."""
+    relative = path.relative_to(ROOT).as_posix()
+    homes = {prefix + language + "index.html"
+             for prefix in ("", "preview/dark/", "preview/mix/")
+             for language in ("", "en/")}
+    needs_preload = relative in homes and bool(re.search(r'<html\b[^>]*data-ground="(?:dark|mix)"', source))
+    preloads = [link for link in re.finditer(r"<link\b[^>]*>", source)
+                if 'rel="preload"' in link[0] and 'as="image"' in link[0]]
+    if not needs_preload:
+        return [f"{relative} must not preload the phone gears image"] if preloads else []
+    assets = posixpath.relpath(ASSETS, path.parent) + "/"
+    href = assets + "art-gears-dark-220.avif"
+    expected = (f'<link rel="preload" as="image" href="{href}" '
+                'type="image/avif" media="(max-width: 619px)">')
+    head = re.search(r"<head>(.*?)</head>", source, re.S)
+    stylesheet = re.search(r'<link\b[^>]*rel="stylesheet"[^>]*>', source)
+    if (len(preloads) != 1 or preloads[0][0] != expected or not head or not stylesheet
+            or not head.start() < preloads[0].start() < stylesheet.start() < head.end()):
+        return [f"{relative} needs exactly one phone gears preload before the stylesheet"]
+    if not (path.parent / href).is_file():
+        return [f"{relative} preloads a missing image: {href}"]
+    return []
 
 
 def check_css() -> list[Problem]:
@@ -2056,6 +2082,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     joined = "\n\n  ".join(sections)
     font_preloads = "\n".join(f'<link rel="preload" href="{assets}{font}" as="font" type="font/woff" crossorigin>'
                               for font in albert_sans_fonts())
+    gears_preload = (f'<link rel="preload" as="image" href="{assets}art-gears-dark-220.avif" '
+                     'type="image/avif" media="(max-width: 619px)">\n'
+                     if is_home and ground in ("dark", "mix") else "")
     return f"""<!doctype html>
 <html lang="{html.escape(meta['lang'], quote=True)}" data-ground="{ground}" data-layout="{html.escape(meta['layout'], quote=True)}" data-art="{art}"{' data-home="true"' if is_home else ""}>
 <head>
@@ -2068,7 +2097,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 {robots}
 <link rel="icon" type="image/png" href="{favicon}">
 {font_preloads}
-<link rel="stylesheet" href="{assets}site.css">
+{gears_preload}<link rel="stylesheet" href="{assets}site.css">
 <script src="{assets}site.js" defer></script>
 </head>
 <body>
@@ -2120,6 +2149,9 @@ def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art:
             files[PREVIEW / g / out_name] = render_page(page, g, preview=True, art=art, site=site, known=known)
     for path, source in files.items():
         check_font_preloads(path, source)
+        errors = check_gears_preload(path, source)
+        if errors:
+            sys.exit("build.py: " + "; ".join(errors))
     if not only:
         files.update(crawl_files())
     return files
