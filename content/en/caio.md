@@ -44,7 +44,6 @@ An outside advisor holds no place in your organization and only gives recommenda
 
 Pick a sample company and adjust each department.
 
-mid-focus: This band follows the U.S. middle-market definition in the sources. Our own focus, as on the home page, is companies with USD 5–100 million in annual sales.
 
 calc segment: Segment
 calc people-unit: people

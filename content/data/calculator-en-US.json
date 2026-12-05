@@ -60,11 +60,11 @@
     {
       "key": "micro",
       "label": "Micro business",
-      "boundary": "Fewer than 10 employees.",
+      "boundary": "5 to 10 people.",
       "tokens": [
         {
           "icon": "people",
-          "text": "<10"
+          "text": "5–10"
         },
         {
           "icon": "money",
@@ -75,22 +75,22 @@
     {
       "key": "small",
       "label": "Small business",
-      "boundary": "10 to 99 employees and under $10 million in annual revenue.",
+      "boundary": "10 to 50 people.",
       "tokens": [
         {
           "icon": "people",
-          "text": "10–99"
+          "text": "10–50"
         },
         {
           "icon": "money",
-          "text": "<$10M"
+          "text": "—"
         }
       ]
     },
     {
       "key": "mid",
       "label": "Middle market",
-      "boundary": "$10 million to $1 billion in annual revenue.",
+      "boundary": "USD 5 million to 100 million in annual revenue.",
       "tokens": [
         {
           "icon": "people",
@@ -98,14 +98,14 @@
         },
         {
           "icon": "money",
-          "text": "$10M–$1B"
+          "text": "$5M–$100M"
         }
       ]
     },
     {
       "key": "enterprise",
       "label": "Enterprise",
-      "boundary": "Over $1 billion in annual revenue.",
+      "boundary": "Over USD 100 million in annual revenue.",
       "tokens": [
         {
           "icon": "people",
@@ -113,7 +113,7 @@
         },
         {
           "icon": "money",
-          "text": ">$1B"
+          "text": ">$100M"
         }
       ]
     }
@@ -218,7 +218,7 @@
   },
   "sampleLine": "Sample company: {staff} people; annual revenue {sales}. We leave {frontline} front-line staff out of the calculation.",
   "microLimit": "The U.S. has no single official size ladder. These segments follow common market use.",
-  "midDefinition": "Middle market means $10 million to $1 billion in annual revenue, as the National Center for the Middle Market defines it.",
+  "midDefinition": "Middle market means USD 5 million to 100 million in annual revenue.",
   "realisticNote": "7% of each department's hours, 14% in customer service, from measured studies.",
   "technicalNote": "Model assumption, informed by exposure research (ILO 2025). Not a promise.",
   "rateLine": "Amounts in U.S. dollars (USD).",

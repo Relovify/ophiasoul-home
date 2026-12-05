@@ -32,8 +32,8 @@ DISPLAY = {
 }
 KEYS = ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualValue")
 EXPECTED_TOKENS = {
-    "en": [[("people", "<10"), ("money", "—")], [("people", "10–99"), ("money", "<$10M")],
-           [("people", "—"), ("money", "$10M–$1B")], [("people", "—"), ("money", ">$1B")]],
+    "en": [[("people", "5–10"), ("money", "—")], [("people", "10–50"), ("money", "—")],
+           [("people", "—"), ("money", "$5M–$100M")], [("people", "—"), ("money", ">$100M")]],
     "es": [[("people", "≤10"), ("money", "≤$4 M")], [("people", "11–50"), ("money", "$4–95 M")],
            [("people", "—"), ("money", "$95–1,900 M")], [("people", "—"), ("money", ">$1,900 M")]],
 }
@@ -224,6 +224,21 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert model["showBoundaryOnCards"] is (lang == "en")
         assert "sourceNotes" not in model
         if lang == "en":
+            visible_text = " ".join(text for text, path in Calculator(source).text
+                                    if not any(tag in ("script", "style") or "hidden" in attrs
+                                               or attrs.get("aria-hidden") == "true"
+                                               or "sr-only" in attrs.get("class", "").split()
+                                               for tag, attrs in path))
+            for boundary in ("5 to 10 people.", "10 to 50 people.",
+                             "USD 5 million to 100 million in annual revenue.",
+                             "Over USD 100 million in annual revenue."):
+                assert boundary in visible_text, (prefix + filename, boundary)
+            for old_band in ("Fewer than 10 employees", "10 to 99 employees",
+                             "$10 million to $1 billion", "$10M–$1B", "Over $1 billion"):
+                assert old_band not in visible_text, (prefix + filename, old_band)
+            assert datasets[lang]["midDefinition"] == "Middle market means USD 5 million to 100 million in annual revenue."
+            assert not any(tag == "p" and "mid-focus" in attrs.get("class", "").split()
+                           for tag, attrs in Calculator(source).nodes), prefix + filename
             for note in datasets[lang]["sourceNotes"].values():
                 if isinstance(note, str):
                     assert note not in html.unescape(source)
@@ -563,8 +578,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                                       if not any(tag in ("script", "style") for tag, _ in path)).split())
         statements = ([gross_text,
                        "a written proposal or a written reason not to continue",
-                       "If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.",
-                       "Our own focus, as on the home page, is companies with USD 5–100 million in annual sales."]
+                       "If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month."]
                       if lang == "en" else [gross_text,
                        "una propuesta por escrito o una razón por escrito para no continuar",
                        "Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.",
