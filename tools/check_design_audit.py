@@ -295,7 +295,7 @@ class DesignAuditChecks(unittest.TestCase):
                 # Package names are card headings required on both pages.
                 home_section_headings = {n["text"] for n in MotionPage(home).nodes if n["tag"] in ("h1", "h2")}
                 product_section_headings = {n["text"] for n in MotionPage(product).nodes if n["tag"] in ("h1", "h2")}
-                self.assertEqual(home_section_headings & product_section_headings, {"[line to approve]" if lang else "Con qué trabajamos"})
+                self.assertEqual(home_section_headings & product_section_headings, {"What we work with" if lang else "Con qué trabajamos"})
                 for source in (home, product):
                     cards = re.findall(r'<article class="package-card">(.*?)</article>', source, re.S)
                     self.assertEqual(len(cards), 3)
