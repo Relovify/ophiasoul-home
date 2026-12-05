@@ -184,8 +184,8 @@ def planned_assets() -> dict[Path, str]:
 
 
 LOGOS = list(zip(
-    "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner 1password kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush".split(),
-    ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "1Password", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush"]))
+    "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner 1password kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush utaustin openai microsoft salesforce".split(),
+    ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "1Password", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush", "UT Austin", "OpenAI", "Microsoft", "Salesforce"]))
 
 
 def logo_strip(lang: str) -> str:
@@ -195,7 +195,7 @@ def logo_strip(lang: str) -> str:
         svg = re.sub(r"<title>.*?</title>", "", svg, flags=re.S)
         svg = re.sub(r'\s(?:fill|role|aria-label)="[^"]*"', "", svg)
         svg = svg.replace("<svg ", '<svg fill="currentColor" aria-hidden="true" ', 1)
-        logos.append(f'<span class="logo-item">{svg}<span class="logo-name">{html.escape(name)}</span></span>')
+        logos.append(f'<span class="logo-item" data-logo="{slug}">{svg}<span class="logo-name">{html.escape(name)}</span></span>')
     row = "\n".join(logos)
     home = parse_page(CONTENT / ("en/home.md" if lang == "en" else "home.md"))
     controls = next(b["items"] for b in home["blocks"] if b["options"].get("id") == "work-with")
@@ -293,7 +293,7 @@ def check_served_html() -> list[str]:
                 if '<title>' in strip[0] or len(rows) != 2 or rows[0][0] or rows[1][0] != ' aria-hidden="true"':
                     errors.append(f"{relative.as_posix()} has invalid logo rows or titles")
                 for _, row in rows:
-                    items = re.findall(r'<span class="logo-item">(<svg\b[^>]*>.*?</svg>)<span class="logo-name">([^<]*)</span></span>', row, re.S)
+                    items = re.findall(r'<span class="logo-item" data-logo="[a-z0-9]+">(<svg\b[^>]*>.*?</svg>)<span class="logo-name">([^<]*)</span></span>', row, re.S)
                     if ([html.unescape(name) for _, name in items] != [name for _, name in LOGOS]
                             or len(re.findall(r'<svg\b', row)) != len(LOGOS)
                             or row.count('class="logo-item"') != len(LOGOS)
@@ -1777,10 +1777,10 @@ def outcome_art(kind: str, labels: str = "") -> str:
                '<path class="record-write" pathLength="1" d="M65 69h90M65 82h90M65 95h62"/>'
     }
     drawing = drawings[kind]
+    art = line_icon(f"demo outcome-icon b-{kind}", drawing, "0 0 220 120")
     if kind == "flow":
-        drawing += ''.join(f'<text x="{x}" y="104" text-anchor="middle">{html.escape(label)}</text>'
-                           for x, label in zip((34, 110, 186), labels.split("|")))
-    return line_icon(f"demo outcome-icon b-{kind}", drawing, "0 0 220 120")
+        art += '<ol class="process-labels">' + ''.join(f'<li>{html.escape(label)}</li>' for label in labels.split("|")) + '</ol>'
+    return art
 
 
 def capability_icon(index: int) -> str:

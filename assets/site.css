@@ -914,7 +914,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   color: var(--icon-gold);
   filter: drop-shadow(0 1px .4px var(--icon-shade)) drop-shadow(0 -.5px .3px var(--icon-tint));
 }
-.outcome-icon text { font: 400 8px var(--font); fill: currentColor; stroke: none; }
+.process-labels { display: grid; grid-template-columns: 68fr 84fr 68fr; list-style: none; padding: 0; margin: -16px 0 0; max-width: none; font: 400 12px/1.5 var(--font); text-align: center; }
+.process-labels li { min-width: 0; white-space: nowrap; }
 .outcome-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
 .outcome-toggle::after { content: ""; width: 8px; height: 8px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(225deg); flex: 0 0 auto; margin-right: 4px; }
 .outcome-toggle[aria-expanded="false"]::after { transform: rotate(45deg); }
@@ -970,8 +971,10 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   #personas .body > p, .home-section.close .body { margin-left: 0; }
 }
 
-@media (max-width: 399.98px) {
+@media (max-width: 619.98px) {
   .tags { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tagpanel-slot { grid-column: 1 / -1; min-width: 0; }
+  .tagpanel-slot .tagpanel { padding: 12px 0; }
 }
  
 @property --rim-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -1142,6 +1145,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; height: 26px; }
 .logo-name { font: 400 0.9375rem/26px "Albert Sans", sans-serif; color: var(--ink-2, #555B87); white-space: nowrap; }
 .logo-row svg { display: block; flex: 0 0 auto; width: 24px; height: 24px; opacity: 0.55; }
+.logo-item[data-logo="utaustin"] svg, .logo-item[data-logo="microsoft"] svg { width: 20px; height: 20px; }
 .logo-strip:hover .logo-scroll, .logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll { animation-play-state: paused; }
 .logo-toggle { display: none; flex: none; place-items: center; width: 32px; height: 32px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
 .logo-ready .logo-toggle { display: inline-grid; }
@@ -1158,6 +1162,15 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .logo-ready .logo-toggle { display: none; }
   .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 0 16px; }
   .logo-row[aria-hidden="true"] { display: none; }
+}
+@media (max-width: 619.98px) {
+  .logo-clip, .logo-ready .logo-clip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
+  .logo-clip::-webkit-scrollbar { display: none; }
+  .logo-scroll, .logo-ready .logo-scroll { width: max-content; animation: none; }
+  .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 24px; padding: 0 16px; }
+  .logo-row[aria-hidden="true"], .logo-ready .logo-toggle { display: none; }
+  .logo-item { scroll-snap-align: start; }
+  .logo-item[data-logo="utaustin"] svg, .logo-item[data-logo="microsoft"] svg { width: 18px; height: 18px; }
 }
  
 .estimate.estimate-ivory { background: #FBF9F5; border-color: var(--hairline); color: #25294A;

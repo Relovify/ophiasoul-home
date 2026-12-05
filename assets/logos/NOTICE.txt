@@ -6,4 +6,30 @@ The SVG paths are unchanged; only the <title> was replaced by an accessible name
 
 Files: anthropic, googlegemini, github, vercel, supabase, huggingface, ollama, cloudflare, hetzner, 1password, kaggle, nvidia, mongodb, google, sap, hp, hubspot, make, langchain, databricks, neo4j, linuxfoundation, alibabacloud, semrush (24).
 
-Not shown: OpenAI, Salesforce, Microsoft, IBM, Canva, Firecrawl, The Open University and Simplilearn are not in Simple Icons 16.38.0 (several were removed at the owner's request), and no single-colour version was made from their own brand files.
+Not shown: IBM, Canva, Firecrawl, The Open University and Simplilearn are not in Simple Icons 16.38.0 (several were removed at the owner's request), and no single-colour version was made from their own brand files.
+
+Additional logos from Wikimedia Commons (4; 28 logos total):
+
+UT Austin (utaustin.svg)
+Source: https://upload.wikimedia.org/wikipedia/commons/7/77/University_of_Texas_at_Austin_logo.svg
+Licence: Public domain on Wikimedia Commons; the logo is a trademark of its owner
+Downloaded file sha256: c76fa2447bc38f491a6f55c68071efb1fed5ee1bbc31e5351a9654c5584d6d34
+Changes: cropped to the shield; removed the university lockup text; one colour; ground-colour details preserved as even-odd cut-outs.
+
+OpenAI (openai.svg)
+Source: https://upload.wikimedia.org/wikipedia/commons/6/66/OpenAI_logo_2025_%28symbol%29.svg
+Licence: Public domain on Wikimedia Commons; the logo is a trademark of its owner
+Downloaded file sha256: ca35a5723163b6a766b8b37de9bedd24c2b3ae81d3caa4b9429ccb91ef873cc7
+Changes: symbol only, unchanged paths; one colour.
+
+Microsoft (microsoft.svg)
+Source: https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg
+Licence: Public domain on Wikimedia Commons; the logo is a trademark of its owner
+Downloaded file sha256: 3d41251f93127b4b42c2f69fa423d204946cf9c307d786ea36b8d9bef4179282
+Changes: light background square removed; four squares in one colour.
+
+Salesforce (salesforce.svg)
+Source: https://upload.wikimedia.org/wikipedia/commons/f/f9/Salesforce.com_logo.svg
+Licence: Public domain on Wikimedia Commons; the logo is a trademark of its owner
+Downloaded file sha256: b52421bd13f49ae3960601c2d86a1787133066ca5aadf4d1837c11c442b676b2
+Changes: one colour; wordmark preserved as even-odd cut-outs in the cloud; internal references flattened; metadata removed.

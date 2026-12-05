@@ -81,7 +81,30 @@
 
   var tagButtons = document.querySelectorAll('[data-tag]');
   var tagCopies = document.querySelectorAll('[data-tag-copy]');
+  var selectedTag, tagPanel, tagHome, tagSlot;
+  var phoneTags = window.matchMedia('(max-width: 619.98px)');
+  function placeTagPanel() {
+    if (!selectedTag) return;
+    var phone = phoneTags.matches;
+    var selectedRow = Math.floor(Number(selectedTag.getAttribute('data-tag')) / 2);
+    Array.prototype.forEach.call(tagButtons, function (tag, index) {
+      var row = Math.floor(index / 2);
+      tag.parentNode.style.gridRow = phone ? String(row + 1 + (row > selectedRow ? 1 : 0)) : '';
+      tag.parentNode.style.gridColumn = phone ? String(index % 2 + 1) : '';
+    });
+    if (phone) {
+      tagSlot.style.gridRow = String(selectedRow + 2);
+      tagSlot.appendChild(tagPanel);
+      selectedTag.parentNode.after(tagSlot);
+      tagPanel.setAttribute('tabindex', '0');
+    } else {
+      tagHome.appendChild(tagPanel);
+      tagSlot.remove();
+      tagPanel.removeAttribute('tabindex');
+    }
+  }
   function selectTag(button) {
+    selectedTag = button;
     Array.prototype.forEach.call(tagButtons, function (tag) {
       var chosen = tag === button;
       tag.classList.toggle('tag-selected', chosen);
@@ -90,9 +113,15 @@
     Array.prototype.forEach.call(tagCopies, function (copy) {
       copy.hidden = copy.getAttribute('data-tag-copy') !== button.getAttribute('data-tag');
     });
+    placeTagPanel();
   }
   if (tagButtons.length) {
+    tagPanel = document.getElementById('tagpanel');
+    tagHome = tagPanel.parentNode;
+    tagSlot = document.createElement('li');
+    tagSlot.className = 'tagpanel-slot';
     selectTag(tagButtons[0]);
+    phoneTags.addEventListener('change', placeTagPanel);
     Array.prototype.forEach.call(tagButtons, function (button) {
       button.addEventListener('click', function () { selectTag(button); });
     });

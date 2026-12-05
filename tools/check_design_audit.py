@@ -7,6 +7,7 @@ import html
 import importlib.util
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import patch
 import tempfile
 from urllib.parse import unquote, urlsplit
@@ -107,6 +108,9 @@ class DesignAuditChecks(unittest.TestCase):
                 print(f"{filename}: ivory realistic h3 = {ratio:.2f}:1")
 
     def test_named_strip_and_ivory_panel_contrast_and_layout_rules(self):
+        self.assertEqual(len(build.LOGOS), 28)
+        self.assertEqual(build.LOGOS[-4:], [("utaustin", "UT Austin"), ("openai", "OpenAI"),
+                                          ("microsoft", "Microsoft"), ("salesforce", "Salesforce")])
         self.assertEqual(build.check_served_html(), [])
         for ink, ground in (("#555B87", "#FBF9F5"), ("#CBBE9A", "#0B0B17")):
             self.assertGreaterEqual(contrast(ink, ground), 4.5)
@@ -124,6 +128,33 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("animation: none", reduced[".logo-scroll"])
         self.assertIn("mask-image: none", reduced[".logo-clip"])
         self.assertIn("display: none", reduced['.logo-row[aria-hidden="true"]'])
+        phone = {selector: body for selector, body, context in parsed_rules
+                 if context == ("@media (max-width: 619.98px)",)}
+        self.assertIn("animation: none", phone['.logo-scroll, .logo-ready .logo-scroll'])
+        self.assertIn("overflow-x: auto", phone['.logo-clip, .logo-ready .logo-clip'])
+        self.assertIn("scroll-snap-type: x mandatory", phone['.logo-clip, .logo-ready .logo-clip'])
+        self.assertIn("display: none", phone['.logo-row[aria-hidden="true"], .logo-ready .logo-toggle'])
+        self.assertIn("flex-wrap: nowrap", phone['.logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row'])
+
+    def test_additional_logos_are_colourless_paths_with_cutouts(self):
+        ns = '{http://www.w3.org/2000/svg}'
+        for slug in ('utaustin', 'openai', 'microsoft', 'salesforce'):
+            source = (ROOT / 'assets/logos' / (slug + '.svg')).read_text()
+            svg = ET.fromstring(source)
+            self.assertEqual(svg.tag, ns + 'svg')
+            self.assertIn('viewBox', svg.attrib)
+            self.assertTrue(list(svg))
+            self.assertTrue(all(node.tag == ns + 'path' for node in svg))
+            for node in svg.iter():
+                self.assertTrue(set(node.attrib) <= {'viewBox', 'd', 'fill-rule'}, (slug, node.attrib))
+            if slug in ('utaustin', 'salesforce'):
+                self.assertEqual(len(svg), 1)
+                self.assertEqual(svg[0].get('fill-rule'), 'evenodd')
+                self.assertGreater(len(re.findall('[Mm]', svg[0].get('d'))), 4)
+            if slug == 'utaustin':
+                self.assertLess(float(svg.get('viewBox').split()[2]), 61)
+            if slug == 'microsoft':
+                self.assertEqual(len(svg), 4)
 
     def test_shared_paragraph_styles_and_local_note_contrast(self):
         css = (ROOT / "src/site.css").read_text()
@@ -520,12 +551,43 @@ if (true) /a\/\/b/.test(url); // remove'''
             for button in page.with_class("outcome-toggle"):
                 self.assertIn(button["text"].strip(), original)
                 self.assertEqual(button["attrs"]["aria-expanded"], "true")
+            for button in page.with_class("outcome-toggle") + page.with_class("tag"):
+                self.assertGreaterEqual(len(button['text'].split()), 1)
+                self.assertLessEqual(len(button['text'].split()), 3, (filename, button['text']))
+            labels = page.with_class('process-labels')
+            self.assertEqual(len(labels), 1)
+            words = [node['text'] for node in page.nodes if node['tag'] == 'li' and labels[0] in node['parents']]
+            self.assertEqual(words, ['intake', 'processing', 'publishing'] if filename.startswith('en/')
+                             else ['captura', 'procesamiento', 'publicación'])
+            self.assertFalse(any(node['tag'] == 'text' and any('outcome-icon' in parent['attrs'].get('class', '').split()
+                                                            for parent in node['parents']) for node in page.nodes))
             for panel in page.with_class("outcome-panel"):
                 self.assertNotIn("hidden", panel["attrs"])
                 self.assertIn(panel["text"].strip(), original)
+            for panel in page.nodes:
+                if 'data-tag-copy' in panel['attrs']:
+                    self.assertNotIn('hidden', panel['attrs'])
+                    for line in [node['text'] for node in page.nodes if node['tag'] == 'p' and panel in node['parents']]:
+                        self.assertIn(line, original)
+            for button in page.with_class('tag'):
+                self.assertEqual(button['attrs']['aria-controls'], 'tagpanel')
         css = (ROOT / "src/site.css").read_text()
         self.assertIn(".outcome-toggle:focus-visible, .tag:focus-visible", css)
         self.assertIn("repeat(2, minmax(0, 1fr))", css)
+        declarations = {selector: body for selector, body, context in rules(css) if not context}
+        self.assertIn('12px/1.5', declarations['.process-labels'])
+        self.assertIn('68fr 84fr 68fr', declarations['.process-labels'])
+        self.assertIn('white-space: nowrap', declarations['.process-labels li'])
+        phone = {selector: body for selector, body, context in rules(css)
+                 if context == ('@media (max-width: 619.98px)',)}
+        self.assertIn('repeat(2, minmax(0, 1fr))', phone['.tags'])
+        self.assertIn('gap: 12px', declarations['.tags'])
+        self.assertIn('grid-column: 1 / -1', phone['.tagpanel-slot'])
+        script = (ROOT / 'src/site.js').read_text()
+        for code in ("document.createElement('li')", 'selectedTag.parentNode.after(tagSlot)',
+                     'tagSlot.appendChild(tagPanel)', 'tagHome.appendChild(tagPanel)',
+                     "tagPanel.setAttribute('tabindex', '0')", "phoneTags.addEventListener('change', placeTagPanel)"):
+            self.assertIn(code, script)
 
     def test_hero_content_is_still_and_visible_without_scripts(self):
         css = (ROOT / "assets/site.css").read_text()

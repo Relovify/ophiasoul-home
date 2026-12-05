@@ -34,7 +34,7 @@ Preparamos a todas las personas para la transición, no solo el proceso.
 
 outcome: time :: Recupera tiempo :: Inviértelo donde más rinde para tu empresa.
 outcome: flow :: Funcionando :: El proceso acordado está en uso real en tu operación. :: captura|procesamiento|publicación
-outcome: log :: Lo que queda a tu nombre :: Un registro exportable de cada acción automatizada.
+outcome: log :: A tu nombre :: Un registro exportable de cada acción automatizada.
 
 
 == 04 · text · id=recorrido · layout=stack ==
@@ -52,10 +52,10 @@ phase: Desde el mes 4 :: En producción :: Mejoras, reporte mensual, gestión de
 tag: Evidencia :: En vez de alucinaciones :: Cada acción se verifica con evidencia.
 tag: Registros y artefactos :: En vez de acciones a ciegas :: Registros y artefactos de cada paso.
 tag: Filtros de privacidad :: En vez de modelos externos que aprenden con tus datos :: Filtros de privacidad, procesamiento local cuando es posible, tu propiedad intelectual protegida y actualizaciones continuas de seguridad.
-tag: Modelos abiertos cuando bastan :: En vez de pagar el modelo más caro para todo :: El modelo y el esfuerzo adecuados para cada paso, con modelos abiertos cuando bastan.
+tag: Modelos abiertos :: En vez de pagar el modelo más caro para todo :: El modelo y el esfuerzo adecuados para cada paso, con modelos abiertos cuando bastan.
 tag: Higiene de sesiones :: En vez de configuraciones por defecto :: Modelo y esfuerzo dinámicos, manejo del contexto e higiene de sesiones para que cada token rinda más.
-tag: Contexto especializado y privado :: En vez de un contexto promedio :: El contexto especializado y privado de tu empresa, a tu nombre.
-tag: Gobernanza a la medida :: En vez de cero gobernanza :: Gobernanza a la medida, con registros auditables y responsables claros.
+tag: Contexto privado :: En vez de un contexto promedio :: El contexto especializado y privado de tu empresa, a tu nombre.
+tag: Gobernanza :: En vez de cero gobernanza :: Gobernanza a la medida, con registros auditables y responsables claros.
 tag: Velocidad de IA :: En vez de trabajo que espera a las personas :: Velocidad de IA en comunicación, captura, procesamiento y publicación, con una persona que aprueba lo que importa.
 tag: Criterio y autenticidad :: En vez de contenido genérico de IA :: Criterio, empatía, emoción y autenticidad en las rúbricas con las que evaluamos cada resultado.
 

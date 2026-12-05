@@ -7,7 +7,7 @@ const script = readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8
 function node(attrs = {}) {
   const classes = new Set();
   return {
-    attrs, handlers: {}, hidden: false,
+    attrs, handlers: {}, hidden: false, children: [], parentNode: null,
     classList: {
       contains: c => classes.has(c), add: c => classes.add(c), remove: c => classes.delete(c),
       toggle(c, on) { if (on) classes.add(c); else classes.delete(c); },
@@ -16,6 +16,10 @@ function node(attrs = {}) {
     hasAttribute(k) { return k in this.attrs; },
     getAttribute(k) { return this.attrs[k] ?? null; },
     setAttribute(k, v) { this.attrs[k] = v; },
+    removeAttribute(k) { delete this.attrs[k]; },
+    appendChild(child) { child.remove(); this.children.push(child); child.parentNode = this; },
+    after(child) { child.remove(); this.parentNode.children.splice(this.parentNode.children.indexOf(this) + 1, 0, child); child.parentNode = this.parentNode; },
+    remove() { if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null; },
     addEventListener(event, fn) { this.handlers[event] = fn; },
   };
 }
@@ -24,10 +28,15 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
   const strip = node(), row = node(), tags = [], copies = [], handlers = {}, observed = [], timers = new Map(), frames = new Map(), docHandlers = {};
   let rowWidth = 3031.22, fontReady, idleWork, timerId = 0, lines = 0, clears = 0, drawCount = 0, frameId = 0, now = 0, preferenceChanged;
   const preference = { matches: reduced, addEventListener(event, fn) { preferenceChanged = fn; } };
+  let phoneChanged;
+  const phone = { matches: width < 620, addEventListener(event, fn) { phoneChanged = fn; } };
+  const tagHome = node(), tagsList = node(), tagPanel = node({ 'aria-live': 'polite' });
+  tagHome.appendChild(tagsList); tagHome.appendChild(tagPanel);
   row.getBoundingClientRect = () => ({ width: rowWidth });
   strip.querySelector = selector => selector === '.logo-row' ? row : selector === '.logo-toggle' ? toggle : null;
   for (let i = 0; i < 9; i++) {
     tags.push(node({ 'data-tag': String(i), 'aria-pressed': String(i === 0) }));
+    const tile = node(); tagsList.appendChild(tile); tile.appendChild(tags[i]);
     copies.push(node({ 'data-tag-copy': String(i) }));
   }
   const cards = ['time', 'flow', 'log'].map(kind => node({ 'data-outcome': kind }));
@@ -52,7 +61,7 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
       if (selector === 'canvas.hero-rays' && canvas) return rays;
       return null;
     },
-    getElementById(id) { return panels[Number(id.split('-')[1])]; },
+    getElementById(id) { return id === 'tagpanel' ? tagPanel : panels[Number(id.split('-')[1])]; },
     querySelectorAll(selector) {
       if (selector === '.slide.layered') return [hero];
       if (selector === '[data-outcome]') return cards;
@@ -62,14 +71,14 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
       if (selector === '[data-tag-copy]') return copies;
       return [];
     },
-    createElement(tag) { assert.equal(tag, 'canvas'); return { getContext: () => context }; },
+    createElement(tag) { if (tag === 'li') return node(); assert.equal(tag, 'canvas'); return { getContext: () => context }; },
     addEventListener(event, fn) { (docHandlers[event] ??= []).push(fn); },
   };
   const win = {
     innerHeight: 900, scrollY: 0, devicePixelRatio: 3,
     addEventListener(event, fn) { (handlers[event] ??= []).push(fn); },
     performance: { now: () => now },
-    matchMedia: () => preference,
+    matchMedia: query => query === '(max-width: 619.98px)' ? phone : preference,
     requestAnimationFrame(fn) { frames.set(++frameId, fn); return frameId; },
     cancelAnimationFrame(id) { frames.delete(id); },
     setTimeout(fn, delay) { timers.set(++timerId, { fn, delay }); return timerId; },
@@ -84,7 +93,8 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
   };
   runInNewContext(script, { document: doc, window: win });
   return {
-    root, hero, strip, toggle, tags, copies, cards, panels, buttons, rays, observed, timers, frames,
+    root, hero, strip, toggle, tags, copies, cards, panels, buttons, rays, observed, timers, frames, tagHome, tagsList, tagPanel,
+    phone(on) { phone.matches = on; phoneChanged(); },
     get lines() { return lines; }, get clears() { return clears; }, get drawCount() { return drawCount; },
     frame(time) { now = time; const work = [...frames.values()]; frames.clear(); work.forEach(fn => fn(time)); },
     hidden(on) { doc.hidden = on; (docHandlers.visibilitychange || []).forEach(fn => fn()); },
@@ -126,6 +136,33 @@ check('all nine tags select one pressed button and its full explanation', () => 
     f.tags[i].handlers.click();
     assert.deepEqual(f.tags.map(t => t.attrs['aria-pressed']), f.tags.map((_, index) => String(i === index)));
     assert.deepEqual(f.copies.map(c => c.hidden), f.copies.map((_, index) => i !== index));
+  }
+});
+check('phone panels follow the pressed tile in reading order and sit below its two-column row', () => {
+  for (const width of [320, 375, 619, 620, 768, 1280]) {
+    const f = fixture({ width, canvas: false });
+    assert.equal(f.tagPanel.parentNode === f.tagHome, width >= 620);
+    for (const selected of [0, 1, 4, 7, 8]) {
+      f.tags[selected].handlers.click();
+      f.phone(true);
+      const tile = f.tags[selected].parentNode, slot = f.tagPanel.parentNode;
+      assert.equal(f.tagsList.children[f.tagsList.children.indexOf(tile) + 1], slot);
+      assert.equal(slot.parentNode, f.tagsList);
+      assert.equal(slot.style.gridRow, String(Math.floor(selected / 2) + 2));
+      assert.equal(f.tagPanel.attrs.tabindex, '0');
+      assert.equal(f.tagPanel.attrs['aria-live'], 'polite');
+      for (const [index, tag] of f.tags.entries()) {
+        const row = Math.floor(index / 2);
+        assert.equal(tag.parentNode.style.gridRow, String(row + 1 + (row > Math.floor(selected / 2) ? 1 : 0)));
+        assert.equal(tag.parentNode.style.gridColumn, String(index % 2 + 1));
+      }
+      assert.equal(f.tagsList.children.length, 10);
+      f.phone(false);
+      assert.equal(f.tagPanel.parentNode, f.tagHome);
+      assert.equal(f.tagPanel.attrs.tabindex, undefined);
+      assert.equal(f.tagsList.children.length, 9);
+      assert(f.tags.every(tag => tag.parentNode.style.gridRow === '' && tag.parentNode.style.gridColumn === ''));
+    }
   }
 });
 check('the hero rim pauses offscreen and the home header stays available', () => {
