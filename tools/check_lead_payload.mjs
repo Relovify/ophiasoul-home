@@ -7,6 +7,7 @@ const optional = 'first_name last_name company_name consent_email'.split(' ');
 
 await withBrowser(async ({ context, base }) => {
   const page = await context.newPage();
+  let run = 0;
   let mode = 'success', requests = [], hanging = [], vendorRequests = [];
   page.on('request', request => { if (request.url().includes('/assets/vendor/')) vendorRequests.push(request); });
   await page.route(leadRoute, async route => {
@@ -19,7 +20,7 @@ await withBrowser(async ({ context, base }) => {
     for (const [i, segment] of ['micro', 'small', 'mid', 'enterprise'].entries()) {
       for (const filled of [true, false]) {
         vendorRequests = [];
-        await page.goto(`${base}/${lang === 'en' ? 'en/' : ''}caio.html#calculator-results`);
+        await page.goto(`${base}/${lang === 'en' ? 'en/' : ''}caio.html?run=${++run}#calculator-results`);
         await page.locator('#choose-' + segment).click();
         await page.locator('#path-horizon-18').check();
         await page.locator('#estimate-open').click();

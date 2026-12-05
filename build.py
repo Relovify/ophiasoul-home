@@ -1574,7 +1574,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
              f'<h4>{"Assumptions" if lang == "en" else "Supuestos"}</h4>'
              f'{focus_note}<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>'
              f'<p id="calculator-rate">{label("rate")}</p>{score_table}{method_diagram}'
-             f'<p id="browser-note">{"Your changes stay in your browser until you request a download with your email." if lang == "en" else "Tus cambios se quedan en tu navegador hasta que pides descargarlos con tu correo."}</p>'
+             f'<p id="browser-note">{"Your estimate stays in your browser until you request the PDF using your work email; then we receive your estimate and contact details." if lang == "en" else "Tu estimación se queda en tu navegador hasta que pides el PDF con tu correo de trabajo; entonces recibimos tu estimación y tus datos de contacto."}</p>'
              f'<h4>{"Limits" if lang == "en" else "Límites"}</h4>'
              f'<p id="calculator-disclaimer">{inline(dataset["noteUnderCalculator"], ext)}</p>'
              f'<p id="calculator-conditions">{gross[:-1]} {conditions}.</p>'
@@ -1755,7 +1755,7 @@ def offer_flow(items: list[dict]) -> str:
             '<path class="flow-track" d="M100 24H500"/>'
             + ''.join(f'<circle class="flow-node" cx="{x}" cy="24" r="9"/>' for x in (100, 300, 500))
             + '<circle class="flow-pulse" cx="100" cy="24" r="3"/></svg>'
-            '<ol class="flow-labels">' + ''.join('<li>' + html.escape(label).replace('Anteproyecto', 'Ante­proyecto').replace('Construcción', 'Cons­trucción').replace('producción', 'pro­ducción').replace('Blueprint', 'Blue­print') + '</li>' for label in labels) + '</ol></div>')
+            '<ol class="flow-labels">' + ''.join('<li>' + html.escape(label).replace('Anteproyecto', 'Ante­proyecto').replace('Operativo', 'Ope­rativo').replace('Construcción', 'Cons­trucción').replace('producción', 'pro­ducción').replace('Operating', 'Ope­rating').replace('production', 'pro­duction').replace('Blueprint', 'Blue­print') + '</li>' for label in labels) + '</ol></div>')
 
 
 def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None,

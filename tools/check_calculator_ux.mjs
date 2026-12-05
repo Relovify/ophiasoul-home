@@ -5,10 +5,11 @@ await withBrowser(async ({ context, base }) => {
   const page = await context.newPage();
   await interceptLead(page);
   for (const lang of ['es', 'en']) {
-    for (const width of [375, 1280]) {
+    for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${base}/${lang === 'en' ? 'en/' : ''}caio.html`);
       await page.waitForFunction(() => !document.querySelector('.slider').disabled);
+      await page.evaluate(() => document.fonts.ready);
       const totals = () => page.locator('.headline-results dd').evaluateAll(items => items.map(item => item.dataset.exact));
       for (const segment of ['micro', 'small', 'mid', 'enterprise']) {
         await page.locator('#choose-' + segment).click();
@@ -20,6 +21,33 @@ await withBrowser(async ({ context, base }) => {
           assert(size.width >= 44 && size.height >= 44, 'Segment hit area below 44 px');
           const ratio = await button.evaluate(el => el.querySelector('.company-circle').getBoundingClientRect().width / el.getBoundingClientRect().width);
           assert(Math.abs(ratio - (chosen ? 1 : 0.6)) < 0.02, 'Incorrect visual circle size');
+          const text = await button.evaluate(face => {
+            const ring = face.querySelector('.company-circle').getBoundingClientRect();
+            const walker = document.createTreeWalker(face, NodeFilter.SHOW_TEXT);
+            const results = [];
+            let node;
+            while ((node = walker.nextNode())) {
+              if (!node.textContent.trim()) continue;
+              const style = getComputedStyle(node.parentElement);
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              // The phone boundary tokens are visually clipped.
+              const tokens = node.parentElement.closest('.company-tokens');
+              const clipped = tokens && getComputedStyle(tokens).clipPath === 'inset(50%)';
+              results.push({
+                label: node.textContent.trim(), fontSize: parseFloat(style.fontSize),
+                fits: clipped || [...range.getClientRects()].every(rect =>
+                  (rect.left >= ring.left - 0.5 && rect.right <= ring.right + 0.5 && rect.top >= ring.top - 0.5 && rect.bottom <= ring.bottom + 0.5) ||
+                  rect.top >= ring.bottom),
+              });
+            }
+            return results;
+          });
+          assert(text.length > 0, 'Segment text is missing');
+          for (const node of text) {
+            assert(node.fontSize >= 11, `${lang} ${width} ${segment}: ${node.label} font below 11 px`);
+            assert(node.fits, `${lang} ${width} ${segment}: ${node.label} crosses the ring`);
+          }
         }
       }
       assert.equal(await page.locator('#toggle-0').getAttribute('aria-expanded'), 'true');

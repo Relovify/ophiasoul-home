@@ -806,7 +806,13 @@
         lines(text, size, width, preferred).forEach(function (line) { draw(line, 44, y, size, preferred); y -= leading || size * 1.35; });
       }
       function heading(text) { y -= 9; draw(text, 44, y, 12, displayFont); y -= 18; }
-      paragraph(estimateTitle, 21, 468, displayFont, 24);
+      var titleLines = lines(estimateTitle, 21, 468, displayFont);
+      if (titleLines.length > 1) {
+        var lastWords = titleLines.pop().split(' '), previousWords = titleLines.pop().split(' ');
+        while (lastWords.length < 3 && previousWords.length > 1) { lastWords.unshift(previousWords.pop()); }
+        titleLines.push(previousWords.join(' '), lastWords.join(' '));
+      }
+      titleLines.forEach(function (line) { draw(line, 44, y, 21, displayFont); y -= 24; });
       y -= 6;
       if (estimate.company_name) { paragraph((english ? 'Prepared for: ' : 'Preparada para: ') + estimate.company_name, 9, 524); }
       paragraph((english ? 'Date: ' : 'Fecha: ') + new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(estimate.date), 9, 524);
@@ -849,10 +855,15 @@
       heading(english ? 'Assumptions and sources' : 'Supuestos y fuentes');
       var assumptions = [model.hoursBasis, model.realisticNote, model.technicalNote, model['rateLine'], model.noteUnderCalculator].join(' ');
       paragraph(assumptions, 7, 524, textFont, 9);
-      var sourceText = model.sources.map(function (source) { return source.title; }).join(' · ');
-      var sourceLines = lines(sourceText, 6, 524);
       var sourceRoom = Math.max(1, Math.floor((y - 96) / 8));
-      sourceLines.slice(0, sourceRoom).forEach(function (line) { draw(line, 44, y, 6); y -= 8; });
+      var sourceItems = [];
+      for (var i = 0; i < model.sources.length; i++) {
+        var candidate = sourceItems.concat(model.sources[i].title).join(' · ');
+        if (lines(candidate + (i < model.sources.length - 1 ? ' …' : ''), 6, 524).length > sourceRoom) { break; }
+        sourceItems.push(model.sources[i].title);
+      }
+      var sourceText = sourceItems.join(' · ') + (sourceItems.length < model.sources.length ? ' …' : '');
+      lines(sourceText, 6, 524).forEach(function (line) { draw(line, 44, y, 6); y -= 8; });
       y = Math.min(y - 12, 87);
       var talk = english ? "Let's talk about this estimate" : 'Platiquemos sobre esta estimación';
       draw(talk, 44, y, 11, displayFont, teal);

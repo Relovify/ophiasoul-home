@@ -54,8 +54,13 @@ async function offlinePdfCheck() {
         rows, headlines, horizon, columns: [labels.people, labels.cost, labels.technical, english ? 'Saved' : 'Ahorradas', english ? '$ a month' : '$ al mes'],
         points: Array.from({ length: horizon + 1 }, (_, month) => ({ month, hours: month * 100 })) };
       let lowest = 792;
+      const drawn = [];
       const drawText = PDFLib.PDFPage.prototype.drawText;
-      PDFLib.PDFPage.prototype.drawText = function (text, options) { lowest = Math.min(lowest, options.y); return drawText.call(this, text, options); };
+      PDFLib.PDFPage.prototype.drawText = function (text, options) {
+        lowest = Math.min(lowest, options.y);
+        drawn.push({ text, ...options });
+        return drawText.call(this, text, options);
+      };
       let bytes;
       try { bytes = await makePdf(estimate); } finally { PDFLib.PDFPage.prototype.drawText = drawText; }
       const pdf = await PDFDocument.load(bytes);
@@ -64,7 +69,17 @@ async function offlinePdfCheck() {
       assert.deepEqual(pdf.getPage(0).getSize(), { width: 612, height: 792 });
       assert(pdf.getPage(0).node.Annots()?.size() > 0);
       assert(lowest >= 20, 'PDF text extends below the page margin: ' + lowest);
-      console.log(`PASS: offline ${locale}, ${horizon} months: embedded fonts, one Letter page, title, annotation; lowest text y=${lowest}.`);
+      const titleLines = drawn.filter(line => line.size === 21);
+      assert.equal(titleLines.map(line => line.text).join(' '), estimateTitle);
+      if (titleLines.length > 1) assert(titleLines.at(-1).text.split(/\s+/).length >= 3, 'PDF title ends with fewer than three words');
+      for (const line of titleLines) assert(line.font.widthOfTextAtSize(line.text, line.size) <= 468, 'PDF title exceeds its column');
+      const sources = drawn.filter(line => line.size === 6).map(line => line.text).join(' ');
+      assert.match(sources, /[.\u2026]$/, 'PDF sources must end with a period or ellipsis');
+      const completeSources = sources.replace(/ \u2026$/, '');
+      assert(model.sources.some((_, i) => model.sources.slice(0, i + 1).map(source => source.title).join(' · ') === completeSources), 'PDF sources end inside an item');
+      if (sources.endsWith('…')) assert.notEqual(completeSources, model.sources.map(source => source.title).join(' · '));
+      else assert.equal(sources, model.sources.map(source => source.title).join(' · '));
+      console.log(`PASS: offline ${locale}, ${horizon} months: embedded fonts, one Letter page, balanced title, complete source items, annotation; lowest text y=${lowest}.`);
     }
   }
 }

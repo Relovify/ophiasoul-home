@@ -515,9 +515,9 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         else:
             assert not source_paragraphs, filename
         for phrase in ("Office staff in this area, not the front line.", "Salary plus benefits and payroll taxes, per hour.",
-                       "Your changes stay in your browser until you request a download with your email.") if lang == "en" else (
+                       "Your estimate stays in your browser until you request the PDF using your work email; then we receive your estimate and contact details.") if lang == "en" else (
                        "Personal de oficina en esta área, sin la primera línea.", "Sueldo más prestaciones e impuestos sobre nómina, por hora.",
-                       "Tus cambios se quedan en tu navegador hasta que pides descargarlos con tu correo."):
+                       "Tu estimación se queda en tu navegador hasta que pides el PDF con tu correo de trabajo; entonces recibimos tu estimación y tus datos de contacto."):
             assert phrase in inside and phrase not in outside, (filename, phrase)
         notes_index = next(i for i, (_, a) in enumerate(parsed.nodes) if "calculator-notes" in a.get("class", "").split())
         assert parsed.paths[notes_index][-1][1].get("class") == "calc dash sample-calc", filename
