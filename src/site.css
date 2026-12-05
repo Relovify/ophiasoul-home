@@ -358,6 +358,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* ── cover ── */
 .cover-grid { display: grid; gap: 28px; }
 .cover-mark { order: -1; }
+.cover-mark > picture { display: contents; }
 .slide.cover .cover-mark { order: 0; position: relative; isolation: isolate; }
 .mark { display: block; width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; filter: var(--mark-shadow); }   /* the 240 px mark floor */
 /* Hero motion, home covers only: three independent layers, no entrance or layout change.
@@ -375,7 +376,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
    The image keeps its layout box and paints at its final position on frame one.
    Reduced motion hides the band, rests the image filter and removes animation/transition. */
 .slide.cover .cover-mark:has(> .mark-sheen)::before { content: none; }
-.slide.cover .cover-mark:has(> .mark-sheen) > img.mark {
+.slide.cover .cover-mark:has(> .mark-sheen) > picture > img.mark {
   object-fit: contain; object-position: center; filter: brightness(1) saturate(1);
 }
 .slide.cover .mark-sheen {
@@ -385,7 +386,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .slide.cover .cover-mark:has(> .mark-sheen) {
     animation: hero-glyph-float 6.6s ease-in-out infinite alternate;
   }
-  .slide.cover .cover-mark:has(> .mark-sheen) > img.mark {
+  .slide.cover .cover-mark:has(> .mark-sheen) > picture > img.mark {
     animation: hero-metal-pulse 6s ease-in-out infinite;
   }
   @supports (mask-image: url("hero-metal-mask.png")) or (-webkit-mask-image: url("hero-metal-mask.png")) {
@@ -539,7 +540,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .sample-calc > .dash-head { grid-column: 1; min-width: 0; }
 .sample-calc .dash-head h3 { margin: 0; }
 .sample-calc .dash-head { gap: 8px; }
-.company-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.company-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 4px; }
 .company-option { position: relative; min-width: 0; width: min(100%, 176px); justify-self: center; cursor: pointer; container-type: inline-size; }
 .company-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .company-face { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6px; width: 100%; aspect-ratio: 1; line-height: 1.2;
@@ -911,10 +912,10 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
   html.js-motion .flow-pulse { animation: offer-pulse 5.4s linear infinite; animation-play-state: paused; }
   html.js-motion .flow-diagram.loop-in-view .flow-pulse { animation-play-state: running; }
   .slide.cover .cover-mark:has(> .mark-sheen),
-  .slide.cover .cover-mark:has(> .mark-sheen) > img.mark,
+  .slide.cover .cover-mark:has(> .mark-sheen) > picture > img.mark,
   .slide.cover .mark-sheen::after { animation-play-state: paused; }
   html.js-motion .slide.cover .cover-mark.loop-in-view:has(> .mark-sheen),
-  html.js-motion .slide.cover .cover-mark.loop-in-view > img.mark,
+  html.js-motion .slide.cover .cover-mark.loop-in-view > picture > img.mark,
   html.js-motion .slide.cover .loop-in-view .mark-sheen::after { animation-play-state: running; }
   html.js-motion .statement-pending .statement-word { opacity: 0; transform: translateY(12px);
     transition: opacity 600ms ease-out var(--word-delay), transform 600ms ease-out var(--word-delay); }
@@ -987,7 +988,7 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
   .slide.cover *, .slide.cover *::before, .slide.cover *::after { animation: none; transition: none; }
   .slide.cover .mark-sheen { display: none; }
   .slide.cover .cover-mark:has(> .mark-sheen) { transform: none; }
-  .slide.cover .cover-mark:has(> .mark-sheen) > img.mark { filter: brightness(1) saturate(1); }
+  .slide.cover .cover-mark:has(> .mark-sheen) > picture > img.mark { filter: brightness(1) saturate(1); }
   .header-ready .bar, .header-ready.bar-on .bar, .header-ready .bar:focus-within, details.fold > summary::before, .dial .arc, .cta { transition: none; }
   .cta:hover, .cta:active { transform: none; }
 }
@@ -1113,6 +1114,13 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
 .company-option input:checked + .company-face { border: 0; background: transparent; padding: 6px; transform: none; }
 .company-face.is-chosen .company-circle { transform: scale(1); border: 3px solid transparent; background: linear-gradient(var(--cta-fill), var(--cta-fill)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2), var(--rim-3)) border-box; }
 .company-face.is-chosen > svg { transform: scale(1); }
+.company-face.is-chosen b { max-width: 70%; overflow-wrap: anywhere; }
+.company-face.is-chosen .company-tokens { max-width: 70%; font-size: 12px; }
+@media (width < 600px) {
+  .company-picker { column-gap: 0; }
+  .company-face.is-chosen > svg { position: absolute; top: 10%; width: clamp(12px, 20cqi, 32px); height: clamp(12px, 20cqi, 32px); }
+  .company-face.is-chosen b { position: absolute; top: calc(50% + 1px); left: 50%; width: 70%; transform: translate(-50%, -50%); font-size: clamp(11px, 14cqi, 12px); line-height: 1.1; }
+}
 .department-head { grid-template-columns: minmax(0, 1fr) 44px; }
 .department-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
 .department-summary { margin: 8px 0 0; }

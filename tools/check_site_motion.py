@@ -34,8 +34,9 @@ class Values(HTMLParser):
 
 
 class SiteMotionChecks(unittest.TestCase):
-    def test_approved_hero_css_is_byte_identical(self):
+    def test_approved_hero_motion_is_unchanged_with_picture(self):
         hero = CSS.split("/* Hero motion", 1)[1].split(".cover-text > h1", 1)[0]
+        hero = hero.replace("> picture > img.mark", "> img.mark")
         self.assertEqual(hashlib.sha256(hero.encode()).hexdigest(),
                          "7f9a772d7fcb905b48224b4463762b29d20c8012880cc18c8114ef0417769d51")
 

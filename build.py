@@ -279,6 +279,8 @@ GROUNDS = ("light", "dark", "mix")   # mix: the first and last screens on obsidi
 MARK = "img-1e10bae4b7.png"       # ophiasoul-glyph-metal-480 at 86 % fill, transparent
 MARK_MASK = "hero-metal-mask.png"  # binary alpha from MARK; made by tools/make_hero_mask.py
 MARK_SM = "img-66d46b2fa2.png"    # the same mark at 240 px, for phones at 1x (Taste TS-OPH-26)
+MARK_WEBP = "img-1e10bae4b7.webp"
+MARK_SM_WEBP = "img-66d46b2fa2.webp"
 CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # The carousel's background art, cut out by tools/make_gears.py from the ratified A40 source
 # (brand-assets/ophiasoul/inbox/ophiasoul-carousel-bg-sunburst-r2-A.png, sha256 51de2f0b0b542744…). No redraw.
@@ -1779,6 +1781,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
     # A home hero keeps the original 480 px grid at every density to align with its hard-edged CSS mask.
     hero_sources = "" if is_home else f' srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px"'
+    hero_webp_sources = hero_sources.replace(".png", ".webp") if hero_sources else f' srcset="{assets}{MARK_WEBP}"'
     lang = meta["lang"]
     body_blocks = [b for b in page["blocks"] if b["kind"] != "footer"]
     footers = [b for b in page["blocks"] if b["kind"] == "footer"]
@@ -1818,7 +1821,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
-                f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} alt="">{hero_sheen}</div>\n'
+                f'      <div class="cover-mark"><picture><source type="image/webp"{hero_webp_sources}><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} fetchpriority="high" alt=""></picture>{hero_sheen}</div>\n'
                 f'    </div>\n  </section>')
             if tabs:
                 sections[-1] += '\n  ' + tabs
@@ -1834,7 +1837,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             shape = "stack" if kind in WIDE or block["options"].get("layout") == "stack" else "split"
             if art == "on" and kind == "close" and Path(meta["output"]).stem != "caio":
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
-                         f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></div>\n    </div>\n')
+                         f'      <div class="cover-mark"><picture><source type="image/webp" srcset="{assets}{MARK_SM_WEBP} 240w, {assets}{MARK_WEBP} 480w" sizes="(min-width: 940px) 360px, 168px"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></picture></div>\n    </div>\n')
             else:
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
             band = is_home and kind == "close"
@@ -2114,7 +2117,7 @@ def main(argv: list[str] | None = None) -> int:
     art = site.get("art", "off")
     if art not in ART_VALUES:
         sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
-    for needed in (SRC / "site.css", SRC / "site.js", ASSETS / MARK, ASSETS / MARK_MASK, ASSETS / MARK_SM, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
+    for needed in (SRC / "site.css", SRC / "site.js", ASSETS / MARK, ASSETS / MARK_MASK, ASSETS / MARK_SM, ASSETS / MARK_WEBP, ASSETS / MARK_SM_WEBP, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
                    *(ASSETS / f for f in SEASONS.get(season_on(site), ()))):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")

@@ -140,7 +140,7 @@ class HeroMotionChecks(unittest.TestCase):
                 stylesheet = re.search(r'<link rel="stylesheet" href="([^"]+)"', page)[1]
                 self.assertEqual((file.parent / stylesheet).resolve(), ROOT / "assets/site.css")
                 self.assertNotIn(mask, page)
-                image = re.search(r'<div class="cover-mark">(<img[^>]+>)<span class="mark mark-sheen"', page)[1]
+                image = re.search(r'<div class="cover-mark"><picture><source[^>]+>(<img[^>]+>)</picture><span class="mark mark-sheen"', page)[1]
                 source = re.search(r' src="([^"]+)"', image)[1]
                 self.assertEqual((file.parent / source).resolve(), ROOT / "assets/img-1e10bae4b7.png")
                 self.assertNotIn("srcset", image)
@@ -150,6 +150,29 @@ class HeroMotionChecks(unittest.TestCase):
                 self.assertIn(f"{prefix}mask-{prop}: {value};", CSS)
         self.assertIn("mask-mode: alpha;", CSS)
         self.assertIn("object-fit: contain; object-position: center;", CSS)
+
+    def test_mark_pictures_keep_png_fallbacks_and_prioritize_only_the_hero(self):
+        for file in ROOT.rglob("*.html"):
+            page = file.read_text()
+            marks = re.findall(r'<div class="cover-mark"><picture>(<source[^>]+>)(<img[^>]+>)</picture>', page)
+            self.assertEqual(len(marks), page.count('<div class="cover-mark">'), str(file))
+            for index, (source, image) in enumerate(marks):
+                webp = dict(re.findall(r'([\w-]+)="([^"]*)"', source))
+                png = dict(re.findall(r'([\w-]+)="([^"]*)"', image))
+                self.assertEqual(webp["type"], "image/webp")
+                self.assertEqual(webp["srcset"], png.get("srcset", png["src"]).replace(".png", ".webp"))
+                self.assertEqual(webp.get("sizes"), png.get("sizes"))
+                for candidate in webp["srcset"].split(","):
+                    self.assertTrue((file.parent / candidate.strip().split()[0]).is_file())
+                self.assertEqual((png["width"], png["height"], png["alt"]), ("480", "480", ""))
+                if index == 0:
+                    self.assertEqual(png.get("fetchpriority"), "high")
+                    self.assertNotIn("loading", png)
+                else:
+                    self.assertNotIn("fetchpriority", png)
+                    self.assertEqual(png.get("loading"), "lazy")
+                    self.assertEqual(png.get("decoding"), "async")
+        self.assertIn(".cover-mark > picture { display: contents; }", CSS)
 
     def test_mask_has_only_thresholded_alpha_on_the_original_pixel_grid(self):
         source = ROOT / "assets/img-1e10bae4b7.png"
@@ -182,7 +205,7 @@ class HeroMotionChecks(unittest.TestCase):
         self.assertIn("animation: none; transition: none;", reduced)
         self.assertIn(".slide.cover .mark-sheen { display: none; }", reduced)
         self.assertIn(".slide.cover .cover-mark:has(> .mark-sheen) { transform: none; }", reduced)
-        self.assertIn("> img.mark { filter: brightness(1) saturate(1); }", reduced)
+        self.assertIn("> picture > img.mark { filter: brightness(1) saturate(1); }", reduced)
         self.assertRegex((ROOT / "_config.yml").read_text(), r"(?m)^  - tools$")
 
     def test_pulse_changes_metal_at_four_required_samples(self):

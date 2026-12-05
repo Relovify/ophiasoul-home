@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { withBrowser, interceptLead } from './check_flow_labels.mjs';
 
+for (const mode of ['desktop', 'touch']) {
 await withBrowser(async ({ context, base }) => {
   const page = await context.newPage();
   await interceptLead(page);
@@ -21,8 +22,26 @@ await withBrowser(async ({ context, base }) => {
           assert(size.width >= 44 && size.height >= 44, 'Segment hit area below 44 px');
           const ratio = await button.evaluate(el => el.querySelector('.company-circle').getBoundingClientRect().width / el.getBoundingClientRect().width);
           assert(Math.abs(ratio - (chosen ? 1 : 0.6)) < 0.02, 'Incorrect visual circle size');
+          if (chosen) {
+            const padded = await button.evaluate(face => {
+              const ring = face.querySelector('.company-circle').getBoundingClientRect();
+              const card = face.closest('.calc');
+              const box = card.getBoundingClientRect();
+              const style = getComputedStyle(card);
+              return ring.left >= box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) + 4 &&
+                ring.right <= box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight) - 4 &&
+                ring.top >= box.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop) + 4 &&
+                ring.bottom <= box.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom) - 4;
+            });
+            assert(padded, `${mode} ${lang} ${width} ${segment}: chosen circle lacks 4 px of card padding`);
+          }
           const text = await button.evaluate(face => {
-            const ring = face.querySelector('.company-circle').getBoundingClientRect();
+            const circle = face.querySelector('.company-circle');
+            const ring = circle.getBoundingClientRect();
+            const border = Math.max(...['Top', 'Right', 'Bottom', 'Left'].map(side => parseFloat(getComputedStyle(circle)['border' + side + 'Width'])));
+            const cx = (ring.left + ring.right) / 2, cy = (ring.top + ring.bottom) / 2;
+            const radius = Math.min(ring.width, ring.height) / 2 - border - 3;
+            const chosen = face.classList.contains('is-chosen');
             const walker = document.createTreeWalker(face, NodeFilter.SHOW_TEXT);
             const results = [];
             let node;
@@ -36,7 +55,9 @@ await withBrowser(async ({ context, base }) => {
               const clipped = tokens && getComputedStyle(tokens).clipPath === 'inset(50%)';
               results.push({
                 label: node.textContent.trim(), fontSize: parseFloat(style.fontSize),
-                fits: clipped || [...range.getClientRects()].every(rect =>
+                fits: clipped || [...range.getClientRects()].every(rect => chosen ?
+                  [[rect.left, rect.top], [rect.right, rect.top], [rect.left, rect.bottom], [rect.right, rect.bottom]]
+                    .every(([x, y]) => Math.hypot(x - cx, y - cy) <= radius) :
                   (rect.left >= ring.left - 0.5 && rect.right <= ring.right + 0.5 && rect.top >= ring.top - 0.5 && rect.bottom <= ring.bottom + 0.5) ||
                   rect.top >= ring.bottom),
               });
@@ -45,8 +66,8 @@ await withBrowser(async ({ context, base }) => {
           });
           assert(text.length > 0, 'Segment text is missing');
           for (const node of text) {
-            assert(node.fontSize >= 11, `${lang} ${width} ${segment}: ${node.label} font below 11 px`);
-            assert(node.fits, `${lang} ${width} ${segment}: ${node.label} crosses the ring`);
+            assert(node.fontSize >= 11, `${mode} ${lang} ${width} ${segment}: ${node.label} font below 11 px`);
+            assert(node.fits, `${mode} ${lang} ${width} ${segment}: ${node.label} crosses the ring`);
           }
         }
       }
@@ -107,7 +128,8 @@ await withBrowser(async ({ context, base }) => {
       });
       assert(rendering.contrast >= 3, 'Value fill contrast below 3:1');
       assert(!rendering.stray, 'Stray colon in share caption');
-      console.log(`PASS: ${lang}, ${width} px: segments, independent cards, unchanged collapse totals, meter, sorted shares and bar contrast.`);
+      console.log(`PASS: ${mode}, ${lang}, ${width} px: segments, independent cards, unchanged collapse totals, meter, sorted shares and bar contrast.`);
     }
   }
-});
+}, { isMobile: mode === 'touch', hasTouch: mode === 'touch' });
+}

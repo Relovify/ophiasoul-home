@@ -8,13 +8,13 @@ import { fileURLToPath } from 'node:url';
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const leadRoute = '**/hooks/**/webhook-trigger/**';
-export async function withBrowser(check) {
+export async function withBrowser(check, contextOptions = {}) {
   let server, browser, temporary;
   try {
     assert(process.env.PLAYWRIGHT_CORE, 'Set PLAYWRIGHT_CORE.');
     assert(process.env.CHROMIUM_PATH, 'Set CHROMIUM_PATH.');
     const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE);
-    const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.png': 'image/png' };
+    const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.png': 'image/png', '.webp': 'image/webp' };
     server = createServer(async (request, response) => {
       try {
         const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -31,7 +31,7 @@ export async function withBrowser(check) {
     const base = 'http://127.0.0.1:' + server.address().port;
     temporary = await mkdtemp(join(tmpdir(), 'ophiasoul-check-'));
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox'], env: { ...process.env, TMPDIR: temporary } });
-    const context = await browser.newContext({ acceptDownloads: true, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ acceptDownloads: true, reducedMotion: 'reduce', ...contextOptions });
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
       return url.origin === base || !/^https?:$/.test(url.protocol) ? route.continue() : route.abort();
