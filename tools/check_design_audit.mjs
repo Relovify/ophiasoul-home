@@ -606,6 +606,15 @@ check('header initialization failure never enables hiding', () => {
   assert(!f.html.classList.contains('header-ready'));
 });
 
+check('home outcome panels and capability icons use approved labels and real controls', () => {
+  for (const prefix of ['', 'en/']) {
+    const source = readFileSync(new URL(prefix + 'index.html', root), 'utf8');
+    assert.equal([...source.matchAll(/class="outcome-toggle" aria-expanded="true" aria-controls="[^"]+"/g)].length, 3);
+    assert.equal([...source.matchAll(/class="capability-icon"/g)].length, 9);
+    assert.equal([...source.matchAll(/class="ml-prog"/g)].length, 6);
+    assert(!/class="fill"|log-tick|log-bar/.test(source));
+  }
+});
 check('removed decorative controllers cannot opt content into hidden states', () => {
   for (const token of ['motion-reveal', 'motion-visible', 'motion-shining', 'button-shine', 'section-tabs', '--band-opacity']) {
     assert(!script.includes(token), token);

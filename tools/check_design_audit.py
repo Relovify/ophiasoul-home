@@ -506,6 +506,27 @@ if (true) /a\/\/b/.test(url); // remove'''
                 self.assertTrue(any("screen" in c and "min-width: 60em" in c and "min-height: 45em" in c for c in context))
                 self.assertIn("min-height:", body)
 
+    def test_outcome_controls_and_icon_grid_keep_content_without_scripts(self):
+        for filename in ("index.html", "en/index.html"):
+            source = (ROOT / filename).read_text()
+            page = MotionPage(source)
+            self.assertEqual(len(page.with_class("outcome-toggle")), 3)
+            self.assertEqual(len(page.with_class("capability-icon")), 9)
+            for icon in page.with_class("outcome-icon") + page.with_class("capability-icon"):
+                self.assertEqual(icon["attrs"]["aria-hidden"], "true")
+                self.assertEqual(icon["attrs"]["stroke-width"], "1.6")
+                self.assertEqual(icon["attrs"]["stroke"], "currentColor")
+            original = (ROOT / "content" / ("en/home.md" if filename.startswith("en/") else "home.md")).read_text()
+            for button in page.with_class("outcome-toggle"):
+                self.assertIn(button["text"].strip(), original)
+                self.assertEqual(button["attrs"]["aria-expanded"], "true")
+            for panel in page.with_class("outcome-panel"):
+                self.assertNotIn("hidden", panel["attrs"])
+                self.assertIn(panel["text"].strip(), original)
+        css = (ROOT / "src/site.css").read_text()
+        self.assertIn(".outcome-toggle:focus-visible, .tag:focus-visible", css)
+        self.assertIn("repeat(2, minmax(0, 1fr))", css)
+
     def test_hero_content_is_still_and_visible_without_scripts(self):
         css = (ROOT / "assets/site.css").read_text()
         self.assertNotIn("hero-content-enter", css)

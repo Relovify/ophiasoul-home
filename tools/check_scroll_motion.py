@@ -103,6 +103,24 @@ class ScrollMotionChecks(unittest.TestCase):
                 self.assertEqual(len([n for n in page.nodes if n["tag"] == "details"]), 7)
                 self.assertEqual(len([n for n in page.nodes if n["tag"] == "summary"]), 7)
                 self.assertEqual(len(page.with_class("outcome-card")), 3)
+                self.assertEqual(len(page.with_class("ml-prog")), 6)
+                self.assertEqual(len(page.with_class("outcome-icon")), 3)
+                self.assertEqual(len(page.with_class("capability-icon")), 9)
+                for removed in ('class="fill"', 'log-tick', 'log-bar'):
+                    self.assertNotIn(removed, source)
+                for button in page.with_class("outcome-toggle"):
+                    self.assertEqual(button["tag"], "button")
+                    self.assertEqual(button["attrs"]["aria-expanded"], "true")
+                    panel = next(n for n in page.nodes if n["attrs"].get("id") == button["attrs"]["aria-controls"])
+                    self.assertNotIn("hidden", panel["attrs"])
+                    self.assertTrue(panel["text"].strip())
+                progress = page.with_class("ml-prog")
+                for svg, screen in zip(progress, range(1, 7)):
+                    self.assertEqual(svg["attrs"]["viewbox"], "0 0 7 2")
+                    nodes = [n for n in page.nodes if svg in n["parents"] and
+                             n["attrs"].get("class") in ("mp-dot-on", "mp-dot-now")]
+                    self.assertEqual(len(nodes), screen)
+                    self.assertEqual(nodes[-1]["attrs"]["class"], "mp-dot-now")
                 self.assertEqual(len(page.with_class("home-phases")), 1)
                 self.assertEqual(len(page.with_class("tag")), 9)
                 self.assertEqual([n["attrs"]["aria-pressed"] for n in page.with_class("tag")], ["true"] + ["false"] * 8)
@@ -120,6 +138,7 @@ class ScrollMotionChecks(unittest.TestCase):
                 self.assertEqual(statement["tag"], "h2")
                 self.assertIn("statement", statement["attrs"].get("class", ""))
                 product = Page((ROOT / prefix / lang / "caio.html").read_text())
+                self.assertEqual(len(product.with_class("ml-prog")), 7)
                 self.assertEqual(len(product.with_class("flow-node")), 3)
                 self.assertEqual(len(product.with_class("flow-pulse")), 0)
                 labels = product.with_class("flow-labels")[0]
@@ -131,7 +150,7 @@ class ScrollMotionChecks(unittest.TestCase):
 
     def test_served_pages_have_no_reveals_tabs_or_tone_overlays(self):
         for path in list(ROOT.glob("*.html")) + list((ROOT / "en").glob("*.html")) + list((ROOT / "preview").rglob("*.html")):
-            for token in ("statement-word", "statement-pending", "scroll-statement", "motion-reveal", "section-tabs", "band-ground", "band-edge", "mark-sheen", "flow-pulse"):
+            for token in ("statement-word", "statement-pending", "scroll-statement", "motion-reveal", "section-tabs", "band-ground", "band-edge", "flow-pulse"):
                 self.assertNotIn(token, path.read_text(), str(path))
         self.assertNotIn("animation-timeline", CSS)
         self.assertNotIn("section-tone", CSS)

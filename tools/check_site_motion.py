@@ -60,8 +60,7 @@ class SiteMotionChecks(unittest.TestCase):
 
     def test_removed_motion_has_no_dead_controllers_or_styles(self):
         for asset in (CSS, (ROOT / "assets/site.css").read_text(), JS):
-            for token in ("hero-glyph-float", "hero-metal-pulse", "hero-metal-sweep",
-                          "motion-reveal", "motion-line", "motion-divider", "button-shine",
+            for token in ("hero-content-enter", "motion-reveal", "motion-line", "motion-divider", "button-shine",
                           "motion-shining", "offer-pulse", "section-tone", "section-tabs",
                           "finishCounts", "count-value", "count-digits", "band-ground", "band-edge"):
                 self.assertNotIn(token, asset)
@@ -69,14 +68,21 @@ class SiteMotionChecks(unittest.TestCase):
         self.assertNotIn("transition", arc)
         self.assertRegex((ROOT / "_config.yml").read_text(), r"(?m)^  - tools$")
 
-    def test_only_functional_carousel_and_hero_rim_have_loops(self):
+    def test_art_and_functional_sequences_restore_only_requested_motion(self):
         names = set(re.findall(r"animation:\s*([\w-]+)", CSS))
-        self.assertEqual(names - {"none"}, {"logo-drift", "hero-rim"})
+        self.assertEqual(names - {"none"}, {"logo-drift", "hero-rim", "hero-glyph-float", "hero-metal-pulse", "hero-metal-sweep",
+                                             "gear-turn", "memory-float", "memory-breathe", "hours-return", "process-run",
+                                             "approval-arrive", "record-write", "capability-select"})
+        reduced = CSS.split("@media (prefers-reduced-motion: reduce) {", 2)[-1]
+        for selector in (".cover-mark", ".mark-sheen::after", ".art-gears::before", ".ml-faint",
+                         ".ml-bright", ".outcome-icon *", ".tag .capability-icon"):
+            self.assertIn(selector, reduced)
+        self.assertIn("animation: none; transition: none", reduced)
         self.assertIn(".logo-paused .logo-scroll", CSS)
         self.assertIn("toggle.setAttribute('aria-pressed', String(paused))", JS)
         self.assertIn("strip.classList.toggle('logo-paused', paused)", JS)
         self.assertIn(".logo-ready .logo-toggle { display: none; }", CSS)
-        self.assertIn(".hero-cta::before { animation: none; transition: none; }", CSS)
+        self.assertIn(".hero-cta::before, .hero-cta::after { animation: none; transition: none; }", CSS)
 
 
 if __name__ == "__main__":

@@ -235,7 +235,11 @@ def check_home_html(source: str) -> list[str]:
     for pattern, count, name in ((r'<h1\b', 1, "h1"), (r'<details\b', 7, "FAQ items"),
                                  (r'<summary\b', 7, "FAQ summaries"), (r'<button\b[^>]*\bdata-tag=', 9, "tag buttons"),
                                  (r'<button\b[^>]*class="logo-toggle"', 1, "carousel toggle"),
-                                 (r'<a\b[^>]*class="cta hero-cta"', 1, "hero CTA")):
+                                 (r'<a\b[^>]*class="cta hero-cta"', 1, "hero CTA"),
+                                 (r'<svg class="ml-prog"', 6, "progress drawings"),
+                                 (r'<svg class="demo outcome-icon', 3, "outcome icons"),
+                                 (r'<svg class="capability-icon"', 9, "capability icons"),
+                                 (r'<button[^>]+class="outcome-toggle"[^>]+aria-expanded="true"', 3, "outcome controls")):
         if len(re.findall(pattern, source)) != count:
             errors.append(f"home needs {count} {name}")
     if 'id="tagpanel" aria-live="polite"' not in source:
@@ -246,7 +250,7 @@ def check_home_html(source: str) -> list[str]:
         if 'data-tag=' in tag or 'class="logo-toggle"' in tag:
             if not re.search(r'aria-pressed="(?:true|false)"', tag):
                 errors.append("home toggle controls need aria-pressed")
-    if re.search(r'section-tabs|mark-sheen|band-ground|href="[^\"]+\.pdf', source):
+    if re.search(r'section-tabs|band-ground|log-tick|log-bar|class="fill"|href="[^\"]+\.pdf', source):
         errors.append("home contains a removed feature")
     return errors
 
@@ -1754,13 +1758,44 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
 CHECK_ICON = '<svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg>'
 
 
+def line_icon(name: str, drawing: str, viewbox: str = "0 0 64 64") -> str:
+    return (f'<svg class="{name}" viewBox="{viewbox}" fill="none" stroke="currentColor" stroke-width="1.6" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{drawing}</svg>')
+
+
 def outcome_art(kind: str, labels: str = "") -> str:
-    drawings = {'time': '<svg class="demo b-time" viewBox="0 0 220 120" aria-hidden="true">\n<line class="rail" x1="20" y1="70" x2="200" y2="70"/><line class="tk" x1="20" y1="78" x2="20" y2="88"/><line class="tk" x1="29" y1="78" x2="29" y2="83"/><line class="tk" x1="38" y1="78" x2="38" y2="83"/><line class="tk" x1="47" y1="78" x2="47" y2="83"/><line class="tk" x1="56" y1="78" x2="56" y2="83"/><line class="tk" x1="65" y1="78" x2="65" y2="88"/><line class="tk" x1="74" y1="78" x2="74" y2="83"/><line class="tk" x1="83" y1="78" x2="83" y2="83"/><line class="tk" x1="92" y1="78" x2="92" y2="83"/><line class="tk" x1="101" y1="78" x2="101" y2="83"/><line class="tk" x1="110" y1="78" x2="110" y2="88"/><line class="tk" x1="119" y1="78" x2="119" y2="83"/><line class="tk" x1="128" y1="78" x2="128" y2="83"/><line class="tk" x1="137" y1="78" x2="137" y2="83"/><line class="tk" x1="146" y1="78" x2="146" y2="83"/><line class="tk" x1="155" y1="78" x2="155" y2="88"/><line class="tk" x1="164" y1="78" x2="164" y2="83"/><line class="tk" x1="173" y1="78" x2="173" y2="83"/><line class="tk" x1="182" y1="78" x2="182" y2="83"/><line class="tk" x1="191" y1="78" x2="191" y2="83"/><line class="tk" x1="200" y1="78" x2="200" y2="88"/>\n<line class="fill" x1="20" y1="70" x2="200" y2="70" pathLength="100"/>\n<g class="needle"><path class="body" d="M146 60 l-5 -8 h10 z"/><line class="rail-strong" x1="146" y1="60" x2="146" y2="70"/></g>\n</svg>', 'flow': '<svg class="demo b-flow" viewBox="0 0 220 120" aria-hidden="true">\n<line class="rail" x1="16" y1="60" x2="204" y2="60"/>\n<circle class="n n1" cx="40" cy="60" r="6"/><circle class="n n2" cx="110" cy="60" r="6"/><circle class="n n3" cx="180" cy="60" r="6"/>\n<rect class="mk" x="14" y="55" width="4" height="10" rx="1" transform="translate(186 0)"/>\n<text x="40" y="86" text-anchor="middle"></text>\n<text x="110" y="42" text-anchor="middle"></text>\n<text x="180" y="86" text-anchor="middle"></text>\n</svg>', 'log': '<svg class="demo b-log" viewBox="0 0 220 120" aria-hidden="true">\n<line class="rail" x1="26" y1="18" x2="26" y2="108"/><g class="row r1"><line class="tk" x1="22" y1="30" x2="30" y2="30"/><path class="log-tick" d="M42 30 l4 4 l8 -8"/><line class="log-bar" x1="64" y1="30" x2="144" y2="30"/></g><g class="row r2"><line class="tk" x1="22" y1="52" x2="30" y2="52"/><path class="log-tick" d="M42 52 l4 4 l8 -8"/><line class="log-bar" x1="64" y1="52" x2="122" y2="52"/></g><g class="row r3"><line class="tk" x1="22" y1="74" x2="30" y2="74"/><path class="log-tick" d="M42 74 l4 4 l8 -8"/><line class="log-bar" x1="64" y1="74" x2="156" y2="74"/></g><g class="row r4"><line class="tk" x1="22" y1="96" x2="30" y2="96"/><path class="log-tick" d="M42 96 l4 4 l8 -8"/><line class="log-bar" x1="64" y1="96" x2="114" y2="96"/></g>\n</svg>'}
-    art = drawings[kind]
+    drawings = {
+        "time": '<circle cx="64" cy="36" r="11"/><path d="M42 98V75q0-22 22-22t22 22v23M53 98V78m22 20V78"/>'
+                '<g class="returned-hours"><circle cx="153" cy="55" r="22"/><path d="M153 40v15l10 6M126 55h-21m7-7-7 7 7 7"/></g>',
+        "flow": '<path d="M34 69h56m22 0h56"/><g class="process-step step-1"><rect x="20" y="58" width="28" height="22" rx="3"/></g>'
+                '<g class="process-step step-2"><rect x="96" y="58" width="28" height="22" rx="3"/></g>'
+                '<g class="process-step step-3"><rect x="172" y="58" width="28" height="22" rx="3"/></g>'
+                '<g class="person-approval"><circle cx="110" cy="18" r="7"/><path d="M96 43v-5q0-12 14-12t14 12v5M110 43v15"/>'
+                '<circle cx="110" cy="69" r="6"/></g>',
+        "log": '<path d="M48 14h104l20 20v72H48zM152 14v22h20"/>'
+               '<circle cx="72" cy="36" r="6"/><path d="M61 53q0-11 11-11t11 11M94 34h40M94 46h28"/>'
+               '<path class="record-write" pathLength="1" d="M65 69h90M65 82h90M65 95h62"/>'
+    }
+    drawing = drawings[kind]
     if kind == "flow":
-        names = iter(labels.split("|"))
-        art = re.sub(r"(<text[^>]*>).*?(</text>)", lambda m: m[1] + html.escape(next(names)) + m[2], art)
-    return art
+        drawing += ''.join(f'<text x="{x}" y="104" text-anchor="middle">{html.escape(label)}</text>'
+                           for x, label in zip((34, 110, 186), labels.split("|")))
+    return line_icon(f"demo outcome-icon b-{kind}", drawing, "0 0 220 120")
+
+
+def capability_icon(index: int) -> str:
+    drawings = (
+        '<path d="M12 10h30v44H12zM19 19h16M19 27h11M19 45h11"/><circle cx="39" cy="37" r="10"/><path d="m46 44 9 9M35 37h8m-4-4v8"/>',
+        '<path d="M12 10h29v38H12zM21 18h28v37H21M28 28h14M28 36h14M28 44h9"/>',
+        '<path d="M8 12h48L38 34v16l-12 5V34z"/><rect x="26" y="18" width="12" height="11" rx="2"/><path d="M29 18v-3a3 3 0 0 1 6 0v3"/>',
+        '<path d="m32 8 21 12v24L32 56 11 44V20zM11 20l21 12 21-12M32 32v24M22 38l-7-4m27-8 7-4M24 12l8 5 8-5"/>',
+        '<rect x="10" y="12" width="44" height="40" rx="4"/><path d="M10 23h44M18 17h2m5 0h2M21 33l7 5-7 5M35 43h8M43 28v7m-4-3h8"/>',
+        '<path d="M10 14h18l6 7h20v31H10z"/><rect x="26" y="34" width="15" height="12" rx="2"/><path d="M29 34v-4a4.5 4.5 0 0 1 9 0v4"/>',
+        '<circle cx="32" cy="13" r="5"/><circle cx="13" cy="48" r="5"/><circle cx="32" cy="48" r="5"/><circle cx="51" cy="48" r="5"/><path d="M32 18v14M13 43V32h38v11M32 32v11"/>',
+        '<path d="M8 25h21m-17 8h13m-9 8h9M39 12 27 35h12l-3 17 20-27H42z"/><circle cx="15" cy="16" r="4"/>',
+        '<path d="M32 9v39M15 20h34M20 20 10 38h20L20 20zm24 0L34 38h20L44 20zM20 55h24"/><circle cx="32" cy="14" r="4"/>',
+    )
+    return line_icon("capability-icon", drawings[index])
 
 
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es", pdf_icon: bool = False) -> str:
@@ -1780,13 +1815,16 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             groups.add(t)
             rows = [i["values"] for i in items if i["type"] == t]
             if t == "outcome":
-                cards = ''.join(f'<article class="outcome-card"><div class="stage">{outcome_art(row[0], row[3] if len(row) > 3 else "")}</div><h3>{inline(row[1], ext)}</h3><p>{inline(row[2], ext)}</p></article>' for row in rows)
+                cards = ''.join(
+                    f'<article class="outcome-card" data-outcome="{row[0]}"><div class="stage">{outcome_art(row[0], row[3] if len(row) > 3 else "")}</div>'
+                    f'<h3><button type="button" class="outcome-toggle" aria-expanded="true" aria-controls="outcome-{row[0]}">{inline(row[1], ext)}</button></h3>'
+                    f'<div class="outcome-panel" id="outcome-{row[0]}"><p>{inline(row[2], ext)}</p></div></article>' for row in rows)
                 parts.append('<div class="outcome-cards">' + cards + '</div>')
             elif t == "phase":
                 phases = ''.join(f'<li><p class="phase-label">{inline(a, ext)}</p><h3>{inline(b, ext)}</h3><p>{inline(c, ext)}</p></li>' for a, b, c in rows)
                 parts.append('<ol class="home-phases">' + phases + '</ol>')
             else:
-                buttons = ''.join(f'<li><button type="button" class="tag" data-tag="{i}" aria-pressed="{str(i == 0).lower()}" aria-controls="tagpanel">{inline(a, ext)}</button></li>' for i, (a, _, _) in enumerate(rows))
+                buttons = ''.join(f'<li><button type="button" class="tag" data-tag="{i}" aria-pressed="{str(i == 0).lower()}" aria-controls="tagpanel">{capability_icon(i)}<span>{inline(a, ext)}</span></button></li>' for i, (a, _, _) in enumerate(rows))
                 panels = ''.join(f'<div data-tag-copy="{i}"><p class="was">{inline(b, ext)}</p><p class="is">{inline(c, ext)}</p></div>' for i, (_, b, c) in enumerate(rows))
                 parts.append('<div class="capabilities"><ul class="tags">' + buttons + '</ul><div class="tagpanel" id="tagpanel" aria-live="polite">' + panels + '</div></div>')
             continue
@@ -1924,11 +1962,13 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     UP = up
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
+    hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
     # Keep the original 480px home mark at every density.
     hero_sources = "" if is_home else f' srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px"'
     hero_webp_sources = hero_sources.replace(".png", ".webp") if hero_sources else f' srcset="{assets}{MARK_WEBP}"'
     lang = meta["lang"]
     body_blocks = [b for b in page["blocks"] if b["kind"] != "footer"]
+    progress_blocks = [b for b in body_blocks if not is_home or b["options"].get("id") != "work-with"]
     footers = [b for b in page["blocks"] if b["kind"] == "footer"]
     sections: list[str] = []
     for block in body_blocks:
@@ -1937,10 +1977,10 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         screen_min = f' data-screens="{block["options"]["screens"]}"' if kind in ("cover", "calculator", "close") and "screens" in block["options"] else ""
         title = next((it for it in items if it["type"] == "title"), None)
         label = next((it for it in items if it["type"] == "label"), None)
-        layers = art == "on" and (kind in ("cover", "close") or (not is_home and meta["layout"] == "screens"))
+        layers = art == "on" and (kind in ("cover", "close") or (meta["layout"] == "screens" and (not is_home or sid != "work-with")))
         memory = f'    {memory_layers(len(sections))}\n' if layers else ""
-        if layers and not is_home and meta["layout"] == "screens" and kind != "close":   # the carousel's close carries no progress
-            memory += f'    {memory_progress(len(sections) + 1, len(body_blocks))}\n'
+        if layers and meta["layout"] == "screens" and kind != "close":   # the carousel's close carries no progress
+            memory += f'    {memory_progress(progress_blocks.index(block) + 1, len(progress_blocks))}\n'
 
         geared = art == "on" and kind not in ("cover", "close") and block["options"].get("art") == "gears"
         gears = '    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" and (kind in ("cover", "close") or geared) else ""
@@ -1975,7 +2015,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 + rays + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
-                f'      <div class="cover-mark"><picture><source type="image/webp"{hero_webp_sources}><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} fetchpriority="high" alt="{mark_alt}"></picture></div>\n'
+                f'      <div class="cover-mark"><picture><source type="image/webp"{hero_webp_sources}><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} fetchpriority="high" alt="{mark_alt}"></picture>{hero_sheen}</div>\n'
                 f'    </div>\n  </section>')
         else:
             statement = ' class="statement"' if title and ((is_home and sid == "personas") or "*" in title["text"]) else ""
@@ -2365,6 +2405,8 @@ def main(argv: list[str] | None = None) -> int:
         if path.name == "index.html":
             for error in check_home_html(text):
                 sys.exit(f"build.py: {path.relative_to(ROOT)}: {error}; refusing")
+        if path.name == "caio.html" and text.count('class="ml-prog"') != 7:
+            sys.exit(f"build.py: {path.relative_to(ROOT)} needs 7 progress drawings; refusing")
         published_indexed = path.relative_to(ROOT).as_posix() in INDEXED
         if not published_indexed and not re.search(r'<meta name="robots" content="noindex(?:, nofollow)?">', text):
             sys.exit(f"build.py: {path.name} would be built without noindex; refusing")
