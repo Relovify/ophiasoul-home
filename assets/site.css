@@ -978,22 +978,21 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 }
  
 @property --rim-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.hero-cta::before, .hero-cta::after { content: none; }
+.hero-cta::before, .hero-cta .cta-glow::before { content: none; }
+.hero-cta .cta-glow { position: absolute; inset: -10px; border-radius: inherit; pointer-events: none; filter: blur(3px); }
 @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
-  .hero-cta::before, .hero-cta::after {
+  .hero-cta::before, .hero-cta .cta-glow::before {
     content: ""; position: absolute; inset: -2px; padding: 2px; border-radius: inherit; pointer-events: none;
     background: conic-gradient(from var(--rim-angle), transparent 0deg 260deg, var(--rim-tint) 280deg, var(--rim-highlight) 310deg, var(--rim-tint) 340deg, transparent 360deg);
     -webkit-mask: linear-gradient(var(--mask-solid) 0 0) content-box, linear-gradient(var(--mask-solid) 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(var(--mask-solid) 0 0) content-box, linear-gradient(var(--mask-solid) 0 0); mask-composite: exclude;
   }
-  .hero-cta::after { inset: -10px; padding: 8px; filter: blur(3px);
-    clip-path: polygon(evenodd, -20% -100%, 120% -100%, 120% 200%, -20% 200%, -20% -100%, 10px 10px, calc(100% - 10px) 10px, calc(100% - 10px) calc(100% - 10px), 10px calc(100% - 10px), 10px 10px);
-  }
+  .hero-cta .cta-glow::before { inset: 0; padding: 8px; }
 }
 .hero-cta .cta-season { z-index: 1; }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .hero-cta::before, .hero-cta::after { animation: hero-rim 4s linear infinite; }
-  .rim-paused .hero-cta::before, .rim-paused .hero-cta::after { animation-play-state: paused; }
+  .hero-cta::before, .hero-cta .cta-glow::before { animation: hero-rim 4s linear infinite; }
+  .rim-paused .hero-cta::before, .rim-paused .hero-cta .cta-glow::before { animation-play-state: paused; }
   .art-gears { background: none; }
   .art-gears::before { content: ""; position: absolute; inset: -8%; background: var(--gears) center / contain no-repeat; animation: gear-turn 180s linear infinite; }
   .ml-faint { animation: memory-float 9s ease-in-out infinite alternate; }
@@ -1019,14 +1018,15 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .art-paused .mark-sheen::after, .art-paused .art-gears::before,
 .art-paused .ml-faint, .art-paused .ml-bright { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-cta::before, .hero-cta::after { animation: none; transition: none; }
+  .hero-cta::before, .hero-cta .cta-glow::before { animation: none; transition: none; }
+  .hero-cta .cta-glow { display: none; }
   .cover-mark, .cover-mark > picture > img.mark, .mark-sheen::after, .art-gears::before,
   .ml-faint, .ml-bright, .outcome-icon *, .tag .capability-icon { animation: none; transition: none; }
   .mark-sheen { display: none; }
 }
 @media print {
   .outcome-panel[hidden], [data-tag-copy][hidden] { display: block; }
-  .hero-cta::before, .hero-cta::after { display: none; }
+  .hero-cta::before, .hero-cta .cta-glow { display: none; }
 }
 
  
@@ -1145,7 +1145,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; height: 26px; }
 .logo-name { font: 400 0.9375rem/26px "Albert Sans", sans-serif; color: var(--ink-2, #555B87); white-space: nowrap; }
 .logo-row svg { display: block; flex: 0 0 auto; width: 24px; height: 24px; opacity: 0.55; }
-.logo-item[data-logo="utaustin"] svg, .logo-item[data-logo="microsoft"] svg { width: 20px; height: 20px; }
+.logo-item[data-logo="microsoft"] svg { width: 20px; height: 20px; }
 .logo-strip:hover .logo-scroll, .logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll { animation-play-state: paused; }
 .logo-toggle { display: none; flex: none; place-items: center; width: 32px; height: 32px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
 .logo-ready .logo-toggle { display: inline-grid; }
@@ -1170,7 +1170,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 24px; padding: 0 16px; }
   .logo-row[aria-hidden="true"], .logo-ready .logo-toggle { display: none; }
   .logo-item { scroll-snap-align: start; }
-  .logo-item[data-logo="utaustin"] svg, .logo-item[data-logo="microsoft"] svg { width: 18px; height: 18px; }
+  .logo-item[data-logo="microsoft"] svg { width: 18px; height: 18px; }
 }
  
 .estimate.estimate-ivory { background: #FBF9F5; border-color: var(--hairline); color: #25294A;

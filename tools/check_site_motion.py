@@ -82,7 +82,9 @@ class SiteMotionChecks(unittest.TestCase):
         self.assertIn("toggle.setAttribute('aria-pressed', String(paused))", JS)
         self.assertIn("strip.classList.toggle('logo-paused', paused)", JS)
         self.assertIn(".logo-ready .logo-toggle { display: none; }", CSS)
-        self.assertIn(".hero-cta::before, .hero-cta::after { animation: none; transition: none; }", CSS)
+        self.assertIn(".hero-cta::before, .hero-cta .cta-glow::before { animation: none; transition: none; }", CSS)
+        self.assertIn(".hero-cta .cta-glow { display: none; }", reduced)
+        self.assertNotIn("clip-path: polygon(evenodd", CSS)
 
 
 if __name__ == "__main__":

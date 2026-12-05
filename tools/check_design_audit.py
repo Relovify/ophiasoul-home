@@ -123,6 +123,10 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn(".logo-strip-idle .logo-scroll", strip)
         self.assertIn("height: 26px", strip)
         parsed_rules = list(rules(css))
+        self.assertFalse(any('[data-logo="utaustin"]' in selector for selector, _, _ in parsed_rules))
+        default = {selector: body for selector, body, context in parsed_rules if not context}
+        self.assertIn("width: 24px; height: 24px", default['.logo-row svg'])
+        self.assertIn("width: 20px; height: 20px", default['.logo-item[data-logo="microsoft"] svg'])
         reduced = {selector: body for selector, body, context in parsed_rules
                    if context == ("@media (prefers-reduced-motion: reduce)",)}
         self.assertIn("animation: none", reduced[".logo-scroll"])
@@ -130,6 +134,7 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("display: none", reduced['.logo-row[aria-hidden="true"]'])
         phone = {selector: body for selector, body, context in parsed_rules
                  if context == ("@media (max-width: 619.98px)",)}
+        self.assertIn("width: 18px; height: 18px", phone['.logo-item[data-logo="microsoft"] svg'])
         self.assertIn("animation: none", phone['.logo-scroll, .logo-ready .logo-scroll'])
         self.assertIn("overflow-x: auto", phone['.logo-clip, .logo-ready .logo-clip'])
         self.assertIn("scroll-snap-type: x mandatory", phone['.logo-clip, .logo-ready .logo-clip'])

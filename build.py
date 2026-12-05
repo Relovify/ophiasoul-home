@@ -236,6 +236,7 @@ def check_home_html(source: str) -> list[str]:
                                  (r'<summary\b', 7, "FAQ summaries"), (r'<button\b[^>]*\bdata-tag=', 9, "tag buttons"),
                                  (r'<button\b[^>]*class="logo-toggle"', 1, "carousel toggle"),
                                  (r'<a\b[^>]*class="cta hero-cta"', 1, "hero CTA"),
+                                 (r'<span class="cta-glow" aria-hidden="true"></span>', 1, "hero glow"),
                                  (r'<svg class="ml-prog"', 6, "progress drawings"),
                                  (r'<svg class="demo outcome-icon', 3, "outcome icons"),
                                  (r'<svg class="capability-icon"', 9, "capability icons"),
@@ -2010,6 +2011,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 head = re.sub(r"<(p|h1) ", r"<\1 data-clear ", head).replace('<hr class="tick" aria-hidden="true">', "")
                 head = head.replace("en tiempo", "en&nbsp;tiempo")
                 rest = rest.replace('<p>', '<p data-clear>').replace('class="cta"', 'class="cta hero-cta" data-clear')
+                rest = re.sub(r'(<a\b[^>]*class="cta hero-cta"[^>]*>)',
+                              r'\1<span class="cta-glow" aria-hidden="true"></span>', rest)
             sections.append(
                 f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + rays + gears + memory +
