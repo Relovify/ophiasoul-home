@@ -69,7 +69,11 @@ try {
     await page.goto(new URL(path, base + '/').href);
     await page.waitForFunction(() => !document.querySelector('.slider').disabled);
     const slider = '#f-people-0';
-    for (const selector of [slider, '#department-0 .lever-label label']) {
+    assert(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), path + ': coarse pointer not emulated');
+    for (const input of await page.locator('.slider').all()) {
+      assert.equal(await input.evaluate(element => getComputedStyle(element).pointerEvents), 'none', path + ': native range still receives touches');
+    }
+    for (const selector of [slider, 'label[for="f-people-0"]']) {
       const start = await center(selector);
       const value = await page.locator(slider).inputValue();
       const before = await page.evaluate(() => window.scrollY);
@@ -82,7 +86,7 @@ try {
     const value = await page.locator(slider).inputValue();
     await swipe(start, Math.min(100, start.right - start.x), 0);
     assert.notEqual(await page.locator(slider).inputValue(), value, path + ': horizontal swipe did not change the slider');
-    const traps = await page.locator('.slider').evaluate(element => {
+    const traps = await page.locator(slider).evaluate(element => {
       const traps = [];
       for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
         if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight + 1) traps.push(parent.className);

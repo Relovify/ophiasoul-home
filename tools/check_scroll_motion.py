@@ -114,7 +114,7 @@ class ScrollMotionChecks(unittest.TestCase):
                       next(body for sel, body, _ in rules(CSS) if sel == '.flow-track'))
         for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
             for lang in ('', 'en/'):
-                page = Page((ROOT / prefix / lang / 'index.html').read_text())
+                page = Page((ROOT / prefix / lang / 'caio.html').read_text())
                 gradient = next(n for n in page.nodes if n['attrs'].get('id') == 'flow-track-metal')
                 attrs = gradient['attrs']
                 self.assertEqual(attrs['gradientunits'], 'userSpaceOnUse')
@@ -129,7 +129,7 @@ class ScrollMotionChecks(unittest.TestCase):
                 for start, end in ((109, 291), (309, 491)):
                     self.assertTrue(float(attrs['x1']) <= start < end <= float(attrs['x2']))
 
-    def test_home_markup_keeps_words_and_has_one_band_and_seven_real_tabs(self):
+    def test_home_markup_keeps_words_and_has_one_band_and_six_real_tabs(self):
         for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
             for lang in ('', 'en/'):
                 source = (ROOT / prefix / lang / 'index.html').read_text()
@@ -140,12 +140,15 @@ class ScrollMotionChecks(unittest.TestCase):
                 self.assertNotIn('statement-pending', source)
                 self.assertEqual(len(page.with_class('scroll-band')), 1)
                 self.assertEqual(page.with_class('scroll-band')[0]['attrs']['id'], 'agenda')
-                self.assertEqual(len(page.with_class('flow-node')), 3)
-                self.assertEqual(len(page.with_class('flow-pulse')), 1)
-                labels = page.with_class('flow-labels')[0]
-                for node in page.nodes:
+                product = Page((ROOT / prefix / lang / 'caio.html').read_text())
+                product_original = (ROOT / 'content' / lang / 'caio.md').read_text().casefold()
+                self.assertEqual(len(page.with_class('flow-node')), 0)
+                self.assertEqual(len(product.with_class('flow-node')), 3)
+                self.assertEqual(len(product.with_class('flow-pulse')), 1)
+                labels = product.with_class('flow-labels')[0]
+                for node in product.nodes:
                     if node['tag'] == 'li' and labels in node['parents']:
-                        self.assertIn(node['text'].casefold(), original)
+                        self.assertIn(node['text'].casefold(), product_original)
                 statement = page.with_class('scroll-statement')[0]
                 block = next(b for b in content['blocks'] if b['options'].get('id') == 'personas')
                 heading = next(it['text'] for it in block['items'] if it['type'] == 'title')
@@ -153,7 +156,7 @@ class ScrollMotionChecks(unittest.TestCase):
                 nav = page.with_class('section-tabs')[0]
                 links = [n for n in page.nodes if n['tag'] == 'a' and nav in n['parents']]
                 headings = {n['attrs']['id']: n['text'] for n in page.nodes if n['tag'] == 'h2'}
-                self.assertEqual(len(links), 7)
+                self.assertEqual(len(links), 6)
                 for link in links:
                     block = next(b for b in content['blocks'] if b['options'].get('id') == link['attrs']['href'][1:])
                     self.assertEqual(link['text'], next(it['text'] for it in block['items'] if it['type'] == 'tab'))

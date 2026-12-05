@@ -474,6 +474,57 @@
       input.setAttribute('data-cost', Number(input.value));
       input.setAttribute('data-display', input.value);
     };
+    var coarsePointer = window.matchMedia('(pointer: coarse)');
+    calcBox.querySelectorAll('.slider').forEach(function (slider) {
+      var row = slider.parentElement, gesture = null;
+      var touchValue = function (x) {
+        var box = slider.getBoundingClientRect();
+        var fraction = Math.max(0, Math.min(1, (x - box.left - 13) / Math.max(1, box.width - 26)));
+        var min = Number(slider.min), max = Number(slider.max);
+        var step = Number(slider.getAttribute('data-step') || slider.step);
+        var value = min + fraction * (max - min);
+        var base = slider.classList.contains('cost-input') ? 0 : min;
+        if (step > 0) { value = base + Math.round((value - base) / step) * step; }
+        var before = slider.value;
+        slider.value = String(Math.max(min, Math.min(max, value)));
+        if (slider.value !== before) {
+          slider.dispatchEvent(new Event('input', { bubbles: true }));
+          gesture.changed = true;
+        }
+      };
+      row.addEventListener('touchstart', function (event) {
+        gesture = null;
+        if (!coarsePointer.matches || slider.disabled || event.touches.length !== 1 || event.target.closest('button')) { return; }
+        var touch = event.touches[0];
+        gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY, intent: '', moved: false, changed: false };
+      }, { passive: true });
+      row.addEventListener('touchmove', function (event) {
+        if (!gesture || event.touches.length !== 1) { return; }
+        var touch = event.touches[0];
+        if (touch.identifier !== gesture.id) { return; }
+        var dx = Math.abs(touch.clientX - gesture.x), dy = Math.abs(touch.clientY - gesture.y);
+        if (!gesture.intent && Math.hypot(dx, dy) >= 8) {
+          gesture.moved = true;
+          gesture.intent = dx > dy ? 'horizontal' : 'vertical';
+        }
+        if (gesture.intent === 'horizontal') {
+          event.preventDefault();
+          touchValue(touch.clientX);
+        }
+      }, { passive: false });
+      var finishTouch = function (event) {
+        if (!gesture) { return; }
+        var touch = Array.from(event.changedTouches).find(function (point) { return point.identifier === gesture.id; });
+        if (!touch) { return; }
+        if (event.type === 'touchend' && !gesture.moved && Math.hypot(touch.clientX - gesture.x, touch.clientY - gesture.y) < 8) {
+          touchValue(touch.clientX);
+        }
+        if (gesture.changed) { slider.dispatchEvent(new Event('change', { bubbles: true })); }
+        gesture = null;
+      };
+      row.addEventListener('touchend', finishTouch, { passive: true });
+      row.addEventListener('touchcancel', finishTouch, { passive: true });
+    });
     calcBox.addEventListener('input', function (event) {
       var input = event.target;
       if (input.type === 'number') {

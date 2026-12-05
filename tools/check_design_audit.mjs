@@ -55,6 +55,14 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     node.addEventListener = (event, handler) => { node.events[event] = handler; };
     node.getBoundingClientRect = () => ({ top: a.id === 'calc-summary' ? 804 : 0, bottom: 160, left: 0, width: 240, height: 160 });
     node.focus = () => { doc.activeElement = node; };
+    if (node.classList.contains('slider')) {
+      node.parentElement = {
+        events: {}, options: {},
+        addEventListener(event, handler, options) { this.events[event] = handler; this.options[event] = options; },
+      };
+      node.sent = [];
+      node.dispatchEvent = event => { node.sent.push(event.type); handlers[event.type]?.({ target: node }); };
+    }
     if (a.id) elements.set(a.id, node);
     if (['input', 'button'].includes(match[1])) controls.push(node);
   }
@@ -78,7 +86,7 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     contains: node => controls.includes(node),
     getAttribute: key => calcAttrs[key]?.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&') ?? null,
     addEventListener: (event, handler) => { handlers[event] = handler; },
-    querySelectorAll: selector => selector === 'input, button' ? controls : selector === 'input[name="company-segment"]' ? radios : [],
+    querySelectorAll: selector => selector === 'input, button' ? controls : selector === 'input[name="company-segment"]' ? radios : selector === '.slider' ? controls.filter(c => c.classList.contains('slider')) : [],
     querySelector: selector => {
       const match = selector.match(/button\[data-index="(\d+)"\]\[data-delta="([^"]+)"\]/);
       return match ? controls.find(c => c.getAttribute('data-index') === match[1] && c.getAttribute('data-delta') === match[2]) : null;
@@ -119,7 +127,7 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
       return [];
     },
   };
-  const context = { document: doc, window: win, Intl: fail === 'calculator' ? { NumberFormat() { throw Error('formatter unavailable'); } } : Intl };
+  const context = { document: doc, window: win, Event: class { constructor(type, options) { this.type = type; Object.assign(this, options); } }, Intl: fail === 'calculator' ? { NumberFormat() { throw Error('formatter unavailable'); } } : Intl };
   return {
     controls, radios, elements, html, win, frames, notes, sources, summary, doc,
     model: JSON.parse(calc.getAttribute('data-model')),
@@ -189,6 +197,66 @@ for (const lang of ['es', 'en']) {
     assert.equal(f.result('savedHours'), roundedSamples[lang][segment][0]);
     assert.equal(f.result('savedValue'), roundedSamples[lang][segment][1]);
   };
+  check(lang + ': touch intent preserves vertical gestures and uses horizontal, tap, bounds and currency steps', () => {
+    const f = fixture(lang);
+    f.run();
+    const people = f.elements.get('f-people-0'), cost = f.elements.get('f-cost-0');
+    const point = (x, y) => ({ identifier: 1, clientX: x, clientY: y });
+    const touch = (slider, type, x, y) => {
+      let prevented = false;
+      slider.parentElement.events[type]({
+        type, touches: type === 'touchend' || type === 'touchcancel' ? [] : [point(x, y)],
+        changedTouches: [point(x, y)], target: { closest() { return null; } },
+        preventDefault() { prevented = true; },
+      });
+      return prevented;
+    };
+    const start = Number(people.value);
+    assert.equal(people.parentElement.options.touchmove.passive, false);
+    assert.equal(touch(people, 'touchstart', 60, 50), false);
+    assert.equal(touch(people, 'touchmove', 62, 56), false, 'under threshold stays undecided');
+    assert.equal(touch(people, 'touchmove', 62, 70), false);
+    assert.equal(touch(people, 'touchmove', 200, 80), false, 'vertical intent stays locked');
+    touch(people, 'touchend', 200, 80);
+    assert.equal(Number(people.value), start);
+    assert.deepEqual(people.sent, []);
+    touch(people, 'touchstart', 60, 50);
+    assert.equal(touch(people, 'touchmove', 110, 52), true);
+    assert.notEqual(Number(people.value), start);
+    assert.equal(Number(people.value) % .5, 0);
+    assert.deepEqual(people.sent, ['input']);
+    assert.equal(touch(people, 'touchmove', 240, 180), true, 'horizontal intent stays locked');
+    touch(people, 'touchend', 240, 180);
+    assert.equal(Number(people.value), Number(people.max));
+    assert.deepEqual(people.sent, ['input', 'input', 'change']);
+    touch(people, 'touchstart', 13, 50);
+    touch(people, 'touchend', 13, 50);
+    assert.equal(Number(people.value), Number(people.min), 'track tap reaches the minimum');
+    touch(cost, 'touchstart', 100, 50);
+    touch(cost, 'touchmove', 150, 52);
+    touch(cost, 'touchend', 150, 52);
+    const step = lang === 'es' ? 5 : .5;
+    assert.equal(Number(cost.value) % step, 0);
+    assert.equal(Number(cost.getAttribute('data-cost')), Number(cost.value));
+    assert.deepEqual(cost.sent, ['input', 'change']);
+    f.include(0, false);
+    const disabledValue = people.value, count = people.sent.length;
+    touch(people, 'touchstart', 100, 50);
+    touch(people, 'touchmove', 200, 50);
+    touch(people, 'touchend', 200, 50);
+    assert.equal(people.value, disabledValue);
+    assert.equal(people.sent.length, count);
+    const desktop = fixture(lang);
+    const matchMedia = desktop.win.matchMedia;
+    desktop.win.matchMedia = query => query === '(pointer: coarse)' ? { matches: false } : matchMedia(query);
+    desktop.run();
+    const mouseRange = desktop.elements.get('f-people-0'), mouseValue = mouseRange.value;
+    touch(mouseRange, 'touchstart', 100, 50);
+    touch(mouseRange, 'touchmove', 200, 50);
+    touch(mouseRange, 'touchend', 200, 50);
+    assert.equal(mouseRange.value, mouseValue, 'fine pointer keeps native range handling');
+    assert.deepEqual(mouseRange.sent, []);
+  });
   check(lang + ': all four samples retain exact defaults and page currency through repeated restores', () => {
     const f = fixture(lang);
     assert.equal(f.controls.length, 55);

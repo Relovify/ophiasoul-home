@@ -10,7 +10,7 @@ Every page of ophiasoul.ai is one text file in this folder. Edit the text file, 
 | `lista-de-verificacion.md` | ophiasoul.ai/lista-de-verificacion |
 | `condiciones.md` | ophiasoul.ai/condiciones (every condition and disclaimer; the pages link here) |
 
-The two questionnaire pages are not built from here. Leave them alone.
+The two questionnaire pages are hand-written HTML.
 
 ## The one rule
 
@@ -79,13 +79,18 @@ A `screens` page (the home page and `/caio`) must end, before its footer, in a `
 | `### A subhead` | A small heading inside a block. |
 | `- an item` | A list with dots. |
 | `1. an item` | A numbered list. |
+| `- vs: before :: replacement` | One contrast card in a numbered list. Use nine consecutive lines. The build adds “En vez de” or “Instead of” by page language. |
+| `package: Name :: text` | One package card with a booking button. Use three consecutive lines. |
+| `package-note: text [Conditions](conditions#guarantee)` | A note in the preceding package card. |
+| `answer: text` | A tinted checklist answer panel with a small check icon. |
+| `legend: text` | A checklist legend in note style with the same check icon. |
 | `- Term :: its meaning` | A two-column list: the term, then its meaning. |
 | `> words` | A card with a gold hairline. |
 | `! words` | A large line (a statement). |
 | `^ words` | Small print. |
 | `^? words` | Small print shown only while the booking buttons open the e-mail (`booking-url:` empty in `_site.txt`). |
 | `>> [Words on the button](address)` | The button. |
-| `>> [Agendar llamada](booking:)` | The booking button: `booking:` is the address in `_site.txt` (`booking-url:`, or the e-mail while that is empty). |
+| `>> [Platiquemos](booking:)` | The booking button: `booking:` is the address in `_site.txt` (`booking-url:`, or the e-mail while that is empty). |
 | `>>short: Fewer words` | Right under a `>>` line: the label that button shows on screens under 400 px wide, so the label never wraps past two lines. |
 | `[Link](address) [Link](address)` | In the footer, a line of links only: they sit side by side with a gap, never joined by a dot. |
 | `%% a note` | A note for editors. It is never shown and never built. |
@@ -119,7 +124,7 @@ The limits live in one place, the `LIMITS` and `LONG_LIMITS` tables at the top o
 **The two exceptions**, both printed by every build so they stay in sight:
 
 - The privacy notice has `register: legal` in its settings. It gets the longer limits in the right-hand column, because a legal notice has to say everything, and it may fold nothing.
-- A block that must keep its wording for now carries `long=allowed` in its header, as in `== 03 · text · id=direccion · long=allowed ==`. It gets the longer limits too. Two blocks have it today, because their live text was not to change: `caio.md` block 03 (one sentence of 54 words) and `lista-de-verificacion.md` block 09 (186 words). Once you shorten one of them the build asks you to remove the mark.
+- A block that must keep its approved wording carries `long=allowed` in its header. This applies to both product introductions, both nine-card sections, the checklist's final question group, and the biography's timeline and university section. The Spanish product introduction has a 201-word prose ceiling after the moved definition. The contrast sections have exact ceilings of 173 words in Spanish and 160 in English. Other blocks keep the normal limits. Every build reports the exceptions.
 
 ## The two grounds
 
@@ -141,7 +146,7 @@ The header carries the call to action on every page. Its label and its label und
 
 `art=gears` in a `steps` or `calculator` block's header (`== 05 · steps · id=recorrido · art=gears ==`) puts the gear engraving behind that light screen too: above the text on a phone, beside it on a wide screen, never under it.
 
-Use `evidence=review-loop` on a `text` block for a static HTML card beside an eight-item numbered process list. Set `evidence-title:`, `evidence-question:`, `evidence-answers:` (three answers separated by |) and `evidence-caption:` in the page language. Use `tab:` for a short section tab, `flow-labels:` for three diagram labels separated by |, and `layout=stack` to put a heading above the body.
+Use `tab:` for a short section tab, `flow-labels:` for three diagram labels separated by |, and `layout=stack` to put a heading above the body.
 
 ## Search engines
 

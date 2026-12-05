@@ -356,11 +356,11 @@ def load_calculator_data(lang: str) -> dict:
 # The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
 HEADER_RE = re.compile(r"^==\s*(\d+)\s+(?:·|-|\|)\s+([a-z]+)((?:\s+(?:·|-|\|)\s+[a-z]+=[^\s·|=]+)*)\s*==\s*$")
 OPTION_RE = re.compile(r"(?:·|-|\|)\s+([a-z]+)=([^\s·|=]+)")
-OPTION_KEYS = ("id", "long", "art", "screens", "evidence", "layout")   # screens=1|2: desktop minimum; phones keep natural height
+OPTION_KEYS = ("id", "long", "art", "screens", "layout")   # screens=1|2: desktop minimum; phones keep natural height
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |field |result |weeks:|pill:|of:|tab:|flow-labels:|mid-focus:|evidence-(?:title|question|answers|caption):)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |field |result |weeks:|pill:|of:|tab:|flow-labels:|mid-focus:|package:|package-note:|answer:|legend:)")
 
 
 class Problem:
@@ -460,7 +460,7 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
             if not items or items[-1]["type"] != "button":
                 errors.append((number, "structure", "a `>>short:` line gives the phone label of the button on the line just above it; put it right under a `>>` line"))
             elif not short or LINK_RE.search(short):
-                errors.append((number, "structure", "a `>>short:` line needs plain words, no link: `>>short: Agendar llamada`"))
+                errors.append((number, "structure", "a `>>short:` line needs plain words, no link: `>>short: Platiquemos`"))
             else:
                 items[-1]["short"] = short
             i += 1
@@ -477,7 +477,7 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
             if j >= n:
                 errors.append((number, "structure", "a `+++` collapsible section is opened and never closed with a line that is only `+++`"))
             if not summary:
-                errors.append((number, "structure", "a `+++` collapsible section needs its visible label on the opening line, like `+++ Una buena respuesta:`"))
+                errors.append((number, "structure", "a `+++` collapsible section needs its visible label on the opening line, like `+++ Reference`"))
             fold = {"type": "fold", "summary": summary, "items": parse_body(inner, number, errors)}
             if anchor:
                 fold["id"] = anchor[1]
@@ -495,10 +495,39 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
         elif line.startswith("label:"):
             items.append({"type": "label", "text": line[6:].strip()})
             i += 1
-        elif line.startswith(("tab:", "flow-labels:", "mid-focus:", "evidence-title:", "evidence-question:", "evidence-answers:", "evidence-caption:")):
+        elif line.startswith(("tab:", "flow-labels:", "mid-focus:")):
             text, i = gather(i)
             key, value = text.split(":", 1)
             items.append({"type": key, "text": value.strip()})
+        elif line.startswith("- vs: "):
+            pairs = []
+            while i < n and lines[i].strip().startswith("- vs: "):
+                text, i = gather(i)
+                before, sep, after = text[6:].partition(" :: ")
+                if not sep or not before or not after:
+                    errors.append((number, "structure", "a contrast needs '- vs: before :: after'"))
+                pairs.append((before.strip(), after.strip()))
+            items.append({"type": "contrasts", "pairs": pairs})
+        elif line.startswith("package: "):
+            cards = []
+            while i < n and lines[i].strip().startswith(("package: ", "package-note: ")):
+                text, i = gather(i)
+                if text.startswith("package-note: "):
+                    if not cards or cards[-1].get("note"):
+                        errors.append((number, "structure", "a package note belongs after one package"))
+                    else:
+                        cards[-1]["note"] = text[14:].strip()
+                    continue
+                title, sep, body = text[9:].partition(" :: ")
+                if not sep or not title or not body:
+                    errors.append((number, "structure", "a package needs 'package: name :: text'"))
+                cards.append({"title": title.strip(), "text": body.strip()})
+            items.append({"type": "packages", "cards": cards})
+        elif line.startswith(("answer: ", "legend: ")):
+            text, i = gather(i)
+            key, value = text.split(": ", 1)
+            items.append({"type": "answer" if key == "answer" else "para", "text": value,
+                          "style": "checklist-legend" if key == "legend" else ""})
         elif line.startswith("pill:"):
             items.append({"type": "pill", "text": line[5:].strip()})
             i += 1
@@ -705,19 +734,6 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                 out.append(Problem(name, number, "structure", "`screens=1` or `screens=2` is only for a section in a screens layout"))
             elif key == "layout" and value != "stack":
                 out.append(Problem(name, number, "structure", "Only layout=stack is supported"))
-            elif key == "evidence" and (value != "review-loop" or kind != "text"):
-                out.append(Problem(name, number, "structure", "`evidence=review-loop` is only for a `text` block"))
-        evidence_fields = [it for it in items if it["type"] in ("evidence-title", "evidence-question", "evidence-answers", "evidence-caption")]
-        if options.get("evidence") == "review-loop":
-            lists = [it for it in items if it["type"] == "list"]
-            if len(lists) != 1 or not lists[0]["ordered"] or len(lists[0]["entries"]) != 8:
-                out.append(Problem(name, number, "structure", "`evidence=review-loop` needs one ordered list of eight labels"))
-            for field in ("evidence-title", "evidence-caption"):
-                values = [it["text"] for it in evidence_fields if it["type"] == field]
-                if len(values) != 1 or not values[0]:
-                    out.append(Problem(name, number, "structure", f"`evidence=review-loop` needs one nonempty `{field}:` line"))
-        elif evidence_fields:
-            out.append(Problem(name, number, "structure", "Evidence card fields need `evidence=review-loop`"))
         if options.get("id"):
             if options["id"] in seen_ids:
                 out.append(Problem(name, number, "structure", f"`id={options['id']}` names two blocks on this page; a name is used once"))
@@ -728,9 +744,11 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
         lim = dict(LIMITS, **LONG_LIMITS) if (legal or long_allowed) else LIMITS
         if meta.get("output") == "quien-esta-detras.html" and options.get("id") == "tecnologia":
             lim = dict(lim, sentence_words=37)
-        if long_allowed and meta.get("output") == "index.html" and options.get("id") == "direccion":
-            # Keep the approved home copy intact with the longer product link label.
-            lim = dict(lim, prose_words=153)
+        if long_allowed and meta.get("output") == "caio.html" and options.get("id") == "direccion":
+            # The approved home definition now follows the existing product introduction.
+            lim = dict(lim, prose_words=201)
+        if long_allowed and options.get("id") == "nosotros" and meta.get("output") in ("index.html", "en/index.html"):
+            lim = dict(lim, block_words=173 if meta["lang"] == "es" else 160)
         first_problem = len(out)
 
         flat = list(items)
@@ -784,7 +802,7 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
             nonlocal prose, shown, run, longest_run
             for it in seq:
                 t = it["type"]
-                if t == "para":
+                if t in ("para", "answer"):
                     check_text_unit(it["text"], "a paragraph", number, out, name, lim, key_ok=it.get("style") == "statement")
                     run += 1
                     longest_run = max(longest_run, run)
@@ -825,11 +843,24 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                         check_text_unit(para, "a card paragraph", number, out, name, lim)
                         if not folded:
                             shown += words(para)
-                elif t in ("evidence-title", "evidence-question", "evidence-answers", "evidence-caption"):
-                    check_text_unit(it["text"], t, number, out, name, lim)
-                    if t in ("evidence-caption",) and not folded:
-                        prose += words(it["text"])
-                        shown += words(it["text"])
+                elif t == "contrasts":
+                    if len(it["pairs"]) != 9:
+                        out.append(Problem(name, number, "structure", "the contrast list needs nine cards"))
+                    for before, after in it["pairs"]:
+                        check_text_unit(before, "a contrast label", number, out, name, lim)
+                        check_text_unit(after, "a contrast replacement", number, out, name, lim)
+                        if not folded:
+                            shown += words(before) + words(after) + 2
+                elif t == "packages":
+                    if len(it["cards"]) != 3:
+                        out.append(Problem(name, number, "structure", "the package list needs three cards"))
+                    for card in it["cards"]:
+                        check_text_unit(card["title"], "a package heading", number, out, name, lim)
+                        check_text_unit(card["text"], "a package paragraph", number, out, name, lim)
+                        if card.get("note"):
+                            check_text_unit(card["note"], "a package note", number, out, name, lim)
+                        if not folded:
+                            shown += words(card["title"]) + words(card["text"]) + words(card.get("note", "")) + 2
                 elif t in ("title", "subhead", "label"):
                     check_text_unit(it["text"], "a heading", number, out, name, lim, key_ok=t == "title")
                     if not folded:
@@ -881,6 +912,10 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                     found += [h for _, h in LINK_RE.findall(para)]
                 for _, text in it.get("pairs", []):
                     found += [h for _, h in LINK_RE.findall(text)]
+                if it["type"] == "packages":
+                    for card in it["cards"]:
+                        for value in card.values():
+                            found += [h for _, h in LINK_RE.findall(value)]
                 if it["type"] == "button":
                     found.append(it["href"])
                 if it["type"] == "fold":
@@ -1528,6 +1563,9 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
             f'<p class="small calculator-market">{market}</p>{notes}</div>')
 
 
+CHECK_ICON = '<svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg>'
+
+
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es", pdf_icon: bool = False) -> str:
     parts: list[str] = []
     calc_done = False
@@ -1568,7 +1606,28 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             if LINK_RE.fullmatch(it["text"].strip()):
                 cls = (cls + " link-line").strip()   # a line that is one link: a full tap target on a phone
             attr = f' class="{cls}"' if cls else ""
-            parts.append(f"<p{attr}>{inline(it['text'], ext)}</p>")
+            icon = CHECK_ICON + " " if it["style"] == "checklist-legend" else ""
+            if icon:
+                attr = ' class="small checklist-legend"'
+            text = inline(it['text'], ext)
+            if lang == "en" and LINK_RE.fullmatch(it["text"].strip()) and it["text"].endswith("(../quien-esta-detras)"):
+                text = text.replace("<a ", '<a hreflang="es" lang="es" ', 1)
+            parts.append(f"<p{attr}>{icon}{text}</p>")
+        elif t == "answer":
+            parts.append(f'<div class="checklist-answer">{CHECK_ICON}<p>{inline(it["text"], ext)}</p></div>')
+        elif t == "contrasts":
+            prefix = "Instead of " if lang == "en" else "En vez de "
+            cards = "".join(f'<li class="contrast-card"><p class="small">{prefix}{inline(a, ext)}</p>'
+                            f'<p class="contrast-replacement">{inline(b, ext)}</p></li>' for a, b in it["pairs"])
+            parts.append(f'<ol class="contrast-cards" role="list">{cards}</ol>')
+        elif t == "packages":
+            cards = []
+            for card in it["cards"]:
+                note = f'<p class="small terms">{inline(card["note"], ext)}</p>' if card.get("note") else ""
+                button = render_cta("Let's talk" if lang == "en" else "Platiquemos", BOOKING_HREF, cta_icon)
+                cards.append(f'<article class="package-card"><h3>{inline(card["title"], ext)}</h3>'
+                             f'<p>{inline(card["text"], ext)}</p>{note}<p class="action">{button}</p></article>')
+            parts.append('<div class="package-cards">' + "".join(cards) + '</div>')
         elif t == "subhead":
             parts.append(f"<h3>{inline(it['text'], ext)}</h3>")
         elif t == "list":
@@ -1606,19 +1665,6 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
         calc_index = parts.index("__CALC__")
         parts[calc_index] = render_calculator(items, ext, lang)
     return "\n      ".join(parts)
-
-
-def review_evidence(items: list[dict], ext: str) -> str:
-    """A localized static card beside the review loop."""
-    labels = next(it["entries"] for it in items if it["type"] == "list")
-    fields = {it["type"]: it["text"] for it in items if it["type"].startswith("evidence-")}
-    flow = "".join(f'<li>{inline(label, ext)}</li>' for label in labels)
-    return ('<figure class="review-evidence">'
-            f'<ol class="evidence-flow" role="list">{flow}</ol>'
-            '<div class="card evidence-card">'
-            f'<h3>{inline(fields["evidence-title"], ext)}</h3>'
-            '</div>'
-            f'<figcaption class="small">{inline(fields["evidence-caption"], ext)}</figcaption></figure>')
 
 
 def statement_words(text: str, ext: str) -> str:
@@ -1727,14 +1773,10 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             heading = statement_words(title["text"], ext) if reveal_statement else (inline(title["text"], ext) if title else "")
             h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            evidence = block["options"].get("evidence") == "review-loop"
-            body_items = [it for it in items if it["type"] not in ("list", "evidence-title", "evidence-question", "evidence-answers", "evidence-caption")] if evidence else items
-            rest = render_items(body_items, ext, assets, kind, cta_icon, lang, pdf_icon=is_home and sid == "lista")
-            if evidence:
-                rest += '\n      ' + review_evidence(items, ext)
-            if is_home and sid == "recorrido":
+            rest = render_items(items, ext, assets, kind, cta_icon, lang, pdf_icon=is_home and sid == "lista")
+            if Path(meta["output"]).stem == "caio" and sid == "recorrido":
                 rest = offer_flow(items) + '\n      ' + rest
-            shape = "stack" if kind in WIDE or evidence or block["options"].get("layout") == "stack" else "split"
+            shape = "stack" if kind in WIDE or block["options"].get("layout") == "stack" else "split"
             if art == "on" and kind == "close" and Path(meta["output"]).stem != "caio":
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
                          f'      <div class="cover-mark"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></div>\n    </div>\n')
@@ -1750,7 +1792,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 
     foot = ""
     for block in footers:
-        rows = []
+        tagline = "Your time is yours again. Be there for your loved ones." if lang == "en" else "Tu tiempo vuelve a ser tuyo. Estar presente para los tuyos."
+        rows = [f'<div class="foot-brand"><img width="32" height="32" src="{assets}{MARK}" loading="lazy" decoding="async" alt="">'
+                f'<p class="text-note foot-tagline">{tagline}</p></div>']
         for it in block["items"]:
             if it["type"] == "para" and LINK_RE.sub("", it["text"]).strip() == "" and len(LINK_RE.findall(it["text"])) > 1:
                 # a line of links only: set apart by a gap, never joined by a middle dot

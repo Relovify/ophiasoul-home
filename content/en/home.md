@@ -11,28 +11,28 @@ description: AI Systems Leadership and Design for mid-sized companies: your firs
 
 == 01 · cover · screens=1 ==
 %% English home page is indexed with its Spanish pair.
-# Your time is *yours again.*
+# AI implemented in your company, *on time and as agreed.*
 
-! Be there for your people.
+! Win back time and invest it where it pays most for your company.
 
 AI Systems Leadership and Design for mid-sized companies: your first AI process working in 4 months.
 
->> [Book a call](booking:)
+>> [Let's talk](booking:)
 
-== 02 · text · id=direccion · long=allowed ==
-## We deliver systems that work.
+== 02 · text · id=nosotros · layout=stack · long=allowed ==
+## We run our company on what we build.
 
-tab: What we deliver
+tab: How we work
 
-Ophiasoul takes on your company's AI leadership part time and leads the transformation from within, without the long-term commitment of a full-time executive.
-
-By mid-sized we mean USD 5–100 million in annual sales. Mexico's official “mediana” (medium) class ends at about USD 13 million (MXN 250 million).
-
-### What is AI Systems Leadership and Design?
-
-An outside advisor holds no place in your organization and only gives recommendations. A full-time Chief AI Officer costs more than a mid-sized company can carry when it is not itself an AI company. Ophiasoul works inside your company for a few months, as part of the team, without the long-term commitment or the cost of a full-time hire.
-
-[AI Systems Leadership and Design](caio)
+- vs: hallucinations :: Every action verified against evidence.
+- vs: actions no one can see :: Records and artifacts for every step.
+- vs: external models training on your data :: Privacy filters, local processing where possible, your IP protected and ongoing security updates.
+- vs: paying for the priciest model for everything :: The right model and effort for each step, with open models where they suffice.
+- vs: defaults :: Dynamic model and effort settings, context management and session hygiene so every token does more work.
+- vs: average context :: Your company's own specialised, private context, in your name.
+- vs: no governance :: Governance built for you, with auditable records and clear accountability.
+- vs: work that waits on people :: AI speed in communication, intake, processing and publishing, with a person approving what matters.
+- vs: generic AI output :: Judgment, empathy, emotion and authenticity built into the rubrics we use to evaluate every result.
 
 == 03 · text · id=personas · layout=stack ==
 ## First, we augment the person, then the process.
@@ -41,49 +41,29 @@ tab: People first
 
 We prepare every person for the transition, not only the process.
 
-== 04 · text · id=nosotros · evidence=review-loop ==
-## We run our company on what we build.
+== 04 · text · id=paquetes · layout=stack ==
+## How we work with you
 
-tab: How we work
+tab: Packages
 
-Our own work, on our own sites: the loop we use to review, decide and ship the changes to this site, and a card from the review page, translated.
+package: AI Operating Blueprint :: One business process in two weeks, measured in hours and money.
+package: AI Operating Leadership :: Your first AI process in production in 4 months.
+package: Custom projects :: Bigger builds, scoped and priced based on the measured value.
 
-%% DRAFT: the eight labels, alt text, evidence caption and link text require the founder's approval.
-1. Site review
-2. Triage
-3. Review page with cards
-4. Founder's ruling
-5. Build
-6. Separate review
-7. Verification
-8. Go to deploy
+[See AI Systems Leadership and Design](caio)
 
-evidence-title: The home page doesn't say what we offer
-evidence-caption: That leaves us more time for what matters.
+== 05 · text · id=quien ==
+## Who's behind it
 
-== 05 · steps · id=recorrido · art=gears ==
-## How it works
+tab: Who's behind it
 
-tab: How it works
+Behind Ophiasoul is Jaime.
 
-flow-labels: AI Operating Blueprint|Build|In production
+He leads your AI program alongside you, from within your company.
 
-- Before :: AI Operating Blueprint: one business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
-- By the end of month 4 at the latest :: In production, with a named owner on your side.
+[Meet Jaime](../quien-esta-detras)
 
-%% D-20261202-12: the conditions live behind one link, "Conditions", never in a title or a main paragraph.
-> If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
-
-^ [Conditions](conditions#guarantee)
-
-== 06 · text · id=nombre ==
-## What stays in your name
-
-tab: What you own
-
-Code, accounts and data in your company's name, with exit clauses, under the three intellectual-property annexes of every proposal.
-
-== 07 · text · id=lista ==
+== 06 · text · id=lista · layout=stack ==
 ## A checklist for your AI vendor
 
 tab: Checklist
@@ -94,7 +74,7 @@ The questions to ask any AI vendor about your company's data: training, retentio
 
 [See the checklist (in Spanish)](../lista-de-verificacion) [Download the PDF (in Spanish)](ophiasoul-lista-de-verificacion.pdf)
 
-== 08 · close · id=agenda · screens=1 ==
+== 07 · close · id=agenda · screens=1 ==
 ## Next step
 
 tab: Next step
@@ -102,11 +82,11 @@ tab: Next step
 Let's talk about the process that costs your team the most hours.
 
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
->> [Book a call](booking:)
+>> [Let's talk](booking:)
 
 ^? The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 
-== 09 · footer ==
+== 08 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Privacy notice (in Spanish)](../aviso-de-privacidad) [Conditions](conditions) [AI Systems Leadership and Design](caio)

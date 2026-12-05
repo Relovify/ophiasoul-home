@@ -22,95 +22,98 @@ Antes de firmar o renovar con cualquier proveedor de inteligencia artificial, pi
 
 Si una respuesta solo aparece en una presentación comercial y no en el contrato, trátala como si no existiera.
 
-== 03 · text ==
+== 03 · note ==
+legend: Bajo cada pregunta, lo mínimo aceptable de un buen proveedor.
+
+== 04 · text ==
 ## Entrenamiento y uso de datos
 
 ### 1. ¿Usan nuestras entradas, archivos o resultados para entrenar o mejorar sus modelos? ¿Cuál es la configuración por defecto en el plan que vamos a contratar?
 
-**Una buena respuesta:** «No, por defecto», con la cláusula que lo dice; cualquier excepción la activa solo un administrador de tu empresa, nunca el proveedor.
+answer: «No, por defecto», con la cláusula que lo dice; cualquier excepción la activa solo un administrador de tu empresa, nunca el proveedor.
 
 ### 2. ¿Qué pasa con una conversación cuando un usuario envía retroalimentación (pulgar arriba o abajo, reporte de error), y en qué casos su personal puede leer nuestro contenido?
 
-**Una buena respuesta:** Dice cuánto tiempo se guarda esa conversación y para qué se usa, permite que el administrador apague la retroalimentación y limita la revisión humana a supuestos escritos y acotados.
+answer: Dice cuánto tiempo se guarda esa conversación y para qué se usa, permite que el administrador apague la retroalimentación y limita la revisión humana a supuestos escritos y acotados.
 
-== 04 · text ==
+== 05 · text ==
 ## Retención y borrado
 
 ### 3. ¿Cuánto tiempo conservan por defecto entradas, resultados y archivos, y podemos acortar ese plazo, incluso a retención cero?
 
-**Una buena respuesta:** Un plazo en días para cada tipo de dato, configurable por tu administrador, y las condiciones exactas de la opción de retención cero o mínima.
+answer: Un plazo en días para cada tipo de dato, configurable por tu administrador, y las condiciones exactas de la opción de retención cero o mínima.
 
 ### 4. ¿Qué excepciones al borrado existen (obligación legal, contenido marcado por seguridad, respaldos) y por cuánto tiempo?
 
-**Una buena respuesta:** Una lista cerrada de excepciones, cada una con su plazo máximo.
+answer: Una lista cerrada de excepciones, cada una con su plazo máximo.
 
 ### 5. Al terminar el contrato, ¿cómo recuperamos nuestros datos, en qué plazo los borran y qué constancia recibimos?
 
-**Una buena respuesta:** Exportación en un formato utilizable, borrado en un plazo definido después de la exportación y confirmación por escrito.
+answer: Exportación en un formato utilizable, borrado en un plazo definido después de la exportación y confirmación por escrito.
 
-== 05 · text ==
+== 06 · text ==
 ## Ubicación y transferencias
 
 ### 6. ¿En qué países se almacenan y en cuáles se procesan nuestros datos? ¿Podemos fijar la región, y qué pasa en picos de demanda?
 
-**Una buena respuesta:** Distingue almacenamiento de procesamiento, nombra países, dice qué plan permite fijar la región y aclara si el procesamiento puede moverse a otra región cuando falta capacidad.
+answer: Distingue almacenamiento de procesamiento, nombra países, dice qué plan permite fijar la región y aclara si el procesamiento puede moverse a otra región cuando falta capacidad.
 
 ### 7. ¿Con qué instrumento contractual cubren el envío de nuestros datos fuera de México?
 
-**Una buena respuesta:** Un contrato o adenda de tratamiento de datos que puedes leer completo antes de firmar, y que se mantiene al cambiar de plan.
+answer: Un contrato o adenda de tratamiento de datos que puedes leer completo antes de firmar, y que se mantiene al cambiar de plan.
 
-== 06 · text ==
+== 07 · text ==
 ## Subencargados
 
 ### 8. ¿Qué terceros tratan nuestros datos, incluidos otros proveedores de modelos de IA, y alguno viene activado por defecto?
 
-**Una buena respuesta:** Una lista pública de subencargados con país y función, y un control del administrador para apagar cualquier modelo de terceros antes de que alguien lo use.
+answer: Una lista pública de subencargados con país y función, y un control del administrador para apagar cualquier modelo de terceros antes de que alguien lo use.
 
 ### 9. ¿Cómo nos avisan de un subencargado nuevo y qué podemos hacer si no estamos de acuerdo?
 
-**Una buena respuesta:** Aviso previo con un plazo definido, un canal al que tu equipo se puede suscribir y el derecho a objetar o terminar.
+answer: Aviso previo con un plazo definido, un canal al que tu equipo se puede suscribir y el derecho a objetar o terminar.
 
-== 07 · text ==
+== 08 · text ==
 ## Controles, registros y auditoría
 
 ### 10. ¿Qué controla nuestro administrador: inicio de sesión único, alta y baja automática de usuarios, qué funciones y qué fuentes de datos puede usar cada grupo?
 
-**Una buena respuesta:** Inicio de sesión único, aprovisionamiento automático, control por grupo y la garantía de que cada usuario solo ve lo que ya tenía permiso de ver en tus sistemas.
+answer: Inicio de sesión único, aprovisionamiento automático, control por grupo y la garantía de que cada usuario solo ve lo que ya tenía permiso de ver en tus sistemas.
 
 ### 11. ¿Existen registros de auditoría del uso y de los cambios de configuración? ¿Qué incluyen, cuánto tiempo cubren y cómo se exportan?
 
-**Una buena respuesta:** Registros exportables o disponibles por API, con usuario, acción y fecha, el periodo cubierto por escrito, y una aclaración de si incluyen o no el contenido de las conversaciones.
+answer: Registros exportables o disponibles por API, con usuario, acción y fecha, el periodo cubierto por escrito, y una aclaración de si incluyen o no el contenido de las conversaciones.
 
-== 08 · text ==
+== 09 · text ==
 ## Propiedad de entradas y resultados
 
 ### 12. ¿Quién es dueño de lo que enviamos y de lo que el sistema genera? ¿Nos defienden si un resultado infringe derechos de un tercero?
 
-**Una buena respuesta:** Conservas tus entradas y eres dueño de los resultados, el proveedor no reclama titularidad sobre tu información y existe un compromiso de defensa con condiciones claras.
+answer: Conservas tus entradas y eres dueño de los resultados, el proveedor no reclama titularidad sobre tu información y existe un compromiso de defensa con condiciones claras.
 
-== 09 · text · long=allowed ==
+== 10 · text · long=allowed ==
 ## Obligaciones bajo la ley mexicana de datos personales
 
 ### 13. ¿El contrato los coloca como encargado que trata datos personales solo por nuestras instrucciones, con confidencialidad, medidas de seguridad, borrado al terminar y subcontratación solo con nuestra autorización?
 
-**Una buena respuesta:** Sí, con cláusulas que permiten acreditarlo; es lo que la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (DOF 20-03-2025) y su Reglamento esperan de un encargado.
+answer: Sí, con cláusulas que permiten acreditarlo; es lo que la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (DOF 20-03-2025) y su Reglamento esperan de un encargado.
 
 ### 14. Si sufren una vulneración de seguridad que afecte nuestros datos, ¿en qué plazo y por qué medio nos avisan?
 
-**Una buena respuesta:** Un plazo corto y definido en el contrato, para que tu empresa pueda informar de inmediato a las personas afectadas, como pide la ley.
+answer: Un plazo corto y definido en el contrato, para que tu empresa pueda informar de inmediato a las personas afectadas, como pide la ley.
 
 ### 15. Si van a usar la herramienta con datos de clientes o empleados, ¿qué cambia en nuestro aviso de privacidad, y la herramienta toma decisiones sobre personas sin intervención humana?
 
-**Una buena respuesta:** Te dan la información que tu aviso de privacidad necesita (qué datos, para qué finalidades, quién los recibe) y te dicen si hay decisiones automatizadas, para que las personas puedan ejercer su derecho de oposición.
+answer: Te dan la información que tu aviso de privacidad necesita (qué datos, para qué finalidades, quién los recibe) y te dicen si hay decisiones automatizadas, para que las personas puedan ejercer su derecho de oposición.
 
-== 10 · note ==
+== 11 · note ==
 %% D-20261202-12: the legal note moved to /condiciones#lista; the footer's «Condiciones» link leads there (a note block holds two paragraphs).
 %% D-20261202-12: the name on one line, the line «Entregamos sistemas que funcionan» on the next, never on the same line.
 **Ophiasoul**
 
 Entregamos sistemas que funcionan.
 
-== 11 · footer ==
+== 12 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones#lista) [Dirección de IA y diseño de sistemas](caio)

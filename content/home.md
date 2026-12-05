@@ -10,31 +10,28 @@ description: Dirección de IA y diseño de sistemas para empresas medianas: tu p
 ---
 
 == 01 · cover · screens=1 ==
-# Tu tiempo *vuelve a ser tuyo.*
+# IA implementada en tu empresa, *en tiempo y forma.*
 
-! Estar presente para los tuyos.
+! Recupera tiempo e inviértelo donde más rinde para tu empresa.
 
 Dirección de IA y diseño de sistemas para empresas medianas: tu primer proceso con IA funcionando en 4 meses.
 
->> [Agendar llamada](booking:)
+>> [Platiquemos](booking:)
 
-== 02 · text · id=direccion · long=allowed ==
-## Entregamos sistemas que funcionan.
+== 02 · text · id=nosotros · layout=stack · long=allowed ==
+## Operamos nuestra empresa con lo que construimos.
 
-tab: Qué entregamos
+tab: Cómo trabajamos
 
-Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
-
-Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año (unos USD 5 a 100 millones). La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
-
-%% OS3 of D-20261201-15 (SEO content rulings), approved word for word; long=allowed keeps its first paragraph whole.
-### ¿Qué es la Dirección de IA y diseño de sistemas?
-
-Quien asesora desde fuera no ocupa un lugar en tu organización y solo da recomendaciones. Un director de inteligencia artificial de tiempo completo cuesta más de lo que una empresa mediana puede sostener cuando no es, ella misma, una empresa de IA. Ophiasoul trabaja dentro de tu empresa durante unos meses, como parte del equipo, sin el compromiso a largo plazo ni el costo de una contratación de tiempo completo.
-
-En inglés, a este papel se le llama Chief AI Officer fraccional.
-
-[Dirección de IA y diseño de sistemas](caio)
+- vs: alucinaciones :: Cada acción se verifica con evidencia.
+- vs: acciones a ciegas :: Registros y artefactos de cada paso.
+- vs: modelos externos que aprenden con tus datos :: Filtros de privacidad, procesamiento local cuando es posible, tu propiedad intelectual protegida y actualizaciones continuas de seguridad.
+- vs: pagar el modelo más caro para todo :: El modelo y el esfuerzo adecuados para cada paso, con modelos abiertos cuando bastan.
+- vs: configuraciones por defecto :: Modelo y esfuerzo dinámicos, manejo del contexto e higiene de sesiones para que cada token rinda más.
+- vs: un contexto promedio :: El contexto especializado y privado de tu empresa, a tu nombre.
+- vs: cero gobernanza :: Gobernanza a la medida, con registros auditables y responsables claros.
+- vs: trabajo que espera a las personas :: Velocidad de IA en comunicación, captura, procesamiento y publicación, con una persona que aprueba lo que importa.
+- vs: contenido genérico de IA :: Criterio, empatía, emoción y autenticidad en las rúbricas con las que evaluamos cada resultado.
 
 == 03 · text · id=personas · layout=stack ==
 ## Primero potenciamos a la persona, luego el proceso.
@@ -43,49 +40,29 @@ tab: Personas primero
 
 Preparamos a todas las personas para la transición, no solo el proceso.
 
-== 04 · text · id=nosotros · evidence=review-loop ==
-## Operamos nuestra empresa con lo que construimos.
+== 04 · text · id=paquetes · layout=stack ==
+## Cómo trabajamos contigo
 
-tab: Cómo trabajamos
+tab: Paquetes
 
-Nuestro propio trabajo, en nuestros propios sitios: el ciclo con el que revisamos, decidimos y publicamos los cambios de este sitio, y una tarjeta de la página de revisión, traducida.
+package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, medido en horas y dinero.
+package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses.
+package: Proyectos a la medida :: Desarrollos más grandes, con alcance y precio según el valor medido.
 
-%% BORRADOR: las ocho etiquetas, el texto alternativo, el pie de la evidencia y el texto del enlace requieren la aprobación del fundador.
-1. Revisión del sitio
-2. Clasificación
-3. Página de revisión con tarjetas
-4. Decisión del fundador
-5. Construcción
-6. Revisión independiente
-7. Verificación
-8. Visto bueno para publicar
+[Ver Dirección de IA y diseño de sistemas](caio)
 
-evidence-title: La portada no dice qué ofrecemos
-evidence-caption: Así nos queda más tiempo para lo que importa.
+== 05 · text · id=quien ==
+## Quién está detrás
 
-== 05 · steps · id=recorrido · art=gears ==
-## Cómo funciona
+tab: Quién está detrás
 
-tab: Cómo funciona
+Detrás de Ophiasoul está Jaime.
 
-flow-labels: Anteproyecto Operativo de IA|Construcción|En producción
+Dirige contigo tu programa de IA, desde dentro de tu operación.
 
-- Antes :: Anteproyecto Operativo de IA: un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
-- A más tardar al cierre del mes 4 :: En producción, con un responsable nombrado de tu lado.
+[Conoce a Jaime](quien-esta-detras)
 
-%% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
-> Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
-
-^ [Condiciones](condiciones#garantia)
-
-== 06 · text · id=nombre ==
-## Lo que queda a tu nombre
-
-tab: Lo que es tuyo
-
-Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
-
-== 07 · text · id=lista ==
+== 06 · text · id=lista · layout=stack ==
 ## Lista de verificación para tu proveedor de IA
 
 tab: Lista de verificación
@@ -96,7 +73,7 @@ Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos d
 
 [Ver la lista de verificación](lista-de-verificacion) [Descargar PDF](ophiasoul-lista-de-verificacion.pdf)
 
-== 08 · close · id=agenda · screens=1 ==
+== 07 · close · id=agenda · screens=1 ==
 ## Siguiente paso
 
 tab: Siguiente paso
@@ -104,11 +81,11 @@ tab: Siguiente paso
 Hablemos del proceso que más horas le cuesta a tu equipo.
 
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
->> [Agendar llamada](booking:)
+>> [Platiquemos](booking:)
 
 ^? El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 
-== 09 · footer ==
+== 08 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio) [Quién está detrás](quien-esta-detras) [Cómo trabajamos](explicacion-consultoria)

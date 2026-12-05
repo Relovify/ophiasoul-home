@@ -12,18 +12,18 @@ gate: document
 
 ! Dirige contigo tu programa de IA, desde dentro de tu operación.
 
-Programa desde niño, dirigió operaciones industriales y de servicios, y volvió a la Universidad de Texas en Austin, donde empezó, para estudiar inteligencia artificial y aprendizaje automático.
+Programa desde niño y dirigió operaciones industriales y de servicios. En 2025 terminó un posgrado en inteligencia artificial y aprendizaje automático en la Universidad de Texas en Austin, donde empezó.
 
-== 02 · steps · id=recorrido ==
+== 02 · steps · id=recorrido · long=allowed ==
 ## El camino, año por año.
 
 - 1983 :: Aprendió a programar a los siete años.
 - 1999 :: Construyó software de contabilidad SaaS, antes de que existiera el término.
-- 2001 :: Se tituló en Ciencias de la Computación por UT Austin.
+- 2001 :: Estudió Ciencias de la Computación en la Universidad de Texas en Austin, con especialidad secundaria en Sistemas de Información Gerencial. Como estudiante mexicano pagó la colegiatura de extranjero y trabajó para costearla: de mesero, en lo que saliera y como tutor de español para niños.
 - 2002 a 2006 :: Dirigió la división internacional de un grupo acerero, con ventas cercanas a mil millones de dólares, durante la crisis global más fuerte de la industria.
 - 2007 :: Fundó un centro de negocios en el corazón del municipio con más ingresos per cápita de Latinoamérica.
 - 2023 :: Apoyó el arranque de la planta más grande de una multinacional, parte de uno de los fondos más importantes de capital nórdico.
-- 2024 :: Volvió a la universidad, ahora para especializarse en inteligencia artificial y aprendizaje automático.
+- 2024 :: Volvió a la universidad para especializarse en inteligencia artificial y aprendizaje automático; terminó el posgrado en 2025.
 - 2026 :: Más de 350 certificados e insignias de IA y tecnología, de más de 25 empresas e instituciones líderes, a la fecha.
 
 == 03 · text · id=tecnologia ==
@@ -36,9 +36,11 @@ No había manual para entregar software por internet. Lo hizo porque tenía sent
 > **Lo que aprendió:** una tecnología nueva vale por el proceso que resuelve, no por cómo se llama; por eso contigo empezamos por un proceso de negocio tuyo, no por una herramienta.
 
 == 04 · text · id=operacion ==
-## Más de quince años operando su propia empresa.
+## Quince años operando su propia empresa.
 
-En 2007 Jaime fundó un centro de negocios, y desde entonces lo dirige. Ha atendido a más de 1,000 empresas, y entre sus inquilinos ha habido armadoras globales.
+En 2007 Jaime fundó un centro de negocios y lo dirigió hasta finales de 2021, cuando lo cerró para prepararse y crear plataformas digitales.
+
+Atendió a más de 1,000 empresas, y entre sus inquilinos hubo armadoras globales.
 
 Él mismo construyó el sistema telefónico que usaban a diario más de 300 personas.
 
@@ -55,10 +57,10 @@ En los productos principales del grupo, los ahorros de la cadena de suministro l
 
 > **Lo que aprendió:** un arranque se mide contra metas de costo; por eso tu proceso empieza con una línea base medida y una métrica acordada por escrito.
 
-== 06 · text · id=estudiante ==
+== 06 · text · id=estudiante · long=allowed ==
 ## Volver a ser estudiante.
 
-En 2024, después de décadas dirigiendo operaciones, Jaime volvió a la Universidad de Texas en Austin, la universidad donde estudió, para cursar un posgrado en inteligencia artificial y aprendizaje automático aplicados a los negocios.
+En 2024, después de décadas dirigiendo operaciones, Jaime volvió a la Universidad de Texas en Austin, donde había estudiado y que Forbes ha nombrado tres años seguidos (2024 a 2026) entre las “nuevas Ivy” de Estados Unidos, para cursar un posgrado en inteligencia artificial y aprendizaje automático aplicados a los negocios, que terminó en 2025.
 
 «Creía que tenía que saber, o al menos parecer que sabía. Aprender empezó cuando me permití decir: “No sé”.»
 
@@ -72,8 +74,8 @@ Desde hace un año, Jaime trabaja de tiempo completo construyendo y afinando los
 == 08 · text · id=formacion ==
 ## Formación y cursos recientes.
 
-- Licenciatura en Ciencias de la Computación, con especialidad menor en sistemas de información, Universidad de Texas en Austin, 1996 a 2001.
-- Posgrado en Inteligencia Artificial y Aprendizaje Automático para Aplicaciones de Negocio, Universidad de Texas en Austin, desde 2024.
+- Estudios en Ciencias de la Computación, con especialidad secundaria en Sistemas de Información Gerencial, Universidad de Texas en Austin, 1996 a 2001.
+- Posgrado en Inteligencia Artificial y Aprendizaje Automático para Aplicaciones de Negocio, Universidad de Texas en Austin, 2024 a 2025.
 - En Anthropic Academy: la API de Claude, MCP, Agent Skills y AI Fluency.
 - En 2026, más de 350 certificados e insignias de IA y tecnología, de más de 25 emisores, entre ellos Anthropic, OpenAI, Microsoft, Google, NVIDIA y Salesforce.
 - Educación ejecutiva en IMD (Lausana, 2003), la Asociación Mundial del Acero (2002) y EGADE Business School (2007).

@@ -80,9 +80,9 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertGreaterEqual(int(svg["width"]), 24)
             self.assertGreaterEqual(int(svg["height"]), 24)
             self.assertGreater(section.index('<p class="small">'), section.index('class="link-row checklist-controls"'))
-            evidence = source.split('<figure class="review-evidence">', 1)[1].split('</figure>', 1)[0]
-            self.assertEqual(len(Page(evidence).elements("li")), 8)
-            self.assertEqual(len(Page(evidence).elements("p")), 0)
+            contrasts = source.split('<ol class="contrast-cards" role="list">', 1)[1].split('</ol>', 1)[0]
+            self.assertEqual(len(Page(contrasts).elements("li")), 9)
+            self.assertEqual(len(Page(contrasts).elements("p")), 18)
         css = (ROOT / "assets/site.css").read_text()
         self.assertRegex(css, r'\.checklist-controls \.pdf-download\s*\{[^}]*min-width: 44px; min-height: 44px')
         self.assertRegex(css, r'\.slider, \.lever, \.department-lever, \.department-card\s*\{\s*touch-action: pan-y')
@@ -93,14 +93,14 @@ class DesignAuditChecks(unittest.TestCase):
                 r"Dirección de IA a tiempo parcial|Fractional AI leadership|fractional Chief AI Officer", re.I),
                 path.relative_to(ROOT).as_posix())
 
-    def test_home_copy_allowance_stops_at_the_required_product_name(self):
+    def test_moved_copy_allowance_stops_at_the_approved_product_text(self):
         pages = build.load_pages(None)
-        home = next(page for page in pages if page["meta"]["output"] == "index.html")
-        block = next(block for block in home["blocks"] if block["options"].get("id") == "direccion")
+        product = next(page for page in pages if page["meta"]["output"] == "caio.html")
+        block = next(block for block in product["blocks"] if block["options"].get("id") == "direccion")
         next(item for item in block["items"] if item["type"] == "para")["text"] += " palabra."
         problems, _ = build.check_site(pages)
         self.assertTrue(any(problem.rule == "fold-long-material" and
-                            "154 words of running text; the most is 153" in problem.message
+                            "202 words of running text; the most is 201" in problem.message
                             for problem in problems))
         self.assertEqual(build.LONG_LIMITS["prose_words"], 150)
 
@@ -191,7 +191,7 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertIn(f'padding-top: {padding};', body)
             self.assertNotIn('bar-on', selector)
 
-    def test_built_evidence_and_home_actions(self):
+    def test_built_contrasts_and_home_actions(self):
         forbidden = ('Auditoría', 'auditamos', '>Audit<', 'evidence-review-card')
         for path in list(ROOT.glob('*.html')) + list((ROOT / 'en').glob('*.html')) + list((ROOT / 'preview').rglob('*.html')):
             source = path.read_text()
@@ -202,10 +202,81 @@ class DesignAuditChecks(unittest.TestCase):
                 for section in ('b01', 'agenda'):
                     body = source.split(f'id="{section}"', 1)[1].split('</section>', 1)[0]
                     self.assertEqual(len([a for a in Page(body).elements('a') if a.get('class') == 'cta']), 1)
-                figure = source.split('<figure class="review-evidence">', 1)[1].split('</figure>', 1)[0]
-                self.assertIn('class="card evidence-card"', figure)
-                self.assertNotRegex(figure, r'<(?:input|button|img)\b')
-                self.assertIn('Site review' if lang else 'Revisión del sitio', figure)
+                cards = source.split('<ol class="contrast-cards" role="list">', 1)[1].split('</ol>', 1)[0]
+                self.assertEqual(cards.count('class="contrast-card"'), 9)
+                self.assertNotRegex(cards, r'<(?:input|button|img|svg)\b')
+                self.assertIn('Every action verified against evidence.' if lang else 'Cada acción se verifica con evidencia.', cards)
+                self.assertNotIn('review-evidence', source)
+                self.assertNotIn('evidence-card', source)
+
+    def test_home_and_product_have_distinct_jobs_and_package_cards(self):
+        for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+            for lang in ("", "en/"):
+                home = (ROOT / prefix / lang / "index.html").read_text()
+                product = (ROOT / prefix / lang / "caio.html").read_text()
+                home_sections = [a["id"] for a in Page(home).elements("section")]
+                product_sections = [a["id"] for a in Page(product).elements("section")]
+                self.assertEqual(home_sections, ["b01", "nosotros", "personas", "paquetes", "quien", "lista", "agenda"])
+                self.assertEqual(product_sections, ["b01", "partida", "direccion", "calc", "paquetes", "recorrido", "nombre", "agenda"])
+                # Package names are card headings required on both pages.
+                home_section_headings = {n["text"] for n in MotionPage(home).nodes if n["tag"] in ("h1", "h2")}
+                product_section_headings = {n["text"] for n in MotionPage(product).nodes if n["tag"] in ("h1", "h2")}
+                self.assertEqual(home_section_headings & product_section_headings, {"Next step" if lang else "Siguiente paso"})
+                for source in (home, product):
+                    cards = re.findall(r'<article class="package-card">(.*?)</article>', source, re.S)
+                    self.assertEqual(len(cards), 3)
+                    for card in cards:
+                        self.assertEqual(len(Page(card).elements("h3")), 1)
+                        buttons = [a for a in Page(card).elements("a") if a.get("class") == "cta"]
+                        self.assertEqual(len(buttons), 1)
+                        self.assertNotRegex(card, r"[$€£]|(?:USD|MXN)\s*\d")
+                guarantee = "If, for reasons on our side," if lang else "Si por causas nuestras"
+                self.assertIn(guarantee, product.split('id="recorrido"', 1)[1].split("</section>", 1)[0])
+                self.assertNotIn(guarantee, product.split('id="agenda"', 1)[1].split("</section>", 1)[0])
+                self.assertNotIn("60 days later" if lang else "60 días después", product)
+                self.assertIn("By mid-sized we mean USD 5–100 million in annual sales." if lang else "Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año", product)
+                self.assertNotIn("By mid-sized" if lang else "Por empresa mediana", home)
+                self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime, como tu director de inteligencia artificial", product)
+                if lang:
+                    self.assertRegex(home, r'<a hreflang="es" lang="es" href="[^"]*quien-esta-detras(?:\.html)?">Meet Jaime</a>')
+
+    def test_biography_keeps_the_ruled_facts_and_one_ranking_reference(self):
+        source = (ROOT / "quien-esta-detras.html").read_text()
+        page = MotionPage(source)
+        text = " ".join(node["text"] for node in page.nodes if node["tag"] in ("p", "span", "li", "h2"))
+        for sentence in (
+            "Programa desde niño y dirigió operaciones industriales y de servicios. En 2025 terminó un posgrado en inteligencia artificial y aprendizaje automático en la Universidad de Texas en Austin, donde empezó.",
+            "Estudió Ciencias de la Computación en la Universidad de Texas en Austin, con especialidad secundaria en Sistemas de Información Gerencial. Como estudiante mexicano pagó la colegiatura de extranjero y trabajó para costearla: de mesero, en lo que saliera y como tutor de español para niños.",
+            "Volvió a la universidad para especializarse en inteligencia artificial y aprendizaje automático; terminó el posgrado en 2025.",
+            "Quince años operando su propia empresa.",
+            "En 2007 Jaime fundó un centro de negocios y lo dirigió hasta finales de 2021, cuando lo cerró para prepararse y crear plataformas digitales.",
+            "Atendió a más de 1,000 empresas, y entre sus inquilinos hubo armadoras globales.",
+            "Él mismo construyó el sistema telefónico que usaban a diario más de 300 personas.",
+            "En 2024, después de décadas dirigiendo operaciones, Jaime volvió a la Universidad de Texas en Austin, donde había estudiado y que Forbes ha nombrado tres años seguidos (2024 a 2026) entre las “nuevas Ivy” de Estados Unidos, para cursar un posgrado en inteligencia artificial y aprendizaje automático aplicados a los negocios, que terminó en 2025.",
+            "Estudios en Ciencias de la Computación, con especialidad secundaria en Sistemas de Información Gerencial, Universidad de Texas en Austin, 1996 a 2001.",
+            "Posgrado en Inteligencia Artificial y Aprendizaje Automático para Aplicaciones de Negocio, Universidad de Texas en Austin, 2024 a 2025.",
+            "Más de 350 certificados e insignias de IA y tecnología, de más de 25 empresas e instituciones líderes, a la fecha.",
+            "En 2026, más de 350 certificados e insignias de IA y tecnología, de más de 25 emisores, entre ellos Anthropic, OpenAI, Microsoft, Google, NVIDIA y Salesforce.",
+        ):
+            self.assertIn(sentence, text)
+        self.assertNotRegex(source, r"Licenciatura|Ivy League|Public Ivy|pública")
+        self.assertEqual(sum(path.read_text().count("nuevas Ivy") for path in served_html()), 1)
+        self.assertFalse((ROOT / "en/quien-esta-detras.html").exists())
+
+    def test_checklist_answers_and_footer_taglines(self):
+        source = (ROOT / "lista-de-verificacion.html").read_text()
+        self.assertEqual(source.count('class="checklist-answer"'), 15)
+        self.assertEqual(source.count('class="small checklist-legend"'), 1)
+        self.assertEqual(source.count('class="check-icon"'), 16)
+        self.assertNotIn("Una buena respuesta", source)
+        self.assertGreaterEqual(contrast("#25294A", "#F3EFE9"), 4.5)
+        for path in served_html():
+            source = path.read_text()
+            lang = re.search(r'<html[^>]*lang="([^"]+)"', source)[1]
+            expected = "Your time is yours again. Be there for your loved ones." if lang == "en" else "Tu tiempo vuelve a ser tuyo. Estar presente para los tuyos."
+            self.assertEqual(source.count(expected), 1, path)
+            self.assertIn('class="text-note foot-tagline"', source, path)
+            self.assertNotRegex(source, r">(?:Agendar(?: llamada)?|Book(?: a call)?)<")
 
     def test_editorial_assets_match_comment_free_served_copies(self):
         for path, expected in build.planned_assets().items():
@@ -289,7 +360,7 @@ if (true) /a\/\/b/.test(url); // remove'''
         self.assertIn('--ml-lift: 32px;', body)
         self.assertLessEqual(112 * .96 + 8 + 32, 160)
         for lang in ('', 'en/'):
-            for name, section in (('home', 'personas'), ('caio', 'lista')):
+            for name, section in (('home', 'personas'), ('home', 'lista')):
                 page = build.parse_page(ROOT / 'content' / lang / (name + '.md'))
                 block = next(b for b in page['blocks'] if b['options'].get('id') == section)
                 self.assertEqual(block['options'].get('layout'), 'stack')

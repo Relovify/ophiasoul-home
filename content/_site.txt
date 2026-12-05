@@ -22,17 +22,17 @@ art: on
 
 # The call to action in the header, on every page and at every scroll position (D-20261202-01). One line each: the
 # label, the label under 480 px (so it stays on one line beside the mark; «Agendar», ruled R2 of D-20261202-01) and
-# the e-mail the button opens while there is no booking calendar. The label is «Agendar llamada» / "Book a call",
+# the e-mail the button opens while there is no booking calendar. The label is «Platiquemos» / "Let's talk",
 # with no name and no minutes (D-20261202-12).
-header-cta-es: Agendar llamada
-header-cta-es-short: Agendar
+header-cta-es: Platiquemos
+header-cta-es-short: Platiquemos
 header-cta-es-href: mailto:gtm@ophiasoul.ai?subject=Agendar%20llamada
-header-cta-en: Book a call
-header-cta-en-short: Book a call
+header-cta-en: Let's talk
+header-cta-en-short: Let's talk
 header-cta-en-href: mailto:gtm@ophiasoul.ai?subject=Book%20a%20call
 
-# The booking calendar: the one address of every «Agendar llamada» / "Book a call" button, the header's included
-# (a content file writes it as `>> [Agendar llamada](booking:)`). D-20261202-12: the button takes people to a
+# The booking calendar: the one address of every «Platiquemos» / "Let's talk" button, the header's included
+# (a content file writes it as `>> [Platiquemos](booking:)`). D-20261202-12: the button takes people to a
 # booking calendar in LeadConnector.
 # TODO (D-20261202-12): the calendar does not exist yet. When James has set it up, paste its public link after
 # `booking-url:` (https only, and no `#` in it: this file reads `#` as the start of a note; the build refuses any

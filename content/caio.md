@@ -18,8 +18,7 @@ label: Dirección de IA y diseño de sistemas
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
 ! Entregamos sistemas que funcionan.
 
->> [Agendar llamada](booking:)
-
+>> [Platiquemos](booking:)
 
 == 02 · text · id=partida ==
 ## El punto de partida
@@ -35,31 +34,15 @@ Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lide
 
 Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
 
-== 04 · steps · id=recorrido · art=gears ==
-## Cómo funciona
+Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año (unos USD 5 a 100 millones). La categoría oficial «mediana» en México llega a unos USD 13 millones (MXN 250 millones).
 
-- Antes :: Anteproyecto Operativo de IA en dos semanas, con línea base y propuesta por escrito.
-- Mes 1 :: Accesos, seguridad y evaluaciones acordadas.
-- Meses 2 y 3 :: Construcción, evaluaciones y registro exportable.
-- Cierre del mes 3 :: Memorándum para tu consejo.
-- Cierre del mes 4 :: En producción, con un responsable de tu lado.
-- 60 días después :: Medimos el resultado acordado.
-- Desde el mes 4 :: Mejoras, reporte mensual, gestión del cambio y hoja de ruta.
+### Por qué trabajamos a tiempo parcial y desde dentro
 
-El Anteproyecto entrega una propuesta por escrito o una razón por escrito para no continuar.
+Quien asesora desde fuera no ocupa un lugar en tu organización y solo da recomendaciones. Un director de inteligencia artificial de tiempo completo cuesta más de lo que una empresa mediana puede sostener cuando no es, ella misma, una empresa de IA. Ophiasoul trabaja dentro de tu empresa durante unos meses, como parte del equipo, sin el compromiso a largo plazo ni el costo de una contratación de tiempo completo.
 
-== 05 · text · id=nombre ==
-## Lo que queda a tu nombre
+En inglés, a este papel se le llama Chief AI Officer fraccional.
 
-- Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
-- Un registro exportable de cada acción automatizada.
-- Las evaluaciones con las que se mide si el proceso funciona.
-
-La métrica acordada, lo que sucede si no se alcanza y las dependencias de tu lado quedan por escrito en cada propuesta.
-
-Entregamos sistemas que usamos todos los días para operar nuestra propia empresa.
-
-== 06 · calculator · id=calc · screens=2 ==
+== 04 · calculator · id=calc · screens=2 ==
 ## ¿Cuánto vale devolverle horas a tu equipo?
 
 Elige una empresa de ejemplo y ajusta cada área.
@@ -93,14 +76,42 @@ calc it: Tecnología (TI)
 
 ^ [Condiciones](condiciones#calculadora)
 
-== 07 · text · id=lista · layout=stack ==
-## Lista de verificación para tu proveedor de IA
+== 05 · text · id=paquetes · layout=stack ==
+## Paquetes
 
-Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.
+tab: Paquetes
 
-Sin costo y sin registro.
+package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
+package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses, con un responsable nombrado de tu lado.
+package-note: Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. [Condiciones](condiciones#garantia)
+package: Proyectos a la medida :: Desarrollos más grandes después del Anteproyecto, con alcance y precio según el valor medido en él.
 
-[Ver la lista de verificación](lista-de-verificacion) [Descargar PDF](ophiasoul-lista-de-verificacion.pdf)
+== 06 · steps · id=recorrido · art=gears ==
+## Cómo funciona
+
+flow-labels: Anteproyecto Operativo de IA|Construcción|En producción
+
+- Antes :: Anteproyecto Operativo de IA en dos semanas, con línea base y propuesta por escrito.
+- Mes 1 :: Accesos, seguridad y evaluaciones acordadas.
+- Meses 2 y 3 :: Construcción, evaluaciones y registro exportable.
+- Cierre del mes 3 :: Memorándum para tu consejo.
+- Cierre del mes 4 :: En producción, con un responsable de tu lado.
+- Desde el mes 4 :: Mejoras, reporte mensual, gestión del cambio y hoja de ruta.
+
+El Anteproyecto entrega una propuesta por escrito o una razón por escrito para no continuar.
+
+^^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Condiciones](condiciones#garantia)
+
+== 07 · text · id=nombre ==
+## Lo que queda a tu nombre
+
+- Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
+- Un registro exportable de cada acción automatizada.
+- Las evaluaciones con las que se mide si el proceso funciona.
+
+La métrica acordada, lo que sucede si no se alcanza y las dependencias de tu lado quedan por escrito en cada propuesta.
+
+Entregamos sistemas que usamos todos los días para operar nuestra propia empresa.
 
 == 08 · close · id=agenda · screens=1 ==
 ## Siguiente paso
@@ -108,20 +119,16 @@ Sin costo y sin registro.
 En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 
 %% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
->> [Agendar llamada](booking:)
+>> [Platiquemos](booking:)
 
 ^? El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 
-%% G2 of the deploy-go page: the guarantee is a footnote by the button, never in the hero; the words and their pairing as D-20261129-04 rules.
-%% D-20261202-12: the conditions live behind one link, «Condiciones», never in a title or a main paragraph.
-%% D-20261129-04 places the definition next to the guarantee where there is room: it stays here (and in /condiciones). Separate review 2026-12-02.
-^^ Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Condiciones](condiciones#garantia)
 
 ¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](https://ophiasoul.ai/solicitud)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Lista de verificación](index#lista)
 
 pill: reLovify
