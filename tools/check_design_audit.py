@@ -143,15 +143,15 @@ class DesignAuditChecks(unittest.TestCase):
 
     def test_additional_logos_are_colourless_paths_with_cutouts(self):
         ns = '{http://www.w3.org/2000/svg}'
+        sprite = ET.parse(ROOT / 'assets/logos.svg').getroot()
         for slug in ('utaustin', 'openai', 'microsoft', 'salesforce'):
-            source = (ROOT / 'assets/logos' / (slug + '.svg')).read_text()
-            svg = ET.fromstring(source)
-            self.assertEqual(svg.tag, ns + 'svg')
+            svg = sprite.find(f'{ns}symbol[@id="logo-{slug}"]')
+            self.assertIsNotNone(svg)
             self.assertIn('viewBox', svg.attrib)
             self.assertTrue(list(svg))
             self.assertTrue(all(node.tag == ns + 'path' for node in svg))
             for node in svg.iter():
-                self.assertTrue(set(node.attrib) <= {'viewBox', 'd', 'fill-rule'}, (slug, node.attrib))
+                self.assertTrue(set(node.attrib) <= {'id', 'viewBox', 'd', 'fill-rule'}, (slug, node.attrib))
             if slug in ('utaustin', 'salesforce'):
                 self.assertEqual(len(svg), 1)
                 self.assertEqual(svg[0].get('fill-rule'), 'evenodd')
@@ -160,6 +160,46 @@ class DesignAuditChecks(unittest.TestCase):
                 self.assertLess(float(svg.get('viewBox').split()[2]), 61)
             if slug == 'microsoft':
                 self.assertEqual(len(svg), 4)
+
+    def test_logo_sprite_preserves_geometry_and_all_page_references(self):
+        ns = '{http://www.w3.org/2000/svg}'
+        sprite_path = ROOT / 'assets/logos.svg'
+        source = sprite_path.read_text()
+        sprite = ET.fromstring(source)
+        self.assertEqual(sprite.tag, ns + 'svg')
+        self.assertEqual(sprite.attrib, {})
+        self.assertEqual(len(sprite), 28)
+        self.assertNotIn('<!--', source)
+        symbols = {node.get('id'): node for node in sprite}
+        self.assertEqual(set(symbols), {'logo-' + slug for slug, _ in build.LOGOS})
+        for slug, _ in build.LOGOS:
+            symbol = symbols['logo-' + slug]
+            original = ET.parse(ROOT / 'assets/logos' / (slug + '.svg')).getroot()
+            self.assertEqual(symbol.tag, ns + 'symbol')
+            self.assertEqual(symbol.attrib, {'id': 'logo-' + slug, 'viewBox': original.get('viewBox')})
+            paths = [node for node in original if node.tag == ns + 'path']
+            self.assertTrue(paths, slug)
+            self.assertEqual([node.tag for node in symbol], [ns + 'path'] * len(paths))
+            self.assertEqual([node.attrib for node in symbol], [node.attrib for node in paths])
+            for node in symbol:
+                self.assertTrue(set(node.attrib) <= {'d', 'fill-rule'}, (slug, node.attrib))
+        for path in served_html():
+            page = MotionPage(path.read_text())
+            strip, = page.with_class('logo-strip')
+            rows = page.with_class('logo-row')
+            self.assertFalse(any(node['tag'] == 'path' and any(row in node['parents'] for row in rows)
+                                 for node in page.nodes), path)
+            uses = [node for node in page.nodes if node['tag'] == 'use' and strip in node['parents']]
+            self.assertEqual(len(uses), 56, path)
+            for use, (slug, _) in zip(uses, build.LOGOS * 2):
+                href = urlsplit(use['attrs']['href'])
+                self.assertEqual((path.parent / href.path).resolve(), sprite_path, path)
+                self.assertEqual(href.fragment, 'logo-' + slug, path)
+                self.assertIn(href.fragment, symbols, path)
+                svg = use['parents'][-1]
+                self.assertEqual(svg['tag'], 'svg')
+                self.assertEqual(svg['attrs'], {'viewbox': symbols[href.fragment].get('viewBox'),
+                                               'aria-hidden': 'true', 'focusable': 'false', 'fill': 'currentColor'})
 
     def test_shared_paragraph_styles_and_local_note_contrast(self):
         css = (ROOT / "src/site.css").read_text()

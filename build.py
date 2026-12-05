@@ -179,8 +179,14 @@ def strip_comments(source: str, javascript: bool = False) -> str:
 
 
 def planned_assets() -> dict[Path, str]:
-    return {ASSETS / name: strip_comments((SRC / name).read_text(encoding="utf-8"), name.endswith(".js"))
-            for name in ("site.css", "site.js")}
+    files = {ASSETS / name: strip_comments((SRC / name).read_text(encoding="utf-8"), name.endswith(".js"))
+             for name in ("site.css", "site.js")}
+    symbols = []
+    for slug, _ in LOGOS:
+        viewbox, paths = logo_drawing(slug)
+        symbols.append(f'<symbol id="logo-{slug}" viewBox="{viewbox}">{paths}</symbol>')
+    files[ASSETS / "logos.svg"] = '<svg xmlns="http://www.w3.org/2000/svg">\n' + "\n".join(symbols) + '\n</svg>\n'
+    return files
 
 
 LOGOS = list(zip(
@@ -188,13 +194,17 @@ LOGOS = list(zip(
     ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "1Password", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush", "UT Austin", "OpenAI", "Microsoft", "Salesforce"]))
 
 
-def logo_strip(lang: str) -> str:
+def logo_drawing(slug: str) -> tuple[str, str]:
+    source = (ASSETS / "logos" / (slug + ".svg")).read_text(encoding="utf-8")
+    return re.search(r'\bviewBox="([^"]+)"', source)[1], "".join(re.findall(r'<path\b[^>]*/>', source))
+
+
+def logo_strip(lang: str, assets: str = "assets/") -> str:
     logos = []
     for slug, name in LOGOS:
-        svg = (ASSETS / "logos" / (slug + ".svg")).read_text().strip()
-        svg = re.sub(r"<title>.*?</title>", "", svg, flags=re.S)
-        svg = re.sub(r'\s(?:fill|role|aria-label)="[^"]*"', "", svg)
-        svg = svg.replace("<svg ", '<svg fill="currentColor" aria-hidden="true" ', 1)
+        viewbox, _ = logo_drawing(slug)
+        svg = (f'<svg viewBox="{viewbox}" aria-hidden="true" focusable="false" fill="currentColor">'
+               f'<use href="{assets}logos.svg#logo-{slug}"/></svg>')
         logos.append(f'<span class="logo-item" data-logo="{slug}">{svg}<span class="logo-name">{html.escape(name)}</span></span>')
     row = "\n".join(logos)
     home = parse_page(CONTENT / ("en/home.md" if lang == "en" else "home.md"))
@@ -271,6 +281,10 @@ def check_served_html() -> list[str]:
             excludes.append(value)
 
     errors = []
+    sprite = ASSETS / "logos.svg"
+    symbol_ids = re.findall(r'<symbol\b[^>]*\bid="([^"]+)"', sprite.read_text(encoding="utf-8")) if sprite.is_file() else []
+    if len(symbol_ids) != 28 or set(symbol_ids) != {"logo-" + slug for slug, _ in LOGOS}:
+        errors.append("assets/logos.svg must contain 28 logo symbols")
     for retired in ("caio-panel-compare.html", "en/caio-panel-compare.html"):
         if (ROOT / retired).exists():
             errors.append(f"{retired} must not ship")
@@ -290,20 +304,30 @@ def check_served_html() -> list[str]:
             if not strip:
                 errors.append(f"{relative.as_posix()} has no logo strip")
             else:
+                for href in re.findall(r'<use\b[^>]*\bhref="([^"]+)"', strip[0]):
+                    target, _, symbol_id = href.partition("#")
+                    if (path.parent / target).resolve() != sprite.resolve() or symbol_id not in symbol_ids:
+                        errors.append(f"{relative.as_posix()} has an unresolved logo symbol")
                 rows = re.findall(r'<div class="logo-row"([^>]*)>(.*?)</div>', strip[0], re.S)
                 if '<title>' in strip[0] or len(rows) != 2 or rows[0][0] or rows[1][0] != ' aria-hidden="true"':
                     errors.append(f"{relative.as_posix()} has invalid logo rows or titles")
                 for _, row in rows:
+                    if re.search(r'<path\b', row):
+                        errors.append(f"{relative.as_posix()} contains inline logo paths")
                     items = re.findall(r'<span class="logo-item" data-logo="[a-z0-9]+">(<svg\b[^>]*>.*?</svg>)<span class="logo-name">([^<]*)</span></span>', row, re.S)
                     if ([html.unescape(name) for _, name in items] != [name for _, name in LOGOS]
                             or len(re.findall(r'<svg\b', row)) != len(LOGOS)
                             or row.count('class="logo-item"') != len(LOGOS)
                             or row.count('class="logo-name"') != len(LOGOS)):
                         errors.append(f"{relative.as_posix()} has invalid logo items or names")
-                    for svg, _ in items:
+                    for (slug, _), (svg, _) in zip(LOGOS, items):
                         tag = svg.split('>', 1)[0]
-                        if 'fill="currentColor"' not in tag or 'aria-hidden="true"' not in tag or re.search(r'\s(?:role|aria-label)=', tag):
+                        if 'fill="currentColor"' not in tag or 'aria-hidden="true"' not in tag or 'focusable="false"' not in tag or re.search(r'\s(?:role|aria-label)=', tag):
                             errors.append(f"{relative.as_posix()} has invalid decorative logo attributes")
+                        hrefs = re.findall(r'<use\b[^>]*\bhref="([^"]+)"', svg)
+                        expected = posixpath.relpath("assets/logos.svg", relative.parent.as_posix()) + "#logo-" + slug
+                        if hrefs != [expected]:
+                            errors.append(f"{relative.as_posix()} has an invalid logo reference")
             if "<!--" in source:
                 errors.append(f"{relative.as_posix()} contains an HTML comment")
             if any(re.search(rf"\b{re.escape(name)}\b", source) for name in PRIVATE_NAMES):
@@ -1986,7 +2010,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
         geared = art == "on" and kind not in ("cover", "close") and block["options"].get("art") == "gears"
         gears = '    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" and (kind in ("cover", "close") or geared) else ""
         if is_home and sid == "work-with":
-            sections.append(logo_strip(lang))
+            sections.append(logo_strip(lang, assets))
             continue
         if is_home and kind not in ("cover",):
             rest = render_items(items, ext, assets, "home", cta_icon, lang)
@@ -2056,7 +2080,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             elif it["type"] == "pill":
                 rows.append("<p>© 2026 Ophiasoul. " + ("All rights reserved." if lang == "en" else "Todos los derechos reservados.") + "</p>")
                 rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" loading="lazy" decoding="async" alt=""><b>{inline(it["text"], ext)}</b></span>')
-        foot = (("" if is_home else logo_strip(lang)) + '<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
+        foot = (("" if is_home else logo_strip(lang, assets)) + '<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
     # the header: the mark and the name (the home link), the language switch, and the call to action on every page
     brand_inner = (f'<picture><source type="image/webp" srcset="{assets}{MARK_NAV_WEBP}"><img class="bar-mark" width="32" height="32" src="{assets}{MARK_NAV}" alt=""></picture>'
