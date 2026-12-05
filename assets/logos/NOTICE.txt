@@ -1,0 +1,9 @@
+Logos in this folder
+
+Source: Simple Icons 16.38.0 (npm package simple-icons, published 2026-11-15, https://simpleicons.org), released under CC0 1.0 (see SIMPLE-ICONS-LICENSE.md).
+Each logo is a trademark of its owner. Showing a logo here means we use that company's tools or hold a certificate it issued; it does not mean the company endorses Ophiasoul (see SIMPLE-ICONS-DISCLAIMER.md).
+The SVG paths are unchanged; only the <title> was replaced by an accessible name and the fill set to currentColor.
+
+Files: anthropic, googlegemini, github, vercel, supabase, huggingface, ollama, cloudflare, hetzner, 1password, kaggle, nvidia, mongodb, google, sap, hp, hubspot, make, langchain, databricks, neo4j, linuxfoundation, alibabacloud, semrush (24).
+
+Not shown: OpenAI, Salesforce, Microsoft, IBM, Canva, Firecrawl, The Open University and Simplilearn are not in Simple Icons 16.38.0 (several were removed at the owner's request), and no single-colour version was made from their own brand files.
