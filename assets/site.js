@@ -25,7 +25,7 @@
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
   follow();
-  root.classList.add('header-ready');
+  root.classList.add('js', 'header-ready');
 
   Array.prototype.forEach.call(document.querySelectorAll('.logo-strip'), function (strip) {
     var row = strip.querySelector('.logo-row');

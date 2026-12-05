@@ -9,7 +9,7 @@ const script = readFileSync(new URL('assets/site.js', root), 'utf8');
 const attrs = source => Object.fromEntries([...source.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(m => [m[1], m[2] ?? '']));
 const classes = names => {
   const all = new Set(names.split(/\s+/));
-  return { contains: name => all.has(name), add: name => all.add(name), remove: name => all.delete(name), toggle: (name, on) => on ? all.add(name) : all.delete(name) };
+  return { contains: name => all.has(name), add: (...names) => names.forEach(name => all.add(name)), remove: name => all.delete(name), toggle: (name, on) => on ? all.add(name) : all.delete(name) };
 };
 
 function input(attributes) {
@@ -595,12 +595,14 @@ check('calculator initialization failure leaves controls disabled', () => {
 });
 check('header follows scrolling after successful initialization', () => {
   const f = fixture(); f.run();
+  assert(f.html.classList.contains('js'));
   assert(f.html.classList.contains('header-ready'));
   assert(!f.html.classList.contains('bar-on'));
   f.scroll(950); assert(f.html.classList.contains('bar-on'));
 });
 check('header initialization failure never enables hiding', () => {
   const f = fixture('es', 'header'); assert.throws(() => f.run());
+  assert(!f.html.classList.contains('js'));
   assert(!f.html.classList.contains('header-ready'));
 });
 

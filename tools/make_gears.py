@@ -7,6 +7,7 @@ No redraw: every pixel comes from the generated image.
   because the flat faces laid over ivory read as a stain while their edges read as a technical drawing.
 
 Run with the Python that has Pillow and NumPy: python3 tools/make_gears.py <A.png> assets/
+220 px files: Lanczos resize of art-gears-dark.webp to 220 x 261; WebP with cwebp -q 80 -alpha_q 80 -m 6 -sharp_yuv; AVIF with macOS sips at quality 60.
 """
 import sys
 from pathlib import Path

@@ -51,6 +51,33 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_standalone_root_clipping_and_disabled_button_contrast(self):
+        for name in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
+            source = (ROOT / name).read_text()
+            styles = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", source, re.S))
+            parsed = list(rules(styles))
+            for root in ("html", "body"):
+                self.assertTrue(any(root in [s.strip() for s in selector.split(",")]
+                                    and re.search(r"overflow-x:\s*clip", body)
+                                    for selector, body, context in parsed if not context), name)
+            if name == "404.html":
+                continue
+            declarations = {selector: body for selector, body, _ in parsed}
+            for selector, body, _ in parsed:
+                if selector == ":root" or selector.endswith(".end"):
+                    tokens = dict(re.findall(r"(--[\w-]+):\s*(#[0-9A-Fa-f]{6})", body))
+                    for button in (".go:disabled", ".ghost:disabled"):
+                        disabled = declarations[button]
+                        ink = tokens[re.search(r"color:var\((--[\w-]+)\)", disabled)[1]]
+                        fill = tokens[re.search(r"--cta:var\((--[\w-]+)\)", disabled)[1]] if button.startswith(".go") else tokens["--ground"]
+                        opacity = float(re.search(r"opacity:([\d.]+)", disabled)[1])
+                        def composite(colour):
+                            return "#" + "".join(f"{round(opacity * int(colour[i:i + 2], 16) + (1 - opacity) * int(tokens['--ground'][i:i + 2], 16)):02x}"
+                                                 for i in (1, 3, 5))
+                        ratio = contrast(composite(ink), composite(fill))
+                        self.assertGreaterEqual(ratio, 4.5, (name, selector, button))
+                        print(f"{name}: {button} contrast = {ratio:.2f}:1")
+
     def test_realistic_heading_contrast_on_both_real_ivory_pages(self):
         styles = {}
         for selector, body, context in rules((ROOT / "src/site.css").read_text()):

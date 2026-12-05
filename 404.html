@@ -18,8 +18,8 @@
 <style>
   :root { --ground:#FBF9F5; --band:#F3EFE9; --gold:#B79A56; --ink:#15172F; }
   *, *::before, *::after { box-sizing:border-box; }
-  html, body { margin:0; min-height:100%; background:var(--band); color:var(--ink); }
-  body { display:flex; min-height:100vh; padding:16px; font-family:"Albert Sans", system-ui, sans-serif; font-weight:300; }
+  html, body {overflow-x:clip; margin:0; min-height:100%; background:var(--band); color:var(--ink); }
+  body {overflow-x:clip; display:flex; min-height:100vh; padding:16px; font-family:"Albert Sans", system-ui, sans-serif; font-weight:300; }
   main {
     flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
     background:var(--ground); border:3px solid var(--gold); border-radius:12px; padding:48px 16px; text-align:center;

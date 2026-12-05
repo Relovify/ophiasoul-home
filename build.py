@@ -179,8 +179,11 @@ def strip_comments(source: str, javascript: bool = False) -> str:
 
 
 def planned_assets() -> dict[Path, str]:
-    return {ASSETS / name: strip_comments((SRC / name).read_text(encoding="utf-8"), name.endswith(".js"))
-            for name in ("site.css", "site.js")}
+    files = {ASSETS / name: strip_comments((SRC / name).read_text(encoding="utf-8"), name.endswith(".js"))
+             for name in ("site.css", "site.js")}
+    for ground in GROUNDS:
+        files[PREVIEW / ground / "assets/site.css"] = files[CSS_FILE]
+    return files
 
 
 LOGOS = list(zip(
@@ -324,7 +327,8 @@ MARK_SM_WEBP = "img-66d46b2fa2.webp"
 CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # The carousel's background art, cut out by tools/make_gears.py from the ratified A40 source
 # (brand-assets/ophiasoul/inbox/ophiasoul-carousel-bg-sunburst-r2-A.png, sha256 51de2f0b0b542744…). No redraw.
-GEARS = ("art-gears-light.webp", "art-gears-dark.webp", "art-gears-light-450.webp", "art-gears-dark-450.webp")   # 450 px: phones (TS-OPH-26)
+GEARS = ("art-gears-light.webp", "art-gears-dark.webp", "art-gears-light-450.webp", "art-gears-dark-450.webp",
+         "art-gears-dark-220.webp", "art-gears-dark-220.avif")
 ART_VALUES = ("on", "off")
 # The season decorates every CTA and keeps its share image for link previews. After `season-until` the build
 # leaves both out; the page's script removes icons from pages built before the cutoff.
@@ -2262,6 +2266,8 @@ def main(argv: list[str] | None = None) -> int:
 
     files = planned_outputs(pages, ground, args.page, art, site)
     asset_files = planned_assets()
+    gears_copies = {PREVIEW / g / "assets" / name: (ASSETS / name).read_bytes()
+                   for g in GROUNDS for name in GEARS}
     for error in check_served_assets({} if args.check else asset_files):
         print(f"build.py: {error}", file=sys.stderr)
         return 1
@@ -2276,6 +2282,19 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
         path = ROOT / name
         source = path.read_text(encoding="utf-8")
+        def clip_roots(match):
+            selector, body = match.groups()
+            if not re.search(r"\boverflow-x\s*:", body):
+                body = "overflow-x:clip;" + body
+            return selector + body + "}"
+        source = re.sub(r'(?m)^(\s*(?:html,\s*body|html|body)\s*\{)([^{}]*)\}', clip_roots, source)
+        source = re.sub(
+            r'button:disabled\{[^{}]*\}(?:\s*\.go:disabled\{[^{}]*\})?'
+            r'(?:\s*\.ghost:disabled\{[^{}]*\})?(?:\s*button\[aria-busy="true"\]\{[^{}]*\})?',
+            'button:disabled{opacity:.6;cursor:not-allowed}\n'
+            '.go:disabled{--cta:var(--band);color:var(--soft);opacity:1}\n'
+            '.ghost:disabled{color:var(--soft);border-color:var(--soft);opacity:1}\n'
+            'button[aria-busy="true"]{opacity:.6;cursor:progress}', source)
         logo_css = re.search(r"/\* logo-strip:start \*/(.*?)/\* logo-strip:end \*/", (SRC / "site.css").read_text(), re.S)[1]
         source = source.replace('<script src="assets/site.js" defer></script>', '')
         source = re.sub(r'<style id="logo-system">.*?</style>\s*', "", source, flags=re.S)
@@ -2336,6 +2355,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"build.py: {error}", file=sys.stderr)
             return 1
         stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+        stale += [p for p, data in gears_copies.items() if not p.exists() or p.read_bytes() != data]
         blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)
         chars, _ = measure_chars()
         print(f"build.py --check: {blocks} blocks in {sum(p.suffix == '.html' for p in files) // (len(GROUNDS) + 1)} page(s) pass the readability rules; "
@@ -2355,14 +2375,18 @@ def main(argv: list[str] | None = None) -> int:
             temp = Path(tmp) / f"{n}{path.suffix}"
             temp.write_text(text, encoding="utf-8")
             staged.append((temp, path))
+        for n, (path, data) in enumerate(gears_copies.items()):
+            temp = Path(tmp) / f"gears-{n}{path.suffix}"
+            temp.write_bytes(data)
+            staged.append((temp, path))
         for temp, path in staged:
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(temp), str(path))
     if node and subprocess.run([node, "--check", str(JS_FILE)], capture_output=True).returncode:
         print("build.py: assets/site.js does not parse", file=sys.stderr)
         return 1
-    print(f"build.py: wrote {len(files)} file(s); site ground: {ground}; art: {art}.")
-    for path in files:
+    print(f"build.py: wrote {len(files) + len(gears_copies)} file(s); site ground: {ground}; art: {art}.")
+    for path in (*files, *gears_copies):
         print(f"  {path.relative_to(ROOT)}")
     return 0
 

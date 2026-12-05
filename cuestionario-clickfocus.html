@@ -16,8 +16,8 @@
 :root{--ground:#FBF9F5;--band:#F3EFE9;--head:#15172F;--ink:#25294A;--soft:#555B87;--gold:#B79A56;--gold-d:#604B24;--mark:#75602F;--line:#C2A96A;--field-line:#887A58;--field:#FBF9F5;--blue:#4B5BFF;--link:#3F4FF0;--cta:#1F5F5B;--cta-label:#FBF9F5;--step-on:#75602F;--step-off:#C2A96A}
 *,*::before,*::after{box-sizing:border-box}
 ::selection{background:#D8C58D;color:#15172F}
-html{background:var(--band)}
-body{margin:0;background:var(--band);color:var(--ink);font-family:"Albert Sans","Helvetica Neue",Arial,sans-serif;font-weight:400;font-size:1.09375rem;line-height:1.7;-webkit-text-size-adjust:100%}
+html{overflow-x:clip;background:var(--band)}
+body{overflow-x:clip;margin:0;background:var(--band);color:var(--ink);font-family:"Albert Sans","Helvetica Neue",Arial,sans-serif;font-weight:400;font-size:1.09375rem;line-height:1.7;-webkit-text-size-adjust:100%}
 .frame{min-height:100vh;min-height:100dvh;padding:16px;display:flex}
 .card{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground);border:3px solid var(--gold);border-radius:12px;padding:0 clamp(20px,6vw,72px) 22px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0 13px;border-bottom:1px solid var(--gold);font-weight:300;font-size:1.1875rem;line-height:1.2;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
@@ -52,7 +52,10 @@ button{font:inherit;cursor:pointer;border-radius:999px;min-height:48px;padding:1
 .go:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--field-line)}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-button:disabled{opacity:.6;cursor:progress}
+button:disabled{opacity:.6;cursor:not-allowed}
+.go:disabled{--cta:var(--band);color:var(--soft);opacity:1}
+.ghost:disabled{color:var(--soft);border-color:var(--soft);opacity:1}
+button[aria-busy="true"]{opacity:.6;cursor:progress}
 .note{margin:14px 0 0}
 .err{color:#8A2F2A;font-size:1rem;margin:10px 0 0;min-height:1.6em}
 a{color:var(--link)}
