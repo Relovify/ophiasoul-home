@@ -604,6 +604,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .estimate h3 { margin: 0; font-size: 1rem; line-height: 1.25; }
 .estimate.realistic { border-color: var(--cta-fill); background: var(--cta-fill); color: var(--cta-label);
   --ink: var(--cta-label); --ink-2: var(--cta-label); --ink-2-card: var(--cta-label); --key: var(--cta-label); --head-1: var(--cta-label); }
+.estimate.realistic:not(.estimate-ivory) h3 { color: var(--cta-label); }
 .result-currency { color: var(--accent-text); font-size: 0.8rem; line-height: 1.2; }
 .headline-results { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 16px; min-width: 0; }
 .headline-stat { flex: 1 1 0; min-width: min-content; }

@@ -51,6 +51,47 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_realistic_heading_contrast_from_css_on_both_panel_variants(self):
+        # Check the CSS bindings offline; the browser check also measures the cascade.
+        css = (ROOT / "src/site.css").read_text()
+        styles = {}
+        for selector, body, context in rules(css):
+            if not context:
+                styles.setdefault(selector, {}).update(re.findall(r"(?:^|;)\s*([\w-]+):\s*([^;]+)", body))
+        teal_heading = styles[".estimate.realistic:not(.estimate-ivory) h3"]["color"]
+        self.assertEqual(teal_heading, "var(--cta-label)")
+        ivory_heading = styles["h3"]["color"]
+        self.assertEqual(ivory_heading, "var(--accent-text)")
+        for folder in ("", "en/"):
+            for name in ("caio.html", "caio-panel-compare.html"):
+                filename = folder + name
+                page = MotionPage((ROOT / filename).read_text())
+                panels = page.with_class("realistic")
+                self.assertEqual(len(panels), 2 if "compare" in name else 1, filename)
+                for panel in panels:
+                    ivory = "estimate-ivory" in panel["attrs"]["class"].split()
+                    panel_style = dict(styles[".estimate.realistic"])
+                    if ivory:
+                        panel_style.update(styles[".estimate.estimate-ivory"])
+                    tokens = dict(styles[":root"])
+                    tokens.update({key: value for key, value in panel_style.items() if key.startswith("--")})
+
+                    def resolve(value):
+                        while value.startswith("var("):
+                            value = tokens[value[4:-1]]
+                        self.assertRegex(value, r"^#[0-9A-Fa-f]{6}$")
+                        return value
+
+                    headings = [node for node in page.nodes if node["tag"] == "h3" and panel in node["parents"]]
+                    self.assertEqual(len(headings), 1, filename)
+                    ink = resolve(ivory_heading if ivory else teal_heading)
+                    ground = resolve(panel_style["background"])
+                    self.assertEqual((ink, ground), ("#1F5F5B", "#FBF9F5") if ivory else
+                                     ("#FBF9F5", "#1F5F5B"))
+                    ratio = contrast(ink, ground)
+                    self.assertGreaterEqual(ratio, 4.5, f"{filename}: {ink} on {ground}")
+                    print(f"{filename}: {'ivory' if ivory else 'teal'} realistic h3 = {ratio:.2f}:1")
+
     def test_panel_compare_pages_are_static_private_and_match_default_results(self):
         sitemap = (ROOT / "sitemap.xml").read_text()
         for lang in ("es", "en"):

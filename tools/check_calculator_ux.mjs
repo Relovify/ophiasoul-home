@@ -5,6 +5,33 @@ for (const mode of ['desktop', 'touch']) {
 await withBrowser(async ({ context, base }) => {
   const page = await context.newPage();
   await interceptLead(page);
+  for (const filename of ['caio.html', 'en/caio.html', 'caio-panel-compare.html', 'en/caio-panel-compare.html']) {
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${base}/${filename}`);
+      const panels = await page.locator('.estimate.realistic').evaluateAll(items => {
+        const luminance = color => {
+          const channels = color.match(/[\d.]+/g).slice(0, 3).map(c => Number(c) / 255)
+            .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+          return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+        };
+        return items.map(panel => {
+          const ink = getComputedStyle(panel.querySelector('h3')).color;
+          const ground = getComputedStyle(panel).backgroundColor;
+          const light = Math.max(luminance(ink), luminance(ground));
+          const dark = Math.min(luminance(ink), luminance(ground));
+          return { variant: panel.classList.contains('estimate-ivory') ? 'ivory' : 'teal',
+            ink, ground, contrast: (light + 0.05) / (dark + 0.05) };
+        });
+      });
+      assert.equal(panels.length, filename.includes('compare') ? 2 : 1, `${filename}: missing realistic panel`);
+      for (const panel of panels) {
+        assert(panel.contrast >= 4.5,
+          `${mode} ${filename} ${width} px ${panel.variant}: h3 ${panel.ink} on ${panel.ground} = ${panel.contrast}:1, below 4.5:1`);
+      }
+      console.log(`PASS: ${mode}, ${filename}, ${width} px: realistic h3 contrast >= 4.5:1 for ${panels.map(panel => panel.variant).join(', ')}.`);
+    }
+  }
   for (const lang of ['es', 'en']) {
     for (const width of [320, 375, 600, 700, 767, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
