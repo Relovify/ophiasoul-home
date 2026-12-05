@@ -179,11 +179,8 @@ def strip_comments(source: str, javascript: bool = False) -> str:
 
 
 def planned_assets() -> dict[Path, str]:
-    files = {ASSETS / name: strip_comments((SRC / name).read_text(encoding="utf-8"), name.endswith(".js"))
-             for name in ("site.css", "site.js")}
-    for ground in GROUNDS:
-        files[PREVIEW / ground / "assets/site.css"] = files[CSS_FILE]
-    return files
+    return {ASSETS / name: strip_comments((SRC / name).read_text(encoding="utf-8"), name.endswith(".js"))
+            for name in ("site.css", "site.js")}
 
 
 LOGOS = list(zip(
@@ -2266,8 +2263,6 @@ def main(argv: list[str] | None = None) -> int:
 
     files = planned_outputs(pages, ground, args.page, art, site)
     asset_files = planned_assets()
-    gears_copies = {PREVIEW / g / "assets" / name: (ASSETS / name).read_bytes()
-                   for g in GROUNDS for name in GEARS}
     for error in check_served_assets({} if args.check else asset_files):
         print(f"build.py: {error}", file=sys.stderr)
         return 1
@@ -2355,7 +2350,6 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"build.py: {error}", file=sys.stderr)
             return 1
         stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
-        stale += [p for p, data in gears_copies.items() if not p.exists() or p.read_bytes() != data]
         blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)
         chars, _ = measure_chars()
         print(f"build.py --check: {blocks} blocks in {sum(p.suffix == '.html' for p in files) // (len(GROUNDS) + 1)} page(s) pass the readability rules; "
@@ -2375,18 +2369,14 @@ def main(argv: list[str] | None = None) -> int:
             temp = Path(tmp) / f"{n}{path.suffix}"
             temp.write_text(text, encoding="utf-8")
             staged.append((temp, path))
-        for n, (path, data) in enumerate(gears_copies.items()):
-            temp = Path(tmp) / f"gears-{n}{path.suffix}"
-            temp.write_bytes(data)
-            staged.append((temp, path))
         for temp, path in staged:
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(temp), str(path))
     if node and subprocess.run([node, "--check", str(JS_FILE)], capture_output=True).returncode:
         print("build.py: assets/site.js does not parse", file=sys.stderr)
         return 1
-    print(f"build.py: wrote {len(files) + len(gears_copies)} file(s); site ground: {ground}; art: {art}.")
-    for path in (*files, *gears_copies):
+    print(f"build.py: wrote {len(files)} file(s); site ground: {ground}; art: {art}.")
+    for path in files:
         print(f"  {path.relative_to(ROOT)}")
     return 0
 
