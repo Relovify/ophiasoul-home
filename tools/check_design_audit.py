@@ -620,8 +620,19 @@ if (true) /a\/\/b/.test(url); // remove'''
         self.assertIn(".outcome-toggle:focus-visible, .tag:focus-visible", css)
         self.assertIn("repeat(2, minmax(0, 1fr))", css)
         declarations = {selector: body for selector, body, context in rules(css) if not context}
-        self.assertIn('12px/1.5', declarations['.process-labels'])
-        self.assertIn('68fr 84fr 68fr', declarations['.process-labels'])
+        process_labels = declarations['.process-labels']
+        self.assertIn('display: grid', process_labels)
+        self.assertIn('grid-template-columns: repeat(3, minmax(0, 1fr))', process_labels)
+        gap = re.search(r'column-gap:\s*([\d.]+)px', process_labels)
+        self.assertIsNotNone(gap)
+        self.assertGreaterEqual(float(gap[1]), 8)
+        font_size = re.search(r'font:\s*400\s+([\d.]+)px/', process_labels)
+        self.assertIsNotNone(font_size)
+        self.assertGreaterEqual(float(font_size[1]), 12)
+        self.assertLessEqual(float(font_size[1]), 14)
+        self.assertIn('font: inherit', declarations['.process-labels li'])
+        self.assertIn('margin: 0;', process_labels)
+        self.assertIn('text-align: center', process_labels)
         self.assertIn('white-space: nowrap', declarations['.process-labels li'])
         phone = {selector: body for selector, body, context in rules(css)
                  if context == ('@media (max-width: 619.98px)',)}

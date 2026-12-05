@@ -914,8 +914,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   color: var(--icon-gold);
   filter: drop-shadow(0 1px .4px var(--icon-shade)) drop-shadow(0 -.5px .3px var(--icon-tint));
 }
-.process-labels { display: grid; grid-template-columns: 68fr 84fr 68fr; list-style: none; padding: 0; margin: -16px 0 0; max-width: none; font: 400 12px/1.5 var(--font); text-align: center; }
-.process-labels li { min-width: 0; white-space: nowrap; }
+.process-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; list-style: none; padding: 0; margin: 0; max-width: none; font: 400 12px/1.5 var(--font); text-align: center; }
+.process-labels li { min-width: 0; font: inherit; white-space: nowrap; }
 .outcome-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
 .outcome-toggle::after { content: ""; width: 8px; height: 8px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(225deg); flex: 0 0 auto; margin-right: 4px; }
 .outcome-toggle[aria-expanded="false"]::after { transform: rotate(45deg); }

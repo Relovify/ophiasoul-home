@@ -1792,9 +1792,9 @@ def outcome_art(kind: str, labels: str = "") -> str:
     drawings = {
         "time": '<circle cx="64" cy="36" r="11"/><path d="M42 98V75q0-22 22-22t22 22v23M53 98V78m22 20V78"/>'
                 '<g class="returned-hours"><circle cx="153" cy="55" r="22"/><path d="M153 40v15l10 6M126 55h-21m7-7-7 7 7 7"/></g>',
-        "flow": '<path d="M34 69h56m22 0h56"/><g class="process-step step-1"><rect x="20" y="58" width="28" height="22" rx="3"/></g>'
+        "flow": '<path d="M34 69h56m22 0h56"/><g class="process-step step-1"><rect x="21" y="58" width="28" height="22" rx="3"/></g>'
                 '<g class="process-step step-2"><rect x="96" y="58" width="28" height="22" rx="3"/></g>'
-                '<g class="process-step step-3"><rect x="172" y="58" width="28" height="22" rx="3"/></g>'
+                '<g class="process-step step-3"><rect x="171" y="58" width="28" height="22" rx="3"/></g>'
                 '<g class="person-approval"><circle cx="110" cy="18" r="7"/><path d="M96 43v-5q0-12 14-12t14 12v5M110 43v15"/>'
                 '<circle cx="110" cy="69" r="6"/></g>',
         "log": '<path d="M48 14h104l20 20v72H48zM152 14v22h20"/>'
