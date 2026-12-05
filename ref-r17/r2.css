@@ -1,0 +1,29 @@
+/* r2 · hero background layer (behind everything in the hero) */
+.hero > canvas.hero-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0}
+.hero > canvas.hero-bg.on{opacity:1}
+.motion .hero > canvas.hero-bg{transition:opacity 600ms var(--ease)}
+
+/* r2 · named logo carousel */
+.mq{display:flex;align-items:center;gap:14px;min-width:0}
+.mq-view{flex:1;min-width:0;overflow:hidden}
+.mq-track{display:flex}
+.motion .mq-track{width:max-content}
+.mq-list{display:flex;flex-wrap:wrap;gap:14px 30px;list-style:none;margin:0;padding:0}
+.mq-list li{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:.9375rem;line-height:1.2;white-space:nowrap}
+.mq-list svg{width:22px;height:22px;flex:none}
+.mq-list[aria-hidden]{display:none}
+.mq-toggle{display:none}
+.motion .mq-view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.motion .mq-list{flex-wrap:nowrap;padding-right:30px}
+.motion .mq-list[aria-hidden]{display:flex}
+.motion .mq-track{animation:mq var(--dur,70s) linear infinite;animation-play-state:paused}
+.motion .mq.run .mq-track{animation-play-state:running}
+.motion .mq.run .mq-view:hover .mq-track,.motion .mq.run .mq-view:focus .mq-track,.motion .mq.run.paused .mq-track{animation-play-state:paused}
+.mq-view:focus-visible{outline-offset:4px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.motion .mq-toggle{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--mark);cursor:pointer;transition:border-color 150ms var(--ease),color 150ms var(--ease)}
+.mq-toggle:hover{border-color:var(--line);color:var(--ink-d)}
+.mq-toggle svg{width:12px;height:12px}
+.mq-toggle .i-play,.mq-toggle[aria-pressed="true"] .i-pause{display:none}
+.mq-toggle[aria-pressed="true"] .i-play{display:block}
+html:not(.motion) .tools-row{align-items:start}
