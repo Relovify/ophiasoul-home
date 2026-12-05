@@ -1121,6 +1121,9 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
 .company-face.is-chosen .company-tokens { max-width: 70%; font-size: 11px; }
 .company-face .company-token { white-space: nowrap; }
 .company-face .company-token > span { overflow-wrap: normal; }
+@media (768px <= width < 860px) {
+  .company-face.is-chosen > svg { width: clamp(24px, 24cqi, 64px); height: clamp(24px, 24cqi, 64px); }
+}
 @media (width < 768px) {
   .company-picker { column-gap: 0; padding-bottom: 34px; }
   .company-face.is-chosen > svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: clamp(12px, 20cqi, 32px); height: clamp(12px, 20cqi, 32px); }
