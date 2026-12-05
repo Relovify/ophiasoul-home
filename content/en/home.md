@@ -21,7 +21,7 @@ Your first AI process working in 4 months.
 >> [Let's talk](booking:)
 
 == 02 · text · id=work-with · layout=stack ==
-## [line to approve]
+## What we work with
 
 carousel-pause: [line to approve]
 

@@ -56,6 +56,7 @@
   --select-bg: #D8C58D;
   --select-ink: #15172F;
   --rim-1: #D8C58D;          
+  --rim-highlight: #FFF6DC;
   --rim-2: #B79A56;
   --rim-3: #75602F;
   --grain: none;
@@ -914,7 +915,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .hero-cta::before { content: none; }
 @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
 .hero-cta::before { content: ""; position: absolute; inset: -2px; padding: 2px; border-radius: inherit; pointer-events: none;
-  background: conic-gradient(from var(--rim-angle), transparent 0deg 305deg, var(--rim-2) 325deg, var(--rim-1) 340deg, transparent 360deg);
+  background: conic-gradient(from var(--rim-angle), transparent 0deg 300deg, var(--rim-1) 315deg, var(--rim-highlight) 330deg, var(--rim-1) 345deg, transparent 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
 }
