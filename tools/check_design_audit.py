@@ -9,6 +9,7 @@ import re
 import unittest
 from unittest.mock import patch
 import tempfile
+from urllib.parse import unquote, urlsplit
 from check_scroll_motion import Page as MotionPage, contrast, rules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,16 +94,51 @@ class DesignAuditChecks(unittest.TestCase):
                 r"Dirección de IA a tiempo parcial|Fractional AI leadership|fractional Chief AI Officer", re.I),
                 path.relative_to(ROOT).as_posix())
 
-    def test_moved_copy_allowance_stops_at_the_approved_product_text(self):
+    def test_product_introduction_allowance_stops_at_approved_text(self):
         pages = build.load_pages(None)
         product = next(page for page in pages if page["meta"]["output"] == "caio.html")
         block = next(block for block in product["blocks"] if block["options"].get("id") == "direccion")
-        next(item for item in block["items"] if item["type"] == "para")["text"] += " palabra."
+        prose = [item for item in block["items"] if item["type"] == "para"]
+        prose[0]["text"] += " palabra" * (168 - sum(build.words(item["text"]) for item in prose))
         problems, _ = build.check_site(pages)
         self.assertTrue(any(problem.rule == "fold-long-material" and
-                            "202 words of running text; the most is 201" in problem.message
+                            "168 words of running text; the most is 167" in problem.message
                             for problem in problems))
         self.assertEqual(build.LONG_LIMITS["prose_words"], 150)
+
+    def test_relative_links_resolve_on_every_served_root_and_english_page(self):
+        for path in served_html():
+            if path.parent not in (ROOT, ROOT / "en"):
+                continue
+            for _, attrs in Page(path.read_text()).nodes:
+                for attribute in ("href", "src"):
+                    value = attrs.get(attribute, "")
+                    if not value or value.startswith(("#", "/")) or urlsplit(value).scheme in ("http", "https", "mailto", "tel", "data"):
+                        continue
+                    relative = unquote(urlsplit(value).path)
+                    target = path.parent / relative
+                    self.assertTrue(target.is_file() or target.is_dir() or Path(str(target) + ".html").is_file(),
+                                    f"{path.relative_to(ROOT)}: unresolved {attribute}")
+
+    def test_added_closing_blocks_and_checklist_button(self):
+        home = MotionPage((ROOT / "index.html").read_text())
+        agenda = next(n for n in home.nodes if n["attrs"].get("id") == "agenda")
+        for filename, note_id in (("quien-esta-detras.html", "b10"), ("lista-de-verificacion.html", "b11")):
+            page = MotionPage((ROOT / filename).read_text())
+            close = next(n for n in page.nodes if n["attrs"].get("id") == "agenda")
+            note = next(n for n in page.nodes if n["attrs"].get("id") == note_id)
+            self.assertLess(page.nodes.index(close), page.nodes.index(note))
+            self.assertEqual(" ".join(close["text"].split()), " ".join(agenda["text"].split()))
+            for cls in ("art-gears", "cover-mark", "cta"):
+                self.assertEqual(len([n for n in page.with_class(cls) if close in n["parents"]]),
+                                 len([n for n in home.with_class(cls) if agenda in n["parents"]]))
+        page = MotionPage((ROOT / "lista-de-verificacion.html").read_text())
+        download = page.with_class("file")[0]
+        self.assertIn("cta", download["attrs"]["class"].split())
+        self.assertIn("download", download["attrs"])
+        self.assertEqual(download["attrs"]["href"], "ophiasoul-lista-de-verificacion.pdf")
+        self.assertEqual(download["text"], "Descargar PDF")
+        self.assertFalse(any(download in n["parents"] and n["tag"] == "img" for n in page.nodes))
 
     def test_path_fallback_starts_at_month_twelve_on_both_horizons(self):
         for lang in ("es", "en"):
@@ -231,10 +267,13 @@ class DesignAuditChecks(unittest.TestCase):
                         self.assertEqual(len(buttons), 1)
                         self.assertNotRegex(card, r"[$€£]|(?:USD|MXN)\s*\d")
                 guarantee = "If, for reasons on our side," if lang else "Si por causas nuestras"
-                self.assertIn(guarantee, product.split('id="recorrido"', 1)[1].split("</section>", 1)[0])
+                self.assertNotIn(guarantee, product.split('id="recorrido"', 1)[1].split("</section>", 1)[0])
+                self.assertIn(guarantee, product.split('id="paquetes"', 1)[1].split("</section>", 1)[0])
                 self.assertNotIn(guarantee, product.split('id="agenda"', 1)[1].split("</section>", 1)[0])
                 self.assertNotIn("60 days later" if lang else "60 días después", product)
-                self.assertIn("By mid-sized we mean USD 5–100 million in annual sales." if lang else "Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año", product)
+                self.assertNotIn("By mid-sized we mean" if lang else "Por empresa mediana entendemos",
+                                 " ".join(n["text"] for n in MotionPage(product).nodes if n["tag"] == "p"))
+                self.assertIn("companies with USD 5–100 million in annual sales." if lang else "Ventas de MXN 95 a 1,900 millones al año.", product.split('id="calc"', 1)[1].split("</section>", 1)[0])
                 self.assertNotIn("By mid-sized" if lang else "Por empresa mediana", home)
                 self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime, como tu director de inteligencia artificial", product)
                 if lang:

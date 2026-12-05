@@ -106,14 +106,26 @@ answer: Un plazo corto y definido en el contrato, para que tu empresa pueda info
 
 answer: Te dan la información que tu aviso de privacidad necesita (qué datos, para qué finalidades, quién los recibe) y te dicen si hay decisiones automatizadas, para que las personas puedan ejercer su derecho de oposición.
 
-== 11 · note ==
+== 11 · close · id=agenda ==
+## Siguiente paso
+
+tab: Siguiente paso
+
+Hablemos del proceso que más horas le cuesta a tu equipo.
+
+%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
+>> [Platiquemos](booking:)
+
+^? El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
+
+== 12 · note · id=b11 ==
 %% D-20261202-12: the legal note moved to /condiciones#lista; the footer's «Condiciones» link leads there (a note block holds two paragraphs).
 %% D-20261202-12: the name on one line, the line «Entregamos sistemas que funcionan» on the next, never on the same line.
 **Ophiasoul**
 
 Entregamos sistemas que funcionan.
 
-== 12 · footer ==
+== 13 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones#lista) [Dirección de IA y diseño de sistemas](caio)

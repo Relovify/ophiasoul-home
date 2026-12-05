@@ -347,10 +347,11 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         conditions_paths = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
                             if tag == "a" and re.fullmatch(target, a.get("href", ""))]
         assert len(conditions_paths) == 1, filename
-        assert conditions_paths[0][-1] == ("p", {"id": "calculator-conditions"}), filename
-        limits_end = visible.split('<p id="calculator-conditions">', 1)[1].split('</p>', 1)[0]
-        assert re.search(r'\S.* <a href="' + target + r'">[^<]+</a>\.$', limits_end), filename
-        assert heading_positions[2] < visible.index('id="calculator-disclaimer"') < visible.index('id="calculator-conditions"')
+        assert conditions_paths[0][-1] == ("p", {"class": "gross-value-note"}), filename
+        gross_note = visible.split('<p class="gross-value-note">', 1)[1].split('</p>', 1)[0]
+        assert re.search(r'\S.*\. <a href="' + target + r'">[^<]+</a>$', gross_note), filename
+        assert heading_positions[2] < visible.index('id="calculator-disclaimer"')
+        assert 'id="calculator-conditions"' not in source
         starting_note = html.escape(datasets[lang]["startingFiguresNote"])
         starting_paragraph = f'<p class="starting-figures">{starting_note}</p>'
         page_text = "".join(text for text, _ in Calculator(source).text)
@@ -492,7 +493,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert 'id="mid-definition"' not in visible
         note_ids = {"micro-limit", "hint-people", "hint-cost", "realistic-note",
                     "technical-note", "hours-basis", "calculator-rate", "browser-note",
-                    "calculator-disclaimer", "calculator-conditions", sources_id}
+                    "calculator-disclaimer", sources_id}
         for note_id in note_ids:
             matches = [path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == note_id]
             assert len(matches) == 1 and is_notes(matches[0]), (filename, note_id)
@@ -550,13 +551,29 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                       "Activa un área y añade personal.", "0.5 es una persona a medio tiempo." ])
         for phrase in required:
             assert phrase in html.unescape(visible), (filename, phrase)
-        assert visible.count('class="gross-value-note"') == 2
+        assert visible.count('class="gross-value-note"') == 1
         gross_notes = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
                        if tag == "p" and a.get("class") == "gross-value-note"]
-        assert len(gross_notes) == 2 and all(not is_notes(path) for path in gross_notes), filename
+        assert len(gross_notes) == 1 and all(not is_notes(path) for path in gross_notes), filename
         assert all(not any(tag == "details" or "hidden" in a for tag, a in path) for path in gross_notes), filename
         gross_text = required[5]
-        assert gross_text[:-1] in limits_end, filename
+        assert gross_note.startswith(gross_text + " <a "), filename
+        assert any("realistic" in a.get("class", "").split() for _, a in gross_notes[0]), filename
+        visible_text = " ".join("".join(t for t, path in Calculator(source).text
+                                      if not any(tag in ("script", "style") for tag, _ in path)).split())
+        statements = ([gross_text,
+                       "a written proposal or a written reason not to continue",
+                       "If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.",
+                       "Our own focus, as on the home page, is companies with USD 5–100 million in annual sales."]
+                      if lang == "en" else [gross_text,
+                       "una propuesta por escrito o una razón por escrito para no continuar",
+                       "Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.",
+                       "Mediana: " + datasets[lang]["segments"][2]["boundary"]])
+        for statement in statements:
+            assert visible_text.count(statement) == 1, (prefix + filename, statement)
+        assert ("By mid-sized we mean" if lang == "en" else "Por empresa mediana entendemos") not in visible_text
+        package_text = source.split('class="package-cards"', 1)[1].split('</section>', 1)[0]
+        assert ("Running means that the agreed process" if lang == "en" else "Funcionando significa que el proceso acordado") in package_text
         assert len(re.findall(r'<tr><th scope="row">', visible)) == 7
         for d in datasets[lang]["departments"]:
             assert f'<td>{d["automationScore"]:g}</td>' in visible

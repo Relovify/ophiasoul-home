@@ -1,6 +1,6 @@
 // Offline controller checks. The DOM adapter does not render CSS or view timelines.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const script = readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8');
@@ -21,8 +21,9 @@ function node(names = '', top = 1200, height = 100) {
   };
 }
 
-function fixture({ reduced = false, observers = true, timeline = false, statementTop = 1200 } = {}) {
-  const root = node(), heading = node(), statement = node('scroll-statement', statementTop);
+function fixture({ reduced = false, observers = true, timeline = false } = {}) {
+  const root = node(), heading = node(), statement = node('statement');
+  statement.id = 'h-personas';
   const steps = [node('step'), node('step'), node('step')], diagram = node('flow-diagram'), hero = node('cover-mark');
   hero.children = [node('mark-sheen')];
   const staticHero = node('cover-mark');
@@ -56,7 +57,6 @@ function fixture({ reduced = false, observers = true, timeline = false, statemen
     querySelectorAll(s) {
       if (s.includes(':has(')) throw new SyntaxError('Unsupported selector');
       if (s === '.slide:not(.cover)') return [{ querySelectorAll: () => [heading, statement, ...steps] }];
-      if (s === '.scroll-statement') return [statement];
       if (s.startsWith('.flow-diagram,')) return [diagram, hero, staticHero];
       if (s === '.scroll-band, .band-edge') return [band, entry, exit];
       if (s.startsWith('.motion-reveal,')) return [heading, statement, ...steps];
@@ -77,18 +77,31 @@ function fixture({ reduced = false, observers = true, timeline = false, statemen
 let passed = 0;
 function check(name, run) { run(); passed++; console.log('PASS ' + name); }
 
-check('three steps use 180 ms spacing; statement reveals once after 15% entry', () => {
+check('three steps use 180 ms spacing; the personas heading stays static', () => {
   const f = fixture();
   assert.deepEqual(f.steps.map(s => s.style.values['--motion-delay']), ['0ms', '180ms', '360ms']);
-  assert(f.statement.classList.contains('statement-pending'));
-  assert(!f.statement.classList.contains('motion-reveal'), 'words own the statement transition');
-  f.reveal.emit(f.statement, true, .14);
-  assert(!f.statement.classList.contains('motion-visible'));
-  f.reveal.emit(f.statement, true, .15);
-  assert(f.statement.classList.contains('motion-visible'));
+  assert(!f.statement.classList.contains('motion-reveal'));
   assert(!f.reveal.targets.has(f.statement));
-  const loadedInView = fixture({ statementTop: 100 });
-  assert(!loadedInView.statement.classList.contains('statement-pending'));
+});
+
+check('served pages contain no word reveal markup', () => {
+  const root = new URL('../', import.meta.url);
+  const config = readFileSync(new URL('_config.yml', root), 'utf8');
+  const block = config.match(/^exclude:\s*\n((?:[ \t]+.*\n|\s*\n)*)/m)?.[1] || '';
+  const excludes = block.split('\n').map(line => line.match(/^\s+-\s+([^#]+)/)?.[1]?.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+  function walk(folder, prefix = '') {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const name = prefix + entry.name;
+      if (entry.name.startsWith('.') || excludes.some(excluded => name === excluded || name.startsWith(excluded + '/'))) continue;
+      const url = new URL(entry.name + (entry.isDirectory() ? '/' : ''), folder);
+      if (entry.isDirectory()) walk(url, name + '/');
+      else if (entry.name.endsWith('.html')) {
+        const source = readFileSync(url, 'utf8');
+        for (const token of ['statement-word', 'statement-pending', 'scroll-statement']) assert(!source.includes(token), name + ': ' + token);
+      }
+    }
+  }
+  walk(root);
 });
 
 check('flow and approved hero loops pause when they leave the viewport', () => {
@@ -130,12 +143,12 @@ check('reduced motion and missing observers leave content in its final state', (
   for (const options of [{ reduced: true }, { observers: false }]) {
     const f = fixture(options);
     assert(!f.root.classList.contains('js-motion'));
-    assert(!f.statement.classList.contains('statement-pending'));
+    assert(!f.statement.classList.contains('motion-reveal'));
   }
   const f = fixture();
   f.reduce(true);
   assert(!f.root.classList.contains('js-motion'));
-  assert(f.statement.classList.contains('motion-visible'));
+  assert(!f.statement.classList.contains('motion-reveal'));
   assert(f.steps.every(s => s.classList.contains('motion-visible')));
   f.reduce(false);
   assert(f.root.classList.contains('js-motion'));

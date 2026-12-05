@@ -82,18 +82,13 @@
         var stagger = 0;
         var stepStagger = 0;
         Array.prototype.forEach.call(section.querySelectorAll('h2, h3, .card, ol.steps > li'), function (el) {
-          if (el.matches('.scroll-statement')) { return; }
+          if (el.id === 'h-personas') { return; }
           if (el.closest('.card') && !el.matches('.card')) { return; }
           if (el.getBoundingClientRect().top < window.innerHeight || el.classList.contains('motion-visible')) { return; }
           el.style.setProperty('--motion-delay', el.matches('.card, ol.steps > li') ? stepStagger++ * 180 + 'ms' : stagger++ * 75 + 'ms');
           el.classList.add('motion-reveal');
           revealObserver.observe(el);
         });
-      });
-      Array.prototype.forEach.call(document.querySelectorAll('.scroll-statement'), function (el) {
-        if (el.getBoundingClientRect().top < window.innerHeight || el.classList.contains('motion-visible')) { return; }
-        el.classList.add('statement-pending');
-        revealObserver.observe(el);
       });
       Array.prototype.forEach.call(document.querySelectorAll('.tick, [data-layout="document"] .slide + .slide > .wrap, .foot'), function (el) {
         if (el.closest('.cover') || el.getBoundingClientRect().top < window.innerHeight || el.classList.contains('motion-visible')) { return; }
@@ -112,7 +107,7 @@
       if (!canMove()) {
         root.classList.remove('js-motion');
         if (revealObserver) { revealObserver.disconnect(); }
-        Array.prototype.forEach.call(document.querySelectorAll('.motion-reveal, .motion-line, .motion-divider, .scroll-statement'), function (el) {
+        Array.prototype.forEach.call(document.querySelectorAll('.motion-reveal, .motion-line, .motion-divider'), function (el) {
           el.classList.add('motion-visible');
         });
         Array.prototype.forEach.call(document.querySelectorAll('.motion-shining'), function (el) { el.classList.remove('motion-shining'); });
@@ -871,7 +866,7 @@
       page.node.addAnnot(pdf.context.register(pdf.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [44, y - 3, 350, y + 13],
         Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: lib.PDFString.of(booking) } })));
       y -= 18;
-      paragraph(document.querySelector('.gross-value-note').textContent.trim(), 6.5, 524, textFont, 8);
+      paragraph(document.querySelector('.gross-value-note').firstChild.textContent.trim(), 6.5, 524, textFont, 8);
       paragraph(model.pathCaption, 6.5, 524, textFont, 8);
       return pdf.save();
     }

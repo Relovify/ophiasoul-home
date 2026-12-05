@@ -92,10 +92,22 @@ Por eso Ophiasoul trabaja dentro de tu operación y empieza por las personas: qu
 
 [Dirección de IA y diseño de sistemas](caio)
 
-== 10 · note ==
+== 10 · close · id=agenda ==
+## Siguiente paso
+
+tab: Siguiente paso
+
+Hablemos del proceso que más horas le cuesta a tu equipo.
+
+%% The button goes to the booking address in content/_site.txt (`booking-url:`); until the calendar exists, the e-mail.
+>> [Platiquemos](booking:)
+
+^? El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
+
+== 11 · note · id=b10 ==
 Ophiasoul. Entregamos sistemas que funcionan.
 
-== 11 · footer ==
+== 12 · footer ==
 %% The legal name stays, as on every page and in the privacy notice (the responsible party). The body names no city and no «oficinas»; card F1 of the review page asks James to confirm this or pick another option.
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 

@@ -35,8 +35,6 @@ Ophiasoul takes on your company's AI leadership part time and leads the transfor
 
 Jaime, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
-By mid-sized we mean USD 5–100 million in annual sales. Mexico's official “mediana” (medium) class ends at about USD 13 million (MXN 250 million).
-
 ### Why we work part-time inside your company
 
 An outside advisor holds no place in your organization and only gives recommendations. A full-time Chief AI Officer costs more than a mid-sized company can carry when it is not itself an AI company. Ophiasoul works inside your company for a few months, as part of the team, without the long-term commitment or the cost of a full-time hire.
@@ -84,7 +82,7 @@ tab: Packages
 
 package: AI Operating Blueprint :: One business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
 package: AI Operating Leadership :: Your first AI process in production in 4 months, with a named owner on your side.
-package-note: If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. [Conditions](conditions#guarantee)
+package-note: If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [Conditions](conditions#guarantee)
 package: Custom projects :: Bigger builds after the Blueprint, scoped and priced based on the value it measured.
 
 == 06 · steps · id=recorrido · art=gears ==
@@ -98,10 +96,6 @@ flow-labels: AI Operating Blueprint|Build|In production
 - End of month 3 :: Board memo.
 - End of month 4 :: In production, with an owner on your side.
 - From month 4 :: Improvements, monthly report, change management and roadmap.
-
-The Blueprint delivers a written proposal or a written reason not to continue.
-
-^^ If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [Conditions](conditions#guarantee)
 
 == 07 · text · id=nombre ==
 ## What stays in your name

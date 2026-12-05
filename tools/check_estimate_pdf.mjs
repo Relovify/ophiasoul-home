@@ -27,11 +27,11 @@ async function offlinePdfCheck() {
     const headlineEnd = source.indexOf('    var figureAttrs', headlineStart);
     const headline = new Function('english', 'num', 'currency', 'exactWhole', source.slice(headlineStart, headlineEnd) + '; return headline;')(english, num, currency, exactWhole);
     const estimateTitle = english ? 'Estimate of the time and money AI can win back' : 'Estimación de tiempo y dinero recuperable con IA';
-    const gross = decode(html.match(/<p class="gross-value-note">(.*?)<\/p>/s)[1]);
+    const gross = decode(html.match(/<p class="gross-value-note">([^<]+) <a /s)[1]);
     const booking = decode(html.match(/<a class="cta" href="([^"]+)"/)[1]);
     const document = { querySelector(selector) {
       if (selector === 'script[src$="site.js"]') return { src: 'http://localhost/assets/site.js' };
-      if (selector === '.gross-value-note') return { textContent: gross };
+      if (selector === '.gross-value-note') return { firstChild: { textContent: gross + ' ' } };
       if (selector === '.bar a.cta') return { href: booking };
       throw Error('Unexpected selector: ' + selector);
     } };
@@ -63,6 +63,7 @@ async function offlinePdfCheck() {
       };
       let bytes;
       try { bytes = await makePdf(estimate); } finally { PDFLib.PDFPage.prototype.drawText = drawText; }
+      assert.equal(drawn.filter(line => line.size === 6.5).map(line => line.text).join(' '), gross + ' ' + model.pathCaption);
       const pdf = await PDFDocument.load(bytes);
       assert.equal(pdf.getPageCount(), 1);
       assert.equal(pdf.getTitle(), estimateTitle);

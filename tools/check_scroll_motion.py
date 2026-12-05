@@ -148,8 +148,11 @@ class ScrollMotionChecks(unittest.TestCase):
                 labels = product.with_class('flow-labels')[0]
                 for node in product.nodes:
                     if node['tag'] == 'li' and labels in node['parents']:
-                        self.assertIn(node['text'].replace('\u00ad', '').casefold(), product_original)
-                statement = page.with_class('scroll-statement')[0]
+                        self.assertNotIn('\u00ad', node['text'])
+                        self.assertIn(node['text'].casefold(), product_original)
+                statement = next(n for n in page.nodes if n['attrs'].get('id') == 'h-personas')
+                self.assertEqual(statement['tag'], 'h2')
+                self.assertIn('statement', statement['attrs'].get('class', '').split())
                 block = next(b for b in content['blocks'] if b['options'].get('id') == 'personas')
                 heading = next(it['text'] for it in block['items'] if it['type'] == 'title')
                 self.assertEqual(statement['text'], build.plain(heading))
@@ -162,8 +165,13 @@ class ScrollMotionChecks(unittest.TestCase):
                     self.assertEqual(link['text'], next(it['text'] for it in block['items'] if it['type'] == 'tab'))
                     self.assertNotIn('aria-current', link['attrs'])
 
+    def test_served_pages_have_no_word_reveal_markup(self):
+        for path in list(ROOT.glob('*.html')) + list((ROOT / 'en').glob('*.html')) + list((ROOT / 'preview').rglob('*.html')):
+            for token in ('statement-word', 'statement-pending', 'scroll-statement'):
+                self.assertNotIn(token, path.read_text(), str(path))
+
     def test_new_and_previous_hidden_motion_states_are_screen_only(self):
-        targets = ('statement-pending', 'header-ready', 'count-final', 'button-shine::after', 'motion-reveal', 'motion-line')
+        targets = ('header-ready', 'count-final', 'button-shine::after', 'motion-reveal', 'motion-line')
         for selector, body, context in rules(CSS):
             if any(t in selector for t in targets) and re.search(r'opacity:\s*0(?:;|\s)', body):
                 self.assertTrue(any(c.startswith('@media screen') for c in context), selector)

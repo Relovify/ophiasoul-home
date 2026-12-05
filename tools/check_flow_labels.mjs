@@ -78,10 +78,31 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         await page.evaluate(() => document.fonts.ready);
         const labels = await page.locator('.flow-labels li').evaluateAll(items => items.map(item => {
           const r = item.getBoundingClientRect();
-          return { scroll: item.scrollWidth, client: item.clientWidth, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+          const text = item.textContent;
+          const words = [];
+          const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+          for (let node; (node = walker.nextNode());) {
+            for (const match of node.textContent.matchAll(/\S+/gu)) {
+              const range = document.createRange();
+              range.setStart(node, match.index);
+              range.setEnd(node, match.index + match[0].length);
+              const rects = [...range.getClientRects()];
+              words.push({ word: match[0], tops: rects.map(rect => rect.top),
+                fits: rects.every(rect => rect.left >= r.left - 1 && rect.right <= r.right + 1) });
+            }
+          }
+          return { text, words, fontSize: parseFloat(getComputedStyle(item).fontSize),
+            scroll: item.scrollWidth, client: item.clientWidth, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
         }));
         assert.equal(labels.length, 3);
         labels.forEach((label, i) => {
+          assert(!label.text.includes('\u00ad'), path + ' ' + width + ': soft hyphen');
+          assert(label.fontSize >= 11, path + ' ' + width + ': font below 11 px');
+          for (const word of label.words) {
+            assert(word.tops.length > 0 && Math.max(...word.tops) - Math.min(...word.tops) <= 1,
+              path + ' ' + width + ': split word ' + word.word);
+            assert(word.fits, path + ' ' + width + ': word outside label ' + word.word);
+          }
           assert(label.scroll <= label.client, `${path} ${width}: label overflow`);
           labels.slice(i + 1).forEach(other => assert(!(label.left < other.right && label.right > other.left && label.top < other.bottom && label.bottom > other.top), `${path} ${width}: labels overlap`));
         });

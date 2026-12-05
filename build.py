@@ -786,8 +786,7 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
         if meta.get("output") == "quien-esta-detras.html" and options.get("id") == "tecnologia":
             lim = dict(lim, sentence_words=37)
         if long_allowed and meta.get("output") == "caio.html" and options.get("id") == "direccion":
-            # The approved home definition now follows the existing product introduction.
-            lim = dict(lim, prose_words=201)
+            lim = dict(lim, prose_words=167)
         if long_allowed and options.get("id") == "nosotros" and meta.get("output") in ("index.html", "en/index.html"):
             lim = dict(lim, block_words=173 if meta["lang"] == "es" else 160)
         first_problem = len(out)
@@ -1559,9 +1558,8 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                    f'<th>{"Source" if lang == "en" else "Fuente"}</th></tr></thead><tbody>{score_rows}</tbody></table>')
     gross = ("Gross value of released capacity, before implementation and operating costs; not guaranteed cash savings." if lang == "en" else
              "Valor bruto de la capacidad liberada, antes de costos de implementación y operación; no es un ahorro garantizado.")
-    gross_note = f'<p class="gross-value-note">{gross}</p>'
+    gross_note = f'<p class="gross-value-note">{gross} {conditions}</p>'
     realistic = realistic[:-6] + gross_note + '</div>'
-    technical = technical[:-6] + gross_note + '</div>'
     mid_focus = next((it["text"] for it in items if it["type"] == "mid-focus"), "")
     focus_note = f'<p class="mid-focus">{html.escape(mid_focus)}</p>' if mid_focus else ""
     hours_term, hours_separator, hours_definition = dataset["hoursBasis"].partition(": ")
@@ -1581,7 +1579,6 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
              f'<p id="browser-note">{"Your estimate stays in your browser until you request the PDF using your work email; then we receive your estimate and contact details." if lang == "en" else "Tu estimación se queda en tu navegador hasta que pides el PDF con tu correo de trabajo; entonces recibimos tu estimación y tus datos de contacto."}</p>'
              f'<h4>{"Limits" if lang == "en" else "Límites"}</h4>'
              f'<p id="calculator-disclaimer">{inline(dataset["noteUnderCalculator"], ext)}</p>'
-             f'<p id="calculator-conditions">{gross[:-1]} {conditions}.</p>'
              f'<details class="fold" id="{html.escape(dataset["sourcesId"], quote=True)}"><summary>{html.escape(dataset["sourcesLinkLabel"])}</summary>'
              f' <div class="fold-body"><ul class="dots">{sources}</ul></div></details></div></details>')
     breakdown = "See the breakdown" if lang == "en" else "Ver el desglose"
@@ -1653,7 +1650,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
                 controls = []
                 for a, h in links:
                     if h.endswith(".pdf"):
-                        controls.append(f'<a class="pdf-download" href="{html.escape(h, quote=True)}" aria-label="{name}" download><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>')
+                        controls.append(f'<a class="pdf-download" href="{html.escape(UP + h, quote=True)}" aria-label="{name}" download><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>')
                     else:
                         controls.append(inline(f"[{a}]({h})", ext))
                 parts.append('<p class="link-row checklist-controls">' + "".join(controls) + '</p>')
@@ -1669,6 +1666,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             if icon:
                 attr = ' class="small checklist-legend"'
             text = inline(it['text'], ext)
+            if kind == "cover" and it['text'] == "[Descargar PDF](ophiasoul-lista-de-verificacion.pdf)":
+                text = text.replace('class="file"', 'class="file cta"')
             if lang == "en" and LINK_RE.fullmatch(it["text"].strip()) and it["text"].endswith("(../quien-esta-detras)"):
                 text = text.replace("<a ", '<a hreflang="es" lang="es" ', 1)
             parts.append(f"<p{attr}>{icon}{text}</p>")
@@ -1726,23 +1725,6 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
     return "\n      ".join(parts)
 
 
-def statement_words(text: str, ext: str) -> str:
-    """Wrap words without changing the wording, spacing or existing key-phrase markup."""
-    parts = []
-    index = 0
-    for part in re.split(r"(<[^>]+>)", inline(text, ext)):
-        if part.startswith("<"):
-            parts.append(part)
-            continue
-        for word in re.split(r"(\s+)", part):
-            if not word or word.isspace():
-                parts.append(word)
-            else:
-                parts.append(f'<span class="statement-word" style="--word-delay: {index * 80}ms">{word}</span>')
-                index += 1
-    return "".join(parts)
-
-
 def offer_flow(items: list[dict]) -> str:
     """The home page's existing offer words, in reading order, beside decorative SVG."""
     labels = next(it["text"] for it in items if it["type"] == "flow-labels").split("|")
@@ -1759,7 +1741,7 @@ def offer_flow(items: list[dict]) -> str:
             '<path class="flow-track" d="M100 24H500"/>'
             + ''.join(f'<circle class="flow-node" cx="{x}" cy="24" r="9"/>' for x in (100, 300, 500))
             + '<circle class="flow-pulse" cx="100" cy="24" r="3"/></svg>'
-            '<ol class="flow-labels">' + ''.join('<li>' + html.escape(label).replace('Anteproyecto', 'Ante­proyecto').replace('Operativo', 'Ope­rativo').replace('Construcción', 'Cons­trucción').replace('producción', 'pro­ducción').replace('Operating', 'Ope­rating').replace('production', 'pro­duction').replace('Blueprint', 'Blue­print') + '</li>' for label in labels) + '</ol></div>')
+            '<ol class="flow-labels">' + ''.join('<li>' + html.escape(label) + '</li>' for label in labels) + '</ol></div>')
 
 
 def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None,
@@ -1828,9 +1810,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             if tabs:
                 sections[-1] += '\n  ' + tabs
         else:
-            reveal_statement = is_home and sid == "personas" and title
-            statement = ' class="statement scroll-statement"' if reveal_statement else (' class="statement"' if title and "*" in title["text"] else "")
-            heading = statement_words(title["text"], ext) if reveal_statement else (inline(title["text"], ext) if title else "")
+            statement = ' class="statement"' if title and ((is_home and sid == "personas") or "*" in title["text"]) else ""
+            heading = inline(title["text"], ext) if title else ""
             h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
             rest = render_items(items, ext, assets, kind, cta_icon, lang, pdf_icon=is_home and sid == "lista")
@@ -1842,7 +1823,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                          f'      <div class="cover-mark"><picture><source type="image/webp" srcset="{assets}{MARK_SM_WEBP} 240w, {assets}{MARK_WEBP} 480w" sizes="(min-width: 940px) 360px, 168px"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></picture></div>\n    </div>\n')
             else:
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
-            band = is_home and kind == "close"
+            band = kind == "close" and (is_home or Path(meta["output"]).stem in ("quien-esta-detras", "lista-de-verificacion"))
             tone = ('    <div class="band-ground" aria-hidden="true"></div>'
                     '<span class="band-edge band-entry" aria-hidden="true"></span>'
                     '<span class="band-edge band-exit" aria-hidden="true"></span>\n') if band else ""
