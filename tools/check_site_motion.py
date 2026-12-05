@@ -33,6 +33,15 @@ class Values(HTMLParser):
 
 
 class SiteMotionChecks(unittest.TestCase):
+    def test_reduced_motion_disables_visible_header_transition(self):
+        reduced = re.search(
+            r"@media \(prefers-reduced-motion: reduce\) \{((?:[^{}]|\{[^{}]*\})*)\}", CSS
+        )[1]
+        self.assertRegex(
+            reduced,
+            r"\.header-ready\.bar-on \.bar\s*(?:,[^{}]*)?\{[^{}]*\btransition:\s*none\s*;",
+        )
+
     def test_no_js_pages_have_visible_results_and_no_reveal_gate(self):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             for language in ("", "en/"):

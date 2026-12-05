@@ -817,7 +817,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: reduce) {
   .bar { margin-bottom: 0; }
   .slide.cover { padding-top: max(24px, 8vh); }
-  .header-ready .bar { opacity: 1; visibility: visible; transform: none; transition: none; }
+  .header-ready .bar, .header-ready.bar-on .bar, .header-ready .bar:focus-within { opacity: 1; visibility: visible; transform: none; transition: none; }
   .cta, details.fold > summary::before, .dial .arc { transition: none; }
   .cta:hover, .cta:active { transform: none; }
 }
