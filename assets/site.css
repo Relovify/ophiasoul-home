@@ -1119,7 +1119,7 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--bar-h) + 3rem); }
 .company-face.is-chosen .company-tokens { max-width: 70%; font-size: 11px; }
 .company-face .company-token { white-space: nowrap; }
 .company-face .company-token > span { overflow-wrap: normal; }
-@media (width < 600px) {
+@media (width < 768px) {
   .company-picker { column-gap: 0; padding-bottom: 34px; }
   .company-face.is-chosen > svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: clamp(12px, 20cqi, 32px); height: clamp(12px, 20cqi, 32px); }
   .company-face.is-chosen b { position: absolute; top: calc(100% + 4px); left: 0; width: 100%; max-width: 100%; color: var(--accent-text); }

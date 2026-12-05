@@ -6,7 +6,7 @@ await withBrowser(async ({ context, base }) => {
   const page = await context.newPage();
   await interceptLead(page);
   for (const lang of ['es', 'en']) {
-    for (const width of [320, 375, 599, 600, 768, 1280]) {
+    for (const width of [320, 375, 600, 700, 767, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${base}/${lang === 'en' ? 'en/' : ''}caio.html`);
       await page.waitForFunction(() => !document.querySelector('.slider').disabled);
@@ -42,7 +42,7 @@ await withBrowser(async ({ context, base }) => {
             const cx = (ring.left + ring.right) / 2, cy = (ring.top + ring.bottom) / 2;
             const radius = Math.min(ring.width, ring.height) / 2 - border - 3;
             const chosen = face.classList.contains('is-chosen');
-            const phone = matchMedia('(width < 600px)').matches;
+            const phone = matchMedia('(width < 768px)').matches;
             const walker = document.createTreeWalker(face, NodeFilter.SHOW_TEXT);
             const results = [];
             let node;
