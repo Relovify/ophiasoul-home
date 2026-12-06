@@ -1110,12 +1110,8 @@ def check_caio_preload(path: Path, source: str) -> list[str]:
     webp_srcset = f"{assets}{MARK_SM_WEBP} 240w, {assets}{MARK_WEBP} 480w"
     expected = []
     required_assets = [MARK_SM_WEBP, MARK_WEBP]
-    if 'data-art="on"' in source:
-        dark = bool(re.search(r'<html\b[^>]*data-ground="(?:dark|mix)"', source))
-        gears = "art-gears-dark-450.webp" if dark else "art-gears-light-450.webp"
-        expected.append(f'<link rel="preload" as="image" href="{assets}{gears}" '
-                        'type="image/webp" media="(max-width: 619px)" fetchpriority="high">')
-        required_assets.append(gears)
+    # No phone-gears preload on /caio: at high priority it took bandwidth from the hero mark (the LCP
+    # element at 375 px) and cost about 375 ms in the 2026-12-06 lab run, so the guard allows the hero only.
     expected.append(f'<link rel="preload" as="image" href="{assets}{MARK_WEBP}" type="image/webp" '
                     f'imagesrcset="{webp_srcset}" imagesizes="{sizes}" fetchpriority="high">')
     preloads = [link[0] for link in re.finditer(r"<link\b[^>]*>", source)
@@ -2192,10 +2188,6 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     gears_preload = (f'<link rel="preload" as="image" href="{assets}art-gears-dark-220.avif" '
                      'type="image/avif" media="(max-width: 619px)">\n'
                      if is_home and ground in ("dark", "mix") else "")
-    if is_caio and art == "on":
-        gears_asset = "art-gears-dark-450.webp" if ground in ("dark", "mix") else "art-gears-light-450.webp"
-        gears_preload = (f'<link rel="preload" as="image" href="{assets}{gears_asset}" '
-                         'type="image/webp" media="(max-width: 619px)" fetchpriority="high">\n')
     hero_preload = (f'<link rel="preload" as="image" href="{assets}{MARK_WEBP}" type="image/webp"'
                     + hero_webp_sources.replace(' srcset=', ' imagesrcset=').replace(' sizes=', ' imagesizes=')
                     + ' fetchpriority="high">\n' if is_caio else "")

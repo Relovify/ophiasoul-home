@@ -53,7 +53,6 @@ class Page(HTMLParser):
 
 class DesignAuditChecks(unittest.TestCase):
     def test_caio_preloads_match_the_images_the_page_loads(self):
-        css = list(rules((ROOT / 'assets/site.css').read_text()))
         for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
             for language in ('', 'en/'):
                 path = ROOT / prefix / language / 'caio.html'
@@ -61,11 +60,11 @@ class DesignAuditChecks(unittest.TestCase):
                 with self.subTest(page=f'{prefix}{language}caio.html'):
                     self.assertEqual(build.check_caio_preload(path, source), [])
                     page = Page(source)
-                    root = page.elements('html')[0]
                     webp = next(a for a in page.elements('source') if a.get('type') == 'image/webp' and build.MARK_WEBP in a.get('srcset', ''))
                     hero = next(a for a in page.elements('img') if a.get('class') == 'mark')
                     preloads = [a for a in page.elements('link') if a.get('rel') == 'preload' and a.get('as') == 'image']
-                    gears, mark = preloads
+                    (mark,) = preloads
+                    self.assertNotIn('art-gears', mark['href'])
                     self.assertEqual(mark['type'], 'image/webp')
                     self.assertEqual(mark['imagesrcset'], webp['srcset'])
                     self.assertEqual(mark['imagesizes'], webp['sizes'])
@@ -73,16 +72,6 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertEqual((hero['fetchpriority'], hero['decoding']), ('high', 'async'))
                     for url in [a['href'] for a in preloads] + [item.split()[0] for item in webp['srcset'].split(',')]:
                         self.assertTrue((path.parent / url).is_file(), url)
-                    self.assertEqual(gears['media'], '(max-width: 619px)')
-                    dark = root['data-ground'] in ('dark', 'mix')
-                    filename = 'art-gears-dark-450.webp' if dark else 'art-gears-light-450.webp'
-                    self.assertEqual(Path(gears['href']).name, filename)
-                    selector = ':root[data-ground="dark"]' if root['data-ground'] == 'dark' else (
-                        ':root[data-ground="mix"] .slide.cover' if dark else ':root')
-                    body = next(body for selectors, body, context in css
-                                if selector in [x.strip() for x in selectors.split(',')]
-                                and context == ('@media (max-width: 619px)',))
-                    self.assertIn(f'--gears: url({filename});', body)
                     cover, _, rest = source.partition('</section>')
                     self.assertNotIn('loading="lazy" decoding="async" class="cta-season"', cover)
                     if 'class="cta-season"' in rest:
@@ -94,7 +83,6 @@ class DesignAuditChecks(unittest.TestCase):
         for before, after in (
             ('imagesizes="(min-width: 940px) 440px, 240px"', 'imagesizes="100vw"'),
             ('imagesrcset="assets/', 'imagesrcset="missing/'),
-            ('media="(max-width: 619px)"', 'media="(max-width: 939px)"'),
             ('fetchpriority="high">', 'fetchpriority="low">'),
             ('decoding="async" alt=""', 'alt=""'),
             ('width="480" height="480"', 'width="240" height="240"'),
@@ -103,8 +91,11 @@ class DesignAuditChecks(unittest.TestCase):
                 self.assertIn(before, source)
                 self.assertTrue(build.check_caio_preload(path, source.replace(before, after, 1)))
         with patch.object(Path, 'is_file', return_value=False):
-            self.assertEqual(len(build.check_caio_preload(path, source)), 3)
+            self.assertEqual(len(build.check_caio_preload(path, source)), 2)
         self.assertEqual(build.check_gears_preload(path, source), [])
+        gears = ('<link rel="preload" as="image" href="assets/art-gears-dark-450.webp" type="image/webp" '
+                 'media="(max-width: 619px)" fetchpriority="high">\n')
+        self.assertTrue(build.check_caio_preload(path, source.replace('<link rel="stylesheet"', gears + '<link rel="stylesheet"', 1)))
 
     def test_standalone_root_clipping_and_disabled_button_contrast(self):
         for name in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
