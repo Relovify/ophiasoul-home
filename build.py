@@ -1099,6 +1099,41 @@ def css_rules(css: str) -> list[tuple[list[str], str]]:
     return [([s.strip() for s in sel.split(",")], body) for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
 
 
+def check_caio_preload(path: Path, source: str) -> list[str]:
+    """Keep the /caio hero and phone artwork preloads matched to the images the page really loads."""
+    if path.name != "caio.html":
+        return []
+    relative = path.relative_to(ROOT).as_posix()
+    assets = posixpath.relpath(ASSETS, path.parent) + "/"
+    sizes = "(min-width: 940px) 440px, 240px"
+    png_srcset = f"{assets}{MARK_SM} 240w, {assets}{MARK} 480w"
+    webp_srcset = f"{assets}{MARK_SM_WEBP} 240w, {assets}{MARK_WEBP} 480w"
+    expected = []
+    required_assets = [MARK_SM_WEBP, MARK_WEBP]
+    if 'data-art="on"' in source:
+        dark = bool(re.search(r'<html\b[^>]*data-ground="(?:dark|mix)"', source))
+        gears = "art-gears-dark-450.webp" if dark else "art-gears-light-450.webp"
+        expected.append(f'<link rel="preload" as="image" href="{assets}{gears}" '
+                        'type="image/webp" media="(max-width: 619px)" fetchpriority="high">')
+        required_assets.append(gears)
+    expected.append(f'<link rel="preload" as="image" href="{assets}{MARK_WEBP}" type="image/webp" '
+                    f'imagesrcset="{webp_srcset}" imagesizes="{sizes}" fetchpriority="high">')
+    preloads = [link[0] for link in re.finditer(r"<link\b[^>]*>", source)
+                if 'rel="preload"' in link[0] and 'as="image"' in link[0]]
+    head = re.search(r"<head>(.*?)</head>", source, re.S)
+    stylesheet = re.search(r'<link\b[^>]*rel="stylesheet"[^>]*>', source)
+    if (preloads != expected or not head or not stylesheet
+            or any(link not in head[1] or source.index(link) >= stylesheet.start() for link in expected)):
+        return [f"{relative} needs matching hero and phone artwork preloads before the stylesheet"]
+    picture = re.search(r'<div class="cover-mark"><picture><source type="image/webp"([^>]*)><img\b([^>]*class="mark"[^>]*)>', source)
+    if not picture or picture[1] != f' srcset="{webp_srcset}" sizes="{sizes}"' or any(attribute not in picture[2] for attribute in (
+            f'src="{assets}{MARK}"', f'srcset="{png_srcset}"', f'sizes="{sizes}"',
+            'width="480"', 'height="480"', 'fetchpriority="high"', 'decoding="async"')):
+        return [f"{relative} needs a hero matching its responsive preload with dimensions and high priority"]
+    return [f"{relative} preloads a missing image: {asset}"
+            for asset in required_assets if not (ASSETS / asset).is_file()]
+
+
 def albert_sans_fonts() -> tuple[str, ...]:
     """Use the stylesheet's weight-to-asset mapping, so font renames carry through."""
     fonts = {}
@@ -1138,7 +1173,9 @@ def check_font_preloads(path: Path, source: str) -> None:
 
 
 def check_gears_preload(path: Path, source: str) -> list[str]:
-    """Check the phone gears preload on dark-ground homes and forbid it elsewhere."""
+    """Check the phone gears preload on dark-ground homes and forbid it elsewhere; /caio has its own pair."""
+    if path.name == "caio.html":
+        return check_caio_preload(path, source)
     relative = path.relative_to(ROOT).as_posix()
     homes = {prefix + language + "index.html"
              for prefix in ("", "preview/dark/", "preview/mix/")
@@ -1987,6 +2024,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     UP = up
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
+    is_caio = Path(meta["output"]).stem == "caio"
+    hero_decoding = ' decoding="async"' if is_caio else ""
+    lazy_cta_icon = cta_icon.replace('<img ', '<img loading="lazy" decoding="async" ') if is_caio else cta_icon
     hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
     # Keep the original 480px home mark at every density.
     hero_sources = "" if is_home else f' srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px"'
@@ -2042,14 +2082,14 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 + rays + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
-                f'      <div class="cover-mark"><picture><source type="image/webp"{hero_webp_sources}><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} fetchpriority="high" alt="{mark_alt}"></picture>{hero_sheen}</div>\n'
+                f'      <div class="cover-mark"><picture><source type="image/webp"{hero_webp_sources}><img class="mark" width="480" height="480" src="{assets}{MARK}"{hero_sources} fetchpriority="high"{hero_decoding} alt="{mark_alt}"></picture>{hero_sheen}</div>\n'
                 f'    </div>\n  </section>')
         else:
             statement = ' class="statement"' if title and ((is_home and sid == "personas") or "*" in title["text"]) else ""
             heading = inline(title["text"], ext) if title else ""
             h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            rest = render_items(items, ext, assets, kind, cta_icon, lang, pdf_icon=is_home and sid == "lista")
+            rest = render_items(items, ext, assets, kind, lazy_cta_icon, lang, pdf_icon=is_home and sid == "lista")
             if Path(meta["output"]).stem == "caio" and sid == "recorrido":
                 rest = offer_flow(items) + '\n      ' + rest
             shape = "stack" if kind in WIDE or block["options"].get("layout") == "stack" else "split"
@@ -2152,6 +2192,13 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     gears_preload = (f'<link rel="preload" as="image" href="{assets}art-gears-dark-220.avif" '
                      'type="image/avif" media="(max-width: 619px)">\n'
                      if is_home and ground in ("dark", "mix") else "")
+    if is_caio and art == "on":
+        gears_asset = "art-gears-dark-450.webp" if ground in ("dark", "mix") else "art-gears-light-450.webp"
+        gears_preload = (f'<link rel="preload" as="image" href="{assets}{gears_asset}" '
+                         'type="image/webp" media="(max-width: 619px)" fetchpriority="high">\n')
+    hero_preload = (f'<link rel="preload" as="image" href="{assets}{MARK_WEBP}" type="image/webp"'
+                    + hero_webp_sources.replace(' srcset=', ' imagesrcset=').replace(' sizes=', ' imagesizes=')
+                    + ' fetchpriority="high">\n' if is_caio else "")
     return f"""<!doctype html>
 <html lang="{html.escape(meta['lang'], quote=True)}" data-ground="{ground}" data-layout="{html.escape(meta['layout'], quote=True)}" data-art="{art}"{' data-home="true"' if is_home else ""}>
 <head>
@@ -2164,7 +2211,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 {robots}
 <link rel="icon" type="image/png" href="{favicon}">
 {font_preloads}
-{gears_preload}<link rel="stylesheet" href="{assets}site.css">
+{gears_preload}{hero_preload}<link rel="stylesheet" href="{assets}site.css">
 <script src="{assets}site.js" defer></script>
 </head>
 <body>
