@@ -356,6 +356,7 @@ CHIP = "img-68a74ac78e.png"       # relovify-glyph-metal-64, transparent
 # (brand-assets/ophiasoul/inbox/ophiasoul-carousel-bg-sunburst-r2-A.png, sha256 51de2f0b0b542744…). No redraw.
 GEARS = ("art-gears-light.webp", "art-gears-dark.webp", "art-gears-light-450.webp", "art-gears-dark-450.webp",
          "art-gears-dark-220.webp", "art-gears-dark-220.avif")
+HERO_R71 = ("hero-r71.webp", "hero-r71.avif", "hero-r71-600.webp", "hero-r71-600.avif")
 ART_VALUES = ("on", "off")
 # The season decorates every CTA and keeps its share image for link previews. After `season-until` the build
 # leaves both out; the page's script removes icons from pages built before the cutoff.
@@ -2045,6 +2046,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 
         geared = art == "on" and kind not in ("cover", "close") and block["options"].get("art") == "gears"
         gears = '    <div class="art-gears" aria-hidden="true"></div>\n' if art == "on" and (kind in ("cover", "close") or geared) else ""
+        if gears and is_home and kind == "cover" and not preview and ground != "light":
+            gears = '    <div class="art-r71" aria-hidden="true"></div>\n'
         if is_home and sid == "work-with":
             sections.append(logo_strip(lang, assets))
             continue
@@ -2383,9 +2386,12 @@ def main(argv: list[str] | None = None) -> int:
     if art not in ART_VALUES:
         sys.exit(f"build.py: `art:` in content/_site.txt is `{art}`; use on or off")
     for needed in (SRC / "site.css", SRC / "site.js", ASSETS / MARK, ASSETS / MARK_NAV, ASSETS / MARK_NAV_WEBP, ASSETS / MARK_SM, ASSETS / MARK_WEBP, ASSETS / MARK_SM_WEBP, ASSETS / CHIP, *(ASSETS / g for g in GEARS),
-                   *(ASSETS / f for f in SEASONS.get(season_on(site), ()))):
+                   *(ASSETS / f for f in HERO_R71), *(ASSETS / f for f in SEASONS.get(season_on(site), ()))):
         if not needed.exists():
             sys.exit(f"build.py: missing {needed.relative_to(ROOT)}")
+    for filename in HERO_R71:
+        if (ASSETS / filename).stat().st_size > 250_000:
+            sys.exit(f"build.py: assets/{filename} exceeds 250,000 bytes")
 
     problems, notes = check_site(pages)
     if problems:

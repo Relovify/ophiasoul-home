@@ -951,6 +951,30 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .home-section.close .action { margin-bottom: 20px; }
 [data-home] .art-gears { width: min(38%, 480px); }
 [data-home] .close .art-gears { top: auto; bottom: var(--ml-lift); width: auto; height: calc(var(--ml-w) * .96); background-position: right bottom; }
+/* The home fragment is decoration. A pseudo-element keeps it out of LCP measurement. */
+[data-home] .cover .art-r71 {
+  position: absolute; top: 0; right: 0; width: min(38%, 480px); aspect-ratio: 616 / 736;
+  pointer-events: none; z-index: 0; opacity: 1;
+  -webkit-mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, var(--mask-solid) 55%, var(--mask-clear) 100%);
+  mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, var(--mask-solid) 55%, var(--mask-clear) 100%);
+}
+[data-home] .cover .art-r71::before {
+  content: ""; position: absolute; inset: 0;
+  background: url(hero-r71.webp) right top / contain no-repeat;
+  background-image: image-set(url("hero-r71.avif") type("image/avif"), url("hero-r71.webp") type("image/webp"));
+}
+@media (max-width: 820px) {
+  [data-home] .cover .art-r71 { width: min(30%, 240px); }
+}
+@media (max-width: 619.98px) {
+  [data-home] .cover .art-r71::before {
+    background-image: url(hero-r71-600.webp);
+    background-image: image-set(url("hero-r71-600.avif") type("image/avif"), url("hero-r71-600.webp") type("image/webp"));
+  }
+}
+@media print {
+  [data-home] .cover .art-r71 { display: none; }
+}
 @media (max-width: 860px) {
   .outcome-cards, .home-phases { grid-template-columns: minmax(0, 1fr); }
   .outcome-card, .outcome-card:first-child, .outcome-card:last-child { padding: 24px 0; border-left: 0; border-top: 1px solid var(--hairline); }
