@@ -967,6 +967,16 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   [data-home] .cover .art-r71 { width: min(30%, 240px); }
 }
 @media (max-width: 619.98px) {
+   
+  [data-home] .cover:has(> .art-r71) .cover-mark {
+    order: 0; justify-self: end; z-index: 1;
+    min-height: calc(min(84vw, 360px) * 736 / 616); display: grid; align-content: center;
+  }
+  [data-home] .cover .art-r71 {
+    top: auto; bottom: calc(var(--ml-w) * .96 + 8px + var(--ml-lift)); width: min(84vw, 360px);
+    -webkit-mask-image: radial-gradient(ellipse 110% 100% at 100% 0%, var(--mask-solid) 35%, var(--mask-clear) 100%);
+    mask-image: radial-gradient(ellipse 110% 100% at 100% 0%, var(--mask-solid) 35%, var(--mask-clear) 100%);
+  }
   [data-home] .cover .art-r71::before {
     background-image: url(hero-r71-600.webp);
     background-image: image-set(url("hero-r71-600.avif") type("image/avif"), url("hero-r71-600.webp") type("image/webp"));
