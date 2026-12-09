@@ -83,14 +83,18 @@ class HeroMotionChecks(unittest.TestCase):
         self.assertIn("--rim-tint: #D8C58D", CSS)
         self.assertIn("transparent 0deg 260deg", CSS)
         glow = re.search(r"\.hero-cta \.cta-glow \{([^}]+)\}", CSS)[1]
-        for declaration in ("position: absolute", "inset: -10px", "border-radius: inherit",
-                            "pointer-events: none", "filter: blur(3px)"):
+        # Softened rim light (owner: the glow spilled out of the button as a blurred bar): the glow
+        # layer is clipped to the button's box and the moving rim runs at half its former peak.
+        for declaration in ("position: absolute", "inset: 0", "border-radius: inherit",
+                            "pointer-events: none", "overflow: hidden"):
             self.assertIn(declaration, glow)
+        self.assertNotIn("filter:", glow)
         ring = re.search(r"\.hero-cta::before, \.hero-cta \.cta-glow::before \{([^}]+mask-composite: exclude;[^}]*)\}", CSS)[1]
         self.assertIn("border-radius: inherit", ring)
         self.assertNotIn("filter:", ring)
         self.assertNotRegex(glow + ring, r"#[0-9a-fA-F]+|rgba?\(|hsla?\(")
-        self.assertIn(".hero-cta .cta-glow::before { inset: 0; padding: 8px; }", CSS)
+        self.assertIn("opacity: .5", ring)
+        self.assertIn(".hero-cta .cta-glow::before { inset: 0; padding: 2px; filter: blur(1px); }", CSS)
         self.assertNotIn("clip-path", glow + ring)
         self.assertNotIn("clip-path: polygon(evenodd", CSS)
         self.assertNotIn(".hero-cta::after", CSS)
