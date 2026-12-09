@@ -169,8 +169,9 @@
   var hero = cv.parentNode;
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var still = !!(mq && mq.matches);
-  var ctx, mask, W, H, dpr, cx, cy, mr, small, items = [], vis = true, raf = 0, last = 0, T = 0;
+  var ctx, mask, W, H, dpr, cx, cy, mr, small, items = [], fields = [], vis = true, raf = 0, last = 0, T = 0;
   var GOLD = '183,154,86', KEY = '212,201,143';
+  var BLUE = '#4B5BFF';
 
   function hash(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function rel(el) { // layout box relative to the hero, ignoring the entrance transform
@@ -189,7 +190,48 @@
     cx = m[0] + m[2] / 2; cy = m[1] + m[3] / 2; mr = m[2] / 2;
     var n = small ? 44 : 72; items = [];
     for (var i = 0; i < n; i++) items.push({ a: (i + hash(i) * .6) / n * 6.2832, z: .35 + .65 * hash(i + 50), p: hash(i + 99) });
+    buildFields();
     buildMask();
+  }
+
+  function buildFields() {
+    fields = [];
+    var art = hero.querySelector('.art-r71');
+    if (!art) return;
+    var b = rel(art), dx = b[0] + b[2] / 2 - cx, dy = b[1] + b[3] / 2 - cy;
+    var distance = Math.hypot(dx, dy), ux = 1, uy = -.2;
+    if (distance > mr * .35) { ux = dx / distance; uy = dy / distance; }
+    else { var norm = Math.hypot(ux, uy); ux /= norm; uy /= norm; }
+    var vx = -uy, vy = ux, pole = mr * .72;
+    var reach = Math.max(mr * 1.5, dx * ux + dy * uy + Math.abs(ux) * b[2] / 2 + Math.abs(uy) * b[3] / 2);
+    var span = Math.max(mr, Math.abs(vx) * b[2] / 2 + Math.abs(vy) * b[3] / 2);
+    var count = small ? 6 : 8, outward = small ? 4 : 5;
+    for (var i = 0; i < count; i++) {
+      var side = i < outward ? 1 : -1, rank = side === 1 ? i : i - outward;
+      var nested = (rank + 1) / (side === 1 ? outward : count - outward);
+      var r = side * (side === 1 ? reach : mr * 1.8) * (.4 + .6 * nested);
+      var h = span * (.4 + .6 * nested), path = new Path2D();
+      path.moveTo(cx - vx * pole, cy - vy * pole);
+      path.bezierCurveTo(cx + ux * r * .18 - vx * (pole + h * .65), cy + uy * r * .18 - vy * (pole + h * .65),
+        cx + ux * r - vx * h, cy + uy * r - vy * h, cx + ux * r, cy + uy * r);
+      path.bezierCurveTo(cx + ux * r + vx * h, cy + uy * r + vy * h,
+        cx + ux * r * .18 + vx * (pole + h * .65), cy + uy * r * .18 + vy * (pole + h * .65), cx + vx * pole, cy + vy * pole);
+      // Cache arc length once for constant-speed packets on the two cubic curves.
+      var length = 0, px = 0, py = -pole;
+      for (var half = 0; half < 2; half++) {
+        for (var j = 1; j <= 32; j++) {
+          var u = j / 32, v = 1 - u;
+          var x = half === 0 ? 3 * v * v * u * r * .18 + 3 * v * u * u * r + u * u * u * r :
+            v * v * v * r + 3 * v * v * u * r + 3 * v * u * u * r * .18;
+          var y = half === 0 ? -v * v * v * pole - 3 * v * v * u * (pole + h * .65) - 3 * v * u * u * h :
+            3 * v * v * u * h + 3 * v * u * u * (pole + h * .65) + u * u * u * pole;
+          length += Math.hypot(x - px, y - py); px = x; py = y;
+        }
+      }
+      var fade = ctx.createLinearGradient(cx, cy, cx + ux * r, cy + uy * r);
+      fade.addColorStop(0, 'rgba(75,91,255,.5)'); fade.addColorStop(.65, 'rgba(75,91,255,.35)'); fade.addColorStop(1, 'rgba(75,91,255,.12)');
+      fields.push({ path: path, fade: fade, length: length, phase: i * 8 / count, period: 8 + 6 * hash(i + 230), ux: ux, uy: uy });
+    }
   }
 
   function buildMask() {
@@ -210,6 +252,7 @@
     hero.querySelectorAll('[data-clear]').forEach(function (el) {
       var b = rel(el), p = 40;
       for (var k = 0; k < 2; k++) m.fillRect((b[0] - p) * d - off, (b[1] - p) * d, (b[2] + 2 * p) * d, (b[3] + 2 * p) * d);
+      m.clearRect(b[0] * d, b[1] * d, b[2] * d, b[3] * d);
     });
   }
 
@@ -244,11 +287,31 @@
     }
   }
 
+  function fieldLines(t) {
+    if (still) t = 0;
+    for (var i = 0; i < fields.length; i++) {
+      var it = fields[i], sway = still ? 0 : 2.5 * Math.sin(t * Math.PI * 2 / it.period + i * .7);
+      ctx.save(); ctx.translate(-it.uy * sway, it.ux * sway);
+      ctx.lineWidth = small ? 1 : 1.25; ctx.lineCap = 'round';
+      ctx.strokeStyle = it.fade; ctx.stroke(it.path);
+      if (!still) {
+        var progress = ((t + it.phase) % 8) / 3.2;
+        if (progress < 1) {
+          ctx.strokeStyle = BLUE; ctx.globalAlpha = .75 * Math.sin(progress * Math.PI);
+          ctx.setLineDash([small ? 14 : 20, it.length + 40]);
+          ctx.lineDashOffset = -progress * it.length; ctx.stroke(it.path);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   function draw(t) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     rays(t);
+    fieldLines(t);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(mask, 0, 0);
     ctx.globalCompositeOperation = 'source-over';

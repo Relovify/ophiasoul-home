@@ -895,7 +895,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 [data-home] .cover-text .label { margin-bottom: 22px; }
 [data-home] h1 { font-size: clamp(2.2rem, 4.6vw, 3.75rem); line-height: 1.1; }
 [data-home] .cover-text > p:not(.label):not(.action) { font-size: clamp(1.125rem, 1.6vw, 1.3rem); line-height: 1.5; margin: 22px 0 32px; }
-.slide.cover > canvas.hero-rays { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.slide.cover > canvas.hero-rays { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .home-section { padding-block: clamp(56px, 8vw, 104px); }
 .home-section .body { max-width: none; }
 .home-heading { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr); gap: 14px 32px; margin-bottom: clamp(36px, 5vw, 56px); }

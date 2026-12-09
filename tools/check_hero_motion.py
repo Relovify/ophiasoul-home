@@ -3,6 +3,7 @@
 from pathlib import Path
 import hashlib
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,6 +107,130 @@ class HeroMotionChecks(unittest.TestCase):
                 hero = re.search(r'<a\b[^>]*class="cta hero-cta"[^>]*>(.*?)</a>', source, re.S)[1]
                 self.assertIn('<span class="cta-glow" aria-hidden="true"></span>', hero)
         self.assertRegex((ROOT / "_config.yml").read_text(), r"(?m)^  - tools$")
+
+    def test_field_lines_draw_still_without_packets_and_share_the_ray_lifecycle(self):
+        result = subprocess.run(["node", "-e", r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+for (const file of ['src/site.js', 'assets/site.js']) {
+  const source = fs.readFileSync(file, 'utf8');
+  const start = source.indexOf("(function () {\n  var cv = document.querySelector('canvas.hero-rays')");
+  assert(start >= 0);
+  const script = source.slice(start, source.indexOf('\n})();', start) + 6);
+  for (const width of [390, 768, 1440]) {
+    function fixture(reduced) {
+      let measuring = true, next = 0, observer, preferenceChanged, layouts = 0;
+      const frames = new Map(), timers = new Map(), events = {}, windowEvents = {};
+      const strokes = [], holes = [], gradients = [];
+      const ctx = {
+        globalAlpha: 1, dash: [], shift: [0, 0], stack: [],
+        setTransform() {}, clearRect(...args) { holes.push(args); }, fillRect() {},
+        beginPath() {}, moveTo() {}, lineTo() {}, drawImage() {},
+        createRadialGradient() { return { addColorStop() {} }; },
+        createLinearGradient() {
+          const stops = []; gradients.push(stops);
+          return { addColorStop(...stop) { stops.push(stop); } };
+        },
+        save() { this.stack.push([this.globalAlpha, this.dash, this.shift]); },
+        restore() { [this.globalAlpha, this.dash, this.shift] = this.stack.pop(); },
+        translate(x, y) { this.shift = [x, y]; },
+        setLineDash(dash) { this.dash = dash; },
+        stroke(path) {
+          if (path) strokes.push({ path, dash: this.dash, offset: this.lineDashOffset,
+            alpha: this.globalAlpha, shift: this.shift, width: this.lineWidth, style: this.strokeStyle });
+        },
+      };
+      function box(x, y, w, h) {
+        const el = { offsetParent: null };
+        for (const [key, value] of Object.entries({ offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h })) {
+          Object.defineProperty(el, key, { get() {
+            assert(measuring, 'layout read during a frame'); layouts++; return value;
+          } });
+        }
+        return el;
+      }
+      const mark = box(width * .7 - 70, 260, 140, 140);
+      const fragment = box(width * .65, 100, width * .3, 350);
+      const text = box(20, 100, 180, 60);
+      const hero = {
+        get clientWidth() { assert(measuring); layouts++; return width; },
+        get clientHeight() { assert(measuring); layouts++; return 844; },
+        querySelector(selector) { return selector === '.art-r71' ? fragment : mark; },
+        querySelectorAll() { return [text]; },
+      };
+      const canvas = { parentNode: hero, getContext: () => ctx, classList: { add() {} }, setAttribute() {} };
+      const preference = { matches: reduced, addEventListener(event, fn) { preferenceChanged = fn; } };
+      const doc = {
+        hidden: false, readyState: 'complete', querySelector: () => canvas,
+        createElement: () => ({ getContext: () => ctx }),
+        addEventListener(event, fn) { events[event] = fn; },
+      };
+      const win = {
+        devicePixelRatio: 2, matchMedia: () => preference, performance: { now: () => 0 },
+        requestIdleCallback(fn) { fn(); },
+        requestAnimationFrame(fn) { frames.set(++next, fn); return next; },
+        cancelAnimationFrame(id) { frames.delete(id); },
+        setTimeout(fn) { timers.set(++next, fn); return next; }, clearTimeout(id) { timers.delete(id); },
+        addEventListener(event, fn) { windowEvents[event] = fn; },
+        IntersectionObserver: class { constructor(fn) { observer = fn; } observe() {} },
+      };
+      class Path {
+        constructor() { this.curves = []; }
+        moveTo(...point) { this.start = point; }
+        bezierCurveTo(...curve) { assert(curve.every(Number.isFinite)); this.curves.push(curve); }
+      }
+      vm.runInNewContext(script, { document: doc, window: win, Path2D: Path });
+      measuring = false;
+      return { strokes, gradients, holes, frames, canvas, get layouts() { return layouts; },
+        frame(now) { strokes.length = 0; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now)); },
+        hidden(on) { doc.hidden = on; events.visibilitychange(); },
+        visible(on) { observer([{ isIntersecting: on }]); },
+        reduce(on) { preference.matches = on; preferenceChanged(); },
+        resize() {
+          measuring = true; windowEvents.resize(); windowEvents.resize(); assert.equal(timers.size, 1);
+          for (const fn of timers.values()) fn(); timers.clear(); measuring = false;
+        },
+      };
+    }
+    const count = width < 640 ? 6 : 8;
+    const still = fixture(true);
+    assert.equal(still.strokes.length, count);
+    assert.equal(still.frames.size, 0);
+    assert(still.strokes.every(s => s.dash.length === 0 && s.shift.every(v => v === 0)));
+    assert(still.strokes.every(s => s.path.curves.length === 2 && s.width === (width < 640 ? 1 : 1.25)));
+    assert(still.gradients.some(stops => stops.length === 3 && stops[0][1] === 'rgba(75,91,255,.5)'));
+    assert(still.holes.some(b => b.join() === '30,150,270,90' || b.join() === '40,200,360,120'));
+    const originalPath = still.strokes[0].path;
+    still.strokes.length = 0; still.resize();
+    assert.equal(still.strokes.length, count);
+    assert.notEqual(still.strokes[0].path, originalPath);
+    assert(still.strokes.every(s => s.dash.length === 0));
+    assert.equal(still.frames.size, 0);
+    const moving = fixture(false), layoutCount = moving.layouts;
+    const initial = moving.strokes.filter(s => s.dash.length && s.alpha > 0);
+    assert(initial.length > 0 && initial.length < count);
+    assert(initial.every(s => s.style === '#4B5BFF'));
+    assert.equal(new Set(initial.map(s => s.offset)).size, initial.length);
+    const initialShift = moving.strokes[0].shift;
+    for (let frame = 1; frame <= 90; frame++) moving.frame(frame * 1000 / 30 + 1);
+    assert.equal(moving.layouts, layoutCount);
+    assert.notDeepEqual(moving.strokes[0].shift, initialShift);
+    assert(moving.strokes.some(s => s.dash.length && !initial.some(before => before.offset === s.offset)));
+    moving.hidden(true); assert.equal(moving.frames.size, 0);
+    moving.hidden(false); assert.equal(moving.frames.size, 1);
+    moving.visible(false); assert.equal(moving.frames.size, 0);
+    moving.visible(true); assert.equal(moving.frames.size, 1);
+    moving.strokes.length = 0; moving.reduce(true);
+    assert.equal(moving.frames.size, 0);
+    assert.equal(moving.strokes.length, count);
+    assert(moving.strokes.every(s => s.dash.length === 0 && s.shift.every(v => v === 0)));
+    moving.reduce(false); assert.equal(moving.frames.size, 1);
+  }
+}
+console.log('PASS field lines: source and built script; phone, tablet, wide; still, packets, pause, resize, cached layout');
+"""], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
