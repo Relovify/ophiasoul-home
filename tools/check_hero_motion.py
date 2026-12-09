@@ -149,7 +149,25 @@ class HeroMotionChecks(unittest.TestCase):
         self.assertNotIn("var pole", rays)
         self.assertNotIn("sway", rays)
 
-    def test_matrix_draws_still_nodes_without_pulses_and_shares_the_ray_lifecycle(self):
+    def test_light_is_masked_by_visible_surface_edges_without_drawn_traces(self):
+        # James: "the motion should be like the 3D skeleton structure blender made it from, but for the surface elements only".
+        from tools.hero_wire import WIRE_NAME, WIRE_LIMIT, wire_mask
+        wire = ROOT / "assets" / WIRE_NAME
+        self.assertEqual(wire.read_bytes(), wire_mask())
+        self.assertLessEqual(wire.stat().st_size, WIRE_LIMIT)
+        field = JS.split("  function fieldLines(t)", 1)[1].split("  function draw(t)", 1)[0]
+        self.assertIn("if (still || !matrixBox", field)
+        self.assertIn("lightCtx.globalCompositeOperation = 'destination-in'", field)
+        self.assertIn("lightCtx.drawImage(wireMask, 0, 0)", field)
+        self.assertIn("ctx.drawImage(lights, matrixBox[0], matrixBox[1], w, h)", field)
+        self.assertIn("t / 10.5 + .37", field)
+        matrix = JS.split("  var matrix = null;", 1)[1].split("  function buildMask()", 1)[0]
+        self.assertNotIn("Path2D", matrix)
+        blue = JS.split("  function buildWireMask()", 1)[1].split("  function draw(t)", 1)[0]
+        for removed in (".stroke(", "strokeSlice", "setLineDash", "lineTo", "getImageData"):
+            self.assertNotIn(removed, blue)
+
+    def test_matrix_masks_glows_without_reduced_motion_light_and_shares_the_ray_lifecycle(self):
         result = subprocess.run(["node", "tools/check_hero_matrix.mjs", serialized_geometry()],
                                 cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

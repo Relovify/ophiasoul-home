@@ -1,0 +1,207 @@
+Rendered alignment proof is incomplete.
+Chrome exited with signal 6 before it rendered a page.
+The browser tool fails when it cannot obtain a rendered measurement.
+The numeric fixture does not prove visual alignment or brightness.
+
+Changed paths and changes
+
+assets/hero-r71-wire.png
+Added one lossless white alpha mask.
+The mask uses the original crop: [464, 0, 1080, 736].
+The mask measures 616 by 736 pixels.
+The mask contains 19,894 bytes.
+The size limit is 90,000 bytes.
+No phone variant is needed.
+
+tools/hero_wire.py
+Added a standard-library PNG crop and alpha encoder.
+The palette preserves all 256 source alpha values.
+The encoder rejects a mask above the size limit.
+The source image stays unchanged.
+
+build.py
+Generate the wire mask during the normal build.
+Check its size and exact bytes in check mode.
+Stage the binary mask with the existing generated files.
+Keep the existing image size gates.
+
+src/site.js
+Load the served mask relative to the script URL.
+Cache the wire mask at the art box size and the capped device pixel ratio.
+Sample the existing source paths by distance.
+Draw round blue glows into an offscreen canvas.
+Mask the glows with destination-in before the hero composite.
+Add one broad diagonal sweep every 10.5 seconds.
+Remove the directly stroked ring traces and straight signal links.
+Draw no blue light in reduced motion.
+Keep the text mask, art box, stacking and animation lifecycle.
+
+assets/site.js
+Regenerate the served script from src/site.js and the existing path data.
+
+tools/check_hero_motion.py
+Quote James's surface-only motion rule.
+Check the generated mask, size limit, wire composite and sweep.
+Reject direct blue traces and per-frame pixel reads.
+Keep every unrelated assertion.
+
+tools/check_hero_matrix.mjs
+Replace the old drawn-trace expectations with wire-mask expectations.
+Check source and served scripts at phone, tablet and desktop widths.
+Check mask order, color, glow radius, canvas sizes and cached layout.
+Check one animation loop, visibility, art pause, resize and delayed image loading.
+Require no blue light and no animation loop in reduced motion.
+Check three landmarks through the offscreen raster and composite transforms.
+
+tools/check_hero_transform.py
+Capture the actual wire image and composite calls.
+Compare three landmarks against the browser's art image box.
+Attempt both required viewport sizes.
+Return failure if either measurement is absent or above 3 pixels.
+
+content/hero-wire-round7-report.txt
+Record changes, limits and command results.
+
+Source and scope checks
+
+The original render, wire source and path JSON have unchanged file hashes.
+The original served hero images have unchanged file hashes.
+The CSS and all generated HTML have unchanged file hashes.
+No tracked file was deleted, renamed or moved.
+No dependency was added.
+No network request, push, deployment or publication command was run.
+The runner reserves the commit operation.
+No git write command was run.
+Git status could not read the parent worktree metadata inside this sandbox.
+The changed-path list comes from a SHA-256 comparison with the initial files.
+
+Alignment results
+
+These are numeric canvas-fixture measurements.
+They include offscreen canvas dimension rounding.
+They are not rendered browser measurements.
+
+Viewport | Landmark | Pixel error
+1440x900 | cross hub centre | 0.002596
+1440x900 | spoked gear hub | 0.003714
+1440x900 | lower orbit dot | 0.005219
+390x844 | cross hub centre | 0.138547
+390x844 | spoked gear hub | 0.190018
+390x844 | lower orbit dot | 0.176900
+
+Every numeric fixture error is below 3 pixels.
+Rendered errors are unknown because Chrome aborted.
+
+Build and test receipts
+
+Command: TMPDIR="$PWD/.tmp" python3 build.py
+Result: Exit 0. Wrote 50 files. Site ground: mix. Art: on.
+Only the served script and new mask changed among generated outputs.
+
+Command: TMPDIR="$PWD/.tmp" python3 build.py --check
+Result: Exit 0. 94 blocks in 11 pages passed.
+The reading measure is about 63 characters per line.
+Every built page matches its content file.
+
+Command: TMPDIR="$PWD/.tmp" tools/check_hero_motion.py
+Result: Exit 126. The file has no execute permission.
+
+Command: tools/check_design_audit.py
+Result: Exit 126. The file has no execute permission.
+
+Command: tools/check_site_motion.py
+Result: Exit 126. The file has no execute permission.
+
+Command: TMPDIR="$PWD/.tmp" python3 tools/check_hero_motion.py
+Result: Final run exited 0. All 7 tests passed.
+Two earlier runs exited 1 while the new fixture was under construction.
+The first run expected a draw on a frame skipped by the 30 Hz throttle.
+The fixture now advances by 40 ms per simulated frame.
+The second run compared floating-point coordinates for exact equality.
+The fixture now requires a difference below 0.000000001 pixels.
+The existing 3-pixel alignment gate stays unchanged.
+
+Command: TMPDIR="$PWD/.tmp" python3 tools/check_design_audit.py
+Result: Exit 0. All 46 tests passed.
+
+Command: node tools/check_design_audit.mjs
+Result: Exit 0. All 28 behavior checks passed.
+
+Command: TMPDIR="$PWD/.tmp" python3 tools/check_site_motion.py
+Result: Exit 0. All 4 tests passed.
+
+Command: magick content/hero-r71/hero-r71-wire.png -crop 616x736+464+0 +repage -alpha extract '(' assets/hero-r71-wire.png -alpha extract ')' -metric AE -compare null:
+Result: Exit 0. The alpha comparison found zero different pixels.
+
+Command: TMPDIR="$PWD/.tmp" python3 -c 'import subprocess; from tools.hero_geometry import serialized_geometry; result=subprocess.run(["node","tools/check_hero_matrix.mjs",serialized_geometry()],capture_output=True,text=True); print(result.stdout,end=""); print(result.stderr,end=""); raise SystemExit(result.returncode)'
+Result: Exit 0. Source and built canvas fixtures passed.
+The landmark errors appear in the table above.
+
+Command: TMPDIR="$PWD/.tmp" python3 tools/check_hero_transform.py
+Result: Exit 1. Chrome exited -6. No rendered measurement was available.
+The first run stopped after the desktop failure.
+The final tool attempts both required viewports and keeps the failure status.
+The final run reported exit -6 at both 1440x900 and 390x844.
+
+Command: python3 -c 'from tools.hero_wire import wire_mask; print("Lossless cropped wire mask:", len(wire_mask()), "bytes")'
+Result: Exit 0. The mask contained 19,894 bytes.
+
+The system Python launcher printed sandbox cache warnings.
+Those warnings did not change the successful Python process exit codes.
+
+Inspection receipts
+
+Command: pwd && git status --short && rg --files -g 'AGENTS.md' -g 'build.py' -g '*hero*' -g '*motion*' -g '*design_audit*' -g 'package.json'
+Result: Exit 128. Git could not read global configuration. The file search did not run.
+
+Command: GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 TMPDIR="$PWD/.tmp" git status --short
+Result: Exit 128. Git could not access the parent worktree metadata.
+
+Command: rg --files -g 'AGENTS.md' -g 'build.py' -g '*hero*' -g '*motion*' -g '*design_audit*' -g 'package.json'
+Result: Exit 0. Found the build, hero assets and check tools. Found no AGENTS.md.
+
+Command: rg -n 'r71|heroMotion|ringPulse|destination-in' --glob '*.js' --glob '*.css' --glob '*.html' --glob '*.py'
+Result: Exit 0. Found existing hero references. Output included vendor files and was truncated.
+
+Command: rg -n 'matrix|signal|ring|r71' src/site.js build.py tools/check_hero_matrix.mjs tools/check_hero_transform.py src/site.css
+Result: Exit 0. Located the motion implementation, build geometry and layout rules.
+
+Command: rg --files tools content/hero-r71 && sed -n '1,100p' tools/check_design_audit.mjs && rg -n 'hero-r71|subprocess|tempfile|90_000|90000' build.py
+Result: Exit 0. Located source assets, behavior checks and existing build gates.
+
+Command: rg -n 'copytree|TemporaryDirectory|subprocess.run|patch\(' tools/check_design_audit.py
+Result: Exit 0. Found isolated temporary fixtures and patched build calls.
+
+Command: rg -n 'FAIL|error|1440|390|browser|align' content/hero-matrix-round6-report.txt && '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --version
+Result: Exit 0. The prior round also reported a Chrome abort.
+Chrome reported version 158.0.8127.108.
+
+Source inspection commands used cat and sed to read build.py, src/site.js,
+src/site.css, tools/check_hero_motion.py, tools/hero_geometry.py,
+tools/check_hero_matrix.mjs, tools/check_hero_transform.py,
+tools/check_site_motion.py, tools/check_design_audit.py,
+tools/check_design_audit.mjs and tools/make_hero_mask.py.
+Every source read exited 0.
+
+Tool discovery used command -v and ls.
+The installed tools include Node, Python, ImageMagick and cwebp.
+The build uses only the Python standard library for the new mask.
+The three Python check files lack execute permission.
+
+One initial shell heredoc failed because the shell could not create a temp file.
+The replacement Python -c command recorded 168 initial file hashes.
+The temporary hash inventory is removed after the final comparison.
+
+Remaining work
+
+Rendered alignment and visual brightness remain unverified.
+The change and its proof tool stay in this worktree.
+The runner must create the commit.
+
+Final scope receipt
+
+Command: python3 -c 'import hashlib,json; from pathlib import Path; old=json.loads(Path(".round7-baseline.json").read_text()); missing=[p for p in old if not Path(p).is_file()]; changed=sorted(p for p,h in old.items() if Path(p).is_file() and hashlib.sha256(Path(p).read_bytes()).hexdigest()!=h); new=sorted(str(p) for p in Path(".").rglob("*") if p.is_file() and str(p) not in old and ".git" not in p.parts and "__pycache__" not in p.parts and ".tmp" not in p.parts and p.name!=".round7-baseline.json"); expected={"assets/site.js","build.py","src/site.js","tools/check_hero_matrix.mjs","tools/check_hero_motion.py","tools/check_hero_transform.py","tools/hero_wire.py","assets/hero-r71-wire.png","content/hero-wire-round7-report.txt"}; assert not missing, missing; assert set(changed+new)==expected, changed+new; print("PASS: no existing files removed; exactly 9 changed or new paths"); print("\n".join(sorted(changed+new))); print("Mask bytes:",Path("assets/hero-r71-wire.png").stat().st_size); Path(".round7-baseline.json").unlink()'
+Result: Exit 0. No existing files were removed.
+Exactly the nine listed paths changed or were added.
+The final mask contains 19,894 bytes.
+The command removed the temporary hash inventory.

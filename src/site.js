@@ -196,9 +196,12 @@
 
   // The build replaces null with a simplified copy of hero-r71-paths.json.
   var matrix = null;
-  var matrixBox, nodes = [], chain = [], nodeRadius = 4;
+  var matrixBox, wireBox, chain = [], lights, lightCtx, wireMask;
+  var wireImage = new window.Image();
+  wireImage.onload = function () { if (ctx) { buildWireMask(); draw(still ? 41 : T); } };
+  wireImage.src = new URL('hero-r71-wire.png', document.currentScript.src).href;
   function buildFields() {
-    fields = []; nodes = []; chain = []; matrixBox = null;
+    fields = []; chain = []; matrixBox = null;
     var art = hero.querySelector('.art-r71');
     if (!art || !matrix) return;
     var b = rel(art), crop = matrix.crop, image = matrix.image;
@@ -207,32 +210,35 @@
     // Match ::before's background-size: contain and background-position: right top.
     var scale = Math.min(b[2] / image[0], b[3] / image[1]);
     var left = b[0] + b[2] - image[0] * scale, top = b[1];
+    wireBox = [left - b[0], top - b[1], image[0] * scale, image[1] * scale];
     function point(p) {
-      return [left + (p[0] - crop[0]) / (crop[2] - crop[0]) * image[0] * scale,
-        top + (p[1] - crop[1]) / (crop[3] - crop[1]) * image[1] * scale];
+      return [left - b[0] + (p[0] - crop[0]) / (crop[2] - crop[0]) * image[0] * scale,
+        top - b[1] + (p[1] - crop[1]) / (crop[3] - crop[1]) * image[1] * scale];
     }
     function path(points, closed, index) {
-      var line = new Path2D(), length = 0, mapped = points.map(point);
-      line.moveTo(mapped[0][0], mapped[0][1]);
+      var mapped = points.map(point), lengths = [0];
+      if (closed) mapped.push(mapped[0]);
       for (var i = 1; i < mapped.length; i++) {
-        line.lineTo(mapped[i][0], mapped[i][1]);
-        length += Math.hypot(mapped[i][0] - mapped[i - 1][0], mapped[i][1] - mapped[i - 1][1]);
+        lengths.push(lengths[i - 1] + Math.hypot(mapped[i][0] - mapped[i - 1][0], mapped[i][1] - mapped[i - 1][1]));
       }
-      if (closed) {
-        line.closePath();
-        length += Math.hypot(mapped[0][0] - mapped[mapped.length - 1][0], mapped[0][1] - mapped[mapped.length - 1][1]);
-      }
-      return { path: line, length: length, closed: closed, phase: index * .217, period: 6.8 + index * .9 };
+      return { points: mapped, lengths: lengths, length: lengths[lengths.length - 1],
+        closed: closed, phase: index * .217, period: 6.8 + index * .9 };
     }
     matrix.arcs.concat(matrix.axes).forEach(function (a, i) { fields.push(path(a.pts, a.closed, i)); });
     var named = {};
     matrix.mechanism_nodes.forEach(function (n) {
-      var p = point(n.xy); nodes.push(p);
+      var p = point(n.xy);
       n.names.forEach(function (name) { named[name] = p; });
     });
-    matrix.orbit_nodes.forEach(function (n) { var p = point(n.xy); nodes.push(p); named[n.name] = p; });
+    matrix.orbit_nodes.forEach(function (n) { var p = point(n.xy); named[n.name] = p; });
     chain = matrix.sequence.map(function (name) { return named[name]; });
-    nodeRadius = Math.max(2.5, Math.min(4, b[2] / 120));
+    lights = document.createElement('canvas');
+    wireMask = document.createElement('canvas');
+    [lights, wireMask].forEach(function (canvas) {
+      canvas.width = Math.round(b[2] * dpr); canvas.height = Math.round(b[3] * dpr);
+    });
+    lightCtx = lights.getContext('2d');
+    buildWireMask();
   }
 
   function buildMask() {
@@ -288,60 +294,65 @@
     }
   }
 
-  function strokeSlice(it, start, length, alpha) {
-    ctx.globalAlpha = alpha;
-    ctx.setLineDash([length, it.length * 3 + length]);
-    ctx.lineDashOffset = -start;
-    ctx.stroke(it.path);
+  function buildWireMask() {
+    if (!matrixBox || !wireImage.complete || !wireImage.naturalWidth) return;
+    var m = wireMask.getContext('2d');
+    m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, wireMask.width, wireMask.height);
+    m.setTransform(dpr, 0, 0, dpr, 0, 0);
+    m.drawImage(wireImage, wireBox[0], wireBox[1], wireBox[2], wireBox[3]);
   }
 
-  function pulse(it, progress, fraction, alpha) {
-    var length = it.length * fraction, head = progress * it.length;
-    // Open axes fade at their endpoints. Closed rings wrap in their exported sweep direction.
-    var fade = it.closed ? 1 : Math.sin(progress * Math.PI);
-    for (var wrap = 0; wrap <= (it.closed ? 1 : 0); wrap++) {
-      var start = head - length + wrap * it.length;
-      strokeSlice(it, start, length, .16 * fade * alpha);
-      for (var j = 0; j < 12; j++) {
-        strokeSlice(it, start + length * j / 12, length / 12, .55 * Math.pow((j + 1) / 12, 1.7) * fade * alpha);
-      }
+  function glow(x, y, radius, alpha) {
+    var g = lightCtx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, BLUE); g.addColorStop(1, 'rgba(75,91,255,0)');
+    lightCtx.globalAlpha = alpha; lightCtx.fillStyle = g;
+    lightCtx.beginPath(); lightCtx.arc(x, y, radius, 0, Math.PI * 2); lightCtx.fill();
+  }
+
+  function pulse(it, progress, radius) {
+    // Sample the source path by distance; never stroke the exported polyline.
+    for (var tail = 0; tail < 5; tail++) {
+      var u = progress - tail * .02;
+      if (it.closed) u = (u + 1) % 1;
+      if (u < 0) continue;
+      var distance = u * it.length, index = 1;
+      while (index < it.lengths.length - 1 && it.lengths[index] < distance) index++;
+      var a = it.points[index - 1], b = it.points[index];
+      var span = it.lengths[index] - it.lengths[index - 1];
+      var f = span ? (distance - it.lengths[index - 1]) / span : 0;
+      var fade = it.closed ? 1 : Math.sin(progress * Math.PI);
+      glow(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f,
+        radius, .42 * (1 - tail / 5) * fade);
     }
   }
 
   function fieldLines(t) {
-    if (!matrixBox) return;
-    ctx.save();
-    ctx.beginPath(); ctx.rect(matrixBox[0], matrixBox[1], matrixBox[2], matrixBox[3]); ctx.clip();
-    ctx.strokeStyle = BLUE; ctx.fillStyle = BLUE; ctx.lineWidth = 1; ctx.lineCap = 'round';
-    // Reduced motion keeps only faint, still points. No blue path or pulse is drawn.
-    if (!still) {
-      fields.forEach(function (it) { pulse(it, (t / it.period + it.phase) % 1, .08, 1); });
+    // No static blueprint or moving light in reduced motion, including after image load.
+    if (still || !matrixBox || !wireImage.complete || !wireImage.naturalWidth) return;
+    var w = matrixBox[2], h = matrixBox[3], radius = Math.max(20, Math.min(40, w / 15));
+    lightCtx.setTransform(1, 0, 0, 1, 0, 0);
+    lightCtx.globalCompositeOperation = 'source-over'; lightCtx.globalAlpha = 1;
+    lightCtx.clearRect(0, 0, lights.width, lights.height);
+    lightCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fields.forEach(function (it) { pulse(it, (t / it.period + it.phase) % 1, radius); });
+    // Five forward hops and a quiet reset. Only round glows enter the wire mask.
+    var step = (t % 12) / 2, index = Math.floor(step), u = step - index;
+    if (index < chain.length - 1) {
+      var from = chain[index], to = chain[index + 1];
+      glow(from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u,
+        radius, .8 * Math.sin(u * Math.PI));
     }
-    ctx.setLineDash([]);
-    nodes.forEach(function (p) {
-      ctx.globalAlpha = .16; ctx.beginPath(); ctx.arc(p[0], p[1], nodeRadius * .45, 0, Math.PI * 2); ctx.fill();
-    });
-    if (!still && chain.length) {
-      // Five forward hops, followed by a quiet reset. Never link the last dot back to the first.
-      var step = (t % 12) / 2, index = Math.floor(step), u = step - index;
-      var from = chain[index], to = chain[(index + 1) % chain.length];
-      [from, to].forEach(function (active, i) {
-        var strength = i ? Math.sin(u * Math.PI / 2) : Math.cos(u * Math.PI / 2);
-        ctx.globalAlpha = .5 * strength * strength;
-        var halo = ctx.createRadialGradient(active[0], active[1], 0, active[0], active[1], nodeRadius);
-        halo.addColorStop(0, 'rgba(75,91,255,.85)'); halo.addColorStop(1, 'rgba(75,91,255,0)');
-        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(active[0], active[1], nodeRadius, 0, Math.PI * 2); ctx.fill();
-      });
-      if (index < chain.length - 1) {
-        // Only a short signal segment is visible. The full inter-hub chord never lights.
-        var dx = to[0] - from[0], dy = to[1] - from[1], distance = Math.hypot(dx, dy);
-        var tail = Math.max(0, u - Math.min(.12, 16 / distance));
-        ctx.globalAlpha = .2 * Math.sin(u * Math.PI); ctx.beginPath();
-        ctx.moveTo(from[0] + dx * tail, from[1] + dy * tail);
-        ctx.lineTo(from[0] + dx * u, from[1] + dy * u); ctx.stroke();
-      }
-    }
-    ctx.restore();
+    // A broad diagonal pass reaches the internal teeth and arms once every 10.5 seconds.
+    var broad = radius * 2.5, reach = w + h * .35;
+    var x = ((t / 10.5 + .37) % 1) * (reach + broad * 2) - broad;
+    var sweep = lightCtx.createLinearGradient(x - broad, 0, x + broad, broad * .7);
+    sweep.addColorStop(0, 'rgba(75,91,255,0)'); sweep.addColorStop(.5, BLUE);
+    sweep.addColorStop(1, 'rgba(75,91,255,0)');
+    lightCtx.globalAlpha = .55; lightCtx.fillStyle = sweep; lightCtx.fillRect(0, 0, w, h);
+    lightCtx.setTransform(1, 0, 0, 1, 0, 0); lightCtx.globalAlpha = 1;
+    lightCtx.globalCompositeOperation = 'destination-in';
+    lightCtx.drawImage(wireMask, 0, 0);
+    ctx.drawImage(lights, matrixBox[0], matrixBox[1], w, h);
   }
 
   function draw(t) {

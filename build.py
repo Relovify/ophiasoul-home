@@ -2393,6 +2393,11 @@ def main(argv: list[str] | None = None) -> int:
     for filename in HERO_R71:
         if (ASSETS / filename).stat().st_size > 250_000:
             sys.exit(f"build.py: assets/{filename} exceeds 250,000 bytes")
+    from tools.hero_wire import WIRE_NAME, WIRE_LIMIT, wire_mask
+    wire_path = ASSETS / WIRE_NAME
+    wire_bytes = wire_mask()
+    if wire_path.exists() and wire_path.stat().st_size > WIRE_LIMIT:
+        sys.exit(f"build.py: assets/{WIRE_NAME} exceeds {WIRE_LIMIT:,} bytes")
 
     problems, notes = check_site(pages)
     if problems:
@@ -2417,6 +2422,7 @@ def main(argv: list[str] | None = None) -> int:
         print("build.py: generated JavaScript does not parse", file=sys.stderr)
         return 1
     files.update(asset_files)
+    files[wire_path] = wire_bytes
     paragraph_css = re.search(r"/\* paragraph-system:start \*/(.*?)/\* paragraph-system:end \*/",
                               (SRC / "site.css").read_text(encoding="utf-8"), re.S)[1].strip()
     for name in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
@@ -2496,7 +2502,8 @@ def main(argv: list[str] | None = None) -> int:
             for error in html_errors:
                 print(f"build.py: {error}", file=sys.stderr)
             return 1
-        stale = [p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+        stale = [p for p, text in files.items() if not p.exists() or
+                 (p.read_bytes() if isinstance(text, bytes) else p.read_text(encoding="utf-8")) != text]
         blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)
         chars, _ = measure_chars()
         print(f"build.py --check: {blocks} blocks in {sum(p.suffix == '.html' for p in files) // (len(GROUNDS) + 1)} page(s) pass the readability rules; "
@@ -2514,7 +2521,10 @@ def main(argv: list[str] | None = None) -> int:
         staged = []
         for n, (path, text) in enumerate(files.items()):
             temp = Path(tmp) / f"{n}{path.suffix}"
-            temp.write_text(text, encoding="utf-8")
+            if isinstance(text, bytes):
+                temp.write_bytes(text)
+            else:
+                temp.write_text(text, encoding="utf-8")
             staged.append((temp, path))
         for temp, path in staged:
             path.parent.mkdir(parents=True, exist_ok=True)

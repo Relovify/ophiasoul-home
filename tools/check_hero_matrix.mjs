@@ -1,4 +1,4 @@
-/* Offline canvas execution. This does not claim browser layout measurements. */
+/* Offline canvas execution. Browser alignment is checked separately. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -13,28 +13,27 @@ for (const file of ['src/site.js', 'assets/site.js']) {
   assert(!script.includes('bezierCurveTo'));
   assert(!script.includes('var pole'));
   for (const width of [390, 768, 1440]) {
-    function fixture(reduced) {
-      let measuring = true, next = 0, observer, preferenceChanged, mutation, layouts = 0, paused = false;
+    function fixture(reduced, loaded = true) {
+      let measuring = true, next = 0, observer, preferenceChanged, mutation, layouts = 0, paused = false, image;
       let artWidth = width <= 820 ? (width >= 620 ? Math.min(width * .64, 520) : Math.min(width * .84, 360)) : Math.min(width * .38, 480);
       const frames = new Map(), timers = new Map(), events = {}, windowEvents = {};
-      const strokes = [], holes = [], gradients = [], dots = [], clips = [];
-      const ctx = {
-        globalAlpha: 1, dash: [], stack: [], current: [],
-        setTransform() {}, clearRect(...args) { holes.push(args); }, fillRect() {}, drawImage() {},
-        beginPath() { this.current = []; }, moveTo(...p) { this.current.push(p); }, lineTo(...p) { this.current.push(p); },
-        rect(...b) { clips.push(b); }, clip() {},
-        arc(x, y, radius) { this.current = [x, y, radius]; },
-        fill() { dots.push({ point: this.current, alpha: this.globalAlpha }); },
-        createRadialGradient(...args) { gradients.push(args); return { addColorStop() {} }; },
-        createLinearGradient() { return { addColorStop() {} }; },
-        save() { this.stack.push([this.globalAlpha, this.dash, this.strokeStyle, this.fillStyle]); },
-        restore() { [this.globalAlpha, this.dash, this.strokeStyle, this.fillStyle] = this.stack.pop(); },
-        setLineDash(dash) { this.dash = dash; },
-        stroke(path) {
-          if (this.strokeStyle === '#4B5BFF') strokes.push({ path, points: this.current, dash: this.dash,
-            offset: this.lineDashOffset, alpha: this.globalAlpha, width: this.lineWidth, style: this.strokeStyle });
-        },
-      };
+      const draws = [], holes = [], gradients = [], dots = [], blueStrokes = [];
+      function makeCanvas() {
+        const canvas = { classList: { add() {} }, setAttribute() {} };
+        const ctx = {
+          globalAlpha: 1, globalCompositeOperation: 'source-over',
+          setTransform() {}, clearRect(...args) { holes.push(args); },
+          fillRect(...box) { draws.push({ canvas, fill: box, style: this.fillStyle }); },
+          drawImage(image, ...box) { draws.push({ canvas, image, box, op: this.globalCompositeOperation, alpha: this.globalAlpha }); },
+          beginPath() {}, moveTo() {}, lineTo() {},
+          arc(x, y, radius) { this.point = [x, y, radius]; },
+          fill() { dots.push({ canvas, point: this.point, alpha: this.globalAlpha }); },
+          createRadialGradient(...args) { const g = { args, stops: [], addColorStop(...s) { this.stops.push(s); } }; gradients.push({ canvas, g }); return g; },
+          createLinearGradient(...args) { return { args, stops: [], addColorStop(...s) { this.stops.push(s); } }; },
+          stroke() { if (this.strokeStyle === '#4B5BFF') blueStrokes.push(canvas); },
+        };
+        canvas.getContext = () => ctx; return canvas;
+      }
       function box(values) {
         const el = { offsetParent: null };
         for (const [key, get] of Object.entries(values)) Object.defineProperty(el, key, { get() {
@@ -53,37 +52,30 @@ for (const file of ['src/site.js', 'assets/site.js']) {
         querySelector(selector) { return selector === '.art-r71' ? fragment : mark; },
         querySelectorAll() { return [text]; },
       };
-      const canvas = { parentNode: hero, getContext: () => ctx, classList: { add() {} }, setAttribute() {} };
+      const canvas = makeCanvas(); canvas.parentNode = hero;
       const preference = { matches: reduced, addEventListener(event, fn) { preferenceChanged = fn; } };
       const doc = {
-        hidden: false, readyState: 'complete', querySelector: () => canvas,
-        createElement: () => ({ getContext: () => ctx }),
+        currentScript: { src: 'file:///offline/assets/site.js' },
+        hidden: false, readyState: 'complete', querySelector: () => canvas, createElement: makeCanvas,
         addEventListener(event, fn) { events[event] = fn; },
       };
       const win = {
+        Image: class { constructor() { image = this; this.complete = loaded; this.naturalWidth = loaded ? 616 : 0; } },
         devicePixelRatio: 2, matchMedia: () => preference, performance: { now: () => 0 },
         requestIdleCallback(fn) { fn(); },
-        requestAnimationFrame(fn) { frames.set(++next, fn); return next; },
-        cancelAnimationFrame(id) { frames.delete(id); },
+        requestAnimationFrame(fn) { frames.set(++next, fn); return next; }, cancelAnimationFrame(id) { frames.delete(id); },
         setTimeout(fn) { timers.set(++next, fn); return next; }, clearTimeout(id) { timers.delete(id); },
         addEventListener(event, fn) { windowEvents[event] = fn; },
         IntersectionObserver: class { constructor(fn) { observer = fn; } observe() {} },
         MutationObserver: class { constructor(fn) { mutation = fn; } observe() {} },
       };
-      class Path {
-        constructor() { this.points = []; }
-        moveTo(...p) { assert(p.every(Number.isFinite)); this.points.push(p); }
-        lineTo(...p) { assert(p.every(Number.isFinite)); this.points.push(p); }
-        closePath() { this.closed = true; }
-      }
-      vm.runInNewContext(script, { document: doc, window: win, Path2D: Path });
+      vm.runInNewContext(script, { document: doc, window: win, URL });
       measuring = false;
-      return { strokes, gradients, holes, dots, clips, frames, canvas, get layouts() { return layouts; },
-        frame(now) { strokes.length = 0; dots.length = 0; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now)); },
-        hidden(on) { doc.hidden = on; events.visibilitychange(); },
-        visible(on) { observer([{ isIntersecting: on }]); },
-        pause(on) { paused = on; mutation(); },
-        reduce(on) { preference.matches = on; preferenceChanged(); },
+      return { draws, gradients, holes, dots, blueStrokes, frames, canvas, image, get layouts() { return layouts; },
+        frame(now) { draws.length = 0; dots.length = 0; gradients.length = 0; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now)); },
+        hidden(on) { doc.hidden = on; events.visibilitychange(); }, visible(on) { observer([{ isIntersecting: on }]); },
+        pause(on) { paused = on; mutation(); }, reduce(on) { preference.matches = on; preferenceChanged(); },
+        load() { image.complete = true; image.naturalWidth = 616; image.onload(); },
         resize() {
           measuring = true; artWidth *= .91; windowEvents.resize(); windowEvents.resize(); assert.equal(timers.size, 1);
           for (const fn of timers.values()) fn(); timers.clear(); measuring = false;
@@ -91,64 +83,80 @@ for (const file of ['src/site.js', 'assets/site.js']) {
       };
     }
     const still = fixture(true);
-    assert.equal(still.strokes.length, 0, 'reduced motion must draw no blue paths or pulses');
-    assert.equal(still.frames.size, 0);
-    assert.equal(still.dots.length, geometry.mechanism_nodes.length + 4);
-    assert(still.dots.every(d => d.alpha === .16));
-    // Independent projection into the CSS-sized image box. These are fixture coordinates,
-    // not a substitute for tools/check_hero_transform.py's browser measurements.
-    const artWidth = width <= 820 ? (width >= 620 ? Math.min(width * .64, 520) : Math.min(width * .84, 360)) : Math.min(width * .38, 480);
-    const artHeight = artWidth * 736 / 616, imageHeight = artHeight;
-    const imageWidth = imageHeight * 1200 / 1434;
-    for (let i = 0; i < 4; i++) {
-      const [x, y] = geometry.orbit_nodes[i].xy;
-      const expected = [width - imageWidth + (x - 464) / 616 * imageWidth,
-        (width <= 820 ? 580 : 0) + y / 736 * imageHeight];
-      const actual = still.dots[geometry.mechanism_nodes.length + i].point;
-      const error = Math.hypot(actual[0] - expected[0], actual[1] - expected[1]);
+    assert.equal(still.frames.size, 0); assert.equal(still.dots.length, 0, 'reduced motion draws no blue light');
+    assert.equal(still.blueStrokes.length, 0);
+    assert(still.holes.some(b => b.join() === '30,150,270,90' || b.join() === '40,200,360,120'));
+    const originalBox = still.draws.find(d => d.image === still.image).box;
+    still.draws.length = 0; still.resize();
+    assert.notDeepEqual(still.draws.find(d => d.image === still.image).box, originalBox);
+    assert.equal(still.dots.length, 0); assert.equal(still.frames.size, 0);
+    const moving = fixture(false), layoutCount = moving.layouts;
+    assert.equal(moving.image.src, 'file:///offline/assets/hero-r71-wire.png');
+    const wire = moving.draws.find(d => d.image === moving.image), maskCanvas = wire.canvas;
+    const lights = moving.draws.find(d => d.image === maskCanvas).canvas;
+    const composite = moving.draws.find(d => d.image === lights && d.canvas === moving.canvas);
+    assert(composite);
+    const [left, top, w, h] = composite.box;
+    assert.equal(left + w, width); assert.equal(top, width <= 820 ? 580 : 0);
+    assert.equal(lights.width, Math.round(w * (width < 640 ? 1.5 : 2)));
+    assert.equal(lights.height, Math.round(h * (width < 640 ? 1.5 : 2)));
+    assert.equal(maskCanvas.width, lights.width); assert.equal(maskCanvas.height, lights.height);
+    const scale = Math.min(w / 1200, h / 1434);
+    const expectedBox = [w - scale * 1200, 0, scale * 1200, scale * 1434];
+    assert(wire.box.every((value, i) => Math.abs(value - expectedBox[i]) < 1e-9));
+    const landmarks = [
+      ['cross hub centre', geometry.mechanism_nodes.find(n => n.names.includes('r38 r16 cross hub disc')).xy],
+      ['spoked gear hub', geometry.mechanism_nodes.find(n => n.names.includes('r38 r17 lower right wheel raised boss (spoked gear hub)')).xy],
+      ['lower orbit dot', geometry.orbit_nodes.find(n => n.name === 'Orbit dot 2').xy],
+    ];
+    const dpr = width < 640 ? 1.5 : 2;
+    for (const [name, p] of landmarks) {
+      const uv = [(p[0] - 464) / 616, p[1] / 736];
+      const computed = [left + (wire.box[0] + uv[0] * wire.box[2]) * dpr * w / lights.width,
+        top + (wire.box[1] + uv[1] * wire.box[3]) * dpr * h / lights.height];
+      const expected = [width - scale * 1200 + uv[0] * scale * 1200, top + uv[1] * scale * 1434];
+      const error = Math.hypot(computed[0] - expected[0], computed[1] - expected[1]);
       assert(error <= 3);
       if (file === 'assets/site.js' && width !== 768) console.log(JSON.stringify({
-        fixture: [width, width === 390 ? 844 : 900], name: geometry.orbit_nodes[i].name,
-        computed: actual.slice(0, 2), imageBoxProjection: expected, error,
-        clipped: expected[0] > width,
+        fixture: [width, width === 390 ? 844 : 900], name, computed, expected, error,
       }));
     }
-    assert(still.holes.some(b => b.join() === '30,150,270,90' || b.join() === '40,200,360,120'));
-    const originalDot = still.dots[0].point;
-    still.dots.length = 0; still.resize();
-    assert.notDeepEqual(still.dots[0].point, originalDot);
-    assert.equal(still.strokes.length, 0);
-    assert.equal(still.frames.size, 0);
-    const moving = fixture(false), layoutCount = moving.layouts;
-    const initial = moving.strokes.filter(s => s.path && s.alpha > 0);
-    assert.equal(new Set(initial.map(s => s.path)).size, geometry.arcs.length + geometry.axes.length);
-    assert(initial.every(s => s.style === '#4B5BFF' && s.width === 1 && s.dash.length === 2));
-    assert.equal(new Set(initial.map(s => s.offset)).size > 4, true);
-    assert.equal(moving.clips[0][0] + moving.clips[0][2], width);
-    const originalPath = initial[0].path;
+    assert(moving.dots.length >= geometry.arcs.length + geometry.axes.length);
+    assert(moving.dots.every(d => d.canvas === lights && d.point[2] >= 20 && d.point[2] <= 40));
+    assert(moving.gradients.filter(d => d.canvas === lights).every(d => d.g.stops[0][1] === '#4B5BFF'));
+    const firstGlow = moving.dots[0].point;
+    const maskPass = moving.draws.findIndex(d => d.canvas === lights && d.image === maskCanvas);
+    assert.equal(moving.draws[maskPass].op, 'destination-in'); assert.equal(moving.draws[maskPass].alpha, 1);
+    assert(moving.draws.indexOf(composite) > maskPass, 'wire mask precedes hero composite');
+    assert(moving.draws.some(d => d.canvas === moving.canvas && d.op === 'destination-in'), 'retain text mask');
+    const sweep = moving.draws.find(d => d.canvas === lights && d.fill && d.style?.stops?.length === 3).style;
+    assert.equal(sweep.stops[1][1], '#4B5BFF');
+    const sweepStart = sweep.args[0];
     for (let frame = 1; frame <= 360; frame++) {
-      moving.frame(frame * 1000 / 30 + 1);
-      for (const stroke of moving.strokes.filter(s => !s.path)) {
-        assert(stroke.points.length === 2);
-        assert(Math.hypot(stroke.points[1][0] - stroke.points[0][0], stroke.points[1][1] - stroke.points[0][1]) <= 16.001);
-        assert(stroke.alpha <= .2 && stroke.width === 1);
-      }
+      moving.frame(frame * 40 + 1);
+      assert.equal(moving.blueStrokes.length, 0, 'no direct ring trace or straight link');
+      assert.equal(moving.frames.size, 1, 'one animation loop');
+      assert(moving.draws.some(d => d.canvas === lights && d.image === maskCanvas && d.op === 'destination-in'));
     }
-    assert.equal(moving.layouts, layoutCount);
-    assert(moving.strokes.some(s => s.path && !initial.some(before => before.offset === s.offset)));
-    assert.equal(moving.strokes.find(s => s.path).path, originalPath, 'geometry stays cached across frames');
+    assert.equal(moving.layouts, layoutCount); assert.notDeepEqual(moving.dots[0].point, firstGlow);
+    assert.notEqual(moving.draws.find(d => d.canvas === lights && d.fill && d.style?.stops?.length === 3).style.args[0], sweepStart);
+    assert(!moving.draws.some(d => d.image === moving.image), 'cache wire between frames');
     moving.hidden(true); assert.equal(moving.frames.size, 0);
     moving.hidden(false); assert.equal(moving.frames.size, 1);
     moving.visible(false); assert.equal(moving.frames.size, 0);
     moving.visible(true); assert.equal(moving.frames.size, 1);
     moving.pause(true); assert.equal(moving.frames.size, 0);
     moving.pause(false); assert.equal(moving.frames.size, 1);
-    moving.strokes.length = 0; moving.reduce(true);
-    assert.equal(moving.frames.size, 0);
-    assert.equal(moving.strokes.length, 0);
+    moving.dots.length = 0; moving.draws.length = 0; moving.reduce(true);
+    assert.equal(moving.frames.size, 0); assert.equal(moving.dots.length, 0);
+    assert(!moving.draws.some(d => d.image === lights), 'reduced motion composites no blue light');
     moving.reduce(false); assert.equal(moving.frames.size, 1);
-    moving.strokes.length = 0; moving.resize();
-    assert.notEqual(moving.strokes.find(s => s.path).path, originalPath);
+    moving.draws.length = 0; moving.resize();
+    assert.notEqual(moving.draws.find(d => d.image === moving.image).canvas, maskCanvas);
+    const delayed = fixture(false, false); assert.equal(delayed.dots.length, 0);
+    delayed.load(); assert(delayed.dots.length > 0); assert.equal(delayed.frames.size, 1);
+    const delayedStill = fixture(true, false); delayedStill.load();
+    assert.equal(delayedStill.dots.length, 0); assert.equal(delayedStill.frames.size, 0);
   }
 }
-console.log('PASS source and built matrix: phone, tablet, wide; source polylines, still nodes, pulses, short links, pause, resize, cached layout');
+console.log('PASS source and built wire motion: phone, tablet, wide; masked round glows, sweep, no traces, reduced motion, delayed load, pause, resize, cached layout');
