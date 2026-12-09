@@ -13,7 +13,7 @@ for (const file of ['src/site.js', 'assets/site.js']) {
   assert(!script.includes('bezierCurveTo'));
   assert(!script.includes('var pole'));
   for (const width of [390, 768, 1440]) {
-    function fixture(reduced, loaded = true) {
+    function fixture(reduced, loaded = true, hasSheen = true) {
       let measuring = true, next = 0, observer, preferenceChanged, mutation, layouts = 0, paused = false, image;
       let artWidth = width <= 820 ? (width >= 620 ? Math.min(width * .64, 520) : Math.min(width * .84, 360)) : Math.min(width * .38, 480);
       const frames = new Map(), timers = new Map(), events = {}, windowEvents = {};
@@ -42,6 +42,7 @@ for (const file of ['src/site.js', 'assets/site.js']) {
         return el;
       }
       const mark = box({ offsetLeft: () => width * .7 - 70, offsetTop: () => 260, offsetWidth: () => 140, offsetHeight: () => 140 });
+      const sheen = box({ offsetLeft: () => width * .7 - 70, offsetTop: () => 160, offsetWidth: () => 140, offsetHeight: () => 140 });
       const fragment = box({ offsetLeft: () => width - artWidth, offsetTop: () => width <= 820 ? 580 : 0,
         offsetWidth: () => artWidth, offsetHeight: () => artWidth * 736 / 616 });
       const text = box({ offsetLeft: () => 20, offsetTop: () => 100, offsetWidth: () => 180, offsetHeight: () => 60 });
@@ -49,7 +50,12 @@ for (const file of ['src/site.js', 'assets/site.js']) {
         get clientWidth() { assert(measuring); layouts++; return width; },
         get clientHeight() { assert(measuring); layouts++; return width <= 820 ? 1180 : 900; },
         classList: { contains: () => paused },
-        querySelector(selector) { return selector === '.art-r71' ? fragment : mark; },
+        querySelector(selector) {
+          if (selector === '.art-r71') return fragment;
+          if (selector === '.cover-mark .mark-sheen') return hasSheen ? sheen : null;
+          assert.equal(selector, '.cover-mark img.mark');
+          return mark;
+        },
         querySelectorAll() { return [text]; },
       };
       const canvas = makeCanvas(); canvas.parentNode = hero;
@@ -83,6 +89,15 @@ for (const file of ['src/site.js', 'assets/site.js']) {
       };
     }
     const still = fixture(true);
+    // James: "Keep the one that fades away as a preview."
+    // Distinct image and sheen boxes catch accidental use of the hidden image's centre.
+    const pixelRatio = width < 640 ? 1.5 : 2;
+    for (const [scene, y] of [[still, 230], [fixture(false), 230], [fixture(true, true, false), 330]]) {
+      const mask = scene.gradients.find(g => g.g.stops[0]?.[1] === 'rgba(0,0,0,1)');
+      assert(mask, 'canvas text mask exists');
+      assert.equal(mask.g.args[0], width * .7 * pixelRatio);
+      assert.equal(mask.g.args[1], y * pixelRatio, 'mask and field centre follows the visible symbol');
+    }
     assert.equal(still.frames.size, 0); assert.equal(still.dots.length, 0, 'reduced motion draws no blue light');
     assert.equal(still.blueStrokes.length, 0);
     assert(still.holes.some(b => b.join() === '30,150,270,90' || b.join() === '40,200,360,120'));

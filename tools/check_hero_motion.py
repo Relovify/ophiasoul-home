@@ -18,6 +18,37 @@ JS = (ROOT / "src/site.js").read_text()
 
 
 class HeroMotionChecks(unittest.TestCase):
+    def test_home_keeps_only_the_fading_symbol_and_a_still_reduced_motion_symbol(self):
+        # James: "Keep the one that fades away as a preview."
+        from tools.check_design_audit import rules
+        parsed = list(rules(CSS))
+        fixed = [(body, context) for selector, body, context in parsed
+                 if selector == '[data-home] .slide.cover .cover-mark:has(> .mark-sheen) > picture > img.mark']
+        self.assertEqual(len(fixed), 1)
+        body, context = fixed[0]
+        self.assertEqual(context, ())
+        self.assertIn('opacity: 0', body)
+        self.assertIn('animation: none', body)
+        self.assertNotRegex(body, r'visibility:|display:|position:|width:|height:')
+        sheen = [(body, context) for selector, body, context in parsed
+                 if selector == '[data-home] .slide.cover .mark-sheen']
+        self.assertEqual(len(sheen), 1)
+        self.assertIn('display: block', sheen[0][0])
+        self.assertFalse(any('prefers-reduced-motion' in c for c in sheen[0][1]))
+        bands = [(body, context) for selector, body, context in parsed
+                 if selector == '[data-home] .slide.cover .mark-sheen::after']
+        still = next(body for body, context in bands if not any('prefers-reduced-motion' in c for c in context))
+        self.assertIn('inset: 0 -100%', still)
+        self.assertIn('opacity: .85', still)
+        self.assertIn('transform: none', still)
+        self.assertNotIn('animation:', still)
+        motion = next(body for body, context in bands if any('no-preference' in c for c in context))
+        self.assertIn('hero-metal-sweep 7s ease-in-out 0.6s infinite', motion)
+        sweep = CSS.split('@keyframes hero-metal-sweep {', 1)[1].split('\n}', 1)[0]
+        gone = re.search(r'([\d.]+)%, 100% \{[^}]*opacity: 0;', sweep)
+        self.assertIsNotNone(gone)
+        self.assertGreaterEqual(7 * (1 - float(gone[1]) / 100), 2)
+
     def test_ratified_mark_and_home_image_geometry(self):
         self.assertEqual(hashlib.sha256((ROOT / "assets/img-1e10bae4b7.png").read_bytes()).hexdigest(),
                          "1e10bae4b76bf64c620b2e76e40cac2999f6767b3a33b4a06189d5f748b39f4f")

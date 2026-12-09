@@ -186,7 +186,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx = cv.getContext('2d');
-    var m = rel(hero.querySelector('.cover-mark img.mark'));
+    var m = rel(hero.querySelector('.cover-mark .mark-sheen') || hero.querySelector('.cover-mark img.mark'));
     cx = m[0] + m[2] / 2; cy = m[1] + m[3] / 2; mr = m[2] / 2;
     var n = small ? 44 : 72; items = [];
     for (var i = 0; i < n; i++) items.push({ a: (i + hash(i) * .6) / n * 6.2832, z: .35 + .65 * hash(i + 50), p: hash(i + 99) });

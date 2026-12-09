@@ -385,8 +385,9 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .slide.cover .cover-mark:has(> .mark-sheen) > picture > img.mark {
     animation: hero-metal-pulse 6s ease-in-out infinite;
   }
-  @supports (mask-image: url("hero-metal-mask.png")) or (-webkit-mask-image: url("hero-metal-mask.png")) {
-    .slide.cover .mark-sheen {
+}
+@supports (mask-image: url("hero-metal-mask.png")) or (-webkit-mask-image: url("hero-metal-mask.png")) {
+    [data-home] .slide.cover .mark-sheen {
       display: block; overflow: hidden; mix-blend-mode: var(--hero-sheen-blend);
       -webkit-mask-image: url(hero-metal-mask.png);
       mask-image: url(hero-metal-mask.png);
@@ -394,15 +395,19 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
       -webkit-mask-position: center; mask-position: center;
       -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; mask-mode: alpha;
     }
-    .slide.cover .mark-sheen::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(90deg, rgba(var(--hero-sheen-edge), 0) 42%, rgba(var(--hero-sheen-edge), 0.72) 45%,
-        rgba(var(--hero-sheen-shoulder), 0.72) 48.5%, rgba(var(--hero-sheen-core), 0.72) 49.5%, rgba(var(--hero-sheen-core), 0.72) 50.5%,
-        rgba(var(--hero-sheen-shoulder), 0.72) 51.5%, rgba(var(--hero-sheen-edge), 0.72) 55%, rgba(var(--hero-sheen-edge), 0) 58%);
+    [data-home] .slide.cover .mark-sheen::after {
+      content: ""; position: absolute; inset: 0 -100%;
+      background: linear-gradient(90deg, rgba(var(--hero-sheen-edge), 0) 0%, rgba(var(--hero-sheen-edge), 1) 12%,
+        rgba(var(--hero-sheen-shoulder), 1) 25%, rgba(var(--hero-sheen-core), 1) 45%, rgba(var(--hero-sheen-core), 1) 55%,
+        rgba(var(--hero-sheen-shoulder), 1) 75%, rgba(var(--hero-sheen-edge), 1) 88%, rgba(var(--hero-sheen-edge), 0) 100%);
+      transform: none; opacity: .85;
+    }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+    [data-home] .slide.cover .mark-sheen::after {
       transform: translateX(-60%); opacity: 0; will-change: transform, opacity;
       animation: hero-metal-sweep 7s ease-in-out 0.6s infinite;
     }
-  }
 }
 @keyframes hero-metal-pulse {
   0%, 100% { filter: brightness(1) saturate(1); }
@@ -416,7 +421,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 @keyframes hero-metal-sweep {
   0% { transform: translateX(-60%); opacity: 0; }
-  6%, 51% { opacity: 1; }
+  20% { transform: translateX(-10%); opacity: .85; }
+  35% { transform: translateX(10%); opacity: .85; }
   57.142857%, 100% { transform: translateX(60%); opacity: 0; }
 }
 
@@ -891,6 +897,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 [data-home] .cover-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
 [data-home] .cover-mark { justify-self: end; width: min(100%, 380px); }
 [data-home] .cover-mark .mark { width: 74%; margin: 13%; filter: none; object-fit: contain; object-position: center; }
+/* James: "Keep the one that fades away as a preview." Keep the image's layout and alt text. */
+[data-home] .slide.cover .cover-mark:has(> .mark-sheen) > picture > img.mark { opacity: 0; animation: none; }
 [data-home] .slide .action > .cta { display: inline-flex; width: auto; }
 [data-home] .cover-text .label { margin-bottom: 22px; }
 [data-home] h1 { font-size: clamp(2.2rem, 4.6vw, 3.75rem); line-height: 1.1; }
