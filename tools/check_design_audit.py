@@ -52,6 +52,22 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_season_flower_is_only_on_the_header_cta(self):
+        # James: "the red christmas detail should just be on the top right CTA."
+        for path in ROOT.rglob('*.html'):
+            source = path.read_text()
+            with self.subTest(page=str(path.relative_to(ROOT))):
+                header_ctas = []
+                for attrs, body in re.findall(r'<a\b([^>]*)>(.*?)</a>', source, re.S):
+                    classes = dict(re.findall(r'([\w-]+)="([^"]*)"', attrs)).get('class', '').split()
+                    if 'cta-head' in classes:
+                        header_ctas.append(body)
+                    else:
+                        self.assertNotIn('class="cta-season"', body)
+                self.assertEqual(source.count('class="cta-season"'), len(header_ctas))
+                for body in header_ctas:
+                    self.assertEqual(body.count('class="cta-season"'), 1)
+
     def test_caio_preloads_match_the_images_the_page_loads(self):
         for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
             for language in ('', 'en/'):

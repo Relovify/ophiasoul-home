@@ -82,8 +82,9 @@ class SiteMotionChecks(unittest.TestCase):
         self.assertIn("toggle.setAttribute('aria-pressed', String(paused))", JS)
         self.assertIn("strip.classList.toggle('logo-paused', paused)", JS)
         self.assertIn(".logo-ready .logo-toggle { display: none; }", CSS)
-        self.assertIn(".hero-cta::before, .hero-cta .cta-glow::before { animation: none; transition: none; }", CSS)
-        self.assertIn(".hero-cta .cta-glow { display: none; }", reduced)
+        # James: "it should just be a little light spark along the rim."
+        self.assertIn(".hero-cta::before { animation: none; transition: none; }", CSS)
+        self.assertNotIn("cta-glow", CSS)
         self.assertNotIn("clip-path: polygon(evenodd", CSS)
 
 

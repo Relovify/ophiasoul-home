@@ -246,7 +246,8 @@ def check_home_html(source: str) -> list[str]:
                                  (r'<summary\b', 7, "FAQ summaries"), (r'<button\b[^>]*\bdata-tag=', 9, "tag buttons"),
                                  (r'<button\b[^>]*class="logo-toggle"', 1, "carousel toggle"),
                                  (r'<a\b[^>]*class="cta hero-cta"', 1, "hero CTA"),
-                                 (r'<span class="cta-glow" aria-hidden="true"></span>', 1, "hero glow"),
+                                 # James: "it should just be a little light spark along the rim."
+                                 (r'<span class="cta-glow" aria-hidden="true"></span>', 0, "hero glow"),
                                  (r'<svg class="ml-prog"', 6, "progress drawings"),
                                  (r'<svg class="demo outcome-icon', 3, "outcome icons"),
                                  (r'<svg class="capability-icon"', 9, "capability icons"),
@@ -2023,7 +2024,6 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     is_home = Path(meta["output"]).stem == "index"
     is_caio = Path(meta["output"]).stem == "caio"
     hero_decoding = ' decoding="async"' if is_caio else ""
-    lazy_cta_icon = cta_icon.replace('<img ', '<img loading="lazy" decoding="async" ') if is_caio else cta_icon
     hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
     # Keep the original 480px home mark at every density.
     hero_sources = "" if is_home else f' srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 440px, 240px"'
@@ -2052,7 +2052,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             sections.append(logo_strip(lang, assets))
             continue
         if is_home and kind not in ("cover",):
-            rest = render_items(items, ext, assets, "home", cta_icon, lang)
+            rest = render_items(items, ext, assets, "home", "", lang)
             heading = inline(title["text"], ext) if title else ""
             heading_class = ' class="statement"' if sid == "personas" else ""
             label_html = f'<p class="label">{inline(label["text"], ext)}</p>' if label else '<span></span>'
@@ -2067,15 +2067,13 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 head += f'<p class="label">{inline(label["text"], ext)}</p>\n        <hr class="tick" aria-hidden="true">\n        '
             head += f'<h1 id="h-{sid}">{inline(title["text"], ext)}</h1>' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            rest = render_items(items, ext, assets, "cover", cta_icon, lang)
+            rest = render_items(items, ext, assets, "cover", "", lang)
             rays = '<canvas class="hero-rays" aria-hidden="true"></canvas>' if is_home else ""
             mark_alt = html.escape(next((it["text"] for it in items if it["type"] == "mark-alt"), ""), quote=True)
             if is_home:
                 head = re.sub(r"<(p|h1) ", r"<\1 data-clear ", head).replace('<hr class="tick" aria-hidden="true">', "")
                 head = head.replace("en tiempo", "en&nbsp;tiempo")
                 rest = rest.replace('<p>', '<p data-clear>').replace('class="cta"', 'class="cta hero-cta" data-clear')
-                rest = re.sub(r'(<a\b[^>]*class="cta hero-cta"[^>]*>)',
-                              r'\1<span class="cta-glow" aria-hidden="true"></span>', rest)
             sections.append(
                 f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + rays + gears + memory +
@@ -2088,7 +2086,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             heading = inline(title["text"], ext) if title else ""
             h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            rest = render_items(items, ext, assets, kind, lazy_cta_icon, lang, pdf_icon=is_home and sid == "lista")
+            rest = render_items(items, ext, assets, kind, "", lang, pdf_icon=is_home and sid == "lista")
             if Path(meta["output"]).stem == "caio" and sid == "recorrido":
                 rest = offer_flow(items) + '\n      ' + rest
             shape = "stack" if kind in WIDE or block["options"].get("layout") == "stack" else "split"

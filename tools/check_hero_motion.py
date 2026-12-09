@@ -72,40 +72,40 @@ class HeroMotionChecks(unittest.TestCase):
             self.assertIn('<canvas class="hero-rays" aria-hidden="true"></canvas>', page)
             self.assertEqual(len(re.findall(r'<(?:p|h1|a) data-clear|<a class="cta hero-cta" data-clear', page)), 4)
 
-    def test_hero_art_restored_rim_is_four_seconds_and_reduced_motion_is_still(self):
+    def test_hero_art_restored_rim_is_seven_seconds_and_reduced_motion_is_still(self):
+        # James: "the glow effect around the CTA is too much, it should just be a little light spark along the rim."
         for restored in ("hero-glyph-float", "hero-metal-pulse", "hero-metal-sweep", "mark-sheen"):
             self.assertIn(restored, CSS)
         self.assertNotIn("hero-content-enter", CSS)
-        self.assertIn(".hero-cta::before, .hero-cta .cta-glow::before { animation: hero-rim 4s linear infinite; }", CSS)
-        self.assertIn(".hero-cta::before, .hero-cta .cta-glow::before { animation: none; transition: none; }", CSS)
-        self.assertIn(".rim-paused .hero-cta::before, .rim-paused .hero-cta .cta-glow::before { animation-play-state: paused; }", CSS)
-        self.assertRegex(CSS, r"@media \(prefers-reduced-motion: reduce\) \{[^@]*?\.hero-cta \.cta-glow \{ display: none; \}")
+        self.assertIn(".hero-cta::before { animation: hero-rim 7s linear infinite; }", CSS)
+        self.assertIn(".hero-cta::before { animation: none; transition: none; }", CSS)
+        self.assertIn(".rim-paused .hero-cta::before { animation-play-state: paused; }", CSS)
+        self.assertRegex(CSS, r"@media \(prefers-reduced-motion: reduce\) \{\s*\.hero-cta::before \{ animation: none; transition: none; \}")
         self.assertIn("--rim-highlight: #FFF6DC", CSS)
         self.assertIn("--rim-tint: #D8C58D", CSS)
-        self.assertIn("transparent 0deg 260deg", CSS)
-        glow = re.search(r"\.hero-cta \.cta-glow \{([^}]+)\}", CSS)[1]
-        for declaration in ("position: absolute", "inset: -10px", "border-radius: inherit",
-                            "pointer-events: none", "filter: blur(3px)"):
-            self.assertIn(declaration, glow)
-        ring = re.search(r"\.hero-cta::before, \.hero-cta \.cta-glow::before \{([^}]+mask-composite: exclude;[^}]*)\}", CSS)[1]
-        self.assertIn("border-radius: inherit", ring)
+        self.assertNotIn("cta-glow", CSS)
+        ring = re.search(r"\.hero-cta::before \{([^}]+mask-composite: exclude;[^}]*)\}", CSS)[1]
+        for declaration in ("position: absolute", "inset: -2px", "padding: 2px", "border-radius: inherit",
+                            "pointer-events: none"):
+            self.assertIn(declaration, ring)
+        self.assertIn("conic-gradient(from var(--rim-angle), transparent 0deg 336deg, var(--rim-tint) 348deg, var(--rim-highlight) 354deg, transparent 360deg)", ring)
         self.assertNotIn("filter:", ring)
-        self.assertNotRegex(glow + ring, r"#[0-9a-fA-F]+|rgba?\(|hsla?\(")
-        self.assertIn(".hero-cta .cta-glow::before { inset: 0; padding: 8px; }", CSS)
-        self.assertNotIn("clip-path", glow + ring)
+        self.assertNotIn("box-shadow", ring)
+        self.assertNotRegex(ring, r"#[0-9a-fA-F]+|rgba?\(|hsla?\(")
+        self.assertNotIn("clip-path", ring)
         self.assertNotIn("clip-path: polygon(evenodd", CSS)
         self.assertNotIn(".hero-cta::after", CSS)
         self.assertIn("mask-composite: exclude", CSS)
         self.assertIn("padding: 2px", CSS)
-        self.assertIn(".hero-cta .cta-season { z-index: 1; }", CSS)
+        self.assertNotIn(".hero-cta .cta-season", CSS)
         self.assertNotIn("overflow", re.search(r"\.cta \{([^}]+)\}", CSS)[1])
         for page in ROOT.rglob("*.html"):
             source = page.read_text()
             self.assertEqual(source.count('class="cta hero-cta"'), 1 if page.name == "index.html" else 0)
-            self.assertEqual(source.count('class="cta-glow"'), 1 if page.name == "index.html" else 0)
+            self.assertNotIn('class="cta-glow"', source)
             if page.name == "index.html":
                 hero = re.search(r'<a\b[^>]*class="cta hero-cta"[^>]*>(.*?)</a>', source, re.S)[1]
-                self.assertIn('<span class="cta-glow" aria-hidden="true"></span>', hero)
+                self.assertNotIn('class="cta-season"', hero)
         self.assertRegex((ROOT / "_config.yml").read_text(), r"(?m)^  - tools$")
 
     def test_field_lines_draw_still_without_packets_and_share_the_ray_lifecycle(self):
