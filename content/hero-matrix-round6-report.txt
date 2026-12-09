@@ -1,0 +1,261 @@
+Browser transform measurement did not complete.
+The browser exited with signal 6 before it rendered a page.
+The transform error against a real rendered image box is not verified.
+Direct execution of three Python checks failed because the files are not executable.
+The same checks passed through python3.
+Git inspection failed because this sandbox cannot read the worktree metadata.
+The runner must create the commit.
+
+Changed files
+
+src/site.js
+Replaced the free blue Bezier curves with the four exported orbit polylines and six axis segments.
+Kept the existing gold rays, text mask, idle start, frame limit and resize debounce.
+Clipped blue drawing to the art box.
+Used the image crop, delivered image dimensions, contain sizing and right-top anchoring.
+Cached the paths and node positions on measurement.
+Used 8 percent ring pulses with 12 tail steps.
+Used ring lap times of 6.8, 7.7, 8.6 and 9.5 seconds.
+Used 1 px node links with visible segments no longer than 16 screen pixels.
+Cross-faded the node glows over a 12 second sequence.
+Kept faint stationary blue points under reduced motion.
+Stopped animation for hidden pages, hidden heroes and the art-paused class.
+
+assets/site.js
+Regenerated the served script.
+Embedded 4,626 bytes of geometry.
+Added no separate data request and no new asset image.
+
+build.py
+Added the build-time geometry substitution.
+Kept the existing asset and page checks.
+
+tools/hero_geometry.py
+Read the supplied JSON and the render alpha channel.
+Recovered crop [464, 0, 1080, 736].
+Read image size [1200, 1434] from the existing WebP header.
+Used the same image ratio for the 600 by 717 phone asset.
+Simplified the orbit polylines with a 0.65 px tolerance.
+Measured a maximum original-point error of 0.6485026436980311 px.
+Reduced the four polylines to 65, 42, 34 and 32 points.
+Used each exported axis's final two points as its centre-line endpoints.
+Merged the 27 mechanism points into 16 connected groups at a distance below 14 px.
+Kept the named signal hubs at their exported positions.
+Preserved every source node name in its merged group.
+Rejected a geometry payload of 20,000 bytes or more.
+
+tools/check_hero_motion.py
+Replaced the obsolete free-curve checks with source-geometry checks.
+Checked the crop, image size, payload size, simplification error and node merging.
+Checked that the built script includes the source-derived data.
+Checked that the free-curve generator is absent.
+Kept the other image, CTA, mask, gold-ray and lifecycle assertions.
+
+tools/check_hero_matrix.mjs
+Executed the source script with build-supplied geometry.
+Executed the actual built script.
+Checked phone, tablet and desktop sizes.
+Checked reduced motion, moving pulses, short links and the text mask.
+Checked visibility pause, art pause, resize and cached layout.
+Checked that frames read no layout properties.
+Checked the independent image-box calculation.
+
+tools/check_hero_transform.py
+Added a dependency-free browser measurement tool.
+Captured the actual canvas node calls.
+Compared them with the browser's measured art image box.
+Blocked hostname resolution and external page resources.
+The installed browser aborted before this check could measure a page.
+
+content/hero-matrix-round6-report.txt
+Added this report and the command receipts.
+
+Exact signal node order
+
+1. Orbit dot 1
+2. r38 r16 cross hub disc
+3. r47 satellite pinion hub
+4. r38 r17 lower right wheel raised boss (spoked gear hub)
+5. r38 lower right bearing block
+6. Orbit dot 2
+
+Transform calculation
+
+The render alpha bounds are [488, 0, 1080, 707].
+The alpha width is 592 px.
+The alpha height is 707 px.
+ceil(592 * 0.04) gives a 24 px horizontal margin.
+ceil(707 * 0.04) gives a 29 px vertical margin.
+Clipping the expanded bounds to 1080 by 1350 gives [464, 0, 1080, 736].
+The crop is 616 by 736.
+The delivered image is 1200 by 1434.
+The image's rounded height makes its contained width slightly smaller than the CSS box.
+The code includes this difference.
+The image starts at the box's right edge minus its contained width.
+The image starts at the box's top edge.
+The phone asset is exactly half the delivered image size.
+
+Offline fixture proof
+
+These positions use synthetic CSS-sized art boxes.
+They are not browser measurements.
+The desktop fixture uses an art box at (960, 0) with width 480.
+The phone fixture uses an art box at (62.4, 580) with width 327.6.
+The phone fixture puts the art below the CTA area.
+The viewport labels describe the requested sizes.
+They do not prove the live page's vertical art position.
+
+Viewport | Dot | Code position | Image-box projection | Error in px
+390x844 | Orbit dot 0 | (285.621109, 605.261364) | (285.621109, 605.261364) | 0
+390x844 | Orbit dot 1 | (100.578552, 670.675000) | (100.578552, 670.675000) | 0
+390x844 | Orbit dot 2 | (262.756655, 894.570455) | (262.756655, 894.570455) | 0
+390x844 | Orbit dot 3 | (398.348184, 638.765909) | (398.348184, 638.765909) | 0
+1440x900 | Orbit dot 0 | (1287.063896, 37.012987) | (1287.063896, 37.012987) | 0
+1440x900 | Orbit dot 1 | (1015.939270, 132.857143) | (1015.939270, 132.857143) | 0
+1440x900 | Orbit dot 2 | (1253.562865, 460.909091) | (1253.562865, 460.909091) | 2.3437142008433856e-13
+1440x900 | Orbit dot 3 | (1452.231772, 86.103896) | (1452.231772, 86.103896) | 0
+
+Orbit dot 3 has source x = 1095.7.
+The render ends at x = 1080.
+This dot is clipped in the image and in the blue overlay.
+Its table position is an extrapolation.
+The source image cannot supply a visible fourth dot for measurement.
+No source data or image was changed to move it.
+
+Limits and remaining work
+
+Run the browser transform tool in an environment that can start the installed browser.
+Measure both requested viewport sizes there.
+A result over 3 px fails the tool.
+A failed browser start also fails the tool.
+The numerical fixture result cannot establish perceived alignment or brightness.
+The fourth dot needs a visible source position before anyone can measure it as a drawn dot.
+No file was deleted, renamed or moved.
+No image, layout, CTA spark or flower rule changed.
+No dependency was added.
+No outside service was contacted.
+No Git write command was run.
+
+Required command receipts
+
+Command:
+python3 build.py
+Result: Exit 0. Wrote 49 files. The fingerprint comparison found only assets/site.js changed among generated files.
+
+Command:
+python3 build.py --check
+Result: Exit 0. All 94 blocks in 11 pages passed. All built files matched.
+
+Command:
+tools/check_hero_motion.py
+Result: Exit 126. The check file is not executable. The later python3 invocation passed.
+
+Command:
+tools/check_design_audit.py
+Result: Exit 126. The check file is not executable. The later python3 invocation passed.
+
+Command:
+node tools/check_design_audit.mjs
+Result: Exit 0. All 28 behavior checks passed.
+
+Command:
+tools/check_site_motion.py
+Result: Exit 126. The check file is not executable. The later python3 invocation passed.
+
+Command:
+python3 tools/check_hero_motion.py
+Result: Exit 0. All 6 tests passed.
+
+Command:
+python3 tools/check_design_audit.py
+Result: Exit 0. All 46 tests passed.
+
+Command:
+python3 tools/check_site_motion.py
+Result: Exit 0. All 4 tests passed.
+
+Command:
+python3 tools/check_hero_transform.py
+Result: Exit 1. FAIL 1440x900: browser exit -6; no rendered measurement. The browser failure stopped the check before 390x844.
+
+Command:
+python3 tools/check_hero_motion.py
+Result: Exit 0. All 6 tests passed.
+
+Command:
+/opt/homebrew/bin/python3 -c 'from tools.hero_geometry import geometry, distance, serialized_geometry
+from pathlib import Path
+import json
+import subprocess
+source=json.loads(Path("content/hero-r71/hero-r71-paths.json").read_text())
+data=geometry()
+worst=max(min(distance(p,a,b) for a,b in zip(s["pts"],s["pts"][1:])) for old,s in zip(source["arcs"],data["arcs"]) for p in old["pts"])
+print("geometry bytes:",len(serialized_geometry().encode()))
+print("maximum original-point to simplified-polyline error:",worst)
+print("crop:",data["crop"],"image:",data["image"],"merged mechanism nodes:",len(data["mechanism_nodes"]))
+result=subprocess.run(["node","tools/check_hero_matrix.mjs",serialized_geometry()],text=True)
+raise SystemExit(result.returncode)
+'
+Result: Exit 0. Geometry payload: 4626 bytes. Maximum simplification error: 0.6485026436980311 px. All canvas fixtures passed. Maximum projection difference: 2.3437142008433856e-13 px.
+
+System Python printed cache and file-event warnings.
+These warnings did not change the passing process exit codes.
+
+Inspection command receipts
+
+Command:
+pwd
+Result: Exit 0. The shell used the requested worktree.
+
+Command:
+git status --short
+Result: Git failed with exit 128. The global Git configuration was inaccessible.
+
+Command:
+rg --files -g 'AGENTS.md' -g '*hero*' -g '*site*' -g 'build.py' -g '*design_audit*' -g 'package.json'
+Result: Exit 0. Found the hero sources, data, assets, build and checks. Found no AGENTS.md.
+
+Command:
+rg -n 'hero|r71|ray|dipole|field|reduced|artPause' src/site.js src/site.css build.py tools/check_hero_motion.py tools/check_site_motion.py
+Result: Exit 0. Located the free curves, art CSS, build and motion tests.
+
+Command:
+rg --files -g 'AGENTS.md' -g '*requirements*' -g '*lock*'
+Result: Exit 1. No matching file was found.
+
+Command:
+rg -n '616|736|crop|r71|copyfile|copy2|site.js|src/' build.py tools content/hero-r71 -g '*.py' -g '*.txt' -g '*.md'
+Result: Exit 0. Found the art ratio and the asset-generation code.
+
+Command:
+command -v node python3 chromium playwright
+Result: Exit 1. Found node and python3. Found no chromium or playwright command.
+
+Command:
+sips -g pixelWidth -g pixelHeight assets/hero-r71.webp assets/hero-r71-600.webp content/hero-r71/hero-r71-rgba.png
+Result: Exit 0. Sizes were 1200x1434, 600x717 and 1080x1350.
+
+Command:
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --headless --disable-gpu --no-sandbox --disable-background-networking --disable-component-update --no-first-run --no-default-browser-check --user-data-dir="$PWD/.hero-work/chrome" --dump-dom about:blank
+Result: Exit 134. The browser produced no DOM.
+
+Command:
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git diff --stat
+Result: Exit 128. The worktree Git metadata was inaccessible.
+
+Command:
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git diff -- src/site.js build.py tools/check_hero_motion.py
+Result: Exit 128. The worktree Git metadata was inaccessible.
+
+Command:
+python3 -c 'from pathlib import Path; import hashlib,json; print(json.dumps({str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(".").rglob("*") if p.is_file() and ".git" not in p.parts}))'
+Result: Exit 0. The system launcher printed warnings. These warnings prevented the first caller from parsing the output as JSON.
+
+Command:
+/opt/homebrew/bin/python3 -c 'from pathlib import Path; import hashlib,json; print(json.dumps({str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(".").rglob("*") if p.is_file() and ".git" not in p.parts}))'
+Result: Exit 0. Captured 162 initial file fingerprints. Repeated after the changes. Found no missing baseline files. Ignored Python bytecode in the changed-path report.
+
+Command:
+/opt/homebrew/bin/python3 -c 'from tools.hero_geometry import serialized_geometry; import json; s=serialized_geometry(); d=json.loads(s); print("bytes",len(s),"crop",d["crop"],"image",d["image"],"arc points",[len(a["pts"]) for a in d["arcs"]],"merged nodes",len(d["mechanism_nodes"]))'
+Result: Exit 0. Reported 4626 bytes, crop [464, 0, 1080, 736], image [1200, 1434], 65/42/34/32 arc points and 16 merged nodes.
+

@@ -194,44 +194,45 @@
     buildMask();
   }
 
+   
+  var matrix = {"crop":[464,0,1080,736],"image":[1200,1434],"arcs":[{"pts":[[1031.8,551.1],[1008.8,563.1],[980.0,574.8],[955.3,582.4],[925.1,588.8],[894.7,592.2],[869.3,592.7],[844.3,591.2],[814.7,586.6],[786.2,579.0],[758.9,568.5],[729.0,552.8],[709.2,539.4],[687.4,521.1],[671.0,504.1],[653.7,481.9],[641.3,462.0],[629.1,436.6],[621.2,414.5],[614.6,386.9],[611.1,358.6],[610.6,334.7],[613.0,305.8],[618.5,277.1],[625.5,253.4],[634.6,230.3],[648.2,203.4],[664.5,177.8],[680.2,157.6],[697.5,138.7],[724.3,114.5],[745.1,99.1],[771.7,82.7],[799.6,69.0],[828.7,58.0],[858.5,49.9],[878.7,46.1],[904.1,43.3],[934.5,42.6],[964.5,45.0],[993.8,50.4],[1022.1,58.7],[1044.6,67.8],[1070.2,81.3],[1090.2,94.5],[1108.6,109.4],[1128.7,129.4],[1146.2,151.5],[1161.1,175.4],[1171.2,196.5],[1180.7,223.1],[1186.3,246.1],[1190.0,274.3],[1190.6,303.0],[1188.0,331.9],[1182.2,360.6],[1175.0,384.2],[1163.6,411.8],[1149.3,438.4],[1135.3,459.6],[1116.1,483.5],[1098.3,502.0],[1079.0,519.2],[1058.3,534.8],[1031.8,551.1]],"closed":true},{"pts":[[859.9,-4.9],[825.3,-2.9],[805.7,0.0],[781.4,5.1],[738.9,18.6],[707.3,32.8],[673.0,52.7],[656.8,64.1],[637.5,79.6],[609.0,107.1],[583.7,137.7],[562.1,170.9],[544.4,206.3],[535.4,229.4],[529.4,248.3],[520.6,287.0],[516.3,326.3],[516.1,361.0],[518.1,385.7],[521.0,405.3],[530.0,443.9],[536.2,462.8],[545.3,485.8],[560.8,516.8],[573.7,538.0],[585.1,554.2],[610.5,584.6],[639.2,611.9],[670.8,635.8],[704.9,656.0],[741.1,672.2],[774.1,683.0],[793.3,687.6],[817.7,691.9],[852.3,695.0],[877.1,695.1],[896.9,693.9],[916.5,691.6],[940.9,687.1],[979.1,676.5],[1015.8,661.6],[1046.3,645.0]],"closed":true},{"pts":[[860.5,31.0],[825.1,33.4],[794.4,39.0],[773.0,44.8],[756.2,50.6],[719.7,66.9],[689.2,85.2],[657.6,109.8],[632.4,134.8],[612.7,159.0],[595.6,184.9],[577.4,220.6],[565.2,254.0],[556.9,288.5],[552.5,323.8],[552.1,359.4],[555.7,394.7],[563.3,429.5],[574.8,463.1],[590.0,495.3],[611.3,529.1],[630.8,553.4],[655.8,578.6],[683.6,600.9],[717.6,622.0],[749.8,637.0],[787.8,649.4],[818.3,655.6],[853.7,659.0],[889.3,658.4],[928.9,652.9],[959.0,645.2],[996.4,630.9],[1027.7,614.2]],"closed":true},{"pts":[[859.4,-30.9],[838.0,-30.2],[813.6,-27.6],[789.4,-23.4],[765.6,-17.6],[724.9,-3.8],[699.7,7.5],[675.4,20.6],[652.2,35.4],[632.4,50.0],[613.7,65.9],[593.9,85.1],[579.5,101.1],[560.6,125.2],[545.3,148.2],[534.6,166.8],[521.2,194.4],[512.1,217.2],[505.4,237.6],[498.5,264.3],[494.0,288.4],[491.1,312.8],[489.8,337.3],[490.1,361.9],[492.0,386.3],[495.5,410.6],[501.3,437.6],[507.2,458.2],[513.2,475.7],[523.7,501.2],[534.6,523.1],[547.1,544.2]],"closed":true}],"axes":[{"pts":[[883.5,7.8],[883.5,297.7]],"closed":false},{"pts":[[527.7,170.5],[543.7,170.5]],"closed":false},{"pts":[[535.7,178.5],[535.7,162.5]],"closed":false},{"pts":[[859.5,463.7],[824.5,687.8]],"closed":false},{"pts":[[1087.7,110.5],[1103.7,110.5]],"closed":false},{"pts":[[1095.7,118.5],[1095.7,102.5]],"closed":false}],"orbit_nodes":[{"name":"Orbit dot 0","xy":[883.7,47.5]},{"name":"Orbit dot 1","xy":[535.7,170.5]},{"name":"Orbit dot 2","xy":[840.7,591.5]},{"name":"Orbit dot 3","xy":[1095.7,110.5]}],"mechanism_nodes":[{"names":["r38 lower right bearing block"],"xy":[822.5,497.0]},{"names":["r38 lower bearing pin"],"xy":[728.0,482.0]},{"names":["r38 lower bearing small pin"],"xy":[715.0,500.0]},{"names":["r38 r16 top right notched bearing"],"xy":[899.8,170.2]},{"names":["r38 r16 SW pin"],"xy":[704.0,363.0]},{"names":["r38 r16 NW pin"],"xy":[675.0,171.0]},{"names":["r38 r16 NW inner pin"],"xy":[747.5,258.4]},{"names":["r38 r16 NE bearing","r38 r16 NE bearing rim","r38 r16 NE pin"],"xy":[840.0,207.0]},{"names":["r38 r16 lower arc pin"],"xy":[713.0,430.2]},{"names":["r38 r16 cross triangular NE bearing plate"],"xy":[836.1,187.7]},{"names":["r38 r16 cross northeast bearing arm","r38 r16 cross northeast bearing arm r21 straight face"],"xy":[807.0,250.5]},{"names":["r38 r16 cross axle cap","r38 r16 cross hub collar","r38 r16 cross hub disc"],"xy":[774.0,294.2]},{"names":["r47 satellite pinion axle","r47 satellite pinion hub","r47 satellite pinion complete web","r47 satellite pinion complete toothed rim"],"xy":[817.0,363.0]},{"names":["r47 buried lower pinion axle","r47 buried lower pinion hub","r47 buried lower pinion complete web","r47 buried lower pinion complete toothed rim"],"xy":[793.2,362.0]},{"names":["r38 r17 lower right wheel raised boss (spoked gear hub)"],"xy":[888,421]},{"names":["r38 small gear beside front wheel"],"xy":[868.0,475.0]}],"sequence":["Orbit dot 1","r38 r16 cross hub disc","r47 satellite pinion hub","r38 r17 lower right wheel raised boss (spoked gear hub)","r38 lower right bearing block","Orbit dot 2"]};
+  var matrixBox, nodes = [], chain = [], nodeRadius = 4;
   function buildFields() {
-    fields = [];
+    fields = []; nodes = []; chain = []; matrixBox = null;
     var art = hero.querySelector('.art-r71');
-    if (!art) return;
-    var b = rel(art), dx = b[0] + b[2] / 2 - cx, dy = b[1] + b[3] / 2 - cy;
-    var distance = Math.hypot(dx, dy), ux = 1, uy = -.2;
-    if (distance > mr * .35) { ux = dx / distance; uy = dy / distance; }
-    else { var norm = Math.hypot(ux, uy); ux /= norm; uy /= norm; }
-    var vx = -uy, vy = ux, pole = mr * .72;
-    var reach = Math.max(mr * 1.5, dx * ux + dy * uy + Math.abs(ux) * b[2] / 2 + Math.abs(uy) * b[3] / 2);
-    var span = Math.max(mr, Math.abs(vx) * b[2] / 2 + Math.abs(vy) * b[3] / 2);
-    var count = small ? 6 : 8, outward = small ? 4 : 5;
-    for (var i = 0; i < count; i++) {
-      var side = i < outward ? 1 : -1, rank = side === 1 ? i : i - outward;
-      var nested = (rank + 1) / (side === 1 ? outward : count - outward);
-      var r = side * (side === 1 ? reach : mr * 1.8) * (.4 + .6 * nested);
-      var h = span * (.4 + .6 * nested), path = new Path2D();
-      path.moveTo(cx - vx * pole, cy - vy * pole);
-      path.bezierCurveTo(cx + ux * r * .18 - vx * (pole + h * .65), cy + uy * r * .18 - vy * (pole + h * .65),
-        cx + ux * r - vx * h, cy + uy * r - vy * h, cx + ux * r, cy + uy * r);
-      path.bezierCurveTo(cx + ux * r + vx * h, cy + uy * r + vy * h,
-        cx + ux * r * .18 + vx * (pole + h * .65), cy + uy * r * .18 + vy * (pole + h * .65), cx + vx * pole, cy + vy * pole);
-       
-      var length = 0, px = 0, py = -pole;
-      for (var half = 0; half < 2; half++) {
-        for (var j = 1; j <= 32; j++) {
-          var u = j / 32, v = 1 - u;
-          var x = half === 0 ? 3 * v * v * u * r * .18 + 3 * v * u * u * r + u * u * u * r :
-            v * v * v * r + 3 * v * v * u * r + 3 * v * u * u * r * .18;
-          var y = half === 0 ? -v * v * v * pole - 3 * v * v * u * (pole + h * .65) - 3 * v * u * u * h :
-            3 * v * v * u * h + 3 * v * u * u * (pole + h * .65) + u * u * u * pole;
-          length += Math.hypot(x - px, y - py); px = x; py = y;
-        }
-      }
-      var fade = ctx.createLinearGradient(cx, cy, cx + ux * r, cy + uy * r);
-      fade.addColorStop(0, 'rgba(75,91,255,.5)'); fade.addColorStop(.65, 'rgba(75,91,255,.35)'); fade.addColorStop(1, 'rgba(75,91,255,.12)');
-      fields.push({ path: path, fade: fade, length: length, phase: i * 8 / count, period: 8 + 6 * hash(i + 230), ux: ux, uy: uy });
+    if (!art || !matrix) return;
+    var b = rel(art), crop = matrix.crop, image = matrix.image;
+    if (!b[2] || !b[3]) return;
+    matrixBox = b;
+     
+    var scale = Math.min(b[2] / image[0], b[3] / image[1]);
+    var left = b[0] + b[2] - image[0] * scale, top = b[1];
+    function point(p) {
+      return [left + (p[0] - crop[0]) / (crop[2] - crop[0]) * image[0] * scale,
+        top + (p[1] - crop[1]) / (crop[3] - crop[1]) * image[1] * scale];
     }
+    function path(points, closed, index) {
+      var line = new Path2D(), length = 0, mapped = points.map(point);
+      line.moveTo(mapped[0][0], mapped[0][1]);
+      for (var i = 1; i < mapped.length; i++) {
+        line.lineTo(mapped[i][0], mapped[i][1]);
+        length += Math.hypot(mapped[i][0] - mapped[i - 1][0], mapped[i][1] - mapped[i - 1][1]);
+      }
+      if (closed) {
+        line.closePath();
+        length += Math.hypot(mapped[0][0] - mapped[mapped.length - 1][0], mapped[0][1] - mapped[mapped.length - 1][1]);
+      }
+      return { path: line, length: length, closed: closed, phase: index * .217, period: 6.8 + index * .9 };
+    }
+    matrix.arcs.concat(matrix.axes).forEach(function (a, i) { fields.push(path(a.pts, a.closed, i)); });
+    var named = {};
+    matrix.mechanism_nodes.forEach(function (n) {
+      var p = point(n.xy); nodes.push(p);
+      n.names.forEach(function (name) { named[name] = p; });
+    });
+    matrix.orbit_nodes.forEach(function (n) { var p = point(n.xy); nodes.push(p); named[n.name] = p; });
+    chain = matrix.sequence.map(function (name) { return named[name]; });
+    nodeRadius = Math.max(2.5, Math.min(4, b[2] / 120));
   }
 
   function buildMask() {
@@ -287,23 +288,60 @@
     }
   }
 
-  function fieldLines(t) {
-    if (still) t = 0;
-    for (var i = 0; i < fields.length; i++) {
-      var it = fields[i], sway = still ? 0 : 2.5 * Math.sin(t * Math.PI * 2 / it.period + i * .7);
-      ctx.save(); ctx.translate(-it.uy * sway, it.ux * sway);
-      ctx.lineWidth = small ? 1 : 1.25; ctx.lineCap = 'round';
-      ctx.strokeStyle = it.fade; ctx.stroke(it.path);
-      if (!still) {
-        var progress = ((t + it.phase) % 8) / 3.2;
-        if (progress < 1) {
-          ctx.strokeStyle = BLUE; ctx.globalAlpha = .75 * Math.sin(progress * Math.PI);
-          ctx.setLineDash([small ? 14 : 20, it.length + 40]);
-          ctx.lineDashOffset = -progress * it.length; ctx.stroke(it.path);
-        }
+  function strokeSlice(it, start, length, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.setLineDash([length, it.length * 3 + length]);
+    ctx.lineDashOffset = -start;
+    ctx.stroke(it.path);
+  }
+
+  function pulse(it, progress, fraction, alpha) {
+    var length = it.length * fraction, head = progress * it.length;
+     
+    var fade = it.closed ? 1 : Math.sin(progress * Math.PI);
+    for (var wrap = 0; wrap <= (it.closed ? 1 : 0); wrap++) {
+      var start = head - length + wrap * it.length;
+      strokeSlice(it, start, length, .16 * fade * alpha);
+      for (var j = 0; j < 12; j++) {
+        strokeSlice(it, start + length * j / 12, length / 12, .55 * Math.pow((j + 1) / 12, 1.7) * fade * alpha);
       }
-      ctx.restore();
     }
+  }
+
+  function fieldLines(t) {
+    if (!matrixBox) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(matrixBox[0], matrixBox[1], matrixBox[2], matrixBox[3]); ctx.clip();
+    ctx.strokeStyle = BLUE; ctx.fillStyle = BLUE; ctx.lineWidth = 1; ctx.lineCap = 'round';
+     
+    if (!still) {
+      fields.forEach(function (it) { pulse(it, (t / it.period + it.phase) % 1, .08, 1); });
+    }
+    ctx.setLineDash([]);
+    nodes.forEach(function (p) {
+      ctx.globalAlpha = .16; ctx.beginPath(); ctx.arc(p[0], p[1], nodeRadius * .45, 0, Math.PI * 2); ctx.fill();
+    });
+    if (!still && chain.length) {
+       
+      var step = (t % 12) / 2, index = Math.floor(step), u = step - index;
+      var from = chain[index], to = chain[(index + 1) % chain.length];
+      [from, to].forEach(function (active, i) {
+        var strength = i ? Math.sin(u * Math.PI / 2) : Math.cos(u * Math.PI / 2);
+        ctx.globalAlpha = .5 * strength * strength;
+        var halo = ctx.createRadialGradient(active[0], active[1], 0, active[0], active[1], nodeRadius);
+        halo.addColorStop(0, 'rgba(75,91,255,.85)'); halo.addColorStop(1, 'rgba(75,91,255,0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(active[0], active[1], nodeRadius, 0, Math.PI * 2); ctx.fill();
+      });
+      if (index < chain.length - 1) {
+         
+        var dx = to[0] - from[0], dy = to[1] - from[1], distance = Math.hypot(dx, dy);
+        var tail = Math.max(0, u - Math.min(.12, 16 / distance));
+        ctx.globalAlpha = .2 * Math.sin(u * Math.PI); ctx.beginPath();
+        ctx.moveTo(from[0] + dx * tail, from[1] + dy * tail);
+        ctx.lineTo(from[0] + dx * u, from[1] + dy * u); ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   function draw(t) {
@@ -319,11 +357,11 @@
 
   function tick(now) {
     raf = 0;
-    if (!vis || document.hidden) return;
+    if (!vis || document.hidden || hero.classList.contains('art-paused')) return;
     if (now - last >= 1000 / 30) { T += Math.min(now - last, 100) / 1000; last = now; draw(T); }
     raf = window.requestAnimationFrame(tick);
   }
-  function play() { if (still || raf || !vis || document.hidden) return; last = window.performance.now(); raf = window.requestAnimationFrame(tick); }
+  function play() { if (still || raf || !vis || document.hidden) return; if (hero.classList.contains('art-paused')) return; last = window.performance.now(); raf = window.requestAnimationFrame(tick); }
   function stop() { if (raf) window.cancelAnimationFrame(raf); raf = 0; }
 
   function init() {
@@ -331,6 +369,9 @@
     measure(); draw(still ? 41 : 0); cv.classList.add('on'); cv.setAttribute('data-ready', '');
     if (window.IntersectionObserver) new window.IntersectionObserver(function (e) { vis = e[0].isIntersecting; vis ? play() : stop(); }).observe(hero);
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
+    if (window.MutationObserver) new window.MutationObserver(function () {
+      hero.classList.contains('art-paused') ? stop() : play();
+    }).observe(hero, { attributes: true, attributeFilter: ['class'] });
     var resizeTimer;
     window.addEventListener('resize', function () {
       window.clearTimeout(resizeTimer);

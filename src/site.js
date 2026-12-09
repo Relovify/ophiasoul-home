@@ -194,44 +194,45 @@
     buildMask();
   }
 
+  // The build replaces null with a simplified copy of hero-r71-paths.json.
+  var matrix = null;
+  var matrixBox, nodes = [], chain = [], nodeRadius = 4;
   function buildFields() {
-    fields = [];
+    fields = []; nodes = []; chain = []; matrixBox = null;
     var art = hero.querySelector('.art-r71');
-    if (!art) return;
-    var b = rel(art), dx = b[0] + b[2] / 2 - cx, dy = b[1] + b[3] / 2 - cy;
-    var distance = Math.hypot(dx, dy), ux = 1, uy = -.2;
-    if (distance > mr * .35) { ux = dx / distance; uy = dy / distance; }
-    else { var norm = Math.hypot(ux, uy); ux /= norm; uy /= norm; }
-    var vx = -uy, vy = ux, pole = mr * .72;
-    var reach = Math.max(mr * 1.5, dx * ux + dy * uy + Math.abs(ux) * b[2] / 2 + Math.abs(uy) * b[3] / 2);
-    var span = Math.max(mr, Math.abs(vx) * b[2] / 2 + Math.abs(vy) * b[3] / 2);
-    var count = small ? 6 : 8, outward = small ? 4 : 5;
-    for (var i = 0; i < count; i++) {
-      var side = i < outward ? 1 : -1, rank = side === 1 ? i : i - outward;
-      var nested = (rank + 1) / (side === 1 ? outward : count - outward);
-      var r = side * (side === 1 ? reach : mr * 1.8) * (.4 + .6 * nested);
-      var h = span * (.4 + .6 * nested), path = new Path2D();
-      path.moveTo(cx - vx * pole, cy - vy * pole);
-      path.bezierCurveTo(cx + ux * r * .18 - vx * (pole + h * .65), cy + uy * r * .18 - vy * (pole + h * .65),
-        cx + ux * r - vx * h, cy + uy * r - vy * h, cx + ux * r, cy + uy * r);
-      path.bezierCurveTo(cx + ux * r + vx * h, cy + uy * r + vy * h,
-        cx + ux * r * .18 + vx * (pole + h * .65), cy + uy * r * .18 + vy * (pole + h * .65), cx + vx * pole, cy + vy * pole);
-      // Cache arc length once for constant-speed packets on the two cubic curves.
-      var length = 0, px = 0, py = -pole;
-      for (var half = 0; half < 2; half++) {
-        for (var j = 1; j <= 32; j++) {
-          var u = j / 32, v = 1 - u;
-          var x = half === 0 ? 3 * v * v * u * r * .18 + 3 * v * u * u * r + u * u * u * r :
-            v * v * v * r + 3 * v * v * u * r + 3 * v * u * u * r * .18;
-          var y = half === 0 ? -v * v * v * pole - 3 * v * v * u * (pole + h * .65) - 3 * v * u * u * h :
-            3 * v * v * u * h + 3 * v * u * u * (pole + h * .65) + u * u * u * pole;
-          length += Math.hypot(x - px, y - py); px = x; py = y;
-        }
-      }
-      var fade = ctx.createLinearGradient(cx, cy, cx + ux * r, cy + uy * r);
-      fade.addColorStop(0, 'rgba(75,91,255,.5)'); fade.addColorStop(.65, 'rgba(75,91,255,.35)'); fade.addColorStop(1, 'rgba(75,91,255,.12)');
-      fields.push({ path: path, fade: fade, length: length, phase: i * 8 / count, period: 8 + 6 * hash(i + 230), ux: ux, uy: uy });
+    if (!art || !matrix) return;
+    var b = rel(art), crop = matrix.crop, image = matrix.image;
+    if (!b[2] || !b[3]) return;
+    matrixBox = b;
+    // Match ::before's background-size: contain and background-position: right top.
+    var scale = Math.min(b[2] / image[0], b[3] / image[1]);
+    var left = b[0] + b[2] - image[0] * scale, top = b[1];
+    function point(p) {
+      return [left + (p[0] - crop[0]) / (crop[2] - crop[0]) * image[0] * scale,
+        top + (p[1] - crop[1]) / (crop[3] - crop[1]) * image[1] * scale];
     }
+    function path(points, closed, index) {
+      var line = new Path2D(), length = 0, mapped = points.map(point);
+      line.moveTo(mapped[0][0], mapped[0][1]);
+      for (var i = 1; i < mapped.length; i++) {
+        line.lineTo(mapped[i][0], mapped[i][1]);
+        length += Math.hypot(mapped[i][0] - mapped[i - 1][0], mapped[i][1] - mapped[i - 1][1]);
+      }
+      if (closed) {
+        line.closePath();
+        length += Math.hypot(mapped[0][0] - mapped[mapped.length - 1][0], mapped[0][1] - mapped[mapped.length - 1][1]);
+      }
+      return { path: line, length: length, closed: closed, phase: index * .217, period: 6.8 + index * .9 };
+    }
+    matrix.arcs.concat(matrix.axes).forEach(function (a, i) { fields.push(path(a.pts, a.closed, i)); });
+    var named = {};
+    matrix.mechanism_nodes.forEach(function (n) {
+      var p = point(n.xy); nodes.push(p);
+      n.names.forEach(function (name) { named[name] = p; });
+    });
+    matrix.orbit_nodes.forEach(function (n) { var p = point(n.xy); nodes.push(p); named[n.name] = p; });
+    chain = matrix.sequence.map(function (name) { return named[name]; });
+    nodeRadius = Math.max(2.5, Math.min(4, b[2] / 120));
   }
 
   function buildMask() {
@@ -287,23 +288,60 @@
     }
   }
 
-  function fieldLines(t) {
-    if (still) t = 0;
-    for (var i = 0; i < fields.length; i++) {
-      var it = fields[i], sway = still ? 0 : 2.5 * Math.sin(t * Math.PI * 2 / it.period + i * .7);
-      ctx.save(); ctx.translate(-it.uy * sway, it.ux * sway);
-      ctx.lineWidth = small ? 1 : 1.25; ctx.lineCap = 'round';
-      ctx.strokeStyle = it.fade; ctx.stroke(it.path);
-      if (!still) {
-        var progress = ((t + it.phase) % 8) / 3.2;
-        if (progress < 1) {
-          ctx.strokeStyle = BLUE; ctx.globalAlpha = .75 * Math.sin(progress * Math.PI);
-          ctx.setLineDash([small ? 14 : 20, it.length + 40]);
-          ctx.lineDashOffset = -progress * it.length; ctx.stroke(it.path);
-        }
+  function strokeSlice(it, start, length, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.setLineDash([length, it.length * 3 + length]);
+    ctx.lineDashOffset = -start;
+    ctx.stroke(it.path);
+  }
+
+  function pulse(it, progress, fraction, alpha) {
+    var length = it.length * fraction, head = progress * it.length;
+    // Open axes fade at their endpoints. Closed rings wrap in their exported sweep direction.
+    var fade = it.closed ? 1 : Math.sin(progress * Math.PI);
+    for (var wrap = 0; wrap <= (it.closed ? 1 : 0); wrap++) {
+      var start = head - length + wrap * it.length;
+      strokeSlice(it, start, length, .16 * fade * alpha);
+      for (var j = 0; j < 12; j++) {
+        strokeSlice(it, start + length * j / 12, length / 12, .55 * Math.pow((j + 1) / 12, 1.7) * fade * alpha);
       }
-      ctx.restore();
     }
+  }
+
+  function fieldLines(t) {
+    if (!matrixBox) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(matrixBox[0], matrixBox[1], matrixBox[2], matrixBox[3]); ctx.clip();
+    ctx.strokeStyle = BLUE; ctx.fillStyle = BLUE; ctx.lineWidth = 1; ctx.lineCap = 'round';
+    // Reduced motion keeps only faint, still points. No blue path or pulse is drawn.
+    if (!still) {
+      fields.forEach(function (it) { pulse(it, (t / it.period + it.phase) % 1, .08, 1); });
+    }
+    ctx.setLineDash([]);
+    nodes.forEach(function (p) {
+      ctx.globalAlpha = .16; ctx.beginPath(); ctx.arc(p[0], p[1], nodeRadius * .45, 0, Math.PI * 2); ctx.fill();
+    });
+    if (!still && chain.length) {
+      // Five forward hops, followed by a quiet reset. Never link the last dot back to the first.
+      var step = (t % 12) / 2, index = Math.floor(step), u = step - index;
+      var from = chain[index], to = chain[(index + 1) % chain.length];
+      [from, to].forEach(function (active, i) {
+        var strength = i ? Math.sin(u * Math.PI / 2) : Math.cos(u * Math.PI / 2);
+        ctx.globalAlpha = .5 * strength * strength;
+        var halo = ctx.createRadialGradient(active[0], active[1], 0, active[0], active[1], nodeRadius);
+        halo.addColorStop(0, 'rgba(75,91,255,.85)'); halo.addColorStop(1, 'rgba(75,91,255,0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(active[0], active[1], nodeRadius, 0, Math.PI * 2); ctx.fill();
+      });
+      if (index < chain.length - 1) {
+        // Only a short signal segment is visible. The full inter-hub chord never lights.
+        var dx = to[0] - from[0], dy = to[1] - from[1], distance = Math.hypot(dx, dy);
+        var tail = Math.max(0, u - Math.min(.12, 16 / distance));
+        ctx.globalAlpha = .2 * Math.sin(u * Math.PI); ctx.beginPath();
+        ctx.moveTo(from[0] + dx * tail, from[1] + dy * tail);
+        ctx.lineTo(from[0] + dx * u, from[1] + dy * u); ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   function draw(t) {
@@ -319,11 +357,11 @@
 
   function tick(now) {
     raf = 0;
-    if (!vis || document.hidden) return;
+    if (!vis || document.hidden || hero.classList.contains('art-paused')) return;
     if (now - last >= 1000 / 30) { T += Math.min(now - last, 100) / 1000; last = now; draw(T); }
     raf = window.requestAnimationFrame(tick);
   }
-  function play() { if (still || raf || !vis || document.hidden) return; last = window.performance.now(); raf = window.requestAnimationFrame(tick); }
+  function play() { if (still || raf || !vis || document.hidden) return; if (hero.classList.contains('art-paused')) return; last = window.performance.now(); raf = window.requestAnimationFrame(tick); }
   function stop() { if (raf) window.cancelAnimationFrame(raf); raf = 0; }
 
   function init() {
@@ -331,6 +369,9 @@
     measure(); draw(still ? 41 : 0); cv.classList.add('on'); cv.setAttribute('data-ready', '');
     if (window.IntersectionObserver) new window.IntersectionObserver(function (e) { vis = e[0].isIntersecting; vis ? play() : stop(); }).observe(hero);
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
+    if (window.MutationObserver) new window.MutationObserver(function () {
+      hero.classList.contains('art-paused') ? stop() : play();
+    }).observe(hero, { attributes: true, attributeFilter: ['class'] });
     var resizeTimer;
     window.addEventListener('resize', function () {
       window.clearTimeout(resizeTimer);

@@ -179,8 +179,11 @@ def strip_comments(source: str, javascript: bool = False) -> str:
 
 
 def planned_assets() -> dict[Path, str]:
+    from tools.hero_geometry import serialized_geometry
     files = {ASSETS / name: strip_comments((SRC / name).read_text(encoding="utf-8"), name.endswith(".js"))
              for name in ("site.css", "site.js")}
+    files[ASSETS / "site.js"] = files[ASSETS / "site.js"].replace(
+        "var matrix = null;", "var matrix = " + serialized_geometry() + ";", 1)
     symbols = []
     for slug, _ in LOGOS:
         viewbox, paths = logo_drawing(slug)
