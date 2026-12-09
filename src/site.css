@@ -400,7 +400,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
       background: linear-gradient(90deg, rgba(var(--hero-sheen-edge), 0) 0%, rgba(var(--hero-sheen-edge), 1) 12%,
         rgba(var(--hero-sheen-shoulder), 1) 25%, rgba(var(--hero-sheen-core), 1) 45%, rgba(var(--hero-sheen-core), 1) 55%,
         rgba(var(--hero-sheen-shoulder), 1) 75%, rgba(var(--hero-sheen-edge), 1) 88%, rgba(var(--hero-sheen-edge), 0) 100%);
-      transform: none; opacity: .85;
+      transform: none; opacity: 0;
     }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -421,9 +421,9 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 @keyframes hero-metal-sweep {
   0% { transform: translateX(-60%); opacity: 0; }
-  20% { transform: translateX(-10%); opacity: .85; }
-  35% { transform: translateX(10%); opacity: .85; }
-  57.142857%, 100% { transform: translateX(60%); opacity: 0; }
+  3% { transform: translateX(-10%); opacity: .4; }
+  4% { transform: translateX(10%); opacity: .4; }
+  11%, 100% { transform: translateX(60%); opacity: 0; }
 }
 
 .cover-text > h1 { margin-bottom: 20px; }
@@ -1058,6 +1058,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .art-paused .cover-mark, .art-paused .cover-mark > picture > img.mark,
 .art-paused .mark-sheen::after, .art-paused .art-gears::before,
 .art-paused .ml-faint, .art-paused .ml-bright { animation-play-state: paused !important; }
+/* James: "Symbol should appear very fast and subtle, like a shimmer. If motion is off, it should not be seen". */
+[data-home] .art-paused .mark-sheen::after { opacity: 0 !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .hero-cta::before { animation: none; transition: none; }
   .cover-mark, .cover-mark > picture > img.mark, .mark-sheen::after, .art-gears::before,

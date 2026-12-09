@@ -10,6 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SIZES = ((390, 844), (768, 1024), (1024, 768), (1440, 900))
+# James: "Symbol should appear very fast and subtle, like a shimmer. If motion is off, it should not be seen".
 
 
 def main():
@@ -30,7 +31,13 @@ def main():
       animations.forEach(a => { a.pause(); a.currentTime = 0; });
       const box = sheen.getBoundingClientRect();
       const sweep = animations.find(a => a.animationName === 'hero-metal-sweep');
-      const samples = [0, 1400, 2450, 4001, 5000, 6000, 6999].map(time => {
+      const keyframes = sweep ? sweep.effect.getKeyframes() : [];
+      const visibleTime = keyframes.slice(1).reduce((total, frame, i) => {
+        const previous = keyframes[i];
+        return total + (Number(previous.opacity) > 0 || Number(frame.opacity) > 0
+          ? (frame.computedOffset - previous.computedOffset) * sweep.effect.getTiming().duration : 0);
+      }, 0);
+      const samples = [0, 100, 210, 280, 500, 770, 800, 1000, 1400, 2450, 4001, 5000, 6000, 6999].map(time => {
         if (sweep) sweep.currentTime = time + 600;
         const style = getComputedStyle(sheen, '::after');
         const bandWidth = parseFloat(style.width);
@@ -39,12 +46,22 @@ def main():
         return [time, Number(style.opacity), left + bandWidth * .12, left + bandWidth * .88];
       });
       const css = getComputedStyle(sheen), still = getComputedStyle(sheen, '::after');
+      const stillOpacity = still.opacity, stillTransform = still.transform;
+      const bandWidth = parseFloat(still.width);
+      if (sweep) sweep.currentTime = 810;
+      const cover = sheen.closest('.slide.cover');
+      cover.classList.add('art-paused');
+      const pausedOpacity = getComputedStyle(sheen, '::after').opacity;
+      const pausedFixedOpacity = getComputedStyle(mark).opacity;
+      const pausedBox = sheen.getBoundingClientRect();
       const result = document.createElement('pre'); result.id = 'hero-symbol-result';
       result.textContent = JSON.stringify({viewport: [innerWidth, innerHeight],
         box: [box.x, box.y, box.width, box.height], fixedOpacity: getComputedStyle(mark).opacity,
         alt: !!mark.alt, display: css.display, mask: css.maskImage, samples,
-        stillOpacity: still.opacity, stillTransform: still.transform,
-        bandWidth: parseFloat(still.width), duration: sweep && sweep.effect.getTiming().duration,
+        stillOpacity, stillTransform, pausedOpacity, pausedFixedOpacity,
+        pausedBox: [pausedBox.x, pausedBox.y, pausedBox.width, pausedBox.height],
+        peakOpacity: Math.max(0, ...keyframes.map(frame => Number(frame.opacity))), visibleTime,
+        bandWidth, duration: sweep ? sweep.effect.getTiming().duration : null,
         reduced: matchMedia('(prefers-reduced-motion: reduce)').matches});
       document.body.append(result);
     });
@@ -82,15 +99,20 @@ def main():
                             assert result['reduced'] == reduced, result
                             if args.baseline:
                                 assert result['box'] == before[key.replace(' reduced', '')], result
+                            assert result['pausedOpacity'] == '0' and result['pausedFixedOpacity'] == '0', result
+                            assert result['pausedBox'] == result['box'], result
                             if reduced:
-                                assert float(result['stillOpacity']) == .85 and result['stillTransform'] == 'none', result
+                                assert float(result['stillOpacity']) == 0 and result['stillTransform'] == 'none', result
+                                assert all(s[1] == 0 for s in result['samples']), result
                                 assert result['duration'] is None, result
                             else:
                                 assert result['duration'] == 7000, result
-                                assert abs(max(s[1] for s in result['samples']) - .85) < .01, result
+                                assert 0 < result['peakOpacity'] <= .45, result
+                                assert 0 < result['visibleTime'] < 1000, result
+                                assert abs(max(s[1] for s in result['samples']) - .4) < .01, result
                                 assert all(s[2] <= 0 and s[3] >= result['box'][2]
-                                           for s in result['samples'] if s[0] in (1400, 2450)), result
-                                assert all(s[1] == 0 for s in result['samples'] if s[0] >= 4001), result
+                                           for s in result['samples'] if s[0] in (210, 280)), result
+                                assert all(s[1] == 0 for s in result['samples'] if s[0] >= 800), result
                                 assert result['bandWidth'] >= result['box'][2] * 2.9, result
                         print('PASS', key, json.dumps(result))
                     except (RuntimeError, AssertionError, subprocess.TimeoutExpired) as error:

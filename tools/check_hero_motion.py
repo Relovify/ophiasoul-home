@@ -18,8 +18,8 @@ JS = (ROOT / "src/site.js").read_text()
 
 
 class HeroMotionChecks(unittest.TestCase):
-    def test_home_keeps_only_the_fading_symbol_and_a_still_reduced_motion_symbol(self):
-        # James: "Keep the one that fades away as a preview."
+    def test_home_symbol_is_a_quick_subtle_shimmer_and_hidden_when_motion_is_off(self):
+        # James: "Symbol should appear very fast and subtle, like a shimmer. If motion is off, it should not be seen".
         from tools.check_design_audit import rules
         parsed = list(rules(CSS))
         fixed = [(body, context) for selector, body, context in parsed
@@ -39,7 +39,7 @@ class HeroMotionChecks(unittest.TestCase):
                  if selector == '[data-home] .slide.cover .mark-sheen::after']
         still = next(body for body, context in bands if not any('prefers-reduced-motion' in c for c in context))
         self.assertIn('inset: 0 -100%', still)
-        self.assertIn('opacity: .85', still)
+        self.assertIn('opacity: 0', still)
         self.assertIn('transform: none', still)
         self.assertNotIn('animation:', still)
         motion = next(body for body, context in bands if any('no-preference' in c for c in context))
@@ -48,6 +48,29 @@ class HeroMotionChecks(unittest.TestCase):
         gone = re.search(r'([\d.]+)%, 100% \{[^}]*opacity: 0;', sweep)
         self.assertIsNotNone(gone)
         self.assertGreaterEqual(7 * (1 - float(gone[1]) / 100), 2)
+        frames = sorted((float(percent), float(re.search(r'opacity:\s*([\d.]+)', body)[1]))
+                        for selectors, body in re.findall(r'([\d.% ,]+)\{([^}]+)\}', sweep)
+                        for percent in re.findall(r'([\d.]+)%', selectors))
+        self.assertEqual([p for p, _ in frames], [0, 3, 4, 11, 100])
+        self.assertEqual(frames[0][1], 0)
+        self.assertEqual(frames[-1][1], 0)
+        self.assertGreater(max(o for _, o in frames), 0)
+        self.assertLessEqual(max(o for _, o in frames), .45)
+        visible = sum(7 * (end - start) / 100
+                      for (start, a), (end, b) in zip(frames, frames[1:]) if a > 0 or b > 0)
+        self.assertLess(visible, 1)
+        self.assertAlmostEqual(visible, .77)
+        self.assertAlmostEqual(7 * (frames[1][0] - frames[0][0]) / 100, .2, delta=.03)
+        self.assertLessEqual(7 * (frames[2][0] - frames[1][0]) / 100, .1)
+        self.assertAlmostEqual(7 * (frames[3][0] - frames[2][0]) / 100, .5, delta=.03)
+        paused = next(body for selector, body, context in parsed
+                      if selector == '[data-home] .art-paused .mark-sheen::after' and not context)
+        self.assertIn('opacity: 0 !important', paused)
+        self.assertIn('animation: none !important', paused)
+        reduced = next(body for selector, body, context in parsed
+                       if '.mark-sheen::after' in selector and
+                       context == ('@media (prefers-reduced-motion: reduce)',))
+        self.assertIn('animation: none', reduced)
 
     def test_ratified_mark_and_home_image_geometry(self):
         self.assertEqual(hashlib.sha256((ROOT / "assets/img-1e10bae4b7.png").read_bytes()).hexdigest(),

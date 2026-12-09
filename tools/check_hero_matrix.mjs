@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const geometry = JSON.parse(process.argv[2]);
+const geometry = JSON.parse(process.argv[2] ?? fs.readFileSync('assets/site.js', 'utf8').match(/var matrix = (\{[^\n]+\});/)[1]);
 for (const file of ['src/site.js', 'assets/site.js']) {
   let source = fs.readFileSync(file, 'utf8');
   if (file.startsWith('src/')) source = source.replace('var matrix = null;', 'var matrix = ' + JSON.stringify(geometry) + ';');
