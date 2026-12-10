@@ -283,6 +283,15 @@ def check_home_html(source: str) -> list[str]:
     return errors
 
 
+def check_html_placeholders(files: dict[Path, str]) -> list[str]:
+    """Reject unfinished copy in HTML text and attributes, including entities."""
+    placeholder = re.compile(
+        r"\[(?:[^\[\]]*\bto\s+approve\b[^\[\]]*\]|TODO|TBD|placeholder)", re.I)
+    return [f"{path.relative_to(ROOT)} contains unapproved placeholder text"
+            for path, source in files.items()
+            if path.suffix == ".html" and placeholder.search(html.unescape(source))]
+
+
 def check_served_html() -> list[str]:
     """Check public HTML, including hand-written pages, using Pages exclusions."""
     excludes = []
@@ -1283,6 +1292,34 @@ def check_twin_parity(pages: list[dict]) -> list[Problem]:
     return problems
 
 
+def page_numbers(page: dict) -> set[str]:
+    """Compare digit strings regardless of comma or period separators.
+
+    Include metadata, dates and link targets. Block controls are not page copy.
+    Ignore whole %% comment lines, including indented ones.
+    """
+    lines = [*page["meta"].values(), *(line for block in page["blocks"] for line in block["lines"])]
+    source = "\n".join(line for line in lines if not line.lstrip().startswith("%%"))
+    return {re.sub(r"[,.]", "", number) for number in re.findall(r"\d+(?:[,.]\d+)*", source)}
+
+
+def check_twin_numbers(pages: list[dict]) -> list[Problem]:
+    """Every Spanish digit string must also occur in its English twin."""
+    problems = []
+    by_output = {page["meta"].get("output"): page for page in pages}
+    for page in pages:
+        if page["meta"].get("lang") != "es":
+            continue
+        twin = by_output.get(page["meta"].get("alt"))
+        if twin is None or twin["meta"].get("lang") != "en":
+            continue  # check_twin_parity reports a missing or invalid twin.
+        missing = page_numbers(page) - page_numbers(twin)
+        if missing:
+            problems.append(Problem(twin["name"], "", "twin-numbers",
+                                    "missing numbers from Spanish twin: " + ", ".join(sorted(missing))))
+    return problems
+
+
 def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
     """Every problem, and the notes a check always prints (text that is allowed to run long)."""
     problems: list[Problem] = []
@@ -1299,6 +1336,7 @@ def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
     for page in pages:
         problems += check_page(page, outputs, anchors, notes)
     problems += check_twin_parity(pages)
+    problems += check_twin_numbers(pages)
     problems += check_css()
     return problems, notes
 
@@ -2553,12 +2591,17 @@ def main(argv: list[str] | None = None) -> int:
         if any(word in text for word in ("Auditoría", "auditamos", ">Audit<", "evidence-review-card")):
             sys.exit(f"build.py: {path.name} contains obsolete evidence copy; refusing")
 
+    html_errors = check_html_placeholders({path: text for path, text in files.items() if path.suffix == ".html"})
     if args.check:
-        html_errors = check_served_html()
-        if html_errors:
-            for error in html_errors:
-                print(f"build.py: {error}", file=sys.stderr)
-            return 1
+        html_errors += check_html_placeholders({path: path.read_text(encoding="utf-8")
+                                               for path in sorted(ROOT.rglob("*.html")) if path.is_file()})
+        html_errors += check_served_html()
+    if html_errors:
+        for error in html_errors:
+            print(f"build.py: {error}", file=sys.stderr)
+        return 1
+
+    if args.check:
         stale = [p for p, text in files.items() if not p.exists() or
                  (p.read_bytes() if isinstance(text, bytes) else p.read_text(encoding="utf-8")) != text]
         blocks = sum(len(p["blocks"]) for p in pages if not args.page or p["name"] in args.page)

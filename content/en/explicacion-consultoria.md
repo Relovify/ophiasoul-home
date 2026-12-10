@@ -62,7 +62,7 @@ AI Operating Blueprint: one business process in two weeks, with a baseline measu
 
 A full-time artificial intelligence director costs more than a midsize company can sustain when it is not itself an AI company.
 
-By midsize company, we mean annual sales of USD 5 to 100 million. The official “mediana” (midsize) category in México reaches about USD 13 million (MXN 250 million).
+By midsize company, we mean annual sales of USD 5 to 100 million. The official “mediana” (midsize) category in Mexico reaches about USD 13 million (MXN 250 million).
 
 == 07 · note ==
 Ophiasoul. We deliver systems that work.

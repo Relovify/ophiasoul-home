@@ -494,7 +494,7 @@ class DesignAuditChecks(unittest.TestCase):
                                  " ".join(n["text"] for n in MotionPage(product).nodes if n["tag"] == "p"))
                 self.assertIn("USD 5 million to 100 million in annual revenue." if lang else "Ventas de MXN 95 a 1,900 millones al año.", product.split('id="calc"', 1)[1].split("</section>", 1)[0])
                 if lang:
-                    self.assertNotIn("By mid-sized", home)
+                    self.assertIn("By mid-sized company, we mean sales of MXN 95 to 1,900 million a year (about USD 5 to 100 million).", home)
                 else:
                     self.assertIn("Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año", home)
                 self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime, como tu director de inteligencia artificial", product)

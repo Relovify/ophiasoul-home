@@ -14,7 +14,7 @@ description: AI Systems Leadership and Design for mid-sized companies: your firs
 
 label: AI Systems Leadership and Design
 
-mark-alt: [line to approve]
+mark-alt: Ophiasoul symbol
 
 Your first AI process working in 4 months.
 
@@ -23,7 +23,7 @@ Your first AI process working in 4 months.
 == 02 · text · id=work-with · layout=stack ==
 ## What we work with
 
-carousel-pause: [line to approve]
+carousel-pause: Pause the carousel
 
 == 03 · text · id=personas · layout=stack ==
 ## First, we augment the person, then the process.
@@ -71,29 +71,29 @@ package: Custom projects :: Bigger builds, scoped and priced based on the measur
 [See AI Systems Leadership and Design](caio)
 
 == 07 · text · id=preguntas · layout=stack · long=allowed ==
-## [line to approve]
+## Frequently asked questions
 
-+++ [line to approve]
++++ What is AI Systems Leadership and Design?
 Jaime, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
 +++
 
-+++ [line to approve]
-[line to approve]
++++ What size of company?
+By mid-sized company, we mean sales of MXN 95 to 1,900 million a year (about USD 5 to 100 million).
 +++
 
-+++ [line to approve]
++++ What does the AI Operating Blueprint deliver?
 One business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
 +++
 
-+++ [line to approve]
++++ What if it does not work in 4 months?
 If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. [Conditions](conditions#garantia)
 +++
 
-+++ [line to approve]
++++ Who owns what is built?
 Code, accounts and data in your company's name, with exit clauses, under the three intellectual-property annexes of every proposal.
 +++
 
-+++ [line to approve] {#lista}
++++ What should I ask my AI vendor? {#lista}
 The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
 
 [See the checklist](ai-vendor-checklist)
@@ -116,7 +116,7 @@ label: Next step
 
 >> [Start your first process](booking:)
 
-contact: [line to approve] :: ../solicitud
+contact: Prefer to tell us in writing first? Six short questions. :: ../solicitud
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
