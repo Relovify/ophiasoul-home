@@ -133,7 +133,7 @@ class ScrollMotionChecks(unittest.TestCase):
                 self.assertEqual(viewport["aria-labelledby"], "work-with-title")
                 toggle = page.with_class("logo-toggle")[0]["attrs"]
                 self.assertEqual(toggle["aria-pressed"], "false")
-                self.assertEqual(toggle["aria-label"], "[line to approve]" if lang else "Pausar el carrusel")
+                self.assertEqual(toggle["aria-label"], "Pause the carousel" if lang else "Pausar el carrusel")
                 statement = next(n for n in page.nodes if n["attrs"].get("id") == "h-personas")
                 self.assertEqual(statement["tag"], "h2")
                 self.assertIn("statement", statement["attrs"].get("class", ""))

@@ -22,7 +22,7 @@ label: Full privacy notice
 
 Oficinas Valle, S.A. de C.V., which operates under the Ophiasoul brand, is the controller of your personal data.
 
-Address: Lomas del Valle 445, Col. Lomas del Valle, San Pedro Garza García, Nuevo León, C.P. 66256, México.
+Address: Lomas del Valle 445, Col. Lomas del Valle, San Pedro Garza García, Nuevo León, C.P. 66256, Mexico.
 
 Our Personal Data Department handles everything related to your data at [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai).
 
@@ -92,7 +92,7 @@ These transfers do not require your consent (artículo 36, fracciones I y VII (A
 
 Unless a competent authority orders us to do so under the law, we do not transfer your data to anyone else. If we ever wanted to do so, we would ask for your consent first.
 
-Some of our providers are outside México, for example in the United States, and must protect your data under the same obligations.
+Some of our providers are outside Mexico, for example in the United States, and must protect your data under the same obligations.
 
 == 06 · text · id=proyectos ==
 ## Your company's data during a project

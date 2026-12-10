@@ -58,7 +58,7 @@ answer: Export in a usable format, deletion within a defined period after export
 
 answer: It distinguishes storage from processing, names countries, states which plan lets you set the region, and clarifies whether processing can move to another region when capacity runs short.
 
-### 7. What contractual instrument covers sending our data outside México?
+### 7. What contractual instrument covers sending our data outside Mexico?
 
 answer: A data processing agreement or addendum that you can read in full before signing and that remains in force when you change plans.
 

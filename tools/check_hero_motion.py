@@ -104,7 +104,7 @@ class HeroMotionChecks(unittest.TestCase):
                     self.assertTrue((file.parent / candidate.strip().split()[0]).is_file())
                 self.assertEqual((png["width"], png["height"]), ("480", "480"))
                 language = re.search(r'<html\b[^>]*lang="([^"]+)"', page)[1]
-                expected_alt = ("[line to approve]" if language == "en" else "Símbolo de Ophiasoul") if file.name == "index.html" and index == 0 else ""
+                expected_alt = ("Ophiasoul symbol" if language == "en" else "Símbolo de Ophiasoul") if file.name == "index.html" and index == 0 else ""
                 self.assertEqual(png["alt"], expected_alt)
                 if index == 0:
                     self.assertEqual(png.get("fetchpriority"), "high")
