@@ -51,9 +51,10 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
   const rays = Object.assign(node(), { parentNode: hero, getContext: () => context });
   hero.clientWidth = width; hero.clientHeight = 900;
   hero.getBoundingClientRect = () => ({ top: 64, left: 0 });
-  hero.querySelector = () => ({ offsetLeft: width / 2, offsetTop: 64, offsetWidth: 240, offsetHeight: 240, offsetParent: hero, getBoundingClientRect: () => ({ top: 128, left: width / 2, width: 240, height: 240 }) });
+  hero.querySelector = selector => selector === '.art-r71' ? null : ({ offsetLeft: width / 2, offsetTop: 64, offsetWidth: 240, offsetHeight: 240, offsetParent: hero, getBoundingClientRect: () => ({ top: 128, left: width / 2, width: 240, height: 240 }) });
   hero.querySelectorAll = () => Array.from({ length: 4 }, () => ({ offsetLeft: 24, offsetTop: 136, offsetWidth: 200, offsetHeight: 60, offsetParent: hero, getBoundingClientRect: () => ({ top: 200, left: 24, width: 200, height: 60 }) }));
   const doc = {
+    currentScript: { src: 'file:///offline/assets/site.js' },
     documentElement: root, hidden: false, readyState: loaded ? 'complete' : 'loading',
     fonts: { ready: { then(fn) { fontReady = fn; } } },
     querySelector(selector) {
@@ -75,6 +76,19 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
     addEventListener(event, fn) { (docHandlers[event] ??= []).push(fn); },
   };
   const win = {
+    Path2D: class { moveTo() {} lineTo() {} arc() {} closePath() {} rect() {} },
+    Image: class {
+      constructor() { this._src = ''; this.onload = null; this.complete = false; this.naturalWidth = 0; this.naturalHeight = 0; }
+      get src() { return this._src; }
+      set src(value) {
+        this._src = value;
+        this.ready = Promise.resolve().then(() => {
+          this.complete = true; this.naturalWidth = 616; this.naturalHeight = 736;
+          if (this.onload) this.onload();
+        });
+      }
+      decode() { return this.ready; }
+    },
     innerHeight: 900, scrollY: 0, devicePixelRatio: 3,
     addEventListener(event, fn) { (handlers[event] ??= []).push(fn); },
     performance: { now: () => now },
@@ -91,7 +105,7 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
     unobserve(target) { this.targets.delete(target); }
     emit(target, on) { this.callback([{ target, isIntersecting: on }]); }
   };
-  runInNewContext(script, { document: doc, window: win });
+  runInNewContext(script, { document: doc, window: win, URL });
   return {
     root, hero, strip, toggle, tags, copies, cards, panels, buttons, rays, observed, timers, frames, tagHome, tagsList, tagPanel,
     phone(on) { phone.matches = on; phoneChanged(); },

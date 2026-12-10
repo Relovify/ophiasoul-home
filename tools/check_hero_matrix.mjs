@@ -66,7 +66,8 @@ for (const file of ['src/site.js', 'assets/site.js']) {
         addEventListener(event, fn) { events[event] = fn; },
       };
       const win = {
-        Image: class { constructor() { image = this; this.complete = loaded; this.naturalWidth = loaded ? 616 : 0; } },
+        Path2D: class { moveTo() {} lineTo() {} arc() {} closePath() {} rect() {} },
+        Image: class { constructor() { image = this; this.src = ''; this.onload = null; this.complete = loaded; this.naturalWidth = loaded ? 616 : 0; this.naturalHeight = loaded ? 736 : 0; } },
         devicePixelRatio: 2, matchMedia: () => preference, performance: { now: () => 0 },
         requestIdleCallback(fn) { fn(); },
         requestAnimationFrame(fn) { frames.set(++next, fn); return next; }, cancelAnimationFrame(id) { frames.delete(id); },
@@ -81,7 +82,7 @@ for (const file of ['src/site.js', 'assets/site.js']) {
         frame(now) { draws.length = 0; dots.length = 0; gradients.length = 0; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now)); },
         hidden(on) { doc.hidden = on; events.visibilitychange(); }, visible(on) { observer([{ isIntersecting: on }]); },
         pause(on) { paused = on; mutation(); }, reduce(on) { preference.matches = on; preferenceChanged(); },
-        load() { image.complete = true; image.naturalWidth = 616; image.onload(); },
+        load() { image.complete = true; image.naturalWidth = 616; image.naturalHeight = 736; image.onload(); },
         resize() {
           measuring = true; artWidth *= .91; windowEvents.resize(); windowEvents.resize(); assert.equal(timers.size, 1);
           for (const fn of timers.values()) fn(); timers.clear(); measuring = false;
