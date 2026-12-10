@@ -193,8 +193,8 @@ def planned_assets() -> dict[Path, str]:
 
 
 LOGOS = list(zip(
-    "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner 1password kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush utaustin openai microsoft salesforce grok".split(),
-    ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "1Password", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush", "UT Austin", "OpenAI", "Microsoft", "Salesforce", "Grok"]))
+    "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush utaustin openai microsoft salesforce grok".split(),
+    ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush", "UT Austin", "OpenAI", "Microsoft", "Salesforce", "Grok"]))
 
 VENDOR_LOGOS = list(zip(
     "anthropic openai googlegemini github vercel supabase cloudflare hetzner huggingface ollama grok".split(),

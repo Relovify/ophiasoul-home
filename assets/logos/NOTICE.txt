@@ -4,11 +4,12 @@ Source: Simple Icons 16.38.0 (npm package simple-icons, published 2026-11-15, ht
 Each logo is a trademark of its owner. Showing a logo here means we use that company's tools or hold a certificate it issued; it does not mean the company endorses Ophiasoul (see SIMPLE-ICONS-DISCLAIMER.md).
 The SVG paths are unchanged; only the <title> was replaced by an accessible name and the fill set to currentColor.
 
-Files: anthropic, googlegemini, github, vercel, supabase, huggingface, ollama, cloudflare, hetzner, 1password, kaggle, nvidia, mongodb, google, sap, hp, hubspot, make, langchain, databricks, neo4j, linuxfoundation, alibabacloud, semrush (24).
+Files used in the sprite: anthropic, googlegemini, github, vercel, supabase, huggingface, ollama, cloudflare, hetzner, kaggle, nvidia, mongodb, google, sap, hp, hubspot, make, langchain, databricks, neo4j, linuxfoundation, alibabacloud, semrush (23).
+One unused SVG remains in this folder under the same Simple Icons source and licence.
 
 Not shown: IBM, Canva, Firecrawl, The Open University and Simplilearn are not in Simple Icons 16.38.0 (several were removed at the owner's request), and no single-colour version was made from their own brand files.
 
-Additional logos from Wikimedia Commons (5; 29 logos total):
+Additional logos from Wikimedia Commons (5; 28 logos in the sprite total):
 
 UT Austin (utaustin.svg)
 Source: https://upload.wikimedia.org/wikipedia/commons/7/77/University_of_Texas_at_Austin_logo.svg
