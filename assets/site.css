@@ -272,6 +272,7 @@ a.wordmark { padding-block: 6px; margin-block: -6px; }
   position: relative; padding: 28px; border-radius: 12px;
   background: var(--card); box-shadow: var(--float-shadow);
 }
+[data-layout="document"] .is-floating .card { background: var(--card-on-band); }    
 [data-layout="document"] .is-floating > .wrap::before {
   content: ""; position: absolute; top: 0; left: 28px;
   width: 48px; height: 3px; background: var(--float-accent);
