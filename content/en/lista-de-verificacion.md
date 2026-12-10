@@ -25,7 +25,7 @@ If an answer only appears in a sales presentation and not in the contract, treat
 == 03 · note ==
 legend: Under each question, the minimum acceptable answer from a good vendor.
 
-== 04 · text ==
+== 04 · text · float ==
 ## Training and data use
 
 ### 1. Do you use our inputs, files or outputs to train or improve your models? What is the default setting in the plan we will buy?
@@ -62,7 +62,7 @@ answer: It distinguishes storage from processing, names countries, states which 
 
 answer: A data processing agreement or addendum that you can read in full before signing and that remains in force when you change plans.
 
-== 07 · text ==
+== 07 · text · float ==
 ## Subprocessors
 
 ### 8. Which third parties process our data, including other AI model providers, and are any enabled by default?

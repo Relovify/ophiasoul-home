@@ -31,7 +31,7 @@ In English, this role is called Chief AI Officer, working on a fractional basis.
 - Who owns it :: Code, accounts and data in your company's name, with exit clauses, under the three intellectual property annexes in each proposal.
 - How it is measured :: A baseline measured in hours and money, and a metric agreed in writing.
 
-== 04 · text · id=promesa ==
+== 04 · text · id=promesa · float ==
 ## What we promise, in writing.
 
 Your first AI process working in 4 months, with a clear strategy for what comes next.
@@ -47,7 +47,7 @@ If you need a process to work every day with AI, with someone responsible for th
 
 [AI Systems Leadership and Design](caio)
 
-== 06 · text · id=preguntas ==
+== 06 · text · id=preguntas · float ==
 ## Frequently asked questions
 
 ### Does Ophiasoul also design the systems?

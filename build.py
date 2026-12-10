@@ -495,9 +495,9 @@ def load_calculator_data(lang: str) -> dict:
 
 # A block header: `== 03 · text ==`, with options after the kind: `== 03 · text · id=nombre · long=allowed ==`.
 # The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
-HEADER_RE = re.compile(r"^==\s*(\d+)\s+(?:·|-|\|)\s+([a-z]+)((?:\s+(?:·|-|\|)\s+[a-z]+=[^\s·|=]+)*)\s*==\s*$")
-OPTION_RE = re.compile(r"(?:·|-|\|)\s+([a-z]+)=([^\s·|=]+)")
-OPTION_KEYS = ("id", "long", "art", "screens", "layout")   # screens=1|2: desktop minimum; phones keep natural height
+HEADER_RE = re.compile(r"^==\s*(\d+)\s+(?:·|-|\|)\s+([a-z]+)((?:\s+(?:·|-|\|)\s+(?:[a-z]+=[^\s·|=]+|float))*)\s*==\s*$")
+OPTION_RE = re.compile(r"(?:·|-|\|)\s+([a-z]+)(?:=([^\s·|=]+))?")
+OPTION_KEYS = ("id", "long", "art", "screens", "layout", "float")   # screens=1|2: desktop minimum; phones keep natural height
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
@@ -896,6 +896,8 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                 out.append(Problem(name, number, "structure", "`screens=1` or `screens=2` is only for a section in a screens layout"))
             elif key == "layout" and value != "stack":
                 out.append(Problem(name, number, "structure", "Only layout=stack is supported"))
+            elif key == "float" and (value or meta["layout"] != "document" or kind not in ("text", "steps")):
+                out.append(Problem(name, number, "structure", "`float` is a bare option for text or steps in a document layout"))
         if options.get("id"):
             if options["id"] in seen_ids:
                 out.append(Problem(name, number, "structure", f"`id={options['id']}` names two blocks on this page; a name is used once"))
@@ -1289,6 +1291,8 @@ def check_twin_parity(pages: list[dict]) -> list[Problem]:
         ids = lambda p: [b["options"].get("id") or f"b{b['number']}" for b in p["blocks"]]
         if ids(page) != ids(twin):
             problems.append(Problem(page["name"], "", "twin-parity", "the twins must have the same block ids in the same order"))
+        if ["float" in b["options"] for b in page["blocks"]] != ["float" in b["options"] for b in twin["blocks"]]:
+            problems.append(Problem(page["name"], "", "twin-parity", "the twins must float the same blocks"))
     return problems
 
 
@@ -2195,7 +2199,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 inner += '    ' + logo_strip(lang, assets, certifications=True) + '\n'
             band = kind == "close" and (is_home or is_about or Path(meta["output"]).stem in ("lista-de-verificacion", "ai-vendor-checklist"))
             sections.append(
-                f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
+                f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}{" is-floating" if "float" in block["options"] else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + gears + memory + inner + '  </section>')
 
     foot = ""

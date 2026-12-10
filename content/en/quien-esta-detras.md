@@ -16,7 +16,7 @@ description: He leads your AI program with you, from inside your operation.
 
 He has programmed since childhood and has led industrial and service operations. In 2025, he completed a postgraduate program in artificial intelligence and machine learning at the University of Texas at Austin, where he started.
 
-== 02 · steps · id=recorrido · long=allowed ==
+== 02 · steps · id=recorrido · long=allowed · float ==
 ## The path, year by year.
 
 - 1983 :: He learned to program at seven.
@@ -73,7 +73,7 @@ In 2024, after decades leading operations, Jaime returned to the University of T
 
 For the past year, Jaime has worked full time building and refining the core processes of our own operation with AI. That is why he knows firsthand the details of implementing them in the most efficient way.
 
-== 08 · text · id=formacion ==
+== 08 · text · id=formacion · float ==
 ## Education and recent courses.
 
 - Studies in Computer Science, with a minor in Management Information Systems, University of Texas at Austin, 1996 to 2001.

@@ -18,7 +18,7 @@ alt: en/conditions.html
 
 Los 4 meses corren desde tu primer pago y la aprobación de accesos de tu área de TI.
 
-== 03 · text · id=garantia ==
+== 03 · text · id=garantia · float ==
 ## Si tu proceso no está funcionando
 
 Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.

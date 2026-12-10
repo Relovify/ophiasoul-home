@@ -52,6 +52,82 @@ class Page(HTMLParser):
 
 
 class DesignAuditChecks(unittest.TestCase):
+    def test_document_floating_blocks_match_the_twins_and_never_touch(self):
+        expected = {
+            'condiciones.html': ['garantia'],
+            'en/conditions.html': ['garantia'],
+            'quien-esta-detras.html': ['recorrido', 'formacion'],
+            'en/about.html': ['recorrido', 'formacion'],
+            'explicacion-consultoria.html': ['promesa', 'preguntas'],
+            'en/how-we-work.html': ['promesa', 'preguntas'],
+            'lista-de-verificacion.html': ['b04', 'b07'],
+            'en/ai-vendor-checklist.html': ['b04', 'b07'],
+            'aviso-de-privacidad.html': ['datos', 'terceros', 'arco'],
+            'en/privacy-notice.html': ['datos', 'terceros', 'arco'],
+        }
+        pages = build.load_pages(None)
+        self.assertEqual({p['meta']['output'] for p in pages if p['meta']['layout'] == 'document'}, set(expected))
+        for page in pages:
+            output = page['meta']['output']
+            blocks = page['blocks']
+            floating = [b for b in blocks if 'float' in b['options']]
+            with self.subTest(page=output):
+                self.assertEqual([b['options'].get('id') or f"b{b['number']}" for b in floating], expected.get(output, []))
+                self.assertTrue(all(b['kind'] in ('text', 'steps') for b in floating))
+                self.assertLessEqual(len(floating), round(sum(b['kind'] in ('text', 'steps') for b in blocks) / 3))
+                self.assertFalse(any('float' in a['options'] and 'float' in b['options'] for a, b in zip(blocks, blocks[1:])))
+            for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
+                path = ROOT / (prefix + output)
+                sections = Page(path.read_text()).elements('section')
+                flags = ['is-floating' in s.get('class', '').split() for s in sections]
+                with self.subTest(page=str(path.relative_to(ROOT))):
+                    self.assertEqual([s['id'] for s, flag in zip(sections, flags) if flag], expected.get(output, []))
+                    self.assertFalse(any(a and b for a, b in zip(flags, flags[1:])))
+
+    def test_float_option_rejects_other_layouts_and_preserves_twin_parity(self):
+        from copy import deepcopy
+        pages = build.load_pages(None)
+        self.assertEqual(build.check_twin_parity(pages), [])
+        about = next(p for p in pages if p['meta']['output'] == 'quien-esta-detras.html')
+        changed = deepcopy(pages)
+        twin = next(p for p in changed if p['meta']['output'] == 'en/about.html')
+        twin['blocks'][1]['options'].pop('float')
+        self.assertTrue(any('float' in p.message for p in build.check_twin_parity(changed)))
+        for layout, kind, value in (('screens', 'text', ''), ('document', 'cover', ''),
+                                    ('document', 'note', ''), ('document', 'close', ''),
+                                    ('document', 'footer', ''), ('document', 'text', 'true')):
+            trial = deepcopy(about)
+            trial['meta']['layout'] = layout
+            trial['blocks'][1]['kind'] = kind
+            trial['blocks'][1]['options']['float'] = value
+            with self.subTest(layout=layout, kind=kind, value=value):
+                self.assertTrue(any('bare option' in p.message for p in build.check_page(trial, {}, {}, [])))
+
+    def test_float_styles_use_separate_blue_tokens_and_keep_print_surfaces(self):
+        parsed = list(rules((ROOT / 'src/site.css').read_text()))
+        default = {selector: body for selector, body, context in parsed if not context}
+        panel = '[data-layout="document"] .is-floating > .wrap'
+        self.assertIn('background: var(--card)', default[panel])
+        self.assertIn('box-shadow: var(--float-shadow)', default[panel])
+        self.assertIn('padding: 28px', default[panel])
+        self.assertIn('border-radius: 12px', default[panel])
+        self.assertIn('background: var(--float-accent)', default[panel + '::before'])
+        self.assertIn('[data-layout="document"] .slide:not(.is-floating) + .slide:not(.is-floating) > .wrap', default)
+        phone = {s: b for s, b, c in parsed if c == ('@media (max-width: 599.98px)',)}
+        self.assertIn('padding: 20px', phone[panel])
+        printed = {s: b for s, b, c in parsed if c == ('@media print',)}
+        self.assertIn('break-inside: avoid', printed[panel])
+        for selector, body, context in parsed:
+            if '--float-shadow:' not in body:
+                continue
+            self.assertIn('--float-accent: #4B5BFF', body)
+            self.assertRegex(body, r'--float-shadow:\s*0 \d+px \d+px rgba\(75, 91, 255, 0\.\d+\)')
+            tokens = dict(re.findall(r'(--[\w-]+):\s*(#[0-9A-Fa-f]{6})', body))
+            for ink in ('--ink', '--ink-2', '--link'):
+                ratio = contrast(tokens[ink], tokens['--card'])
+                self.assertGreaterEqual(ratio, 4.5, (selector, ink))
+                print(f'Floating panel {ink} contrast = {ratio:.2f}:1')
+
     def test_season_flower_is_only_on_the_header_cta(self):
         # James: "the red christmas detail should just be on the top right CTA."
         for path in ROOT.rglob('*.html'):

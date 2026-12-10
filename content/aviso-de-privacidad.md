@@ -26,7 +26,7 @@ Domicilio: Lomas del Valle 445, Col. Lomas del Valle, San Pedro Garza García, N
 
 Nuestro Departamento de Datos Personales atiende todo lo relacionado con tus datos en [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai).
 
-== 03 · text · id=datos ==
+== 03 · text · id=datos · float ==
 ## Qué datos tratamos
 
 Solo los que tú nos das, y solo cuando decides darlos.
@@ -67,7 +67,7 @@ Fuera de eso, no te enviamos publicidad, no te inscribimos en listas ni en secue
 
 Al darnos tus datos para estas finalidades, aceptas que los tratemos como dice este aviso. Tus datos de pago y de facturación son necesarios para la relación que tienes con nosotros y para cumplir la ley fiscal, por eso no requieren un consentimiento expreso adicional (artículos 7 y 9 de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, LFPDPPP).
 
-== 05 · text · id=terceros ==
+== 05 · text · id=terceros · float ==
 ## Con quién compartimos tus datos
 
 ### Proveedores que trabajan por nuestra cuenta
@@ -109,7 +109,7 @@ Si grabamos una llamada, borramos el audio a más tardar 30 días después de tr
 
 Escríbenos a [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai) y dinos qué uso o qué divulgación quieres limitar. Te respondemos en los mismos plazos que para los derechos ARCO.
 
-== 09 · text · id=arco ==
+== 09 · text · id=arco · float ==
 ## Tus derechos ARCO
 
 - Acceso :: Saber qué datos tuyos tenemos y cómo los usamos.

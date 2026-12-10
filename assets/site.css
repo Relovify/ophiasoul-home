@@ -39,6 +39,8 @@
   --card: #F3EFE9;
   --card-on-band: #FBF9F5;
   --card-shadow: none;       
+  --float-shadow: 0 6px 32px rgba(75, 91, 255, 0.10);
+  --float-accent: #4B5BFF;   
   --field: #FBF9F5;
   --cta-fill: #1F5F5B;       
   --cta-label: #FBF9F5;      
@@ -140,6 +142,8 @@
     --card: #15172F;         
     --card-on-band: #15172F;
     --card-shadow: 0 8px 12px rgba(0, 0, 0, 0.55);   
+    --float-shadow: 0 2px 36px rgba(75, 91, 255, 0.16);
+    --float-accent: #4B5BFF;
     --field: #0B0B17;
     --cta-label: #EEE6D2;    
     --frame-w: 0px;          
@@ -262,8 +266,20 @@ a.wordmark { padding-block: 6px; margin-block: -6px; }
 [data-layout="screens"] .slide:nth-of-type(even) { background-color: var(--slide-alt); }
 [data-layout="screens"] .slide:nth-of-type(even) .card { background: var(--card-on-band); }
 [data-layout="document"] .slide { padding-block: 36px; }
-[data-layout="document"] .slide + .slide > .wrap { border-top: 1px solid var(--hairline); padding-top: 36px; }
+[data-layout="document"] .slide:not(.is-floating) + .slide:not(.is-floating) > .wrap { border-top: 1px solid var(--hairline); padding-top: 36px; }
 [data-layout="document"] .slide + .slide { padding-top: 0; }
+[data-layout="document"] .is-floating > .wrap {
+  position: relative; padding: 28px; border-radius: 12px;
+  background: var(--card); box-shadow: var(--float-shadow);
+}
+[data-layout="document"] .is-floating > .wrap::before {
+  content: ""; position: absolute; top: 0; left: 28px;
+  width: 48px; height: 3px; background: var(--float-accent);
+}
+@media (max-width: 599.98px) {
+  [data-layout="document"] .is-floating > .wrap { padding: 20px; }
+  [data-layout="document"] .is-floating > .wrap::before { left: 20px; }
+}
 
  
 
@@ -1090,6 +1106,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   h2, [data-layout="screens"] h2 { font-size: var(--fs-subhead); }
   h1, h2, h3 { break-after: avoid; }
   .card, li, dl.pairs > div, .calc, details.fold, .foot { break-inside: avoid; }
+  [data-layout="document"] .is-floating > .wrap { break-inside: avoid; }
   details.fold > summary::before { display: none; }
   details.fold::details-content { display: block; content-visibility: visible; height: auto; }
   .fold-body { padding-left: 0; }

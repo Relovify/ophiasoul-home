@@ -26,7 +26,7 @@ Si una respuesta solo aparece en una presentación comercial y no en el contrato
 == 03 · note ==
 legend: Bajo cada pregunta, lo mínimo aceptable de un buen proveedor.
 
-== 04 · text ==
+== 04 · text · float ==
 ## Entrenamiento y uso de datos
 
 ### 1. ¿Usan nuestras entradas, archivos o resultados para entrenar o mejorar sus modelos? ¿Cuál es la configuración por defecto en el plan que vamos a contratar?
@@ -63,7 +63,7 @@ answer: Distingue almacenamiento de procesamiento, nombra países, dice qué pla
 
 answer: Un contrato o adenda de tratamiento de datos que puedes leer completo antes de firmar, y que se mantiene al cambiar de plan.
 
-== 07 · text ==
+== 07 · text · float ==
 ## Subencargados
 
 ### 8. ¿Qué terceros tratan nuestros datos, incluidos otros proveedores de modelos de IA, y alguno viene activado por defecto?

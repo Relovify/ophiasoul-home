@@ -26,7 +26,7 @@ Address: Lomas del Valle 445, Col. Lomas del Valle, San Pedro Garza García, Nue
 
 Our Personal Data Department handles everything related to your data at [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai).
 
-== 03 · text · id=datos ==
+== 03 · text · id=datos · float ==
 ## What data we process
 
 Only what you give us, and only when you choose to give it.
@@ -69,7 +69,7 @@ By giving us data for these purposes, you consent to processing under this notic
 
 Payment and billing data are necessary for our relationship and tax compliance, so require no additional express consent (artículos 7 y 9 (Articles 7 and 9) of the Ley Federal de Protección de Datos Personales en Posesión de los Particulares (Federal Law on the Protection of Personal Data Held by Private Parties), LFPDPPP).
 
-== 05 · text · id=terceros ==
+== 05 · text · id=terceros · float ==
 ## Who we share your data with
 
 ### Providers that work on our behalf
@@ -111,7 +111,7 @@ If we record a call, we delete the audio no later than 30 days after transcribin
 
 Write to [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai) and tell us what use or disclosure you want to limit. We respond within the same time limits as for ARCO rights.
 
-== 09 · text · id=arco ==
+== 09 · text · id=arco · float ==
 ## Your ARCO rights
 
 - Acceso (Access) :: Know what data of yours we hold and how we use it.

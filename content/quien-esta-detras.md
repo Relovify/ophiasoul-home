@@ -15,7 +15,7 @@ alt: en/about.html
 
 Programa desde niño y dirigió operaciones industriales y de servicios. En 2025 terminó un posgrado en inteligencia artificial y aprendizaje automático en la Universidad de Texas en Austin, donde empezó.
 
-== 02 · steps · id=recorrido · long=allowed ==
+== 02 · steps · id=recorrido · long=allowed · float ==
 ## El camino, año por año.
 
 - 1983 :: Aprendió a programar a los siete años.
@@ -72,7 +72,7 @@ En 2024, después de décadas dirigiendo operaciones, Jaime volvió a la Univers
 
 Desde hace un año, Jaime trabaja de tiempo completo construyendo y afinando los procesos base de nuestra propia operación con IA. Por eso conoce de primera mano los detalles de implementarlos de la forma más eficiente.
 
-== 08 · text · id=formacion ==
+== 08 · text · id=formacion · float ==
 ## Formación y cursos recientes.
 
 - Estudios en Ciencias de la Computación, con especialidad secundaria en Sistemas de Información Gerencial, Universidad de Texas en Austin, 1996 a 2001.

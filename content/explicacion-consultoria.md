@@ -35,7 +35,7 @@ En inglés, a este papel se le llama Chief AI Officer fraccional.
 - De quién es :: Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
 - Cómo se mide :: Una línea base medida en horas y en dinero, y una métrica acordada por escrito.
 
-== 04 · text · id=promesa ==
+== 04 · text · id=promesa · float ==
 ## Lo que prometemos, por escrito.
 
 Tu primer proceso con IA funcionando en 4 meses, con una estrategia clara para lo que sigue.
@@ -55,7 +55,7 @@ Si necesitas que un proceso funcione todos los días con IA, con alguien que res
 
 [Dirección de IA y diseño de sistemas](caio)
 
-== 06 · text · id=preguntas ==
+== 06 · text · id=preguntas · float ==
 ## Preguntas frecuentes
 
 ### ¿Ophiasoul también diseña los sistemas?

@@ -18,7 +18,7 @@ alt: condiciones.html
 
 The 4 months run from your first payment and your IT team's approval of access.
 
-== 03 · text · id=garantia ==
+== 03 · text · id=garantia · float ==
 ## If your process is not running
 
 If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
