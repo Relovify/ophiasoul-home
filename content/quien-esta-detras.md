@@ -5,6 +5,7 @@ title: Quién está detrás · Ophiasoul
 layout: document
 scope: ophiasoul
 gate: document
+alt: en/about.html
 ---
 
 == 01 · cover ==

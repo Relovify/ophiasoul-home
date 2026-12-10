@@ -13,26 +13,31 @@ alt: condiciones.html
 %% approved this page; it keeps noindex. The English home and product pages are indexed.
 # What we promise and its conditions
 
-== 02 · text · id=four-months ==
+== 02 · text · id=cuatro-meses ==
 ## The 4 months
 
 The 4 months run from your first payment and your IT team's approval of access.
 
-== 03 · text · id=guarantee ==
+== 03 · text · id=garantia ==
 ## If your process is not running
 
 If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
 
 Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing.
 
-== 04 · text · id=calculator ==
+== 04 · text · id=calculadora ==
 ## The calculator
 
 This is an estimate with your assumptions, not a promise of results. The AI Operating Blueprint measures the real baseline of one process in two weeks.
 
 Each person counts 195.3 productive hours a month, based on the legal 48-hour week in force in 2026. The figures are sample companies built from public sources, not measurements of your company.
 
-== 05 · footer ==
+== 05 · text · id=lista ==
+## The checklist
+
+This checklist does not replace your legal team's review.
+
+== 06 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Privacy notice (in Spanish)](../aviso-de-privacidad) [AI Systems Leadership and Design](caio)

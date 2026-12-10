@@ -72,7 +72,7 @@ calc operations: Operations and logistics (office)
 calc hr: HR
 calc it: IT
 
-^ [Conditions](conditions#calculator)
+^ [Conditions](conditions#calculadora)
 
 == 05 · text · id=paquetes · layout=stack ==
 ## Packages
@@ -81,7 +81,7 @@ tab: Packages
 
 package: AI Operating Blueprint :: One business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
 package: AI Operating Leadership :: Your first AI process in production in 4 months, with a named owner on your side.
-package-note: If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [Conditions](conditions#guarantee)
+package-note: If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [Conditions](conditions#garantia)
 package: Custom projects :: Bigger builds after the Blueprint, scoped and priced based on the value it measured.
 
 == 06 · steps · id=recorrido · art=gears ==

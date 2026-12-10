@@ -315,7 +315,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         sources_id = "sources" if lang == "en" else "fuentes"
         sources = source.split(f'<details class="fold" id="{sources_id}">', 1)[1].split('</details>', 1)[0]
         assert len(re.findall(r'<li(?: lang="en")?>', sources)) == len(datasets[lang]["sources"])
-        target = r'conditions(?:\.html)?#calculator' if lang == "en" else r'condiciones(?:\.html)?#calculadora'
+        target = r'conditions(?:\.html)?#calculadora' if lang == "en" else r'condiciones(?:\.html)?#calculadora'
         assert re.search(f'href="{target}"', source), filename
         # The live team-hours caption stays under the meter; notes share one final block.
         caption = "Team office hours a month" if lang == "en" else "Horas de oficina del equipo al mes"

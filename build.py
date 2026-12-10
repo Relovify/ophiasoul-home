@@ -192,10 +192,6 @@ def planned_assets() -> dict[Path, str]:
     return files
 
 
-LOGOS = list(zip(
-    "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush utaustin openai microsoft salesforce grok".split(),
-    ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush", "UT Austin", "OpenAI", "Microsoft", "Salesforce", "Grok"]))
-
 VENDOR_LOGOS = list(zip(
     "anthropic openai googlegemini github vercel supabase cloudflare hetzner huggingface ollama grok".split(),
     ["Anthropic", "OpenAI", "Google Gemini", "GitHub", "Vercel", "Supabase", "Cloudflare", "Hetzner", "Hugging Face", "Ollama", "Grok"]))
@@ -203,6 +199,9 @@ VENDOR_LOGOS = list(zip(
 CERTIFICATION_LOGOS = list(zip(
     "utaustin anthropic openai microsoft google nvidia salesforce linuxfoundation databricks mongodb neo4j sap huggingface hp hubspot kaggle make langchain alibabacloud semrush".split(),
     ["UT Austin", "Anthropic", "OpenAI", "Microsoft", "Google", "NVIDIA", "Salesforce", "Linux Foundation", "Databricks", "MongoDB", "Neo4j", "SAP", "Hugging Face", "HP", "HubSpot", "Kaggle", "Make", "LangChain", "Alibaba Cloud", "Semrush"]))
+
+LOGOS = VENDOR_LOGOS + [logo for logo in CERTIFICATION_LOGOS
+                        if logo[0] not in {slug for slug, _ in VENDOR_LOGOS}]
 
 
 def logo_drawing(slug: str) -> tuple[str, str]:
@@ -301,8 +300,8 @@ def check_served_html() -> list[str]:
     errors = []
     sprite = ASSETS / "logos.svg"
     symbol_ids = re.findall(r'<symbol\b[^>]*\bid="([^"]+)"', sprite.read_text(encoding="utf-8")) if sprite.is_file() else []
-    if len(symbol_ids) != 29 or set(symbol_ids) != {"logo-" + slug for slug, _ in LOGOS}:
-        errors.append("assets/logos.svg must contain 29 logo symbols")
+    if len(symbol_ids) != 28 or set(symbol_ids) != {"logo-" + slug for slug, _ in LOGOS}:
+        errors.append("assets/logos.svg must contain 28 logo symbols")
     for retired in ("caio-panel-compare.html", "en/caio-panel-compare.html"):
         if (ROOT / retired).exists():
             errors.append(f"{retired} must not ship")
@@ -437,6 +436,9 @@ META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register", "
 # language switch links to it; a page with no twin links to the other language's home. English pages live in
 # content/en/ and are built to en/. The home and product pages are indexed in both languages.
 LANG_HOME = {"es": "index.html", "en": "en/index.html"}
+# D-20261210-02 · Ophiasoul site pages stay as synchronized Spanish and English twins.
+# This set may only shrink. Remove a page as soon as its twin exists.
+PENDING_TWINS = {"aviso-de-privacidad.md", "explicacion-consultoria.md", "lista-de-verificacion.md"}
 LANG_NAMES = {"es": ("ES", "Español", "Idioma"), "en": ("EN", "English", "Language")}
 # The language switch shows flags (James, D-20261202-12: «like a flag, so it's more visual»; the Mexican flag for
 # Spanish, the American flag for English, as he asked in R2 of D-20261202-01). Drawn here, not emoji: emoji flags
@@ -1245,6 +1247,42 @@ def check_css() -> list[Problem]:
     return out
 
 
+def check_twin_parity(pages: list[dict]) -> list[Problem]:
+    """Check all content pages, including noindex documents, in both directions.
+
+    The standalone vendor questionnaires carry noindex and have no content/
+    sources. They are outside this rule, as are all other standalone HTML files.
+    """
+    problems = []
+    by_output = {p["meta"].get("output"): p for p in pages}
+    by_source = {p["path"].relative_to(CONTENT).as_posix(): p for p in pages}
+    for source, page in by_source.items():
+        meta = page["meta"]
+        output = meta.get("output")
+        twin = by_output.get(meta.get("alt"))
+        opposite_source = source[3:] if source.startswith("en/") else "en/" + source
+        if source in PENDING_TWINS:
+            if (twin is not None or opposite_source in by_source
+                    or any(p["meta"].get("alt") == output for p in pages if p is not page)):
+                problems.append(Problem(page["name"], "", "twin-parity",
+                                        "this page now has a twin; remove it from PENDING_TWINS"))
+            continue
+        expected_lang = "en" if source.startswith("en/") else "es"
+        if meta.get("lang") != expected_lang:
+            problems.append(Problem(page["name"], "", "twin-parity", "the source folder must match its language"))
+        if twin is None:
+            problems.append(Problem(page["name"], "", "twin-parity", "this page needs an English/Spanish twin linked by alt:"))
+            continue
+        if twin is page or twin["meta"].get("lang") != ("es" if expected_lang == "en" else "en"):
+            problems.append(Problem(page["name"], "", "twin-parity", "alt: must point to the other language"))
+        if twin["meta"].get("alt") != output:
+            problems.append(Problem(page["name"], "", "twin-parity", "the twin must link back with alt:"))
+        ids = lambda p: [b["options"].get("id") or f"b{b['number']}" for b in p["blocks"]]
+        if ids(page) != ids(twin):
+            problems.append(Problem(page["name"], "", "twin-parity", "the twins must have the same block ids in the same order"))
+    return problems
+
+
 def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
     """Every problem, and the notes a check always prints (text that is allowed to run long)."""
     problems: list[Problem] = []
@@ -1260,6 +1298,7 @@ def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
         anchors["solicitud"] = set(re.findall(r'\bid="([^"]+)"', (ROOT / "solicitud.html").read_text()))
     for page in pages:
         problems += check_page(page, outputs, anchors, notes)
+    problems += check_twin_parity(pages)
     problems += check_css()
     return problems, notes
 
@@ -1942,8 +1981,6 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             text = inline(it['text'], ext)
             if kind == "cover" and it['text'] == "[Descargar PDF](ophiasoul-lista-de-verificacion.pdf)":
                 text = text.replace('class="file"', 'class="file cta"')
-            if lang == "en" and LINK_RE.fullmatch(it["text"].strip()) and it["text"].endswith("(../quien-esta-detras)"):
-                text = text.replace("<a ", '<a hreflang="es" lang="es" ', 1)
             parts.append(f"<p{attr}>{icon}{text}</p>")
         elif t == "contact":
             parts.append(f'<p class="contact-link"><a href="{html.escape(href_for(it["href"], ext), quote=True)}">{html.escape(it["text"])}</a></p>')
@@ -2043,6 +2080,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
     is_caio = Path(meta["output"]).stem == "caio"
+    is_about = meta["output"] in ("quien-esta-detras.html", "en/about.html")
     hero_decoding = ' decoding="async"' if is_caio else ""
     hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
     # Keep the original 480px home mark at every density.
@@ -2115,9 +2153,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                          f'      <div class="cover-mark"><picture><source type="image/webp" srcset="{assets}{MARK_SM_WEBP} 240w, {assets}{MARK_WEBP} 480w" sizes="(min-width: 940px) 360px, 168px"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></picture></div>\n    </div>\n')
             else:
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
-            if Path(meta["output"]).stem == "quien-esta-detras" and sid == "formacion":
+            if is_about and sid == "formacion":
                 inner += '    ' + logo_strip(lang, assets, certifications=True) + '\n'
-            band = kind == "close" and (is_home or Path(meta["output"]).stem in ("quien-esta-detras", "lista-de-verificacion"))
+            band = kind == "close" and (is_home or is_about or Path(meta["output"]).stem == "lista-de-verificacion")
             sections.append(
                 f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + gears + memory + inner + '  </section>')

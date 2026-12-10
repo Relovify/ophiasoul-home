@@ -1,0 +1,307 @@
+{
+  "pending_twins": [
+    "aviso-de-privacidad.md",
+    "explicacion-consultoria.md",
+    "lista-de-verificacion.md"
+  ],
+  "pages": {
+    "index.html": {
+      "strips": [
+        {
+          "id": "work-with",
+          "row_order": [
+            [
+              "anthropic",
+              "openai",
+              "googlegemini",
+              "github",
+              "vercel",
+              "supabase",
+              "cloudflare",
+              "hetzner",
+              "huggingface",
+              "ollama",
+              "grok"
+            ],
+            [
+              "anthropic",
+              "openai",
+              "googlegemini",
+              "github",
+              "vercel",
+              "supabase",
+              "cloudflare",
+              "hetzner",
+              "huggingface",
+              "ollama",
+              "grok"
+            ]
+          ],
+          "use_count": 22
+        }
+      ],
+      "section_ids": [
+        "b01",
+        "work-with",
+        "personas",
+        "recorrido",
+        "nosotros",
+        "paquetes",
+        "preguntas",
+        "agenda"
+      ],
+      "language_switch": "en/"
+    },
+    "en/index.html": {
+      "strips": [
+        {
+          "id": "work-with",
+          "row_order": [
+            [
+              "anthropic",
+              "openai",
+              "googlegemini",
+              "github",
+              "vercel",
+              "supabase",
+              "cloudflare",
+              "hetzner",
+              "huggingface",
+              "ollama",
+              "grok"
+            ],
+            [
+              "anthropic",
+              "openai",
+              "googlegemini",
+              "github",
+              "vercel",
+              "supabase",
+              "cloudflare",
+              "hetzner",
+              "huggingface",
+              "ollama",
+              "grok"
+            ]
+          ],
+          "use_count": 22
+        }
+      ],
+      "section_ids": [
+        "b01",
+        "work-with",
+        "personas",
+        "recorrido",
+        "nosotros",
+        "paquetes",
+        "preguntas",
+        "agenda"
+      ],
+      "language_switch": "../"
+    },
+    "quien-esta-detras.html": {
+      "strips": [
+        {
+          "id": "certifications",
+          "row_order": [
+            [
+              "utaustin",
+              "anthropic",
+              "openai",
+              "microsoft",
+              "google",
+              "nvidia",
+              "salesforce",
+              "linuxfoundation",
+              "databricks",
+              "mongodb",
+              "neo4j",
+              "sap",
+              "huggingface",
+              "hp",
+              "hubspot",
+              "kaggle",
+              "make",
+              "langchain",
+              "alibabacloud",
+              "semrush"
+            ],
+            [
+              "utaustin",
+              "anthropic",
+              "openai",
+              "microsoft",
+              "google",
+              "nvidia",
+              "salesforce",
+              "linuxfoundation",
+              "databricks",
+              "mongodb",
+              "neo4j",
+              "sap",
+              "huggingface",
+              "hp",
+              "hubspot",
+              "kaggle",
+              "make",
+              "langchain",
+              "alibabacloud",
+              "semrush"
+            ]
+          ],
+          "use_count": 40
+        },
+        {
+          "id": "work-with",
+          "row_order": [
+            [
+              "anthropic",
+              "openai",
+              "googlegemini",
+              "github",
+              "vercel",
+              "supabase",
+              "cloudflare",
+              "hetzner",
+              "huggingface",
+              "ollama",
+              "grok"
+            ],
+            [
+              "anthropic",
+              "openai",
+              "googlegemini",
+              "github",
+              "vercel",
+              "supabase",
+              "cloudflare",
+              "hetzner",
+              "huggingface",
+              "ollama",
+              "grok"
+            ]
+          ],
+          "use_count": 22
+        }
+      ],
+      "section_ids": [
+        "b01",
+        "recorrido",
+        "tecnologia",
+        "operacion",
+        "planta",
+        "estudiante",
+        "este-ano",
+        "formacion",
+        "certifications",
+        "hilo",
+        "agenda",
+        "b10",
+        "work-with"
+      ],
+      "language_switch": "en/about"
+    },
+    "en/about.html": {
+      "strips": [
+        {
+          "id": "certifications",
+          "row_order": [
+            [
+              "utaustin",
+              "anthropic",
+              "openai",
+              "microsoft",
+              "google",
+              "nvidia",
+              "salesforce",
+              "linuxfoundation",
+              "databricks",
+              "mongodb",
+              "neo4j",
+              "sap",
+              "huggingface",
+              "hp",
+              "hubspot",
+              "kaggle",
+              "make",
+              "langchain",
+              "alibabacloud",
+              "semrush"
+            ],
+            [
+              "utaustin",
+              "anthropic",
+              "openai",
+              "microsoft",
+              "google",
+              "nvidia",
+              "salesforce",
+              "linuxfoundation",
+              "databricks",
+              "mongodb",
+              "neo4j",
+              "sap",
+              "huggingface",
+              "hp",
+              "hubspot",
+              "kaggle",
+              "make",
+              "langchain",
+              "alibabacloud",
+              "semrush"
+            ]
+          ],
+          "use_count": 40
+        },
+        {
+          "id": "work-with",
+          "row_order": [
+            [
+              "anthropic",
+              "openai",
+              "googlegemini",
+              "github",
+              "vercel",
+              "supabase",
+              "cloudflare",
+              "hetzner",
+              "huggingface",
+              "ollama",
+              "grok"
+            ],
+            [
+              "anthropic",
+              "openai",
+              "googlegemini",
+              "github",
+              "vercel",
+              "supabase",
+              "cloudflare",
+              "hetzner",
+              "huggingface",
+              "ollama",
+              "grok"
+            ]
+          ],
+          "use_count": 22
+        }
+      ],
+      "section_ids": [
+        "b01",
+        "recorrido",
+        "tecnologia",
+        "operacion",
+        "planta",
+        "estudiante",
+        "este-ano",
+        "formacion",
+        "certifications",
+        "hilo",
+        "agenda",
+        "b10",
+        "work-with"
+      ],
+      "language_switch": "../quien-esta-detras"
+    }
+  }
+}

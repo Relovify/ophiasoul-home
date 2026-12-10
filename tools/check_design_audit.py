@@ -170,8 +170,8 @@ class DesignAuditChecks(unittest.TestCase):
 
     def test_named_strip_and_ivory_panel_contrast_and_layout_rules(self):
         self.assertEqual(len(build.LOGOS), 28)
-        self.assertEqual(build.LOGOS[-4:], [("utaustin", "UT Austin"), ("openai", "OpenAI"),
-                                          ("microsoft", "Microsoft"), ("salesforce", "Salesforce")])
+        self.assertEqual(build.LOGOS[-4:], [("make", "Make"), ("langchain", "LangChain"),
+                                          ("alibabacloud", "Alibaba Cloud"), ("semrush", "Semrush")])
         self.assertEqual(build.check_served_html(), [])
         for ink, ground in (("#555B87", "#FBF9F5"), ("#CBBE9A", "#0B0B17")):
             self.assertGreaterEqual(contrast(ink, ground), 4.5)
@@ -246,21 +246,28 @@ class DesignAuditChecks(unittest.TestCase):
                 self.assertTrue(set(node.attrib) <= {'d', 'fill-rule'}, (slug, node.attrib))
         for path in served_html():
             page = MotionPage(path.read_text())
-            strip, = page.with_class('logo-strip')
-            rows = page.with_class('logo-row')
-            self.assertFalse(any(node['tag'] == 'path' and any(row in node['parents'] for row in rows)
-                                 for node in page.nodes), path)
-            uses = [node for node in page.nodes if node['tag'] == 'use' and strip in node['parents']]
-            self.assertEqual(len(uses), 22, path)
-            for use, (slug, _) in zip(uses, build.LOGOS * 2):
-                href = urlsplit(use['attrs']['href'])
-                self.assertEqual((path.parent / href.path).resolve(), sprite_path, path)
-                self.assertEqual(href.fragment, 'logo-' + slug, path)
-                self.assertIn(href.fragment, symbols, path)
-                svg = use['parents'][-1]
-                self.assertEqual(svg['tag'], 'svg')
-                self.assertEqual(svg['attrs'], {'viewbox': symbols[href.fragment].get('viewBox'),
-                                               'aria-hidden': 'true', 'focusable': 'false', 'fill': 'currentColor'})
+            strips = page.with_class('logo-strip')
+            strip_ids = [strip['attrs'].get('id') for strip in strips]
+            about = path.relative_to(ROOT).as_posix() in ('quien-esta-detras.html', 'en/about.html')
+            self.assertEqual(strip_ids.count('work-with'), 1, path)
+            self.assertEqual(strip_ids.count('certifications'), 1 if about else 0, path)
+            self.assertEqual(len(strips), 2 if about else 1, path)
+            for strip in strips:
+                logos = build.CERTIFICATION_LOGOS if strip['attrs']['id'] == 'certifications' else build.VENDOR_LOGOS
+                rows = [row for row in page.with_class('logo-row') if strip in row['parents']]
+                self.assertFalse(any(node['tag'] == 'path' and any(row in node['parents'] for row in rows)
+                                     for node in page.nodes), path)
+                uses = [node for node in page.nodes if node['tag'] == 'use' and strip in node['parents']]
+                self.assertEqual(len(uses), 2 * len(logos), path)
+                for use, (slug, _) in zip(uses, logos * 2):
+                    href = urlsplit(use['attrs']['href'])
+                    self.assertEqual((path.parent / href.path).resolve(), sprite_path, path)
+                    self.assertEqual(href.fragment, 'logo-' + slug, path)
+                    self.assertIn(href.fragment, symbols, path)
+                    svg = use['parents'][-1]
+                    self.assertEqual(svg['tag'], 'svg')
+                    self.assertEqual(svg['attrs'], {'viewbox': symbols[href.fragment].get('viewBox'),
+                                                   'aria-hidden': 'true', 'focusable': 'false', 'fill': 'currentColor'})
 
     def test_shared_paragraph_styles_and_local_note_contrast(self):
         css = (ROOT / "src/site.css").read_text()
@@ -485,7 +492,7 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertIn("Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año", home)
                 self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime, como tu director de inteligencia artificial", product)
                 if lang:
-                    self.assertRegex(home, r'<a hreflang="es" lang="es" href="[^"]*quien-esta-detras(?:\.html)?">Meet Jaime</a>')
+                    self.assertRegex(home, r'<a href="about(?:\.html)?">Meet Jaime</a>')
 
     def test_biography_keeps_the_ruled_facts_and_one_ranking_reference(self):
         source = (ROOT / "quien-esta-detras.html").read_text()
@@ -734,7 +741,7 @@ if (true) /a\/\/b/.test(url); // remove'''
                         self.assertEqual(meta["description"], build.plain(hero))
                     self.assertTrue(meta["og:image"].startswith(build.SITE_URL))
                     count += 1
-        self.assertEqual(count, 40)
+        self.assertEqual(count, 44)
 
     def test_skip_link_precedes_header_and_targets_focusable_main(self):
         for page in build.load_pages(None):

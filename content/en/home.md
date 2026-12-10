@@ -86,7 +86,7 @@ One business process in two weeks, with the baseline measured in hours and in mo
 +++
 
 +++ [line to approve]
-If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. [Conditions](conditions#guarantee)
+If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. [Conditions](conditions#garantia)
 +++
 
 +++ [line to approve]
@@ -106,7 +106,7 @@ Behind Ophiasoul is Jaime.
 
 He leads your AI program alongside you, from within your company.
 
-[Meet Jaime](../quien-esta-detras)
+[Meet Jaime](about)
 +++
 
 == 08 · close · id=agenda · screens=1 ==
