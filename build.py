@@ -1324,6 +1324,34 @@ def check_twin_numbers(pages: list[dict]) -> list[Problem]:
     return problems
 
 
+def page_numbers(page: dict) -> set[str]:
+    """Compare digit strings regardless of comma or period separators.
+
+    Include metadata, dates and link targets. Block controls are not page copy.
+    Ignore whole %% comment lines, including indented ones.
+    """
+    lines = [*page["meta"].values(), *(line for block in page["blocks"] for line in block["lines"])]
+    source = "\n".join(line for line in lines if not line.lstrip().startswith("%%"))
+    return {re.sub(r"[,.]", "", number) for number in re.findall(r"\d+(?:[,.]\d+)*", source)}
+
+
+def check_twin_numbers(pages: list[dict]) -> list[Problem]:
+    """Every Spanish digit string must also occur in its English twin."""
+    problems = []
+    by_output = {page["meta"].get("output"): page for page in pages}
+    for page in pages:
+        if page["meta"].get("lang") != "es":
+            continue
+        twin = by_output.get(page["meta"].get("alt"))
+        if twin is None or twin["meta"].get("lang") != "en":
+            continue  # check_twin_parity reports a missing or invalid twin.
+        missing = page_numbers(page) - page_numbers(twin)
+        if missing:
+            problems.append(Problem(twin["name"], "", "twin-numbers",
+                                    "missing numbers from Spanish twin: " + ", ".join(sorted(missing))))
+    return problems
+
+
 def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
     """Every problem, and the notes a check always prints (text that is allowed to run long)."""
     problems: list[Problem] = []
