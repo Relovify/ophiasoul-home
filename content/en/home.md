@@ -101,7 +101,7 @@ The questions to ask any AI vendor about your company's data: training, retentio
 Free, with no sign-up.
 +++
 
-+++ Who's behind it
++++ Who's behind it?
 Behind Ophiasoul is Jaime.
 
 He leads your AI program alongside you, from within your company.
@@ -121,6 +121,6 @@ contact: Prefer to tell us in writing first? Six short questions. :: ../solicitu
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio)
+[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio) [Who's behind it](about) [How we work](how-we-work)
 
 pill: reLovify
