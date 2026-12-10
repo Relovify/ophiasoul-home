@@ -196,26 +196,41 @@ LOGOS = list(zip(
     "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner 1password kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush utaustin openai microsoft salesforce".split(),
     ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "1Password", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush", "UT Austin", "OpenAI", "Microsoft", "Salesforce"]))
 
+# Grok must be appended after its supplied source SVG is available locally.
+VENDOR_LOGOS = list(zip(
+    "anthropic openai googlegemini github vercel supabase cloudflare hetzner huggingface ollama".split(),
+    ["Anthropic", "OpenAI", "Google Gemini", "GitHub", "Vercel", "Supabase", "Cloudflare", "Hetzner", "Hugging Face", "Ollama"]))
+
+CERTIFICATION_LOGOS = list(zip(
+    "utaustin anthropic openai microsoft google nvidia salesforce linuxfoundation databricks mongodb neo4j sap huggingface hp hubspot kaggle make langchain alibabacloud semrush".split(),
+    ["UT Austin", "Anthropic", "OpenAI", "Microsoft", "Google", "NVIDIA", "Salesforce", "Linux Foundation", "Databricks", "MongoDB", "Neo4j", "SAP", "Hugging Face", "HP", "HubSpot", "Kaggle", "Make", "LangChain", "Alibaba Cloud", "Semrush"]))
+
 
 def logo_drawing(slug: str) -> tuple[str, str]:
     source = (ASSETS / "logos" / (slug + ".svg")).read_text(encoding="utf-8")
     return re.search(r'\bviewBox="([^"]+)"', source)[1], "".join(re.findall(r'<path\b[^>]*/>', source))
 
 
-def logo_strip(lang: str, assets: str = "assets/") -> str:
+def logo_strip(lang: str, assets: str = "assets/", certifications: bool = False) -> str:
     logos = []
-    for slug, name in LOGOS:
+    for slug, name in CERTIFICATION_LOGOS if certifications else VENDOR_LOGOS:
         viewbox, _ = logo_drawing(slug)
         svg = (f'<svg viewBox="{viewbox}" aria-hidden="true" focusable="false" fill="currentColor">'
                f'<use href="{assets}logos.svg#logo-{slug}"/></svg>')
         logos.append(f'<span class="logo-item" data-logo="{slug}">{svg}<span class="logo-name">{html.escape(name)}</span></span>')
     row = "\n".join(logos)
-    home = parse_page(CONTENT / ("en/home.md" if lang == "en" else "home.md"))
-    controls = next(b["items"] for b in home["blocks"] if b["options"].get("id") == "work-with")
-    heading = html.escape(next(it["text"] for it in controls if it["type"] == "title"))
-    pause = html.escape(next(it["text"] for it in controls if it["type"] == "carousel-pause"), quote=True)
-    return (f'<section class="logo-strip" id="work-with" aria-label="{heading}"><div class="wrap"><h2 class="label" id="work-with-title">{heading}</h2></div>'
-            f'<div class="logo-controls"><div class="logo-clip" tabindex="0" role="region" aria-labelledby="work-with-title"><div class="logo-scroll"><div class="logo-row">\n{row}\n</div>'
+    if certifications:
+        strip_id = "certifications"
+        heading = "Education and certifications" if lang == "en" else "Formación y certificaciones"
+        pause = "Pause the certifications carousel" if lang == "en" else "Pausar el carrusel de certificaciones"
+    else:
+        strip_id = "work-with"
+        home = parse_page(CONTENT / ("en/home.md" if lang == "en" else "home.md"))
+        controls = next(b["items"] for b in home["blocks"] if b["options"].get("id") == strip_id)
+        heading = html.escape(next(it["text"] for it in controls if it["type"] == "title"))
+        pause = html.escape(next(it["text"] for it in controls if it["type"] == "carousel-pause"), quote=True)
+    return (f'<section class="logo-strip" id="{strip_id}" aria-label="{heading}"><div class="wrap"><h2 class="label" id="{strip_id}-title">{heading}</h2></div>'
+            f'<div class="logo-controls"><div class="logo-clip" tabindex="0" role="region" aria-labelledby="{strip_id}-title"><div class="logo-scroll"><div class="logo-row">\n{row}\n</div>'
             f'<div class="logo-row" aria-hidden="true">\n{row}\n</div></div></div>'
             f'<button class="logo-toggle" type="button" aria-pressed="false" aria-label="{pause}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path class="i-pause" d="M3 2v8M9 2v8" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-play" d="M3 1l8 5-8 5z" fill="currentColor"/></svg></button></div></section>')
 
@@ -304,27 +319,28 @@ def check_served_html() -> list[str]:
                 errors.extend(f"{relative.as_posix()}: {error}" for error in check_home_html(source))
             if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
                 errors.append(f"{relative.as_posix()} contains an internal code")
-            strip = re.search(r'<section class="logo-strip".*?</section>', source, re.S)
-            if not strip:
+            strips = re.findall(r'<section class="logo-strip".*?</section>', source, re.S)
+            if not strips:
                 errors.append(f"{relative.as_posix()} has no logo strip")
-            else:
-                for href in re.findall(r'<use\b[^>]*\bhref="([^"]+)"', strip[0]):
+            for strip in strips:
+                expected_logos = CERTIFICATION_LOGOS if 'id="certifications"' in strip else VENDOR_LOGOS
+                for href in re.findall(r'<use\b[^>]*\bhref="([^"]+)"', strip):
                     target, _, symbol_id = href.partition("#")
                     if (path.parent / target).resolve() != sprite.resolve() or symbol_id not in symbol_ids:
                         errors.append(f"{relative.as_posix()} has an unresolved logo symbol")
-                rows = re.findall(r'<div class="logo-row"([^>]*)>(.*?)</div>', strip[0], re.S)
-                if '<title>' in strip[0] or len(rows) != 2 or rows[0][0] or rows[1][0] != ' aria-hidden="true"':
+                rows = re.findall(r'<div class="logo-row"([^>]*)>(.*?)</div>', strip, re.S)
+                if '<title>' in strip or len(rows) != 2 or rows[0][0] or rows[1][0] != ' aria-hidden="true"':
                     errors.append(f"{relative.as_posix()} has invalid logo rows or titles")
                 for _, row in rows:
                     if re.search(r'<path\b', row):
                         errors.append(f"{relative.as_posix()} contains inline logo paths")
                     items = re.findall(r'<span class="logo-item" data-logo="[a-z0-9]+">(<svg\b[^>]*>.*?</svg>)<span class="logo-name">([^<]*)</span></span>', row, re.S)
-                    if ([html.unescape(name) for _, name in items] != [name for _, name in LOGOS]
-                            or len(re.findall(r'<svg\b', row)) != len(LOGOS)
-                            or row.count('class="logo-item"') != len(LOGOS)
-                            or row.count('class="logo-name"') != len(LOGOS)):
+                    if ([html.unescape(name) for _, name in items] != [name for _, name in expected_logos]
+                            or len(re.findall(r'<svg\b', row)) != len(expected_logos)
+                            or row.count('class="logo-item"') != len(expected_logos)
+                            or row.count('class="logo-name"') != len(expected_logos)):
                         errors.append(f"{relative.as_posix()} has invalid logo items or names")
-                    for (slug, _), (svg, _) in zip(LOGOS, items):
+                    for (slug, _), (svg, _) in zip(expected_logos, items):
                         tag = svg.split('>', 1)[0]
                         if 'fill="currentColor"' not in tag or 'aria-hidden="true"' not in tag or 'focusable="false"' not in tag or re.search(r'\s(?:role|aria-label)=', tag):
                             errors.append(f"{relative.as_posix()} has invalid decorative logo attributes")
@@ -2100,6 +2116,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                          f'      <div class="cover-mark"><picture><source type="image/webp" srcset="{assets}{MARK_SM_WEBP} 240w, {assets}{MARK_WEBP} 480w" sizes="(min-width: 940px) 360px, 168px"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></picture></div>\n    </div>\n')
             else:
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
+            if Path(meta["output"]).stem == "quien-esta-detras" and sid == "formacion":
+                inner += '    ' + logo_strip(lang, assets, certifications=True) + '\n'
             band = kind == "close" and (is_home or Path(meta["output"]).stem in ("quien-esta-detras", "lista-de-verificacion"))
             sections.append(
                 f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
