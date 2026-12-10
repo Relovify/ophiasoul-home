@@ -28,6 +28,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from tools.check_page_weight import measure_pages, print_report
+
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
 ASSETS = ROOT / "assets"
@@ -37,6 +39,7 @@ JS_FILE = ASSETS / "site.js"
 SRC = ROOT / "src"
 PREVIEW = ROOT / "preview"
 PRIVATE_NAMES = ("James", "Maru")
+STANDALONE_HTML = ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html")
 
 
 def strip_comments(source: str, javascript: bool = False) -> str:
@@ -2373,6 +2376,16 @@ def load_pages(only: list[str] | None) -> list[dict]:
     return pages
 
 
+def built_html_paths(pages: list[dict]) -> list[Path]:
+    """All build targets, even during a --page build; shared with the weight CLI."""
+    paths = [ROOT / name for name in STANDALONE_HTML]
+    for page in pages:
+        out_name = page["meta"]["output"]
+        paths.append(ROOT / out_name)
+        paths.extend(PREVIEW / ground / out_name for ground in GROUNDS)
+    return paths
+
+
 def planned_outputs(pages: list[dict], ground: str, only: list[str] | None, art: str = "off", site: dict | None = None) -> dict[Path, str]:
     """Every file a build writes, with its text."""
     files: dict[Path, str] = {}
@@ -2552,7 +2565,7 @@ def main(argv: list[str] | None = None) -> int:
     files[wire_path] = wire_bytes
     paragraph_css = re.search(r"/\* paragraph-system:start \*/(.*?)/\* paragraph-system:end \*/",
                               (SRC / "site.css").read_text(encoding="utf-8"), re.S)[1].strip()
-    for name in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
+    for name in STANDALONE_HTML:
         path = ROOT / name
         source = path.read_text(encoding="utf-8")
         def clip_roots(match):
@@ -2631,6 +2644,13 @@ def main(argv: list[str] | None = None) -> int:
     if html_errors:
         for error in html_errors:
             print(f"build.py: {error}", file=sys.stderr)
+        return 1
+
+    # Check the exact pending bytes before creating or replacing any site file.
+    # --check measures served files, as the standalone checker does.
+    weights_pass = print_report(measure_pages(ROOT, built_html_paths(pages), None if args.check else files))
+    if not weights_pass:
+        print("build.py: page-weight budget failed. Nothing was written.", file=sys.stderr)
         return 1
 
     if args.check:
