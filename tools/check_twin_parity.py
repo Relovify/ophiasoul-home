@@ -22,8 +22,7 @@ class TwinParityChecks(unittest.TestCase):
 
     def test_current_content_passes_with_only_the_explicit_backlog(self):
         self.assertEqual(self.problems(), [])
-        self.assertLessEqual(build.PENDING_TWINS,
-                             {"aviso-de-privacidad.md", "explicacion-consultoria.md", "lista-de-verificacion.md"})
+        self.assertEqual(build.PENDING_TWINS, set())
 
     def test_missing_twin_fails_in_both_directions(self):
         for source, remaining in (("home", "en/home"), ("en/caio", "caio")):
@@ -65,7 +64,9 @@ class TwinParityChecks(unittest.TestCase):
                 with patch.object(self, "pages", [p for p in self.pages if p["name"] != source]):
                     self.assertTrue(self.problems())
 
+    @patch.object(build, "PENDING_TWINS", {"lista-de-verificacion.md"})
     def test_completed_pending_page_must_leave_the_set(self):
+        self.pages = [p for p in self.pages if p["name"] != "en/lista-de-verificacion"]
         original = self.page("lista-de-verificacion")
         twin = deepcopy(original)
         twin.update(name="en/lista-de-verificacion", path=build.CONTENT / "en/lista-de-verificacion.md")
@@ -76,14 +77,18 @@ class TwinParityChecks(unittest.TestCase):
         with patch.object(build, "PENDING_TWINS", build.PENDING_TWINS - {"lista-de-verificacion.md"}):
             self.assertEqual(self.problems(), [])
 
+    @patch.object(build, "PENDING_TWINS", {"lista-de-verificacion.md"})
     def test_pending_twin_without_alt_still_forces_backlog_removal(self):
+        self.pages = [p for p in self.pages if p["name"] != "en/lista-de-verificacion"]
         twin = deepcopy(self.page("lista-de-verificacion"))
         twin.update(name="en/lista-de-verificacion", path=build.CONTENT / "en/lista-de-verificacion.md")
         twin["meta"].update(output="en/checklist.html", lang="en")
         self.pages.append(twin)
         self.assertTrue(any("remove it from PENDING_TWINS" in p.message for p in self.problems()))
 
+    @patch.object(build, "PENDING_TWINS", {"lista-de-verificacion.md"})
     def test_renamed_pending_twin_is_found_by_its_backlink(self):
+        self.pages = [p for p in self.pages if p["name"] != "en/lista-de-verificacion"]
         twin = deepcopy(self.page("lista-de-verificacion"))
         twin.update(name="en/checklist", path=build.CONTENT / "en/checklist.md")
         twin["meta"].update(output="en/checklist.html", lang="en", alt="lista-de-verificacion.html")

@@ -292,7 +292,7 @@ class DesignAuditChecks(unittest.TestCase):
             details = next(n for n in page.nodes if n["tag"] == "details" and n["attrs"].get("id") == "lista")
             links = [n for n in page.nodes if n["tag"] == "a" and details in n["parents"]]
             self.assertEqual(len(links), 1)
-            self.assertIn("lista-de-verificacion", links[0]["attrs"]["href"])
+            self.assertIn("ai-vendor-checklist" if filename.startswith("en/") else "lista-de-verificacion", links[0]["attrs"]["href"])
             self.assertNotRegex(source, r'href="[^"]+\.pdf')
             self.assertEqual(len(page.with_class("tag")), 9)
             self.assertEqual(len([n for n in page.nodes if "data-tag-copy" in n["attrs"]]), 9)
@@ -741,7 +741,7 @@ if (true) /a\/\/b/.test(url); // remove'''
                         self.assertEqual(meta["description"], build.plain(hero))
                     self.assertTrue(meta["og:image"].startswith(build.SITE_URL))
                     count += 1
-        self.assertEqual(count, 44)
+        self.assertEqual(count, 56)
 
     def test_skip_link_precedes_header_and_targets_focusable_main(self):
         for page in build.load_pages(None):

@@ -111,6 +111,6 @@ Ophiasoul. We deliver systems that work.
 == 12 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice (in Spanish)](../aviso-de-privacidad) [Conditions](conditions) [AI Systems Leadership and Design](caio)
+[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio)
 
 pill: reLovify

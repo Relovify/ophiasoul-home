@@ -6,6 +6,7 @@ layout: document
 scope: ai-infrastructure/ophiasoul-offer
 gate: document
 register: legal
+alt: en/privacy-notice.html
 ---
 
 == 01 · cover ==

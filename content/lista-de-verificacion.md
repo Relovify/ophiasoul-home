@@ -5,6 +5,7 @@ title: Lista de verificación para tu proveedor de IA · Ophiasoul
 layout: document
 scope: ai-infrastructure/ophiasoul-offer
 gate: document
+alt: en/ai-vendor-checklist.html
 ---
 
 == 01 · cover ==

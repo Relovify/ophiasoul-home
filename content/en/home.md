@@ -96,7 +96,7 @@ Code, accounts and data in your company's name, with exit clauses, under the thr
 +++ [line to approve] {#lista}
 The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
 
-[See the checklist (in Spanish)](../lista-de-verificacion)
+[See the checklist](ai-vendor-checklist)
 
 Free, with no sign-up.
 +++
@@ -121,6 +121,6 @@ contact: [line to approve] :: ../solicitud
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice (in Spanish)](../aviso-de-privacidad) [Conditions](conditions) [AI Systems Leadership and Design](caio)
+[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio)
 
 pill: reLovify

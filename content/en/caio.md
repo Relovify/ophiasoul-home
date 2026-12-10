@@ -120,6 +120,6 @@ On the call we look at your process and, if it makes sense, agree when to start.
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice (in Spanish)](../aviso-de-privacidad) [Conditions](conditions) [Checklist](index#lista)
+[Privacy notice](privacy-notice) [Conditions](conditions) [Checklist](index#lista)
 
 pill: reLovify

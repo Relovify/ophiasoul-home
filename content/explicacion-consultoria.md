@@ -5,6 +5,7 @@ title: Cómo trabajamos · Ophiasoul
 layout: document
 scope: ophiasoul
 gate: document
+alt: en/how-we-work.html
 ---
 
 == 01 · cover ==

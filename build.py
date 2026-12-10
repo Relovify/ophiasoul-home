@@ -438,7 +438,7 @@ META_KEYS = ("output", "lang", "title", "layout", "scope", "gate", "register", "
 LANG_HOME = {"es": "index.html", "en": "en/index.html"}
 # D-20261210-02 · Ophiasoul site pages stay as synchronized Spanish and English twins.
 # This set may only shrink. Remove a page as soon as its twin exists.
-PENDING_TWINS = {"aviso-de-privacidad.md", "explicacion-consultoria.md", "lista-de-verificacion.md"}
+PENDING_TWINS = set()
 LANG_NAMES = {"es": ("ES", "Español", "Idioma"), "en": ("EN", "English", "Language")}
 # The language switch shows flags (James, D-20261202-12: «like a flag, so it's more visual»; the Mexican flag for
 # Spanish, the American flag for English, as he asked in R2 of D-20261202-01). Drawn here, not emoji: emoji flags
@@ -1852,7 +1852,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
               ("company_name", "Company (optional)" if lang == "en" else "Empresa (opcional)", "text", "organization")]
     form_fields = "".join(f'<label for="estimate-{key}">{caption}</label><input id="estimate-{key}" name="{key}" type="{kind}" autocomplete="{completion}"' +
                           (' required aria-describedby="estimate-email-error"' if key == "email" else '') + '>' for key, caption, kind, completion in fields)
-    privacy = ('See how we handle your data in our <a href="../aviso-de-privacidad">Privacy notice</a>.' if lang == "en" else
+    privacy = ('See how we handle your data in our <a href="privacy-notice">Privacy notice</a>.' if lang == "en" else
                'Consulta cómo tratamos tus datos en el <a href="aviso-de-privacidad">Aviso de privacidad</a>.')
     download = (f'<div class="estimate-download"><button type="button" id="estimate-open" aria-expanded="false" aria-controls="estimate-form" hidden>{download_label}</button>'
                 f'<form id="estimate-form" hidden novalidate>{form_fields}<p id="estimate-email-error" class="estimate-error" hidden></p>'
@@ -1979,7 +1979,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             if icon:
                 attr = ' class="small checklist-legend"'
             text = inline(it['text'], ext)
-            if kind == "cover" and it['text'] == "[Descargar PDF](ophiasoul-lista-de-verificacion.pdf)":
+            if kind == "cover" and it['text'] in ("[Descargar PDF](ophiasoul-lista-de-verificacion.pdf)", "[Download PDF](ophiasoul-lista-de-verificacion.pdf)"):
                 text = text.replace('class="file"', 'class="file cta"')
             parts.append(f"<p{attr}>{icon}{text}</p>")
         elif t == "contact":
@@ -2155,7 +2155,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
             if is_about and sid == "formacion":
                 inner += '    ' + logo_strip(lang, assets, certifications=True) + '\n'
-            band = kind == "close" and (is_home or is_about or Path(meta["output"]).stem == "lista-de-verificacion")
+            band = kind == "close" and (is_home or is_about or Path(meta["output"]).stem in ("lista-de-verificacion", "ai-vendor-checklist"))
             sections.append(
                 f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + gears + memory + inner + '  </section>')
