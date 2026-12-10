@@ -1943,7 +1943,9 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             cards = []
             for card in it["cards"]:
                 note = f'<p class="small terms">{inline(card["note"], ext)}</p>' if card.get("note") else ""
-                button = render_cta("Let's talk" if lang == "en" else "Platiquemos", BOOKING_HREF, cta_icon, " cta-outline" if kind == "home" else "")
+                # James approved the home labels: "Copy approved" (2026-12-10T00:06Z).
+                label = ("Let's review your process" if lang == "en" else "Revisemos tu proceso") if kind == "home" else ("Let's talk" if lang == "en" else "Platiquemos")
+                button = render_cta(label, BOOKING_HREF, cta_icon, " cta-outline" if kind == "home" else "")
                 cards.append(f'<article class="package-card"><h3>{inline(card["title"], ext)}</h3>'
                              f'<p>{inline(card["text"], ext)}</p>{note}<p class="action">{button}</p></article>')
             parts.append('<div class="package-cards">' + "".join(cards) + '</div>')

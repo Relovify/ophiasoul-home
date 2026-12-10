@@ -18,7 +18,7 @@ mark-alt: Símbolo de Ophiasoul
 
 Tu primer proceso con IA funcionando en 4 meses.
 
->> [Platiquemos](booking:)
+>> [Agenda tu llamada](booking:)
 
 == 02 · text · id=work-with · layout=stack ==
 ## Con qué trabajamos
@@ -110,7 +110,7 @@ Detrás de Ophiasoul está Jaime. Dirige contigo tu programa de IA, desde dentro
 
 label: Siguiente paso
 
->> [Platiquemos](booking:)
+>> [Empieza tu primer proceso](booking:)
 
 ¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](solicitud)
 

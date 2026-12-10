@@ -18,7 +18,7 @@ mark-alt: [line to approve]
 
 Your first AI process working in 4 months.
 
->> [Let's talk](booking:)
+>> [Book your call](booking:)
 
 == 02 · text · id=work-with · layout=stack ==
 ## What we work with
@@ -114,7 +114,7 @@ He leads your AI program alongside you, from within your company.
 
 label: Next step
 
->> [Let's talk](booking:)
+>> [Start your first process](booking:)
 
 contact: [line to approve] :: ../solicitud
 
