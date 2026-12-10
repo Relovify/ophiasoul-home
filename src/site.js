@@ -148,6 +148,20 @@
     Array.prototype.forEach.call(outcomeCards, function (card) { card.classList.add('outcome-play'); });
   }
 
+  var deferredGears = document.querySelectorAll('.slide:not(.cover) > .art-gears');
+  if (deferredGears.length && window.IntersectionObserver) {
+    var gearsObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.setAttribute('data-gears-ready', '');
+        gearsObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '300px' });
+    Array.prototype.forEach.call(deferredGears, function (gears) { gearsObserver.observe(gears); });
+  } else {
+    Array.prototype.forEach.call(deferredGears, function (gears) { gears.setAttribute('data-gears-ready', ''); });
+  }
+
   var artSections = document.querySelectorAll('.slide.layered');
   Array.prototype.forEach.call(artSections, function (section) {
     var visible = true;

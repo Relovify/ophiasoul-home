@@ -28,7 +28,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from tools.check_page_weight import measure_pages, print_report
+from tools.check_page_weight import check_pages
 
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
@@ -2646,12 +2646,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"build.py: {error}", file=sys.stderr)
         return 1
 
-    # Check the exact pending bytes before creating or replacing any site file.
-    # --check measures served files, as the standalone checker does.
-    weights_pass = print_report(measure_pages(ROOT, built_html_paths(pages), None if args.check else files))
-    if not weights_pass:
+    # Browser accounting measures the built files. Plain builds need no Chrome.
+    if args.check and not check_pages(ROOT, built_html_paths(pages)):
         print("build.py: page-weight budget failed. Nothing was written.", file=sys.stderr)
         return 1
+    if not args.check:
+        print("build.py: the browser page-weight check runs in --check.")
 
     if args.check:
         stale = [p for p, text in files.items() if not p.exists() or

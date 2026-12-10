@@ -786,6 +786,12 @@ details.calculator-notes-fold > summary { margin: 0; font-size: var(--fs-label);
   mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, var(--mask-solid) 55%, var(--mask-clear) 100%);
 }
  
+
+@media (scripting: enabled) {
+  .slide:not(.cover) > .art-gears:not([data-gears-ready]),
+  .slide:not(.cover) > .art-gears:not([data-gears-ready])::before { background-image: none; }
+}
+ 
 :root { --ml-lift: 40px; }
 svg.memory { left: 0; bottom: var(--ml-lift); width: var(--ml-w); height: auto; }
  

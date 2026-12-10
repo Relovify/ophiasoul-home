@@ -785,6 +785,12 @@ details.calculator-notes-fold > summary { margin: 0; font-size: var(--fs-label);
   -webkit-mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, var(--mask-solid) 55%, var(--mask-clear) 100%);
   mask-image: radial-gradient(ellipse 95% 95% at 100% 0%, var(--mask-solid) 55%, var(--mask-clear) 100%);
 }
+/* Mixed pages have different art on later screens. Fetch it as it approaches
+   the viewport. With scripting disabled, keep the original CSS-only art. */
+@media (scripting: enabled) {
+  .slide:not(.cover) > .art-gears:not([data-gears-ready]),
+  .slide:not(.cover) > .art-gears:not([data-gears-ready])::before { background-image: none; }
+}
 /* the layers stand 40 px off the screen's foot, so the last plane ends whole and never on the band change (Taste TS-OPH-5) */
 :root { --ml-lift: 40px; }
 svg.memory { left: 0; bottom: var(--ml-lift); width: var(--ml-w); height: auto; }
