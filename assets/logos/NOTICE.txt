@@ -8,7 +8,7 @@ Files: anthropic, googlegemini, github, vercel, supabase, huggingface, ollama, c
 
 Not shown: IBM, Canva, Firecrawl, The Open University and Simplilearn are not in Simple Icons 16.38.0 (several were removed at the owner's request), and no single-colour version was made from their own brand files.
 
-Additional logos from Wikimedia Commons (4; 28 logos total):
+Additional logos from Wikimedia Commons (5; 29 logos total):
 
 UT Austin (utaustin.svg)
 Source: https://upload.wikimedia.org/wikipedia/commons/7/77/University_of_Texas_at_Austin_logo.svg
@@ -33,3 +33,9 @@ Source: https://upload.wikimedia.org/wikipedia/commons/f/f9/Salesforce.com_logo.
 Licence: Public domain on Wikimedia Commons; the logo is a trademark of its owner
 Downloaded file sha256: b52421bd13f49ae3960601c2d86a1787133066ca5aadf4d1837c11c442b676b2
 Changes: one colour; wordmark preserved as even-odd cut-outs in the cloud; internal references flattened; metadata removed.
+
+Grok (grok.svg)
+Source: https://upload.wikimedia.org/wikipedia/commons/f/f7/Grok-feb-2025-logo.svg
+Licence: Public domain on Wikimedia Commons; the logo is a trademark of its owner
+Downloaded file sha256: 1eba15b0c7286cb46e1c5cab4ffc95a29b74213ff6653a3329ed8a08824904b4
+Changes: kept only the two symbol paths for the ring and slash; removed the wordmark paths; cropped the viewBox to the symbol; one colour (fill currentColor); removed source classes and path IDs.

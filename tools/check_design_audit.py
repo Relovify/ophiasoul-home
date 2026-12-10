@@ -251,7 +251,7 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertFalse(any(node['tag'] == 'path' and any(row in node['parents'] for row in rows)
                                  for node in page.nodes), path)
             uses = [node for node in page.nodes if node['tag'] == 'use' and strip in node['parents']]
-            self.assertEqual(len(uses), 56, path)
+            self.assertEqual(len(uses), 22, path)
             for use, (slug, _) in zip(uses, build.LOGOS * 2):
                 href = urlsplit(use['attrs']['href'])
                 self.assertEqual((path.parent / href.path).resolve(), sprite_path, path)

@@ -193,13 +193,12 @@ def planned_assets() -> dict[Path, str]:
 
 
 LOGOS = list(zip(
-    "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner 1password kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush utaustin openai microsoft salesforce".split(),
-    ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "1Password", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush", "UT Austin", "OpenAI", "Microsoft", "Salesforce"]))
+    "anthropic googlegemini github vercel supabase huggingface ollama cloudflare hetzner 1password kaggle nvidia mongodb google sap hp hubspot make langchain databricks neo4j linuxfoundation alibabacloud semrush utaustin openai microsoft salesforce grok".split(),
+    ["Anthropic", "Google Gemini", "GitHub", "Vercel", "Supabase", "Hugging Face", "Ollama", "Cloudflare", "Hetzner", "1Password", "Kaggle", "NVIDIA", "MongoDB", "Google", "SAP", "HP", "HubSpot", "Make", "LangChain", "Databricks", "Neo4j", "Linux Foundation", "Alibaba Cloud", "Semrush", "UT Austin", "OpenAI", "Microsoft", "Salesforce", "Grok"]))
 
-# Grok must be appended after its supplied source SVG is available locally.
 VENDOR_LOGOS = list(zip(
-    "anthropic openai googlegemini github vercel supabase cloudflare hetzner huggingface ollama".split(),
-    ["Anthropic", "OpenAI", "Google Gemini", "GitHub", "Vercel", "Supabase", "Cloudflare", "Hetzner", "Hugging Face", "Ollama"]))
+    "anthropic openai googlegemini github vercel supabase cloudflare hetzner huggingface ollama grok".split(),
+    ["Anthropic", "OpenAI", "Google Gemini", "GitHub", "Vercel", "Supabase", "Cloudflare", "Hetzner", "Hugging Face", "Ollama", "Grok"]))
 
 CERTIFICATION_LOGOS = list(zip(
     "utaustin anthropic openai microsoft google nvidia salesforce linuxfoundation databricks mongodb neo4j sap huggingface hp hubspot kaggle make langchain alibabacloud semrush".split(),
@@ -302,8 +301,8 @@ def check_served_html() -> list[str]:
     errors = []
     sprite = ASSETS / "logos.svg"
     symbol_ids = re.findall(r'<symbol\b[^>]*\bid="([^"]+)"', sprite.read_text(encoding="utf-8")) if sprite.is_file() else []
-    if len(symbol_ids) != 28 or set(symbol_ids) != {"logo-" + slug for slug, _ in LOGOS}:
-        errors.append("assets/logos.svg must contain 28 logo symbols")
+    if len(symbol_ids) != 29 or set(symbol_ids) != {"logo-" + slug for slug, _ in LOGOS}:
+        errors.append("assets/logos.svg must contain 29 logo symbols")
     for retired in ("caio-panel-compare.html", "en/caio-panel-compare.html"):
         if (ROOT / retired).exists():
             errors.append(f"{retired} must not ship")
