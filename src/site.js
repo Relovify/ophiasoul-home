@@ -165,7 +165,8 @@
   /* The comp's three ray depths and outgoing light packets. Geometry and text mask are cached. */
 (function () {
   var cv = document.querySelector('canvas.hero-rays');
-  if (!cv || !cv.getContext) return;
+  if (!cv || typeof cv.getContext !== 'function' || typeof window.Path2D !== 'function' || typeof window.Image !== 'function') return;
+  if (!cv.getContext('2d')) return;
   var hero = cv.parentNode;
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var still = !!(mq && mq.matches);
