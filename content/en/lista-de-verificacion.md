@@ -15,7 +15,7 @@ alt: lista-de-verificacion.html
 
 ^ Version of November 28, 2026
 
-^ [Download PDF](ophiasoul-lista-de-verificacion.pdf)
+^ [Download PDF](ophiasoul-ai-vendor-checklist.pdf)
 
 == 02 · note ==
 Before signing or renewing with any artificial intelligence vendor, ask for these answers in writing, each with the contract clause or public page that supports it.

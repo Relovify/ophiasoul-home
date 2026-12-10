@@ -351,6 +351,13 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertEqual(download["attrs"]["href"], "ophiasoul-lista-de-verificacion.pdf")
         self.assertEqual(download["text"], "Descargar PDF")
         self.assertFalse(any(download in n["parents"] and n["tag"] == "img" for n in page.nodes))
+        page = MotionPage((ROOT / "en/ai-vendor-checklist.html").read_text())
+        download = page.with_class("file")[0]
+        self.assertIn("cta", download["attrs"]["class"].split())
+        self.assertIn("download", download["attrs"])
+        self.assertEqual(download["attrs"]["href"], "../ophiasoul-ai-vendor-checklist.pdf")
+        self.assertEqual(download["text"], "Download PDF")
+        self.assertFalse(any(download in n["parents"] and n["tag"] == "img" for n in page.nodes))
 
     def test_path_fallback_starts_at_month_twelve_on_both_horizons(self):
         for lang in ("es", "en"):

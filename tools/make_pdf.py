@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Print a built page of the site to a PDF at the top of the site, with headless Chrome.
 
-    python3 build.py && python3 tools/make_pdf.py                       the checklist (the default)
+    python3 build.py && python3 tools/make_pdf.py                       the Spanish checklist (the default)
+    python3 tools/make_pdf.py en/ai-vendor-checklist.html               the English checklist
     python3 tools/make_pdf.py lista-de-verificacion.html out.pdf         any built page, any output
 
 The PDF is the page's own print view (assets/site.css @media print: always light, every fold open, no header
@@ -22,7 +23,8 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 def main(argv: list[str]) -> int:
     page = argv[0] if argv else "lista-de-verificacion.html"
-    default_name = "ophiasoul-lista-de-verificacion.pdf" if Path(page).name == "lista-de-verificacion.html" else Path(page).stem + ".pdf"
+    default_name = {"lista-de-verificacion.html": "ophiasoul-lista-de-verificacion.pdf",
+                    "ai-vendor-checklist.html": "ophiasoul-ai-vendor-checklist.pdf"}.get(Path(page).name, Path(page).stem + ".pdf")
     out = Path(argv[1]) if len(argv) > 1 else ROOT / default_name
     src = ROOT / page
     if not src.is_file():

@@ -1979,7 +1979,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             if icon:
                 attr = ' class="small checklist-legend"'
             text = inline(it['text'], ext)
-            if kind == "cover" and it['text'] in ("[Descargar PDF](ophiasoul-lista-de-verificacion.pdf)", "[Download PDF](ophiasoul-lista-de-verificacion.pdf)"):
+            if kind == "cover" and it['text'] in ("[Descargar PDF](ophiasoul-lista-de-verificacion.pdf)", "[Download PDF](ophiasoul-ai-vendor-checklist.pdf)"):
                 text = text.replace('class="file"', 'class="file cta"')
             parts.append(f"<p{attr}>{icon}{text}</p>")
         elif t == "contact":
