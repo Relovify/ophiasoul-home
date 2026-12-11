@@ -66,7 +66,7 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
     getElementById(id) { return id === 'tagpanel' ? tagPanel : panels[Number(id.split('-')[1])]; },
     querySelectorAll(selector) {
       if (selector === '[data-home] #personas, [data-home] #nosotros, #recorrido') return iconSections;
-      if (selector === '.slide.layered') return [hero];
+      if (selector === '.slide.layered, .intake-art') return [hero];
       if (selector === '[data-outcome]') return cards;
       if (selector === '.outcome-toggle') return buttons;
       if (selector === '.logo-strip') return [strip];
@@ -126,7 +126,7 @@ function check(name, run) { run(); passed++; console.log('PASS ' + name); }
 check('carousel measures 32 px/s, toggles pause and preserves user pause offscreen', () => {
   for (const observers of [false, true]) {
     const f = fixture({ observers, canvas: false });
-    assert.equal(f.strip.style.values['--logo-duration'], undefined);
+    assert.equal(parseFloat(f.strip.style.values['--logo-duration']) * 32, 3031.22);
     f.fonts(); assert(f.strip.classList.contains('logo-ready'));
     assert.equal(parseFloat(f.strip.style.values['--logo-duration']) * 32, 3031.22);
     for (const width of [2935.22, 3031.22]) {

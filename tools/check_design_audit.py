@@ -345,7 +345,7 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("mask-image: none", reduced[".logo-clip"])
         self.assertIn("display: none", reduced['.logo-row[aria-hidden="true"]'])
         phone = {selector: body for selector, body, context in parsed_rules
-                 if context == ("@media (max-width: 619.98px)",)}
+                 if context == ("@media (max-width: 619.98px) and (prefers-reduced-motion: reduce)",)}
         self.assertIn("width: 18px; height: 18px", phone['.logo-item[data-logo="microsoft"] svg'])
         self.assertIn("animation: none", phone['.logo-scroll, .logo-ready .logo-scroll'])
         self.assertIn("overflow-x: auto", phone['.logo-clip, .logo-ready .logo-clip'])

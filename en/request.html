@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ground="light">
+<html lang="en" data-ground="light" data-request>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -75,16 +75,6 @@ a{color:var(--link)}
  
 
 
-.intake-panel{position:relative;isolation:isolate}
-@media screen{
-:root[data-ground="light"] .intake-panel.end{--ground:#0B0B17;--band:#15172F;--head:#EEE6D2;--ink:#EEE6D2;--soft:#CBBE9A;--gold-d:#CBBE9A;--mark:#B79A56;--line:#75602F;--field:#0B0B17;--link:#6B77FF;--cta-label:#EEE6D2;--step-on:#4B5BFF;--select-bg:#D4C98F;--select-ink:#0B0B17;--mark-shadow:drop-shadow(0 8px 12px rgba(0,0,0,.55));color:var(--ink);color-scheme:dark}
-:root[data-ground="light"] .intake-panel.end h1 span,:root[data-ground="light"] .intake-panel.end h2{color:var(--head)}
-:root[data-ground="light"] .intake-panel.end::after{content:"";position:absolute;inset:0;z-index:2;border-radius:9px;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.90 0 0 0 0 0.82 0 0 0 0.9 -0.42'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.096'/%3E%3C/svg%3E")}
-}
-@media screen and (min-width:940px){
-:root[data-ground="light"] .intake-panel.end::before{content:"";position:absolute;top:72px;right:0;z-index:-1;width:clamp(0px,calc(100% - 46rem - 72px),460px);aspect-ratio:599/711;pointer-events:none;background:url(../assets/art-gears-dark.webp) right top/contain no-repeat;opacity:.58;-webkit-mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 95% 95% at 100% 0%,#000 55%,transparent 100%)}
-}
-
 select{width:100%;min-height:calc(1.7em + 26px);font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:8px;padding:12px 14px}
 select:focus{outline:2px solid var(--blue);outline-offset:2px;border-color:var(--blue)}
 .hint{margin:6px 0 0;}
@@ -128,7 +118,7 @@ a:hover{text-decoration-thickness:2px}
 .logo-name { font: 400 0.9375rem/26px "Albert Sans", sans-serif; color: var(--ink-2, #555B87); white-space: nowrap; }
 .logo-row svg { display: block; flex: 0 0 auto; width: 24px; height: 24px; opacity: 0.55; }
 .logo-item[data-logo="microsoft"] svg { width: 20px; height: 20px; }
-.logo-strip:hover .logo-scroll, .logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll { animation-play-state: paused; }
+.logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll { animation-play-state: paused; }
 .logo-toggle { display: none; flex: none; place-items: center; width: 32px; height: 32px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
 .logo-ready .logo-toggle { display: inline-grid; }
 .logo-toggle:hover { border-color: var(--line, #B79A56); }
@@ -136,6 +126,10 @@ a:hover{text-decoration-thickness:2px}
 .logo-toggle[aria-pressed="true"] .i-play { display: block; }
 @keyframes logo-drift { to { transform: translateX(-50%); } }
 @media (max-width: 479px) { .logo-row svg { width: 20px; height: 20px; } }
+@media (max-width: 619.98px) {
+  .logo-row svg { width: 20px; height: 20px; }
+  .logo-item[data-logo="microsoft"] svg { width: 18px; height: 18px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .logo-clip { -webkit-mask-image: none; mask-image: none; }
   .logo-ready .logo-clip { -webkit-mask-image: none; mask-image: none; }
@@ -145,7 +139,7 @@ a:hover{text-decoration-thickness:2px}
   .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 0 16px; }
   .logo-row[aria-hidden="true"] { display: none; }
 }
-@media (max-width: 619.98px) {
+@media (max-width: 619.98px) and (prefers-reduced-motion: reduce) {
   .logo-clip, .logo-ready .logo-clip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
   .logo-clip::-webkit-scrollbar { display: none; }
   .logo-scroll, .logo-ready .logo-scroll { width: max-content; animation: none; }
@@ -180,9 +174,10 @@ a:hover{text-decoration-thickness:2px}
       <div class="bar-row"><a class="wordmark" href="./"><picture><source type="image/webp" srcset="../assets/img-1e10bae4b7.webp"><img class="bar-mark" width="32" height="32" src="../assets/img-1e10bae4b7.png" alt=""></picture><span class="wordmark-text">Ophiasoul</span></a><div class="bar-end"><nav class="lang" aria-label="Language"><a class="lang-to" href="../solicitud" lang="es" hreflang="es" title="Español"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="10" height="20" fill="var(--flag-mx-green)"/><rect x="10" width="10" height="20" fill="var(--flag-white)"/><rect x="20" width="10" height="20" fill="var(--flag-mx-red)"/><circle cx="15" cy="10" r="3.2" fill="var(--flag-mx-emblem)"/><path d="M12.3 11.6q2.7 2.4 5.4 0" stroke="var(--flag-mx-wreath)" stroke-width="1.1" fill="none"/></svg><span class="vh">Español</span></a><span class="lang-on" aria-current="page" lang="en" title="English"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="var(--flag-white)"/><rect y="0.000" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="3.077" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="6.154" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="9.231" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="12.308" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="15.385" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="18.462" width="30" height="1.538" fill="var(--flag-us-red)"/><rect width="12" height="10.77" fill="var(--flag-us-blue)"/><circle cx="2" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="11" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="2" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="2" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="11" cy="8.6" r="0.7" fill="var(--flag-white)"/></svg><span class="vh">English</span></span></nav><a class="cta cta-head has-short" href="https://api.leadconnectorhq.com/widget/booking/agdDX19nxSQ31Vs6bDrG"><span class="cta-full">Let's talk</span><span class="cta-short">Let's talk</span><img class="cta-season" src="../assets/poinsettia-cta.webp" width="175" height="176" alt="" aria-hidden="true" data-until="2027-01-06"></a></div></div>
     </div>
   </header>
-<div class="intake-shell"><main class="card intake-panel" id="main-content" tabindex="-1">
-  <span class="count" aria-live="polite"></span>
-  <section class="step" data-i="0">
+<div class="intake-shell middle-band"><main class="card intake-panel" id="main-content" tabindex="-1">
+  <div class="intake-art" aria-hidden="true"><canvas class="hero-rays" aria-hidden="true"></canvas><div class="art-r71" aria-hidden="true"></div><div class="art-gears" aria-hidden="true" data-gears-ready></div><svg class="memory" aria-hidden="true" focusable="false" viewBox="0 900 470 450" preserveAspectRatio="xMinYMax meet"><defs><radialGradient id="mlf90" cx="0" cy="1350" r="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="mlm90"><rect x="0" y="900" width="470" height="450" fill="url(#mlf90)"/></mask></defs><g class="ml-faint" mask="url(#mlm90)"><polygon class="ml-plane" points="-130.0,1310.0 210.0,1192.0 360.0,1246.0 20.0,1364.0"/><line class="ml-edge" x1="109.0" y1="1284.5" x2="126.2" y2="1280.6"/><line class="ml-edge" x1="221.0" y1="1238.7" x2="179.3" y2="1277.4"/><line class="ml-edge" x1="126.2" y1="1280.6" x2="109.0" y2="1284.5"/><line class="ml-edge" x1="34.8" y1="1306.7" x2="-10.5" y2="1307.0"/><line class="ml-edge" x1="179.3" y1="1277.4" x2="126.2" y2="1280.6"/><line class="ml-edge" x1="-10.5" y1="1307.0" x2="34.8" y2="1306.7"/><circle class="ml-node" cx="109.0" cy="1284.5" r="4"/><circle class="ml-node" cx="221.0" cy="1238.7" r="4"/><circle class="ml-node" cx="126.2" cy="1280.6" r="4"/><circle class="ml-node" cx="34.8" cy="1306.7" r="4"/><circle class="ml-node" cx="179.3" cy="1277.4" r="4"/><circle class="ml-node" cx="-10.5" cy="1307.0" r="4"/><polygon class="ml-plane" points="-108.0,1192.0 232.0,1074.0 382.0,1128.0 42.0,1246.0"/><line class="ml-edge" x1="63.7" y1="1208.4" x2="-2.4" y2="1172.4"/><line class="ml-edge" x1="138.9" y1="1125.3" x2="98.1" y2="1140.8"/><line class="ml-edge" x1="310.4" y1="1134.3" x2="188.9" y2="1150.6"/><line class="ml-edge" x1="188.9" y1="1150.6" x2="138.9" y2="1125.3"/><line class="ml-edge" x1="-2.4" y1="1172.4" x2="63.7" y2="1208.4"/><line class="ml-edge" x1="98.1" y1="1140.8" x2="138.9" y2="1125.3"/><circle class="ml-node" cx="63.7" cy="1208.4" r="4"/><circle class="ml-node" cx="138.9" cy="1125.3" r="4"/><circle class="ml-node" cx="310.4" cy="1134.3" r="4"/><circle class="ml-node" cx="188.9" cy="1150.6" r="4"/><circle class="ml-node" cx="-2.4" cy="1172.4" r="4"/><circle class="ml-node" cx="98.1" cy="1140.8" r="4"/><polygon class="ml-plane" points="-86.0,1074.0 254.0,956.0 404.0,1010.0 64.0,1128.0"/><line class="ml-edge" x1="51.9" y1="1060.0" x2="33.8" y2="1082.8"/><line class="ml-edge" x1="33.8" y1="1082.8" x2="51.9" y2="1060.0"/><line class="ml-edge" x1="179.6" y1="1060.3" x2="176.0" y2="1048.2"/><line class="ml-edge" x1="178.7" y1="1045.6" x2="176.0" y2="1048.2"/><line class="ml-edge" x1="176.0" y1="1048.2" x2="178.7" y2="1045.6"/><line class="ml-edge" x1="124.7" y1="1037.4" x2="176.0" y2="1048.2"/><circle class="ml-node" cx="51.9" cy="1060.0" r="4"/><circle class="ml-node" cx="33.8" cy="1082.8" r="4"/><circle class="ml-node" cx="179.6" cy="1060.3" r="4"/><circle class="ml-node" cx="178.7" cy="1045.6" r="4"/><circle class="ml-node" cx="176.0" cy="1048.2" r="4"/><circle class="ml-node" cx="124.7" cy="1037.4" r="4"/></g><g class="ml-bright"><line class="ml-path" x1="33.8" y1="1082.8" x2="63.7" y2="1208.4"/><line class="ml-path" x1="63.7" y1="1208.4" x2="221.0" y2="1238.7"/><circle class="ml-dot" cx="33.8" cy="1082.8" r="7"/><circle class="ml-dot" cx="63.7" cy="1208.4" r="7"/><circle class="ml-dot" cx="221.0" cy="1238.7" r="7"/></g></svg></div>
+<span class="count" aria-live="polite"></span>
+  <section class="step float-card" data-i="0">
   <h1>Tell me about a business process,<span>and we can see if a call makes sense.</span></h1>
   <p>Hello. I'm Jaime, from Ophiasoul.</p><p>Before we talk, tell me about your company.</p><p>There are six questions about how your company buys. Short answers are enough; leave blank any you cannot answer.</p>
   
@@ -191,53 +186,53 @@ a:hover{text-decoration-thickness:2px}
   <div class="panel"><p class="kicker">What happens next</p><p>I read your answers myself and reply by email, with times for a 30-minute call or a written response.</p></div>
 <p class="note">Contact details, company, process and six questions. Your answers are saved on this device as you type.</p>
 <noscript><p class="noscript">This form needs JavaScript to submit. If it is not enabled, email me your answers at <a href="mailto:gtm@ophiasoul.ai?subject=Solicitud%20de%20conversaci%C3%B3n">gtm@ophiasoul.ai</a>.</p></noscript>
-</section><section class="step" data-i="1">
+</section><section class="step float-card" data-i="1">
   <h2>Who should I reply to?</h2>
   <div class="fields"><div><label for="c-first_name">First name</label><input id="c-first_name" name="first_name" type="text" autocomplete="given-name" maxlength="120" data-field data-label="First name"></div><div><label for="c-last_name">Last name <span>(optional)</span></label><input id="c-last_name" name="last_name" type="text" autocomplete="family-name" maxlength="120" data-field data-label="Last name"></div><div class="wide"><label for="c-email">Work email</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" data-field data-label="Work email"></div><div><label for="c-phone">WhatsApp or phone <span>(optional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="120" data-field data-label="WhatsApp or phone"></div></div>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
 
-</section><section class="step" data-i="2">
+</section><section class="step float-card" data-i="2">
   <h2>Your company and the process</h2>
   <div class="fields"><div class="wide"><label for="c-process_named">One business process</label><input id="c-process_named" name="process_named" type="text" autocomplete="off" maxlength="200" data-field data-label="One business process" aria-describedby="h-process"><p class="hint" id="h-process">The one that costs your team the most hours. For example: quotes, reports or order follow-up.</p></div><div class="wide"><label for="c-company_name">Company <span>(optional)</span></label><input id="c-company_name" name="company_name" type="text" autocomplete="organization" maxlength="120" data-field data-label="Company"></div><div><label for="c-industry">Industry or business sector <span>(optional)</span></label><input id="c-industry" name="industry" type="text" autocomplete="off" maxlength="120" data-field data-label="Industry or business sector"></div><div><label for="c-employees_band">Employees <span>(optional)</span></label><select id="c-employees_band" name="employees_band" data-field data-label="Employees"><option value="">Select a range</option><option value="1-50">1 to 50</option><option value="51-100">51 to 100</option><option value="101-500">101 to 500</option><option value="501-1000">501 to 1,000</option><option value="1001+">More than 1,000</option></select></div></div>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
 
 </section>
-<section class="step" data-i="3" data-n="01">
+<section class="step float-card" data-i="3" data-n="01">
   <p class="kicker">Who decides · Who signs</p>
   <p class="q" id="l-q01_firma">Who signs off on a two-week project in your company: you, local management or headquarters? And a monthly service for several months?</p>
   <label for="q01_firma">Your answer</label>
   <textarea id="q01_firma" name="q01_firma" maxlength="4000" aria-describedby="l-q01_firma" data-field data-label="01 · Who signs"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
 
-</section><section class="step" data-i="4" data-n="02">
+</section><section class="step float-card" data-i="4" data-n="02">
   <p class="kicker">Who decides · Budget</p>
   <p class="q" id="l-q02_presupuesto">Is there an amount below which a director can commission a study or pilot from their budget, without a purchase order?</p>
   <label for="q02_presupuesto">Your answer</label>
   <textarea id="q02_presupuesto" name="q02_presupuesto" maxlength="4000" aria-describedby="l-q02_presupuesto" data-field data-label="02 · Budget"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
 
-</section><section class="step" data-i="5" data-n="03">
+</section><section class="step float-card" data-i="5" data-n="03">
   <p class="kicker">Vendors and payments · Vendor registration</p>
   <p class="q" id="l-q03_alta_proveedor">Who registers a new vendor in your company: the local office, regional procurement or headquarters?</p>
   <label for="q03_alta_proveedor">Your answer</label>
   <textarea id="q03_alta_proveedor" name="q03_alta_proveedor" maxlength="4000" aria-describedby="l-q03_alta_proveedor" data-field data-label="03 · Vendor registration"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
 
-</section><section class="step" data-i="6" data-n="04">
+</section><section class="step float-card" data-i="6" data-n="04">
   <p class="kicker">Vendors and payments · Time to first payment</p>
   <p class="q" id="l-q04_tiempos">For the last local vendor your company registered, how much time passed from “we want to work with you” to the first payment?</p>
   <label for="q04_tiempos">Your answer</label>
   <textarea id="q04_tiempos" name="q04_tiempos" maxlength="4000" aria-describedby="l-q04_tiempos" data-field data-label="04 · Time to first payment"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
 
-</section><section class="step" data-i="7" data-n="05">
+</section><section class="step float-card" data-i="7" data-n="05">
   <p class="kicker">Vendors and payments · Currency and invoice</p>
   <p class="q" id="l-q05_factura">Can your company pay a vendor in US dollars, or does it need a CFDI invoice in pesos from a Mexican company?</p>
   <label for="q05_factura">Your answer</label>
   <textarea id="q05_factura" name="q05_factura" maxlength="4000" aria-describedby="l-q05_factura" data-field data-label="05 · Currency and invoice"></textarea>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Next</button></div>
 
-</section><section class="step" data-i="8" data-n="06">
+</section><section class="step float-card" data-i="8" data-n="06">
   <p class="kicker">IT and security · Vendor questionnaire</p>
   <p class="q" id="l-q06_ti">Does your IT or information security team review each new vendor with a questionnaire?</p>
   <label for="q06_ti">Your answer</label>
@@ -245,7 +240,7 @@ a:hover{text-decoration-thickness:2px}
   <div class="extra"><label for="it_contact">IT department or role that would carry out this review <span>(optional)</span></label><input id="it_contact" name="it_contact" type="text" autocomplete="off" maxlength="120" aria-describedby="h-it" data-field data-label="IT department or role that would carry out this review"><p class="hint" id="h-it">Only the department or role, without names.</p></div>
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="next">Review</button></div>
 
-</section><section class="step" id="review" data-i="9" data-full>
+</section><section class="step float-card" id="review" data-i="9" data-full>
   <h2>Review before sending</h2>
   <div id="rev"></div>
   <fieldset class="consents" id="consents" data-need="Select the email reply checkbox: without it I cannot reply to you." data-need-phone="If you choose WhatsApp, add your number." data-need-process="Enter the business process. One line is enough." data-yes="yes" data-no="no"><legend>Permission to reply to you</legend><label class="ck" for="consent_email"><input type="checkbox" id="consent_email" data-consent data-label="Email reply"><span>I agree that Ophiasoul may reply to me by email about this request.</span></label><label class="ck" for="consent_whatsapp"><input type="checkbox" id="consent_whatsapp" data-consent data-label="WhatsApp reply"><span>I agree that Ophiasoul may also contact me on WhatsApp about this request, at the number I provided.</span></label><p class="hint">To send, select the email reply checkbox. You can withdraw your consent at any time by writing to privacy@ophiasoul.ai.</p></fieldset>
@@ -253,7 +248,7 @@ a:hover{text-decoration-thickness:2px}
   
   <div class="nav"><button type="button" class="ghost" data-action="back">Back</button><button type="button" class="go" data-action="send">Send</button></div>
 <p class="note">By sending, you accept the <a href="privacy-notice">privacy notice</a>. We do not send you advertising or add you to mailing lists.</p>
-</section><section class="step" data-i="10" data-full>
+</section><section class="step float-card" data-i="10" data-full>
   <img class="mark" src="../assets/img-74f46da066.png" width="96" height="96" alt="Ophiasoul">
   <div id="done-sent" hidden><h2>Thank you. I have your request.</h2><p>I will reply by email by the next business day, with times for the call or a written response.</p></div>
   <div id="done-mail" class="fallback" hidden><h2>Send your request by email</h2><p>I have not received your answers yet. An email to gtm@ophiasoul.ai has opened: paste your answers there and send it. If it did not open, copy or download them with the buttons below.</p>

@@ -24,7 +24,7 @@ Oficinas Valle, S.A. de C.V., que opera con la marca Ophiasoul, es la responsabl
 
 Domicilio: Lomas del Valle 445, Col. Lomas del Valle, San Pedro Garza García, Nuevo León, C.P. 66256, México.
 
-Nuestro Departamento de Datos Personales atiende todo lo relacionado con tus datos en [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai).
+Nuestro Departamento de Datos Personales atiende todo lo relacionado con tus datos en [privacidad@ophiasoul.ai](mailto:privacidad@ophiasoul.ai).
 
 == 03 · text · id=datos · float ==
 ## Qué datos tratamos
@@ -59,7 +59,7 @@ Este sitio solo recoge los datos que tú escribes y envías en uno de sus formul
 
 ### Finalidades secundarias
 
-Solo una, y solo si la aceptas: si al descargar tu estimación marcas la casilla de seguimiento, te escribiremos por correo sobre esa estimación. Si no la marcas, no te enviaremos correos de seguimiento. Puedes retirar tu consentimiento cuando quieras, respondiendo a cualquiera de esos correos o escribiendo a [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai). Negarte a esta finalidad no afecta las demás.
+Solo una, y solo si la aceptas: si al descargar tu estimación marcas la casilla de seguimiento, te escribiremos por correo sobre esa estimación. Si no la marcas, no te enviaremos correos de seguimiento. Puedes retirar tu consentimiento cuando quieras, respondiendo a cualquiera de esos correos o escribiendo a [privacidad@ophiasoul.ai](mailto:privacidad@ophiasoul.ai). Negarte a esta finalidad no afecta las demás.
 
 Fuera de eso, no te enviamos publicidad, no te inscribimos en listas ni en secuencias automáticas, y no vendemos ni rentamos tus datos.
 
@@ -107,7 +107,7 @@ Si grabamos una llamada, borramos el audio a más tardar 30 días después de tr
 == 08 · text · id=limitar ==
 ## Cómo limitar el uso o la divulgación de tus datos
 
-Escríbenos a [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai) y dinos qué uso o qué divulgación quieres limitar. Te respondemos en los mismos plazos que para los derechos ARCO.
+Escríbenos a [privacidad@ophiasoul.ai](mailto:privacidad@ophiasoul.ai) y dinos qué uso o qué divulgación quieres limitar. Te respondemos en los mismos plazos que para los derechos ARCO.
 
 == 09 · text · id=arco · float ==
 ## Tus derechos ARCO
@@ -119,7 +119,7 @@ Escríbenos a [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai) y dinos qué u
 
 ### Cómo ejercerlos
 
-Envía un correo a [privacy@ophiasoul.ai](mailto:privacy@ophiasoul.ai) con:
+Envía un correo a [privacidad@ophiasoul.ai](mailto:privacidad@ophiasoul.ai) con:
 
 1. tu nombre y un medio para responderte;
 2. una copia de tu identificación oficial o, si te representa alguien, su identificación y el documento que lo acredita;

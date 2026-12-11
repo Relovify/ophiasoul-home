@@ -30,6 +30,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('.logo-strip'), function (strip) {
     var row = strip.querySelector('.logo-row');
     function measureLogos() {
+      strip.classList.add('logo-ready');
       var width = row.getBoundingClientRect().width;
       if (width > 0) { strip.style.setProperty('--logo-duration', (width / 32) + 's'); strip.classList.add('logo-ready'); }
     }
@@ -42,10 +43,9 @@
       });
     }
     var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-    fontsReady.then(function () {
-      measureLogos();
-      window.addEventListener('resize', measureLogos);
-    });
+    measureLogos();
+    fontsReady.then(measureLogos);
+    window.addEventListener('resize', measureLogos);
     if (window.IntersectionObserver) {
       var logoObserver = new window.IntersectionObserver(function (entries) {
         entries.forEach(function (entry) { entry.target.classList.toggle('logo-strip-idle', !entry.isIntersecting); });
@@ -174,7 +174,7 @@
     Array.prototype.forEach.call(deferredGears, function (gears) { gears.setAttribute('data-gears-ready', ''); });
   }
 
-  var artSections = document.querySelectorAll('.slide.layered');
+  var artSections = document.querySelectorAll('.slide.layered, .intake-art');
   Array.prototype.forEach.call(artSections, function (section) {
     var visible = true;
     function pauseArt() {
@@ -213,7 +213,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx = cv.getContext('2d');
-    var m = rel(hero.querySelector('.cover-mark .mark-sheen') || hero.querySelector('.cover-mark img.mark'));
+    var m = rel(hero.querySelector('.cover-mark .mark-sheen') || hero.querySelector('.cover-mark img.mark') || hero.querySelector('.art-gears'));
     cx = m[0] + m[2] / 2; cy = m[1] + m[3] / 2; mr = m[2] / 2;
     var n = small ? 44 : 72; items = [];
     for (var i = 0; i < n; i++) items.push({ a: (i + hash(i) * .6) / n * 6.2832, z: .35 + .65 * hash(i + 50), p: hash(i + 99) });
@@ -414,10 +414,12 @@
       hero.classList.contains('art-paused') ? stop() : play();
     }).observe(hero, { attributes: true, attributeFilter: ['class'] });
     var resizeTimer;
-    window.addEventListener('resize', function () {
+    function resizeArt() {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(function () { measure(); draw(still ? 41 : T); }, 150);
-    });
+    }
+    window.addEventListener('resize', resizeArt);
+    if (hero.classList.contains('intake-art') && window.ResizeObserver) new window.ResizeObserver(resizeArt).observe(hero);
     if (mq && mq.addEventListener) mq.addEventListener('change', function () {
       still = mq.matches; stop(); draw(still ? 41 : T); play();
     });

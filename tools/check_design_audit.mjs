@@ -650,7 +650,7 @@ check('connector light pauses offscreen and fills enter once without hiding resu
   assert(targets.every(target => target.classList.contains('motion-active')));
   assert(!controller.includes('target.hidden'));
 });
-check('named logo loops wait for fonts, keep 32 px per second on resize and pause off screen', () => {
+check('named logo loops start before fonts, keep 32 px per second on resize and pause off screen', () => {
   for (const observer of [false, true]) {
     let ready, callback, observed, width = 3031.22;
     const handlers = {}, values = {};
@@ -666,7 +666,7 @@ check('named logo loops wait for fonts, keep 32 px per second on resize and paus
       observe(target) { observed = target; }
     };
     runInNewContext(script, { document, window });
-    assert.equal(values['--logo-duration'], undefined);
+    assert.equal(parseFloat(values['--logo-duration']) * 32, width);
     ready();
     assert.equal(parseFloat(values['--logo-duration']) * 32, width);
     for (width of [2935.22, 3031.22]) {

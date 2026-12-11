@@ -40,7 +40,7 @@ function element(attributes = {}) {
 
 function fixture(language, outcome = 'ok', configFails = false) {
   const source = sources[language], cfg = configs[language], calls = [], timers = new Map();
-  const sections = [...source.matchAll(/<section class="step"([^>]*)>/g)].map(m => element(attrs(m[1])));
+  const sections = [...source.matchAll(/<section class="step float-card"([^>]*)>/g)].map(m => element(attrs(m[1])));
   const error = element(), button = element(), review = element(), count = element(), card = element();
   sections.forEach(section => { section.querySelector = selector => selector === '.err' ? error : button; });
   const fields = controls[language].map(control => {

@@ -2216,6 +2216,10 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
     is_caio = Path(meta["output"]).stem == "caio"
+    floating_document = meta["output"] in (
+        "aviso-de-privacidad.html", "en/privacy-notice.html",
+        "condiciones.html", "en/conditions.html",
+        "explicacion-consultoria.html", "en/how-we-work.html")
     is_about = meta["output"] in ("quien-esta-detras.html", "en/about.html")
     hero_decoding = ' decoding="async"' if is_caio else ""
     hero_sheen = '<span class="mark mark-sheen" aria-hidden="true"></span>' if is_home else ""
@@ -2269,7 +2273,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 head = head.replace("en tiempo", "en&nbsp;tiempo")
                 rest = rest.replace('<p>', '<p data-clear>').replace('class="cta"', 'class="cta hero-cta" data-clear')
             sections.append(
-                f'<section class="slide cover{" layered" if layers else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
+                f'<section class="slide cover{" document-cover" if floating_document else ""}{" layered" if layers else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + rays + gears + memory +
                 f'    <div class="wrap cover-grid">\n'
                 f'      <div class="cover-text">\n        {head}\n      {rest}\n      </div>\n'
@@ -2284,6 +2288,15 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             if Path(meta["output"]).stem == "caio" and sid == "recorrido":
                 rest = offer_flow(items) + '\n      ' + rest
             shape = "stack" if kind in WIDE or block["options"].get("layout") == "stack" else "split"
+            if floating_document:
+                shape = "stack float-card"
+            if meta["output"] in ("condiciones.html", "en/conditions.html"):
+                paragraphs = 0
+                def quiet_conditions(match):
+                    nonlocal paragraphs
+                    paragraphs += 1
+                    return '<p class="conditions-note">' if paragraphs > 1 or sid == "lista" else match[0]
+                rest = re.sub(r'<p>', quiet_conditions, rest)
             if art == "on" and kind == "close" and Path(meta["output"]).stem != "caio":
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
                          f'      <div class="cover-mark"><picture><source type="image/webp" srcset="{assets}{MARK_SM_WEBP} 240w, {assets}{MARK_WEBP} 480w" sizes="(min-width: 940px) 360px, 168px"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></picture></div>\n    </div>\n')
@@ -2293,7 +2306,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 inner += '    ' + logo_strip(lang, assets, certifications=True) + '\n'
             band = kind == "close" and (is_home or is_about or Path(meta["output"]).stem in ("lista-de-verificacion", "ai-vendor-checklist"))
             sections.append(
-                f'<section class="slide {kind}{" middle-band product-band" if is_caio and kind not in ("cover", "close") else ""}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}{" is-floating" if "float" in block["options"] else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
+                f'<section class="slide {kind}{" middle-band document-band" if floating_document else ""}{" middle-band product-band" if is_caio and kind not in ("cover", "close") else ""}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}{" is-floating" if "float" in block["options"] else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + gears + memory + inner + '  </section>')
 
     foot = ""
@@ -2631,6 +2644,19 @@ def main(argv: list[str] | None = None) -> int:
     for name in STANDALONE_HTML:
         path = ROOT / name
         source = path.read_text(encoding="utf-8")
+        if name in ("solicitud.html", "en/request.html"):
+            # These standalone forms remain their own source. Change presentation only.
+            source = re.sub(r'(<html\b[^>]*?)(?: data-request)?(>)', r'\1 data-request\2', source, count=1)
+            source = source.replace('class="step"', 'class="step float-card"')
+            source = source.replace('class="intake-shell"', 'class="intake-shell middle-band"')
+            source = re.sub(r'\.intake-panel\{position:relative;isolation:isolate\}.*?(?=select\{)', '', source, flags=re.S)
+            source = re.sub(r'<div class="intake-art"[^>]*>.*?</svg></div>\s*', '', source, flags=re.S)
+            art_markup = ('<div class="intake-art" aria-hidden="true">'
+                          '<canvas class="hero-rays" aria-hidden="true"></canvas>'
+                          '<div class="art-r71" aria-hidden="true"></div>'
+                          '<div class="art-gears" aria-hidden="true" data-gears-ready></div>'
+                          + memory_layers(90) + '</div>\n')
+            source = source.replace('<span class="count"', art_markup + '<span class="count"', 1)
         def clip_roots(match):
             selector, body = match.groups()
             if not re.search(r"\boverflow-x\s*:", body):

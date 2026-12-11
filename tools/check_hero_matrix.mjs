@@ -13,8 +13,8 @@ for (const file of ['src/site.js', 'assets/site.js']) {
   assert(!script.includes('bezierCurveTo'));
   assert(!script.includes('var pole'));
   for (const width of [390, 768, 1440]) {
-    function fixture(reduced, loaded = true, hasSheen = true) {
-      let measuring = true, next = 0, observer, preferenceChanged, mutation, layouts = 0, paused = false, image;
+    function fixture(reduced, loaded = true, hasSheen = true, request = false) {
+      let measuring = true, next = 0, observer, preferenceChanged, mutation, layouts = 0, paused = false, image, resized;
       let artWidth = width <= 820 ? (width >= 620 ? Math.min(width * .64, 520) : Math.min(width * .84, 360)) : Math.min(width * .38, 480);
       const frames = new Map(), timers = new Map(), events = {}, windowEvents = {};
       const draws = [], holes = [], gradients = [], dots = [], blueStrokes = [];
@@ -49,12 +49,13 @@ for (const file of ['src/site.js', 'assets/site.js']) {
       const hero = {
         get clientWidth() { assert(measuring); layouts++; return width; },
         get clientHeight() { assert(measuring); layouts++; return width <= 820 ? 1180 : 900; },
-        classList: { contains: () => paused },
+        classList: { contains: name => name === 'intake-art' ? request : paused },
         querySelector(selector) {
           if (selector === '.art-r71') return fragment;
-          if (selector === '.cover-mark .mark-sheen') return hasSheen ? sheen : null;
+          if (selector === '.art-gears') return request ? fragment : null;
+          if (selector === '.cover-mark .mark-sheen') return hasSheen && !request ? sheen : null;
           assert.equal(selector, '.cover-mark img.mark');
-          return mark;
+          return request ? null : mark;
         },
         querySelectorAll() { return [text]; },
       };
@@ -75,6 +76,7 @@ for (const file of ['src/site.js', 'assets/site.js']) {
         addEventListener(event, fn) { windowEvents[event] = fn; },
         IntersectionObserver: class { constructor(fn) { observer = fn; } observe() {} },
         MutationObserver: class { constructor(fn) { mutation = fn; } observe() {} },
+        ResizeObserver: class { constructor(fn) { resized = fn; } observe(target) { assert.equal(target, hero); } },
       };
       vm.runInNewContext(script, { document: doc, window: win, URL });
       measuring = false;
@@ -87,9 +89,26 @@ for (const file of ['src/site.js', 'assets/site.js']) {
           measuring = true; artWidth *= .91; windowEvents.resize(); windowEvents.resize(); assert.equal(timers.size, 1);
           for (const fn of timers.values()) fn(); timers.clear(); measuring = false;
         },
+        resizeStep() {
+          assert(resized, 'request art observes changing step geometry');
+          measuring = true; artWidth *= .91; resized();
+          assert.equal(timers.size, 1);
+          for (const fn of timers.values()) fn(); timers.clear(); measuring = false;
+        },
       };
     }
     const still = fixture(true);
+    for (const reduced of [false, true]) {
+      const form = fixture(reduced, true, false, true);
+      assert(form.draws.some(draw => draw.image === form.image), 'request art renders without a cover mark');
+      assert.equal(form.frames.size, reduced ? 0 : 1);
+      form.resizeStep();
+      form.hidden(true); assert.equal(form.frames.size, 0);
+      form.hidden(false); assert.equal(form.frames.size, reduced ? 0 : 1);
+      form.visible(false); assert.equal(form.frames.size, 0);
+      form.visible(true); assert.equal(form.frames.size, reduced ? 0 : 1);
+      if (reduced) assert.equal(form.dots.length, 0);
+    }
     // James: "Keep the one that fades away as a preview."
     // Distinct image and sheen boxes catch accidental use of the hidden image's centre.
     const pixelRatio = width < 640 ? 1.5 : 2;
