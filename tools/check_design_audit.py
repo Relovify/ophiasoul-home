@@ -762,7 +762,7 @@ if (true) /a\/\/b/.test(url); // remove'''
                 for icon, name in zip(icons, tile_names + outcome_names + phase_names):
                     self.assertEqual(icon['attrs'], {
                         'class': icon['attrs']['class'], 'viewbox': '0 0 24 24', 'fill': 'none',
-                        'stroke': 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round',
+                        'stroke': 'currentColor', 'stroke-width': '0.75' if name in outcome_names else '1.5', 'stroke-linecap': 'round',
                         'stroke-linejoin': 'round', 'aria-hidden': 'true', 'focusable': 'false',
                     })
                     children = [n for n in page.nodes if icon in n['parents']]
@@ -839,7 +839,10 @@ if (true) /a\/\/b/.test(url); // remove'''
         art = default['.outcome-icon, .capability-icon, .phase-icon']
         self.assertIn('color: var(--icon-gold)', art)
         self.assertIn('filter: drop-shadow(0 1px .4px var(--icon-shade)) drop-shadow(0 -.5px .3px var(--icon-tint))', art)
-        self.assertIn('width: 100%; height: auto; aspect-ratio: 8 / 5', default['.outcome-icon'])
+        self.assertIn('width: 112px; height: 112px', default['.outcome-icon'])
+        self.assertIn('margin-inline: auto', default['.outcome-icon'])
+        phone = {s: b for s, b, c in parsed if c == ('@media screen and (max-width: 619.98px)',)}
+        self.assertIn('width: 88px; height: 88px', phone['.outcome-icon'])
         screen = {s: b for s, b, c in parsed if c == ('@media screen',)}
         self.assertIn('width: 48px; height: 48px', screen['.capability-icon'])
         self.assertIn('width: 34px; height: 34px', screen['.phase-icon'])
@@ -876,7 +879,8 @@ if (true) /a\/\/b/.test(url); // remove'''
             self.assertEqual(len(page.with_class("capability-icon")), 9)
             for icon in page.with_class("outcome-icon") + page.with_class("capability-icon"):
                 self.assertEqual(icon["attrs"]["aria-hidden"], "true")
-                self.assertEqual(icon["attrs"]["stroke-width"], "1.5")
+                self.assertEqual(icon["attrs"]["stroke-width"],
+                                 "0.75" if "outcome-icon" in icon["attrs"]["class"].split() else "1.5")
                 self.assertEqual(icon["attrs"]["stroke"], "currentColor")
             original = (ROOT / "content" / ("en/home.md" if filename.startswith("en/") else "home.md")).read_text()
             for button in page.with_class("outcome-toggle"):

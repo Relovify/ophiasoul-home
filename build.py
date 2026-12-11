@@ -1972,15 +1972,15 @@ LUCIDE_ICONS = {
 }
 
 
-def line_icon(name: str, drawing: str) -> str:
+def line_icon(name: str, drawing: str, stroke_width: str = "1.5") -> str:
     drawing = re.sub(r'<(path|circle|rect|line|polygon)\b', r'<\1 pathLength="1"', drawing)
-    return (f'<svg class="{name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" '
+    return (f'<svg class="{name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{stroke_width}" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{drawing}</svg>')
 
 
 def outcome_art(kind: str, labels: str = "") -> str:
     drawing = LUCIDE_ICONS[{"time": "timer-reset", "flow": "workflow", "log": "badge-check"}[kind]]
-    art = line_icon(f"outcome-icon b-{kind}", drawing)
+    art = line_icon(f"outcome-icon b-{kind}", drawing, stroke_width="0.75")
     if kind == "flow":
         art += '<ol class="process-labels">' + ''.join(f'<li>{html.escape(label)}</li>' for label in labels.split("|")) + '</ol>'
     return art

@@ -944,7 +944,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .outcome-card h3, .home-phases h3 { margin: 0 0 8px; font-size: 1.25rem; line-height: 1.3; color: var(--head-2); font-weight: 400; }
 .outcome-card p, .home-phases > li > p { font-size: 1rem; }
 .stage { border-bottom: 1px solid var(--hairline); padding-bottom: 12px; margin-bottom: 18px; }
-.outcome-icon { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+.outcome-icon { display: block; width: 112px; height: 112px; margin-inline: auto; }
 .outcome-icon, .capability-icon, .phase-icon {
   color: var(--icon-gold);
   filter: drop-shadow(0 1px .4px var(--icon-shade)) drop-shadow(0 -.5px .3px var(--icon-tint));
@@ -977,6 +977,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .icons-ready :is(.capability-icon, .outcome-icon, .phase-icon) :is(path, circle, rect, line, polygon) { opacity: 0; }
 }
 @media screen and (max-width: 619.98px) {
+  .outcome-icon { width: 88px; height: 88px; }
   .tags, .outcome-cards, .home-phases { --icon-stagger: 35ms; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
