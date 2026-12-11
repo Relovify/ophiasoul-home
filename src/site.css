@@ -629,7 +629,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .share-track { height: 6px; border-radius: 3px; background: rgba(251,249,245,0.18); overflow: hidden; }
 .share-track > span { display: block; height: 100%; background: #FBF9F5; }
 .starting-figures { margin: 0; font-size: var(--fs-body); font-weight: 400; line-height: var(--lh-read); color: var(--ink-2-card); text-align: left; max-width: 66ch; }
-.path-caption { text-align: center; padding-top: 20px; max-width: 66ch; margin-inline: auto; }
+.path-caption { text-align: center; padding-top: 20px; max-width: 66ch; margin-inline: auto; justify-self: center; grid-column: 1 / -1; }
 .possible-path { grid-column: 1 / -1; gap: 24px; padding: 24px; text-align: center; }
 .path-horizon { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; }
 .path-horizon legend { padding: 0; margin-bottom: 4px; width: 100%; }
@@ -1305,7 +1305,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .department-head { grid-template-columns: minmax(0, 1fr) 44px; }
 .department-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
 .department-summary { margin: 8px 0 0; justify-content: center; }
-.calculator-market { margin: 0 auto; padding: 16px 24px; max-width: 66ch; text-align: center; color: var(--ink-2-card); font-size: var(--fs-caption); line-height: 1.5; background: var(--card); border-radius: 12px; }
+.calculator-market { grid-column: 1 / -1; justify-self: center; margin: 0 auto; padding: 16px 24px; max-width: 66ch; text-align: center; color: var(--ink-2-card); font-size: var(--fs-caption); line-height: 1.5; background: var(--card); border-radius: 12px; }
 [id^="department-body-"] { display: grid; gap: 12px; min-width: 0; }
 .department-summary[hidden], [id^="department-body-"][hidden], #estimate-form[hidden] { display: none; }
 .technical-meter { position: relative; min-height: 54px; background: var(--band); border-radius: 6px; overflow: hidden; }
@@ -1431,12 +1431,12 @@ ol.travel-steps li:last-child::before { content: none; }
 #estimate-open:hover { background: #3342D4; }
 .path-milestone { text-align: center; gap: 10px; }
 .path-milestone > span[data-exact] { font-size: clamp(1.25rem, 2.5vw, 1.8rem); font-weight: 500; }
-.path-readout { color: var(--ink); padding: 16px; background: var(--card); border-radius: 12px; text-align: center; }
+.path-readout { color: var(--ink); padding: 16px; background: var(--card); border-radius: 12px; text-align: center; justify-self: center; width: min(100%, 720px); box-sizing: border-box; }
 .path-readout-title { margin: 0 0 16px; font-size: var(--fs-caption); color: var(--ink-2-card); }
 .path-readout-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 24px; margin: 0; }
 .path-readout-items > div { flex: 1 1 120px; }
 .path-readout-items dt { font-size: var(--fs-caption); }
-.path-readout-items dd { margin: 8px 0 0; font-size: clamp(1.25rem, 2.5vw, 1.8rem); font-weight: 500; }
+.path-readout-items dd { margin: 8px 0 0; font-size: clamp(1.25rem, 2.5vw, 1.8rem); font-weight: 500; white-space: nowrap; }
 .note-section { text-align: center; }
 .calculator-notes .calculator-definitions dd { display: block; margin: 8px 0 0; }
 .calculator-notes .note-section > :is(p, details, figure, table) { margin-top: 20px; }
