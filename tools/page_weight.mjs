@@ -75,7 +75,7 @@ async function serve(root) {
   const server = createServer((request, response) => {
     try {
       const file = localFile(root, new URL(request.url, 'http://127.0.0.1').href);
-      response.writeHead(200, { 'Content-Type': mime[extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': statSync(file).st_size, 'Cache-Control': 'no-store' });
+      response.writeHead(200, { 'Content-Type': mime[extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': statSync(file).size, 'Cache-Control': 'no-store' });
       const stream = createReadStream(file);
       stream.on('error', () => response.destroy()); stream.pipe(response);
     } catch { response.writeHead(404); response.end('Not found'); }

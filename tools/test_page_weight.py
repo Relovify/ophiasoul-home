@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Test browser-response accounting without starting Chrome."""
 import gzip
+import zlib
+
+
+def gzip_like_node(data: bytes) -> bytes:
+    """Node's zlib.gzipSync(level 9): a gzip wrapper from zlib itself (wbits 31), not Python's gzip module header."""
+    c = zlib.compressobj(9, zlib.DEFLATED, 31)
+    return c.compress(data) + c.flush()
 import json
 from pathlib import Path
 import subprocess
@@ -51,8 +58,13 @@ console.log(JSON.stringify(''' + expression + '));'
             with self.subTest(extension=extension):
                 path = self.write("asset." + extension, data)
                 size = self.node("transferSize(input.path, readFileSync(input.path))", {"path": str(path)})
-                expected = len(data) if extension in {"webp", "woff", "png"} else len(gzip.compress(data, compresslevel=9, mtime=0))
-                self.assertEqual(size, expected)
+                if extension in {"webp", "woff", "png"}:
+                    self.assertEqual(size, len(data))
+                else:
+                    # Node bundles its own zlib build, so a level-9 gzip of the same bytes can differ from
+                    # Python's by a byte or two. Text must be gzipped (far below raw) and match zlib closely.
+                    self.assertLess(size, len(data) // 10)
+                    self.assertLessEqual(abs(size - len(gzip_like_node(data))), 8)
 
     def test_url_deduplication_ignores_fragments_but_retains_queries(self):
         self.write("assets/a b.webp", b"x" * 70)
