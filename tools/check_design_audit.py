@@ -759,6 +759,17 @@ if (true) /a\/\/b/.test(url); // remove'''
                     self.assertTrue(children)
                     self.assertTrue(all(n['attrs'].get('pathlength') == '1' for n in children))
                     self.assertEqual(icon['attrs']['aria-hidden'], 'true')
+                    self.assertTrue(any('icon-fill' in n['attrs'].get('class', '').split() for n in children))
+                    accent = [n for n in page.with_class('icon-accent') if icon in n['parents']]
+                    self.assertEqual(len(accent), 1)
+                    for node in accent:
+                        if node['tag'] == 'circle':
+                            self.assertGreaterEqual(float(node['attrs']['r']), 11)
+                        if node['tag'] == 'rect':
+                            self.assertGreaterEqual(float(node['attrs']['width']), 20)
+                            self.assertGreaterEqual(float(node['attrs']['height']), 17)
+                for subject in ('sweep', 'pages', 'drop', 'lid', 'cursor', 'shackle', 'node', 'bolt', 'scale', 'hand', 'check', 'stamp'):
+                    self.assertTrue(page.with_class('icon-' + subject), subject)
                 drawings.append(re.findall(r'<svg class="(?:capability-icon|demo outcome-icon[^\"]*|phase-icon)".*?</svg>', source, re.S))
             self.assertEqual(drawings[0], drawings[1])
         parsed = list(rules((ROOT / 'src/site.css').read_text()))
@@ -768,6 +779,41 @@ if (true) /a\/\/b/.test(url); // remove'''
         self.assertNotIn('both', animated[0][0])
         self.assertNotIn('infinite', animated[0][0])
         self.assertFalse(any('stroke-dashoffset' in body for selector, body, context in parsed if not context))
+        # Every new subject motion is finite, below 600 ms, and screen-only.
+        subjects = {'icon-sweep', 'icon-fan', 'icon-drip', 'icon-lift', 'icon-blink', 'icon-close',
+                    'icon-light', 'icon-flicker', 'icon-tip', 'icon-tick', 'icon-confirm', 'icon-stamp'}
+        seen = set()
+        for selector, body, context in parsed:
+            motion = re.search(r'animation:\s*(icon-[\w-]+)\s+([.\d]+)s', body)
+            if motion and motion[1] in subjects:
+                seen.add(motion[1])
+                self.assertEqual(context, ('@media screen and (prefers-reduced-motion: no-preference)',))
+                self.assertLess(float(motion[2]) + (.2 if motion[1] == 'icon-light' else 0), .6)
+                self.assertNotRegex(body, r'infinite|\bboth\b|\bforwards\b')
+        self.assertEqual(seen, subjects)
+        screen = {s: b for s, b, c in parsed if c == ('@media screen',)}
+        self.assertIn('width: 48px; height: 48px', screen['.capability-icon'])
+        self.assertIn('width: 34px; height: 34px', screen['.phase-icon'])
+        self.assertIn('width: 66px; height: 66px', screen['.phase-icon-box'])
+        self.assertIn('display: grid', screen['.phase-icon-box'])
+        self.assertIn('var(--tile-wash)', screen['.tag'])
+        self.assertIn('var(--float-shadow)', screen['.tag:hover, .tag:focus-visible, .tag[aria-pressed="true"]'])
+        self.assertIn('width: 40px; height: 40px', next(b for s, b, c in parsed
+                      if s == '.capability-icon' and c == ('@media screen and (max-width: 619.98px)',)))
+        self.assertFalse(any('display: none' in b for s, b, c in parsed
+                             if '.phase-icon-box' in s and any('max-width' in item for item in c)))
+        accents = screen[':is(.capability-icon, .outcome-icon, .phase-icon) .icon-accent']
+        self.assertIn('color: var(--link)', accents)
+        self.assertIn('opacity: 1', accents)
+        self.assertIn('stroke-width: 4.5', screen[':is(.capability-icon, .outcome-icon, .phase-icon) .icon-ink'])
+        light = next(b for s, b, c in parsed if s == ':root' and not c)
+        dark = next(b for s, b, c in parsed if ':root[data-ground="dark"]' in s and c == ('@media screen',))
+        for body, tint, opacity, blue, ground in ((light, '183, 154, 86', '.20', '#3F4FF0', '#FBF9F5'),
+                                                 (dark, '216, 197, 141', '.22', '#6B77FF', '#0B0B17')):
+            self.assertIn(f'--icon-body: rgba({tint}, {opacity})', body)
+            self.assertIn(f'--tile-wash: rgba({tint}, .06)', body)
+            self.assertIn(f'--tile-wash-selected: rgba({tint}, .12)', body)
+            self.assertGreaterEqual(contrast(blue, ground), 3)
 
     def test_outcome_controls_and_icon_grid_keep_content_without_scripts(self):
         for filename in ("index.html", "en/index.html"):

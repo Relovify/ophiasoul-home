@@ -1960,16 +1960,16 @@ def line_icon(name: str, drawing: str, viewbox: str = "0 0 64 64") -> str:
 
 def outcome_art(kind: str, labels: str = "") -> str:
     drawings = {
-        "time": '<circle cx="35" cy="25" r="8"/><path d="M18 64V52q0-15 17-15t17 15v12M27 64V53m16 11V53"/>'
-                '<circle cx="88" cy="37" r="21"/><path d="M88 23v14l9 6M67 43H56m5-5-5 5 5 5"/>'
-                '<circle class="icon-accent" cx="88" cy="16" r="3"/>',
-        "flow": '<path d="M28 49h28m16 0h28"/><rect x="8" y="39" width="24" height="20" rx="5"/>'
-                '<rect x="52" y="39" width="24" height="20" rx="5"/><rect x="96" y="39" width="24" height="20" rx="5"/>'
+        "time": '<circle class="icon-fill" cx="35" cy="25" r="8"/><path d="M18 64V52q0-15 17-15t17 15v12M27 64V53m16 11V53"/>'
+                '<circle class="icon-fill" cx="88" cy="37" r="21"/><path d="M67 43H56m5-5-5 5 5 5"/>'
+                '<path class="icon-accent icon-ink icon-hand" d="M88 22v15l12 8"/>',
+        "flow": '<path d="M28 49h28m16 0h28"/><rect class="icon-fill" x="8" y="39" width="24" height="20" rx="5"/>'
+                '<rect class="icon-fill" x="52" y="39" width="24" height="20" rx="5"/><rect class="icon-fill" x="96" y="39" width="24" height="20" rx="5"/>'
                 '<circle cx="64" cy="13" r="6"/><path d="M53 31v-3q0-9 11-9t11 9v3M64 31v8"/>'
-                '<path class="icon-accent" d="m59 49 4 4 7-8"/>',
-        "log": '<path d="M35 9h45l15 15v45H35zM80 9v15h15"/><circle cx="49" cy="27" r="4"/>'
+                '<path class="icon-accent icon-ink icon-check" d="m57 48 6 6 10-12"/>',
+        "log": '<path class="icon-fill" d="M35 9h45l15 15v45H35z"/><path d="M80 9v15h15"/><circle cx="49" cy="27" r="4"/>'
                '<path d="M42 39q0-8 7-8t7 8M65 29h13M46 48h37M46 57h26"/>'
-               '<circle class="icon-accent" cx="89" cy="61" r="3"/>',
+               '<g class="icon-stamp"><path class="icon-accent" d="M80 42h18v17H80z"/><path class="icon-cut" d="m84 50 3 3 7-7"/></g>',
     }
     drawing = drawings[kind]
     art = line_icon(f"demo outcome-icon b-{kind}", drawing, "0 0 128 80")
@@ -1980,24 +1980,35 @@ def outcome_art(kind: str, labels: str = "") -> str:
 
 def capability_icon(index: int) -> str:
     drawings = (
-        '<rect x="11" y="9" width="30" height="45" rx="4"/><path d="M19 19h14M19 27h8M19 45h8"/><circle cx="40" cy="36" r="10"/><path d="m47 43 8 9"/><path class="icon-accent" d="m35 36 3 3 6-7"/>',
-        '<rect x="10" y="8" width="29" height="39" rx="4"/><rect x="21" y="18" width="32" height="38" rx="4"/><path d="M29 29h16M29 37h16M29 45h9"/><circle class="icon-accent" cx="45" cy="47" r="2.5"/>',
-        '<path d="M8 12h48L38 34v15l-12 6V34z"/><rect x="26" y="18" width="12" height="12" rx="3"/><path d="M29 18v-3a3 3 0 0 1 6 0v3"/><circle class="icon-accent" cx="32" cy="24" r="2"/>',
-        '<path d="m32 8 21 12v24L32 56 11 44V20zM11 20l21 12 21-12M32 32v24M11 34l10 6m22-26-11 6-11-6"/><circle class="icon-accent" cx="43" cy="26" r="3"/>',
-        '<rect x="9" y="11" width="46" height="42" rx="6"/><path d="M9 23h46M18 17h7M20 33l7 6-7 6M35 45h10"/><circle class="icon-accent" cx="44" cy="32" r="3"/>',
-        '<path d="M10 52V17q0-4 4-4h13l7 8h16q4 0 4 4v27z"/><rect x="25" y="34" width="16" height="13" rx="3"/><path d="M28 34v-4a5 5 0 0 1 10 0v4"/><circle class="icon-accent" cx="33" cy="40" r="2"/>',
-        '<circle cx="32" cy="12" r="6"/><circle cx="13" cy="49" r="5"/><circle cx="32" cy="49" r="5"/><circle cx="51" cy="49" r="5"/><path d="M32 18v14M13 44V32h38v12M32 32v12"/><circle class="icon-accent" cx="32" cy="12" r="2.5"/>',
-        '<path d="M8 24h18M12 33h11M16 42h9M39 10 26 35h13l-3 19 20-29H42z"/><circle class="icon-accent" cx="16" cy="14" r="3"/>',
-        '<path d="M32 9v39M14 21q18-8 36 0M20 19 10 38q10 7 20 0L20 19zm24 0L34 38q10 7 20 0L44 19zM20 55h24M32 48l-8 7m8-7 8 7"/><circle class="icon-accent" cx="32" cy="12" r="3"/>',
+        '<rect class="icon-fill" x="10" y="8" width="31" height="46" rx="4"/><path d="M18 18h15M18 26h9M18 45h8"/>'
+        '<g class="icon-sweep"><circle class="icon-accent" cx="40" cy="36" r="12"/><path d="m49 45 7 9"/></g>',
+        '<rect class="icon-fill" x="9" y="7" width="30" height="41" rx="4"/><g class="icon-pages"><rect class="icon-fill" x="21" y="17" width="34" height="40" rx="4"/>'
+        '<path d="M28 26h19M28 33h12"/><path class="icon-accent icon-ink" d="m29 45 7 7 14-15"/></g>',
+        '<path class="icon-fill" d="M7 10h50L38 34v12l-12 6V34z"/><path d="M25 22v-4a7 7 0 0 1 14 0v4"/>'
+        '<rect class="icon-accent" x="22" y="22" width="20" height="17" rx="3"/><path class="icon-fill icon-drop" d="M32 49q-8 9 0 9t0-9z"/>',
+        '<path class="icon-fill" d="m32 9 22 12v23L32 57 10 44V21z"/><path d="m10 21 22 12 22-12M32 33v24M10 35l11 6"/>'
+        '<path class="icon-fill icon-lid" d="m10 21 22-12 22 12-22 12z"/><g class="icon-stamp"><path class="icon-accent" d="m37 34 12-7v14l-12 7z"/><path class="icon-cut" d="m40 39 2 2 5-8"/></g>',
+        '<rect class="icon-fill" x="8" y="10" width="48" height="44" rx="6"/><path d="M8 23h48M17 17h8"/>'
+        '<g class="icon-accent icon-ink"><path d="m18 31 9 8-9 8"/><path class="icon-cursor" d="M35 46h13"/></g>',
+        '<path class="icon-fill" d="M8 54V16q0-4 4-4h14l8 9h18q4 0 4 4v29z"/>'
+        '<path class="icon-shackle" d="M25 34v-5a8 8 0 0 1 16 0v5"/><rect class="icon-accent" x="22" y="34" width="22" height="18" rx="3"/><path class="icon-cut" d="M33 41v5"/>',
+        '<path d="M32 24v10M11 47V34h42v13M32 34v13"/><circle class="icon-accent" cx="32" cy="14" r="11"/>'
+        '<circle class="icon-fill icon-node node-1" cx="11" cy="52" r="7"/><circle class="icon-fill icon-node node-2" cx="32" cy="52" r="7"/><circle class="icon-fill icon-node node-3" cx="53" cy="52" r="7"/>',
+        '<path class="icon-fill" d="M10 19h19v30H10z"/><path d="M6 25h15M9 34h12M13 43h8"/>'
+        '<path class="icon-accent icon-bolt" d="M40 7 24 35h14l-3 22 23-32H42z"/>',
+        '<path d="M32 9v39M20 55h24M32 48l-8 7m8-7 8 7"/><g class="icon-scale"><path class="icon-fill" d="M19 22 8 41q11 8 22 0L19 22zm26 0L34 41q11 8 22 0L45 22z"/>'
+        '<path class="icon-accent icon-ink" d="M11 22q21-12 42 0"/></g>',
     )
     return line_icon("capability-icon", drawings[index])
 
 
 def phase_icon(index: int) -> str:
     drawings = (
-        '<rect x="19" y="14" width="26" height="36" rx="3"/><path d="M26 25h12M26 33h12M26 41h7"/><circle class="icon-accent" cx="43" cy="44" r="3"/>',
-        '<path d="m32 14 18 10v20L32 54 14 44V24zM14 24l18 10 18-10M32 34v20"/><circle class="icon-accent" cx="41" cy="29" r="3"/>',
-        '<circle cx="32" cy="32" r="19"/><path d="m22 32 7 7 14-16"/><circle class="icon-accent" cx="49" cy="22" r="3"/>',
+        '<rect class="icon-fill" x="12" y="6" width="40" height="52" rx="4"/><path d="M21 18h22M21 27h14"/>'
+        '<path class="icon-accent icon-ink icon-check" d="m22 43 8 8 16-17"/>',
+        '<path class="icon-fill" d="m32 6 25 14v28L32 62 7 48V20z"/><path d="m7 20 25 14 25-14M32 34v28"/>'
+        '<path class="icon-fill icon-lid" d="M7 20 32 6l25 14-25 14z"/><g class="icon-stamp"><path class="icon-accent" d="m38 35 13-8v17l-13 8z"/><path class="icon-cut" d="m41 41 3 2 4-8"/></g>',
+        '<circle class="icon-fill" cx="32" cy="32" r="26"/><path class="icon-accent icon-ink icon-check" d="m18 32 10 10 19-22"/>',
     )
     return '<span class="phase-icon-box">' + line_icon("phase-icon", drawings[index]) + '</span>'
 

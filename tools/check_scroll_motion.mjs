@@ -152,6 +152,14 @@ check('all nine tags select one pressed button and its full explanation', () => 
     f.tags[i].handlers.click();
     assert.deepEqual(f.tags.map(t => t.attrs['aria-pressed']), f.tags.map((_, index) => String(i === index)));
     assert.deepEqual(f.copies.map(c => c.hidden), f.copies.map((_, index) => i !== index));
+    assert(f.tags[i].classList.contains('tag-selected'));
+    const motionTimers = [...f.timers.values()].filter(timer => timer.delay === 580);
+    assert.equal(motionTimers.length, 1, 'one selection motion cleanup remains after rapid picks');
+    motionTimers[0].fn();
+    assert(!f.tags[i].classList.contains('tag-selected'), 'release the motion class so hover can replay');
+    assert.equal(f.tags[i].attrs['aria-pressed'], 'true', 'keep the selected tile wash and explanation');
+    f.tags[i].handlers.click();
+    assert(f.tags[i].classList.contains('tag-selected'), 'selecting the same tile can replay its motion');
   }
 });
 check('phone panels follow the pressed tile in reading order and sit below its two-column row', () => {
@@ -197,7 +205,8 @@ check('rays draw after load and idle, cap DPR and debounce resize at every requi
     assert.equal(f.rays.width, Math.round(width * dpr)); assert.equal(f.rays.height, Math.round(900 * dpr));
     assert(f.clears >= 10, 'mask retains fades and two feathered erasures per text block');
     for (let i = 0; i < 3; i++) f.emit('resize');
-    assert.equal(f.timers.size, 1); assert.equal([...f.timers.values()][0].delay, 150);
+    assert.equal(f.timers.size, 2);
+    assert.deepEqual([...f.timers.values()].map(timer => timer.delay).sort((a, b) => a - b), [150, 580]);
     assert.equal(f.drawCount, 1); f.flush(); assert.equal(f.drawCount, 2); assert.equal(f.lines, count * 2);
   }
   const fallback = fixture({ idle: false, loaded: true, observers: false });

@@ -81,7 +81,7 @@
 
   var tagButtons = document.querySelectorAll('[data-tag]');
   var tagCopies = document.querySelectorAll('[data-tag-copy]');
-  var selectedTag, tagPanel, tagHome, tagSlot;
+  var selectedTag, tagPanel, tagHome, tagSlot, tagMotionTimer;
   var phoneTags = window.matchMedia('(max-width: 619.98px)');
   function placeTagPanel() {
     if (!selectedTag) return;
@@ -110,6 +110,8 @@
       tag.classList.toggle('tag-selected', chosen);
       tag.setAttribute('aria-pressed', String(chosen));
     });
+    window.clearTimeout(tagMotionTimer);
+    tagMotionTimer = window.setTimeout(function () { button.classList.remove('tag-selected'); }, 580);
     Array.prototype.forEach.call(tagCopies, function (copy) {
       copy.hidden = copy.getAttribute('data-tag-copy') !== button.getAttribute('data-tag');
     });
