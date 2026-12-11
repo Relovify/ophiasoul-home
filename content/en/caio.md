@@ -81,10 +81,10 @@ calc it: IT
 
 tab: Packages
 
-package: AI Operating Blueprint :: One business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue.
-package: AI Operating Leadership :: Your first AI process in production in 4 months, with a named owner on your side.
+package: AI Operating Blueprint :: One business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue. :: AI Operating Blueprint · USD 7,500
+package: AI Operating Leadership :: Your first AI process in production in 4 months, with a named owner on your side. :: AI Operating Leadership · USD 17,000/month
 package-note: If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [Conditions](conditions#garantia)
-package: Custom projects :: Bigger builds after the Blueprint, scoped and priced based on the value it measured.
+package: Custom projects :: Bigger builds after the Blueprint, scoped and priced based on the value it measured. :: Request a quote
 
 == 06 · steps · id=recorrido · art=gears ==
 ## How it works
@@ -119,7 +119,9 @@ On the call we look at your process and, if it makes sense, agree when to start.
 
 ^? The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 
-Prefer to tell us in writing first? [Six short questions.](request)
+Prefer to tell us in writing first?
+
+[6 questions](request)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

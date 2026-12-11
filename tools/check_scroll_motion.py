@@ -85,9 +85,12 @@ class ScrollMotionChecks(unittest.TestCase):
                 for stop in stops:
                     self.assertRegex(stop['attrs']['stop-color'], r'^#[0-9A-F]{6}$')
                     self.assertEqual(stop['attrs'].get('stop-opacity', '1'), '1')
-                # Both gaps between the three radius-9 nodes lie inside the opaque gradient extent.
-                for start, end in ((109, 291), (309, 491)):
+                # Both gaps between the three 48-unit Lucide nodes use the opaque gradient.
+                for start, end in ((124, 276), (324, 476)):
                     self.assertTrue(float(attrs['x1']) <= start < end <= float(attrs['x2']))
+                self.assertEqual(len(page.with_class('flow-glyph')), 3)
+                self.assertTrue(all(n['tag'] == 'g' for n in page.with_class('flow-node')))
+                self.assertEqual(len(page.with_class('flow-spark')), 1)
 
     def test_home_structure_and_no_script_fallback_in_every_theme(self):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
@@ -108,10 +111,9 @@ class ScrollMotionChecks(unittest.TestCase):
                 self.assertEqual(len(page.with_class("capability-icon")), 9)
                 for removed in ('class="fill"', 'log-tick', 'log-bar'):
                     self.assertNotIn(removed, source)
-                for button in page.with_class("outcome-toggle"):
-                    self.assertEqual(button["tag"], "button")
-                    self.assertEqual(button["attrs"]["aria-expanded"], "true")
-                    panel = next(n for n in page.nodes if n["attrs"].get("id") == button["attrs"]["aria-controls"])
+                self.assertEqual(page.with_class("outcome-toggle"), [])
+                self.assertEqual(len(page.with_class("outcome-panel")), 3)
+                for panel in page.with_class("outcome-panel"):
                     self.assertNotIn("hidden", panel["attrs"])
                     self.assertTrue(panel["text"].strip())
                 progress = page.with_class("ml-prog")

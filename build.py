@@ -40,6 +40,26 @@ SRC = ROOT / "src"
 PREVIEW = ROOT / "preview"
 PRIVATE_NAMES = ("James", "Maru")
 STANDALONE_HTML = ("404.html", "solicitud.html", "en/request.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html")
+FOOTER_TAGLINES = {
+    "es": "Tu tiempo vuelve a ser tuyo. Para estar con los tuyos.",
+    "en": "Your time is yours again. Be there for your loved ones.",
+}
+FOOTER_LABELS = {
+    "Aviso de privacidad": "Privacidad", "Dirección de IA y diseño de sistemas": "Dirección de IA",
+    "Quién está detrás": "Conócenos", "Cómo trabajamos": "Metodología",
+    "Privacy notice": "Privacy", "AI Systems Leadership and Design": "AI Leadership",
+    "Who's behind it": "About us", "Who’s behind it": "About us", "How we work": "Methodology",
+}
+
+
+def shared_footer(source: str, lang: str) -> str:
+    def update(match):
+        footer = match[0]
+        footer = re.sub(r'(<p class="text-note foot-tagline">).*?(</p>)',
+                        lambda m: m[1] + FOOTER_TAGLINES[lang] + m[2], footer, flags=re.S)
+        return re.sub(r'(<a\b[^>]*>)([^<]+)(</a>)',
+                      lambda m: m[1] + FOOTER_LABELS.get(html.unescape(m[2]), m[2]) + m[3], footer)
+    return re.sub(r'<(?:footer|div) class="foot"[\s\S]*?(?:</footer>|(?=</body>))', update, source)
 
 
 def strip_comments(source: str, javascript: bool = False) -> str:
@@ -270,7 +290,8 @@ def check_home_html(source: str) -> list[str]:
                                  (r'<svg class="ml-prog"', 6, "progress drawings"),
                                  (r'<svg class="outcome-icon', 3, "outcome icons"),
                                  (r'<svg class="capability-icon"', 9, "capability icons"),
-                                 (r'<button[^>]+class="outcome-toggle"[^>]+aria-expanded="true"', 3, "outcome controls")):
+                                 (r'<button[^>]+class="outcome-toggle"', 0, "outcome controls"),
+                                 (r'<article class="outcome-card float-card"', 3, "always-visible outcome cards")):
         if len(re.findall(pattern, source)) != count:
             errors.append(f"home needs {count} {name}")
     if 'id="tagpanel" aria-live="polite"' not in source:
@@ -674,9 +695,10 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
                         cards[-1]["note"] = text[14:].strip()
                     continue
                 title, sep, body = text[9:].partition(" :: ")
+                body, button_sep, button = body.partition(" :: ")
                 if not sep or not title or not body:
                     errors.append((number, "structure", "a package needs 'package: name :: text'"))
-                cards.append({"title": title.strip(), "text": body.strip()})
+                cards.append({"title": title.strip(), "text": body.strip(), "button": button.strip()})
             items.append({"type": "packages", "cards": cards})
         elif line.startswith(("answer: ", "legend: ")):
             text, i = gather(i)
@@ -1310,6 +1332,10 @@ def page_numbers(page: dict) -> set[str]:
     """
     lines = [*page["meta"].values(), *(line for block in page["blocks"] for line in block["lines"])]
     source = "\n".join(line for line in lines if not line.lstrip().startswith("%%"))
+    if page.get("name") in ("home", "caio", "en/home", "en/caio"):
+        currency = "USD" if page["meta"].get("lang") == "en" else "MXN"
+        source = re.sub(r"(?m)^(package: [^\n]+ :: [^\n]+ :: [^\n]+ · )" + currency
+                        + r" \d+(?:,\d{3})*(?=(?:/(?:mes|month))?(?: \+ IVA)?$)", r"\1", source)
     return {re.sub(r"[,.]", "", number) for number in re.findall(r"\d+(?:[,.]\d+)*", source)}
 
 
@@ -1338,6 +1364,10 @@ def page_numbers(page: dict) -> set[str]:
     """
     lines = [*page["meta"].values(), *(line for block in page["blocks"] for line in block["lines"])]
     source = "\n".join(line for line in lines if not line.lstrip().startswith("%%"))
+    if page.get("name") in ("home", "caio", "en/home", "en/caio"):
+        currency = "USD" if page["meta"].get("lang") == "en" else "MXN"
+        source = re.sub(r"(?m)^(package: [^\n]+ :: [^\n]+ :: [^\n]+ · )" + currency
+                        + r" \d+(?:,\d{3})*(?=(?:/(?:mes|month))?(?: \+ IVA)?$)", r"\1", source)
     return {re.sub(r"[,.]", "", number) for number in re.findall(r"\d+(?:[,.]\d+)*", source)}
 
 
@@ -1826,7 +1856,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         share = row["savedValue"] / initial["savedValue"] * 100
         bars.append(f'<div class="department-share" id="share-{index}"><div class="share-caption"><span>{label(key)}</span>'
                     f'<span><span class="sr-only">{label("month-value")} ({currency}) </span>'
-                    f'<span id="share-money-{index}">{money(row["savedValue"])}</span> · <span id="share-percent-{index}">{round(share)}{"%" if lang == "en" else " %"}</span></span></div>'
+                    f'<span class="share-figures"><span id="share-money-{index}">{money(row["savedValue"])}</span><span id="share-percent-{index}">{round(share)}{"%" if lang == "en" else " %"}</span></span></span></div>'
                     f'<div class="share-track" aria-hidden="true"><span id="share-bar-{index}" style="width:{round(share, 2):.2f}%"></span></div></div>')
         for field, caption in (("repetitive", label("repetitive")), ("technicalValue", label("technical") + f" ({currency})"),
                                ("saved", label("saved")), ("savedValue", label("month-value") + f" ({currency})")):
@@ -1897,20 +1927,20 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
         hours_term, hours_definition = labels["month-hours"], dataset["hoursBasis"]
     notes = (f'<details class="fold calculator-notes calculator-notes-fold">'
              f'<summary>{"Notes and sources" if lang == "en" else "Notas y fuentes"}</summary>'
-             f'<div class="fold-body"><h4>{"Definitions" if lang == "en" else "Definiciones"}</h4>'
+             f'<div class="fold-body"><div class="note-section float-card"><h4>{"Definitions" if lang == "en" else "Definiciones"}</h4>'
              f'<dl class="calculator-definitions">{hints}'
              f'<div><dt>{html.escape(hours_term)}:</dt> <dd id="hours-basis">{html.escape(hours_definition)}</dd></div>'
              f'<div><dt>{label("technical")}:</dt><dd id="technical-note">{label("technical-note")}</dd></div>'
              f'<div><dt>{label("realistic")}:</dt><dd id="realistic-note">{label("realistic-note")}</dd></div>'
-             f'{definitions}</dl>{segment_source}'
-             f'<h4>{"Assumptions" if lang == "en" else "Supuestos"}</h4>'
+             f'{definitions}</dl>{segment_source}</div>'
+             f'<div class="note-section float-card"><h4>{"Assumptions" if lang == "en" else "Supuestos"}</h4>'
              f'{focus_note}<p id="micro-limit" hidden>{html.escape(dataset["microLimit"])}</p>'
              f'<p id="calculator-rate">{label("rate")}</p>{score_table}{method_diagram}'
              f'<p id="browser-note">{"Your estimate stays in your browser until you request the PDF using your work email; then we receive your estimate and contact details." if lang == "en" else "Tu estimación se queda en tu navegador hasta que pides el PDF con tu correo de trabajo; entonces recibimos tu estimación y tus datos de contacto."}</p>'
-             f'<h4>{"Limits" if lang == "en" else "Límites"}</h4>'
+             f'</div><div class="note-section float-card"><h4>{"Limits" if lang == "en" else "Límites"}</h4>'
              f'<p id="calculator-disclaimer">{inline(dataset["noteUnderCalculator"], ext)}</p>'
              f'<details class="fold" id="{html.escape(dataset["sourcesId"], quote=True)}"><summary>{html.escape(dataset["sourcesLinkLabel"])}</summary>'
-             f' <div class="fold-body"><ul class="dots">{sources}</ul></div></details></div></details>')
+             f' <div class="fold-body"><ul class="dots">{sources}</ul></div></details></div></div></details>')
     breakdown = "See the breakdown" if lang == "en" else "Ver el desglose"
     summary = (f'<div class="calc-summary" id="calc-summary" hidden><span>{label("realistic")}</span>'
                f'<strong><span class="summary-money-line"><span id="summary-money" {calculator_figure_attrs(initial["savedValue"], dataset, True)}>{calculator_headline(initial["savedValue"], dataset, True)}</span> {"a month" if lang == "en" else "al mes"}</span> · '
@@ -1922,7 +1952,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
     market = ("U.S. model, in USD. Switching language changes the market and resets the example." if lang == "en" else
               "Modelo de México, en MXN. Cambiar de idioma cambia el mercado y reinicia el ejemplo.")
     empty = "Turn on a department and add staff." if lang == "en" else "Activa un área y añade personal."
-    download_label = "Download my estimate" if lang == "en" else "Descargar mi estimación"
+    download_label = "My estimate" if lang == "en" else "Mi estimación"
     fields = [("email", "Work email" if lang == "en" else "Correo de trabajo", "email", "email"),
               ("first_name", "First name (optional)" if lang == "en" else "Nombre (opcional)", "text", "given-name"),
               ("last_name", "Last name (optional)" if lang == "en" else "Apellido (opcional)", "text", "family-name"),
@@ -1986,6 +2016,22 @@ def outcome_art(kind: str, labels: str = "") -> str:
     return art
 
 
+def company_sizes(lang: str) -> str:
+    """Use the calculator's market boundaries without duplicating sales figures."""
+    data = load_calculator_data(lang)
+    sizes = []
+    for segment in data["segments"][1:]:
+        token = next(t["text"] for t in segment["tokens"] if t["icon"] == "money")
+        if token == "—":
+            # The US small-business dataset defines staff only, not annual sales.
+            value = "annual sales not specified"
+        else:
+            value = ("over " if lang == "en" else "más de ") if token.startswith(">") else ""
+            value += data["currency"] + " " + token.replace("$", "").lstrip(">")
+        sizes.append(segment["label"] + " " + value)
+    return ("Annual sales: " if lang == "en" else "Ventas anuales: ") + " · ".join(sizes) + "."
+
+
 def capability_icon(index: int) -> str:
     names = ("file-search", "files", "filter", "box", "square-terminal", "folder-lock", "network", "zap", "scale")
     return line_icon("capability-icon", LUCIDE_ICONS[names[index]])
@@ -1996,7 +2042,7 @@ def phase_icon(index: int) -> str:
     return '<span class="phase-icon-box">' + line_icon("phase-icon", LUCIDE_ICONS[names[index]]) + '</span>'
 
 
-def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es", pdf_icon: bool = False) -> str:
+def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es", pdf_icon: bool = False, travel: bool = False) -> str:
     parts: list[str] = []
     calc_done = False
     seen_calc = False
@@ -2014,15 +2060,15 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             rows = [i["values"] for i in items if i["type"] == t]
             if t == "outcome":
                 cards = ''.join(
-                    f'<article class="outcome-card" data-outcome="{row[0]}"><div class="stage">{outcome_art(row[0], row[3] if len(row) > 3 else "")}</div>'
-                    f'<h3><button type="button" class="outcome-toggle" aria-expanded="true" aria-controls="outcome-{row[0]}">{inline(row[1], ext)}</button></h3>'
+                    f'<article class="outcome-card float-card" data-outcome="{row[0]}"><div class="stage">{outcome_art(row[0], row[3] if len(row) > 3 else "")}</div>'
+                    f'<h3>{inline(row[1], ext)}</h3>'
                     f'<div class="outcome-panel" id="outcome-{row[0]}"><p>{inline(row[2], ext)}</p></div></article>' for row in rows)
                 parts.append('<div class="outcome-cards">' + cards + '</div>')
             elif t == "phase":
                 phases = ''.join(f'<li>{phase_icon(i)}<p class="phase-label">{inline(a, ext)}</p><h3>{inline(b, ext)}</h3><p>{inline(c, ext)}</p></li>' for i, (a, b, c) in enumerate(rows))
                 parts.append('<ol class="home-phases">' + phases + '</ol>')
             else:
-                buttons = ''.join(f'<li><button type="button" class="tag" data-tag="{i}" aria-pressed="{str(i == 0).lower()}" aria-controls="tagpanel">{capability_icon(i)}<span>{inline(a, ext)}</span></button></li>' for i, (a, _, _) in enumerate(rows))
+                buttons = ''.join(f'<li><button type="button" class="tag float-card" data-tag="{i}" aria-pressed="{str(i == 0).lower()}" aria-controls="tagpanel">{capability_icon(i)}<span>{inline(a, ext)}</span></button></li>' for i, (a, _, _) in enumerate(rows))
                 panels = ''.join(f'<div data-tag-copy="{i}"><p class="was">{inline(b, ext)}</p><p class="is">{inline(c, ext)}</p></div>' for i, (_, b, c) in enumerate(rows))
                 parts.append('<div class="capabilities"><ul class="tags">' + buttons + '</ul><div class="tagpanel" id="tagpanel" aria-live="polite">' + panels + '</div></div>')
             continue
@@ -2059,7 +2105,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             icon = CHECK_ICON + " " if it["style"] == "checklist-legend" else ""
             if icon:
                 attr = ' class="small checklist-legend"'
-            text = inline(it['text'], ext)
+            text = inline(company_sizes(lang) if it['text'] == "{company-sizes}" else it['text'], ext)
             if kind == "cover" and it['text'] in ("[Descargar PDF](ophiasoul-lista-de-verificacion.pdf)", "[Download PDF](ophiasoul-ai-vendor-checklist.pdf)"):
                 text = text.replace('class="file"', 'class="file cta"')
             parts.append(f"<p{attr}>{icon}{text}</p>")
@@ -2074,14 +2120,15 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             parts.append(f'<ol class="contrast-cards" role="list">{cards}</ol>')
         elif t == "packages":
             cards = []
+            notes = []
             for card in it["cards"]:
-                note = f'<p class="small terms">{inline(card["note"], ext)}</p>' if card.get("note") else ""
-                # James approved the home labels: "Copy approved" (2026-12-10T00:06Z).
-                label = ("Let's review your process" if lang == "en" else "Revisemos tu proceso") if kind == "home" else ("Let's talk" if lang == "en" else "Platiquemos")
+                if card.get("note"):
+                    notes.append(f'<p class="small terms package-note">{inline(card["note"], ext)}</p>')
+                label = inline(card["button"], ext)
                 button = render_cta(label, BOOKING_HREF, cta_icon, " cta-outline" if kind == "home" else "")
-                cards.append(f'<article class="package-card"><h3>{inline(card["title"], ext)}</h3>'
-                             f'<p>{inline(card["text"], ext)}</p>{note}<p class="action">{button}</p></article>')
-            parts.append('<div class="package-cards">' + "".join(cards) + '</div>')
+                cards.append(f'<article class="package-card float-card"><h3>{inline(card["title"], ext)}</h3>'
+                             f'<p>{inline(card["text"], ext)}</p><p class="action">{button}</p></article>')
+            parts.append('<div class="package-cards">' + "".join(cards) + '</div>' + "".join(notes))
         elif t == "subhead":
             parts.append(f"<h3>{inline(it['text'], ext)}</h3>")
         elif t == "list":
@@ -2089,7 +2136,12 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             lis = "".join(f"<li>{inline(e, ext)}</li>" for e in it["entries"])
             parts.append(f'<{tag} class="{cls}">{lis}</{tag}>')
         elif t == "pairs":
-            if kind == "steps":
+            if kind == "steps" and travel:
+                names = ("drafting-compass", "filter", "hammer", "files", "circle-check", "network")
+                lis = "".join(f'<li><span class="step-icon">{line_icon("step-glyph", LUCIDE_ICONS[names[i]])}</span><span class="when">{inline(a, ext)}</span> <span class="what">{inline(b, ext)}</span></li>'
+                              for i, (a, b) in enumerate(it["pairs"]))
+                parts.append(f'<ol class="steps travel-steps">{lis}</ol>')
+            elif kind == "steps":
                 lis = "".join(f'<li><span class="when">{inline(a, ext)}</span> <span class="what">{inline(b, ext)}</span></li>'
                               for a, b in it["pairs"])
                 parts.append(f'<ol class="steps">{lis}</ol>')
@@ -2113,7 +2165,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             if kind == "home":
                 inner = inner.replace("\n", " ")
             anchor = f' id="{html.escape(it["id"], quote=True)}"' if it.get("id") else ""
-            parts.append(f'<details class="fold"{anchor}><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
+            fold_class = "fold float-card" if kind == "home" else "fold"
+            parts.append(f'<details class="{fold_class}"{anchor}><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
         elif t == "pill":
             parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
 
@@ -2136,8 +2189,10 @@ def offer_flow(items: list[dict]) -> str:
             '<stop offset="0" stop-color="#75602F"/><stop offset="0.38" stop-color="#D8C58D"/>'
             '<stop offset="0.52" stop-color="#F3DFA0"/><stop offset="0.7" stop-color="#B79A56"/>'
             '<stop offset="1" stop-color="#75602F"/></linearGradient></defs>'
-            '<path class="flow-track" d="M100 24H500"/>'
-            + ''.join(f'<circle class="flow-node" cx="{x}" cy="24" r="9"/>' for x in (100, 300, 500))
+            '<path class="flow-track" d="M100 24H500"/><path class="flow-spark" d="M100 24H500"/>'
+            + ''.join(f'<g class="flow-node"><rect x="{x - 24}" y="0" width="48" height="48" rx="12" fill="var(--card)" stroke="none"/>'
+                      + line_icon("flow-glyph", LUCIDE_ICONS[name]).replace('<svg ', f'<svg x="{x - 24}" y="0" width="48" height="48" ', 1) + '</g>'
+                      for x, name in zip((100, 300, 500), ("drafting-compass", "hammer", "circle-check")))
             + '</svg>'
             '<ol class="flow-labels">' + ''.join('<li>' + html.escape(label) + '</li>' for label in labels) + '</ol></div>')
 
@@ -2196,7 +2251,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             heading_class = ' class="statement"' if sid == "personas" else ""
             label_html = f'<p class="label">{inline(label["text"], ext)}</p>' if label else '<span></span>'
             sections.append(
-                f'<section class="slide home-section {kind}{" layered" if layers else ""}{" is-floating" if "float" in block["options"] else ""}" id="{sid}" aria-labelledby="h-{sid}"{screen_min} data-slide>'
+                f'<section class="slide home-section {kind}{" middle-band" if kind != "close" else ""}{" layered" if layers else ""}{" is-floating" if "float" in block["options"] else ""}" id="{sid}" aria-labelledby="h-{sid}"{screen_min} data-slide>'
                 + gears + memory + '<div class="wrap"><div class="home-heading">' + label_html
                 + f'<h2 id="h-{sid}"{heading_class}>{heading}</h2></div><div class="body">{rest}</div></div></section>')
             continue
@@ -2225,7 +2280,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             heading = inline(title["text"], ext) if title else ""
             h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
             named = f' aria-labelledby="h-{sid}"' if title else ""
-            rest = render_items(items, ext, assets, kind, "", lang, pdf_icon=is_home and sid == "lista")
+            rest = render_items(items, ext, assets, kind, "", lang, pdf_icon=is_home and sid == "lista", travel=is_caio and kind == "steps")
             if Path(meta["output"]).stem == "caio" and sid == "recorrido":
                 rest = offer_flow(items) + '\n      ' + rest
             shape = "stack" if kind in WIDE or block["options"].get("layout") == "stack" else "split"
@@ -2238,12 +2293,12 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 inner += '    ' + logo_strip(lang, assets, certifications=True) + '\n'
             band = kind == "close" and (is_home or is_about or Path(meta["output"]).stem in ("lista-de-verificacion", "ai-vendor-checklist"))
             sections.append(
-                f'<section class="slide {kind}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}{" is-floating" if "float" in block["options"] else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
+                f'<section class="slide {kind}{" middle-band product-band" if is_caio and kind not in ("cover", "close") else ""}{" layered" if layers else ""}{" geared" if geared else ""}{" scroll-band" if band else ""}{" is-floating" if "float" in block["options"] else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + gears + memory + inner + '  </section>')
 
     foot = ""
     for block in footers:
-        tagline = "Your time is yours again. Be there for your loved ones." if lang == "en" else "Tu tiempo vuelve a ser tuyo. Estar presente para los tuyos."
+        tagline = FOOTER_TAGLINES[lang]
         rows = [f'<div class="foot-brand"><picture><source type="image/webp" srcset="{assets}{MARK_NAV_WEBP}"><img width="32" height="32" src="{assets}{MARK_NAV}" loading="lazy" decoding="async" alt=""></picture>'
                 f'<p class="text-note foot-tagline">{tagline}</p></div>']
         for it in block["items"]:
@@ -2622,6 +2677,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for path, text in list(files.items()):
         if path.suffix == ".html":
+            text = shared_footer(text, "en" if re.search(r'<html\b[^>]*lang="en"', text) else "es")
             text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
             text = re.sub(r"(<style\b[^>]*>)(.*?)(</style>)",
                           lambda m: m[1] + strip_comments(m[2]) + m[3], text, flags=re.S)

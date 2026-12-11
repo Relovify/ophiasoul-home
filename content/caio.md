@@ -79,10 +79,10 @@ calc it: Tecnología (TI)
 
 tab: Paquetes
 
-package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar.
-package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses, con un responsable nombrado de tu lado.
+package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar. :: Anteproyecto · MXN 138,750 + IVA
+package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses, con un responsable nombrado de tu lado. :: Dirección Operativa · MXN 314,500/mes + IVA
 package-note: Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Condiciones](condiciones#garantia)
-package: Proyectos a la medida :: Desarrollos más grandes después del Anteproyecto, con alcance y precio según el valor medido en él.
+package: Proyectos a la medida :: Desarrollos más grandes después del Anteproyecto, con alcance y precio según el valor medido en él. :: Cotizar
 
 == 06 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
@@ -117,7 +117,9 @@ En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 
 ^? El botón abre un correo a gtm@ophiasoul.ai. Te respondemos con opciones de horario.
 
-¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](https://ophiasoul.ai/solicitud)
+¿Prefieres contarnos antes por escrito?
+
+[6 preguntas](https://ophiasoul.ai/solicitud)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

@@ -76,14 +76,26 @@ class ContentGuardChecks(unittest.TestCase):
         pages = deepcopy(build.load_pages(None))
         home = next(page for page in pages if page["name"] == "en/home")
         for block in home["blocks"]:
-            block["lines"] = [line.replace("MXN 95 to", "MXN 96 to") for line in block["lines"]]
+            block["lines"] = [line.replace("Months 2 and 3", "Months 2 and 9") for line in block["lines"]]
         errors = StringIO()
         with patch.object(build, "load_pages", return_value=pages), redirect_stdout(StringIO()), redirect_stderr(errors):
             self.assertEqual(build.main(["--check"]), 1)
-        self.assertIn("missing numbers from Spanish twin: 95", errors.getvalue())
+        self.assertIn("missing numbers from Spanish twin: 3", errors.getvalue())
 
     def test_current_pairs_preserve_all_numbers_without_exceptions(self):
         self.assertEqual(build.check_twin_numbers(build.load_pages(None)), [])
+
+    def test_only_localised_package_button_prices_are_exempt(self):
+        pages = deepcopy(build.load_pages(None))
+        home = next(page for page in pages if page["name"] == "home")
+        for block in home["blocks"]:
+            block["lines"] = [line.replace("MXN 138,750", "MXN 138,751") for line in block["lines"]]
+        problems = build.check_twin_numbers(pages)
+        self.assertEqual(problems, [])
+        pages = self.pair("MXN 138,750", "USD 7,500")
+        self.assertEqual(build.check_twin_numbers(pages)[0].message, "missing numbers from Spanish twin: 138750")
+        pages[0]["name"] = "home"
+        self.assertEqual(build.check_twin_numbers(pages)[0].message, "missing numbers from Spanish twin: 138750")
 
 
 if __name__ == "__main__":

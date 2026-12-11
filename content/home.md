@@ -64,11 +64,11 @@ tag: Criterio y autenticidad :: En vez de contenido genérico de IA :: Criterio,
 
 label: Paquetes
 
-package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, medido en horas y dinero.
-package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses.
-package: Proyectos a la medida :: Desarrollos más grandes, con alcance y precio según el valor medido.
+package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, medido en horas y dinero. :: Anteproyecto · MXN 138,750 + IVA
+package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses. :: Dirección Operativa · MXN 314,500/mes + IVA
+package: Proyectos a la medida :: Desarrollos más grandes, con alcance y precio según el valor medido. :: Cotizar
 
-[Ver Dirección de IA y diseño de sistemas](caio)
+[Ver Dirección de IA](caio)
 
 == 07 · text · id=preguntas · layout=stack · long=allowed ==
 ## Preguntas frecuentes
@@ -78,7 +78,7 @@ Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige cont
 +++
 
 +++ ¿Para qué tamaño de empresa?
-Por empresa mediana entendemos ventas de MXN 95 a 1,900 millones al año (unos USD 5 a 100 millones).
+{company-sizes}
 +++
 
 +++ ¿Qué entrega el Anteproyecto?
@@ -86,7 +86,9 @@ Un proceso de negocio en dos semanas, con la línea base medida en horas y en di
 +++
 
 +++ ¿Y si no funciona en 4 meses?
-Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. [Condiciones](condiciones#garantia)
+Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.
+
+[Condiciones](condiciones#garantia)
 +++
 
 +++ ¿De quién es lo que se construye?
@@ -96,7 +98,7 @@ Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, segú
 +++ ¿Qué le pregunto a mi proveedor de IA? {#lista}
 Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.
 
-[Ver la lista de verificación](lista-de-verificacion) · Sin costo y sin registro.
+[Checklist](lista-de-verificacion)
 +++
 
 +++ ¿Quién está detrás?
@@ -112,7 +114,9 @@ label: Siguiente paso
 
 >> [Empieza tu primer proceso](booking:)
 
-¿Prefieres contarnos antes por escrito? [Seis preguntas cortas.](solicitud)
+¿Prefieres contarnos antes por escrito?
+
+[Preguntas](solicitud)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

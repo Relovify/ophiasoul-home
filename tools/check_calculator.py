@@ -450,7 +450,8 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert len(diagram_nodes) == 1, filename
         diagram_tag, _, diagram_path = diagram_nodes[0]
         assert diagram_tag == "figure" and is_notes(diagram_path), filename
-        assert diagram_path[-1][1].get("class") == "fold-body", filename
+        assert diagram_path[-1][1].get("class") == "note-section float-card", filename
+        assert diagram_path[-2][1].get("class") == "fold-body", filename
         diagram = Calculator(re.search(r'<figure class="method-diagram">.*?</figure>', visible, re.S)[0])
         figcaption = "How the calculator works" if lang == "en" else "Cómo calcula la calculadora"
         assert f'<figcaption>{figcaption}</figcaption>' in visible

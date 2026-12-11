@@ -65,7 +65,7 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
     },
     getElementById(id) { return id === 'tagpanel' ? tagPanel : panels[Number(id.split('-')[1])]; },
     querySelectorAll(selector) {
-      if (selector === '[data-home] #personas, [data-home] #nosotros, [data-home] #recorrido') return iconSections;
+      if (selector === '[data-home] #personas, [data-home] #nosotros, #recorrido') return iconSections;
       if (selector === '.slide.layered') return [hero];
       if (selector === '[data-outcome]') return cards;
       if (selector === '.outcome-toggle') return buttons;
@@ -229,14 +229,12 @@ check('rays cap at 30 fps and cancel frames offscreen, in hidden tabs and under 
   const reduced = fixture({ reduced: true, loaded: true }); reduced.idle();
   assert.equal(reduced.drawCount, 1); assert.equal(reduced.frames.size, 0);
 });
-check('outcome buttons toggle panels without a second icon motion controller', () => {
+check('outcomes remain visible without a toggle controller', () => {
   for (const observers of [true, false]) {
     const f = fixture({ canvas: false, observers });
     for (let i = 0; i < 3; i++) {
-      assert(f.panels[i].hidden); assert.equal(f.buttons[i].attrs['aria-expanded'], 'false');
-      f.buttons[i].handlers.click(); assert(!f.panels[i].hidden);
-      assert.equal(f.buttons[i].attrs['aria-expanded'], 'true');
-      f.buttons[i].handlers.click(); assert(f.panels[i].hidden);
+      assert(!f.panels[i].hidden);
+      assert.equal(f.buttons[i].handlers.click, undefined);
       assert.equal(f.observed.find(o => o.targets.has(f.cards[i])), undefined);
       assert(!f.cards[i].classList.contains('outcome-play'));
     }

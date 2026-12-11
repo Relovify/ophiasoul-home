@@ -64,11 +64,11 @@ tag: Judgment and authenticity :: Instead of generic AI output :: Judgment, empa
 
 label: Packages
 
-package: AI Operating Blueprint :: One business process in two weeks, measured in hours and money.
-package: AI Operating Leadership :: Your first AI process in production in 4 months.
-package: Custom projects :: Bigger builds, scoped and priced based on the measured value.
+package: AI Operating Blueprint :: One business process in two weeks, measured in hours and money. :: AI Operating Blueprint · USD 7,500
+package: AI Operating Leadership :: Your first AI process in production in 4 months. :: AI Operating Leadership · USD 17,000/month
+package: Custom projects :: Bigger builds, scoped and priced based on the measured value. :: Request a quote
 
-[See AI Systems Leadership and Design](caio)
+[See AI Leadership](caio)
 
 == 07 · text · id=preguntas · layout=stack · long=allowed ==
 ## Frequently asked questions
@@ -78,7 +78,7 @@ Jaime, as your part-time head of AI, runs your AI program with you: operations f
 +++
 
 +++ What size of company?
-By mid-sized company, we mean sales of MXN 95 to 1,900 million a year (about USD 5 to 100 million).
+{company-sizes}
 +++
 
 +++ What does the AI Operating Blueprint deliver?
@@ -86,7 +86,9 @@ One business process in two weeks, with the baseline measured in hours and in mo
 +++
 
 +++ What if it does not work in 4 months?
-If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. [Conditions](conditions#garantia)
+If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
+
+[Conditions](conditions#garantia)
 +++
 
 +++ Who owns what is built?
@@ -96,9 +98,7 @@ Code, accounts and data in your company's name, with exit clauses, under the thr
 +++ What should I ask my AI vendor? {#lista}
 The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
 
-[See the checklist](ai-vendor-checklist)
-
-Free, with no sign-up.
+[Checklist](ai-vendor-checklist)
 +++
 
 +++ Who's behind it?
@@ -116,7 +116,9 @@ label: Next step
 
 >> [Start your first process](booking:)
 
-contact: Prefer to tell us in writing first? Six short questions. :: request
+Prefer to tell us in writing first?
+
+[Questions](request)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

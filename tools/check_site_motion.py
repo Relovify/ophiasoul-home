@@ -71,7 +71,8 @@ class SiteMotionChecks(unittest.TestCase):
     def test_art_and_functional_sequences_restore_only_requested_motion(self):
         names = set(re.findall(r"animation:\s*([\w-]+)", CSS))
         self.assertEqual(names - {"none"}, {"logo-drift", "hero-rim", "hero-glyph-float", "hero-metal-pulse", "hero-metal-sweep",
-                                             "gear-turn", "memory-float", "memory-breathe", "icon-draw", "icon-fade"})
+                                             "gear-turn", "memory-float", "memory-breathe", "icon-draw", "icon-fade",
+                                             "step-light", "step-light-down", "flow-light"})
         reduced = CSS.split("@media (prefers-reduced-motion: reduce) {", 2)[-1]
         for selector in (".cover-mark", ".mark-sheen::after", ".art-gears::before", ".ml-faint",
                          ".ml-bright"):

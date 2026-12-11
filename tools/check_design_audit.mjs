@@ -606,10 +606,11 @@ check('header initialization failure never enables hiding', () => {
   assert(!f.html.classList.contains('header-ready'));
 });
 
-check('home outcome panels and capability icons use approved labels and real controls', () => {
+check('home outcomes stay visible and capability icons retain real controls', () => {
   for (const prefix of ['', 'en/']) {
     const source = readFileSync(new URL(prefix + 'index.html', root), 'utf8');
-    assert.equal([...source.matchAll(/class="outcome-toggle" aria-expanded="true" aria-controls="[^"]+"/g)].length, 3);
+    assert.equal([...source.matchAll(/class="outcome-toggle"/g)].length, 0);
+    assert.equal([...source.matchAll(/class="outcome-card float-card"/g)].length, 3);
     assert.equal([...source.matchAll(/class="capability-icon"/g)].length, 9);
     assert.equal([...source.matchAll(/class="ml-prog"/g)].length, 6);
     assert(!/class="fill"|log-tick|log-bar/.test(source));
@@ -619,6 +620,35 @@ check('removed decorative controllers cannot opt content into hidden states', ()
   for (const token of ['motion-reveal', 'motion-visible', 'motion-shining', 'button-shine', 'section-tabs', '--band-opacity']) {
     assert(!script.includes(token), token);
   }
+});
+check('connector light pauses offscreen and fills enter once without hiding result text', () => {
+  const controller = script.slice(script.indexOf('  var motionTargets ='), script.indexOf('  var deferredGears ='));
+  assert(controller.startsWith('  var motionTargets ='));
+  let callback, visibility;
+  const targets = Array.from({ length: 4 }, () => ({ classList: classes(''), getBoundingClientRect: () => ({ top: 100, bottom: 300 }) }));
+  const observed = [];
+  const document = { hidden: false, querySelectorAll: () => targets,
+    addEventListener(name, fn) { assert.equal(name, 'visibilitychange'); visibility = fn; } };
+  const window = { innerHeight: 900, IntersectionObserver: class {
+    constructor(fn, options) { callback = fn; assert.equal(options.threshold, .15); }
+    observe(target) { observed.push(target); }
+  } };
+  runInNewContext(controller, { document, window, Array });
+  assert.deepEqual(observed, targets);
+  for (const target of targets) {
+    assert(target.classList.contains('fill-ready'));
+    callback([{ target, isIntersecting: true }]);
+    assert(target.classList.contains('motion-active'));
+    assert(target.classList.contains('has-entered'));
+    callback([{ target, isIntersecting: false }]);
+    assert(!target.classList.contains('motion-active'));
+    assert(target.classList.contains('has-entered'));
+  }
+  document.hidden = true; visibility();
+  assert(targets.every(target => !target.classList.contains('motion-active')));
+  document.hidden = false; visibility();
+  assert(targets.every(target => target.classList.contains('motion-active')));
+  assert(!controller.includes('target.hidden'));
 });
 check('named logo loops wait for fonts, keep 32 px per second on resize and pause off screen', () => {
   for (const observer of [false, true]) {

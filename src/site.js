@@ -126,14 +126,7 @@
     });
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('.outcome-toggle'), function (button) {
-    var panel = document.getElementById(button.getAttribute('aria-controls'));
-    if (!panel) return;
-    function expand(open) { panel.hidden = !open; button.setAttribute('aria-expanded', String(open)); }
-    button.addEventListener('click', function () { expand(button.getAttribute('aria-expanded') !== 'true'); });
-    expand(false);
-  });
-  var iconSections = document.querySelectorAll('[data-home] #personas, [data-home] #nosotros, [data-home] #recorrido');
+  var iconSections = document.querySelectorAll('[data-home] #personas, [data-home] #nosotros, #recorrido');
   if (iconSections.length && window.IntersectionObserver) {
     var iconObserver = new window.IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -145,6 +138,26 @@
     Array.prototype.forEach.call(iconSections, function (section) {
       section.classList.add('icons-ready');
       iconObserver.observe(section);
+    });
+  }
+  // Decorative fills run once. Connector light runs only while visible.
+  var motionTargets = document.querySelectorAll('.home-phases, .travel-steps, .offer-flow, .technical, .department-shares');
+  if (motionTargets.length && window.IntersectionObserver) {
+    var motionObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle('motion-active', entry.isIntersecting && !document.hidden);
+        if (entry.isIntersecting) entry.target.classList.add('has-entered');
+      });
+    }, { threshold: 0.15 });
+    Array.prototype.forEach.call(motionTargets, function (target) {
+      target.classList.add('fill-ready');
+      motionObserver.observe(target);
+    });
+    document.addEventListener('visibilitychange', function () {
+      Array.prototype.forEach.call(motionTargets, function (target) {
+        var box = target.getBoundingClientRect();
+        target.classList.toggle('motion-active', !document.hidden && box.bottom > 0 && box.top < window.innerHeight);
+      });
     });
   }
   var deferredGears = document.querySelectorAll('.slide:not(.cover) > .art-gears');
@@ -343,6 +356,7 @@
   function fieldLines(t) {
     // No static blueprint or moving light in reduced motion, including after image load.
     if (still || !matrixBox || !wireImage.complete || !wireImage.naturalWidth) return;
+    t *= .45;
     var w = matrixBox[2], h = matrixBox[3], radius = Math.max(20, Math.min(40, w / 15));
     lightCtx.setTransform(1, 0, 0, 1, 0, 0);
     lightCtx.globalCompositeOperation = 'source-over'; lightCtx.globalAlpha = 1;
@@ -366,7 +380,9 @@
     lightCtx.setTransform(1, 0, 0, 1, 0, 0); lightCtx.globalAlpha = 1;
     lightCtx.globalCompositeOperation = 'destination-in';
     lightCtx.drawImage(wireMask, 0, 0);
+    ctx.globalAlpha = .35;
     ctx.drawImage(lights, matrixBox[0], matrixBox[1], w, h);
+    ctx.globalAlpha = 1;
   }
 
   function draw(t) {
