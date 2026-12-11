@@ -404,7 +404,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         for field in ("savedHours", "technicalHours", "savedValue", "technicalValue"):
             assert build.calculator_number(initial[field]) in description, (filename, field)
         assert "24" in description
-        readout = re.search(r'<p id="path-readout" class="path-readout">(.*?)</p>', visible)[1]
+        readout = re.search(r'<div id="path-readout" class="path-readout">(.*?</dl>)</div>', visible)[1]
         assert readout == build.calculator_path_readout(datasets[lang], 12, initial["savedHours"], initial["savedValue"]), filename
         for month in (6, 12, 18, 24):
             assert f'data-month="{month}"' in visible
@@ -550,7 +550,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                         "Saved" if lang == "en" else "Ahorradas", "$ a month" if lang == "en" else "$ al mes"]
         for card in re.findall(r'<article class="department-card"[^>]*>(.*?)</article>', visible):
             glyphs = re.findall(r'(<svg\b[^>]*>.*?</svg>)<span class="metric-label" aria-hidden="true">(.*?)</span>', card)
-            assert [html.unescape(text) for _, text in glyphs] == short_labels, filename
+            assert [html.unescape(text) for _, text in glyphs] == short_labels[2:] + short_labels, filename
             assert all('aria-hidden="true"' in icon for icon, _ in glyphs), filename
         for index in range(7):
             for name in ("people", "cost"):

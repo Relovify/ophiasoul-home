@@ -313,6 +313,22 @@ for (const lang of ['es', 'en']) {
       assert(f.elements.get('company-sample').textContent.includes(sales[i]));
     });
   });
+  check(lang + ': collapsed readouts keep three live figures for every sample', () => {
+    const f = fixture(lang); f.run();
+    for (const segment of Object.keys(expected[lang])) {
+      f.select(segment);
+      f.model.departments.forEach((department, i) => {
+        for (const field of ['repetitive', 'saved', 'money']) {
+          assert.equal(f.elements.get('summary-' + field + '-' + i).textContent,
+            f.elements.get('row-' + field + '-' + i).textContent);
+        }
+      });
+    }
+    f.include(1, false);
+    assert.equal(f.elements.get('summary-repetitive-1').textContent, '0 h');
+    assert.equal(f.elements.get('summary-saved-1').textContent, '0 h');
+    assert.equal(f.elements.get('summary-money-1').textContent, '$0');
+  });
   check(lang + ': possible path follows samples, horizons, pointer, keyboard and zero totals', () => {
     const f = fixture(lang); f.run();
     assert(!f.elements.get('path-horizon').hidden);
@@ -332,10 +348,13 @@ for (const lang of ['es', 'en']) {
     };
     const assertReadout = (month, horizon) => {
       const t = totals();
-      const text = f.model.pathReadout.replace('{hours} h', '{hours}').replace('{value} ' + currency, '{value}').replace('{month}', month)
-        .replace('{hours}', compact(interpolate(month, horizon, t.savedHours, t.technicalHours), currency, false))
-        .replace('{value}', compact(interpolate(month, horizon, t.savedValue, t.technicalValue), currency));
-      assert.equal(f.elements.get('path-readout').textContent, text);
+      assert.equal(f.elements.get('path-readout-month').textContent, String(month));
+      const hours = interpolate(month, horizon, t.savedHours, t.technicalHours);
+      const value = interpolate(month, horizon, t.savedValue, t.technicalValue);
+      assert.equal(f.elements.get('path-readout-hours').textContent, compact(hours, currency, false));
+      assert.equal(f.elements.get('path-readout-value').textContent, compact(value, currency));
+      assert.equal(f.elements.get('path-readout-hours').getAttribute('data-exact'), String(Math.round(Number(hours.toFixed(2)))));
+      assert.equal(f.elements.get('path-readout-value').getAttribute('data-exact'), String(Math.round(Number(value.toFixed(2)))));
       assert.equal(parseFloat(f.elements.get('path-marker').style.left).toFixed(6), ((10 + 220 * month / horizon) / 240 * 100).toFixed(6));
       const y = 140 - 120 * interpolate(month, horizon, t.savedHours, t.technicalHours) / Math.max(t.technicalHours, 1);
       assert.equal(parseFloat(f.elements.get('path-marker').style.top).toFixed(6), (y / 160 * 100).toFixed(6));

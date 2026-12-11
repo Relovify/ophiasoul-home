@@ -1586,9 +1586,13 @@ def calculator_figure(value: float, dataset: dict, monetary: bool = False) -> st
 
 
 def calculator_path_readout(dataset: dict, month: int, hours: float, value: float) -> str:
-    template = dataset["pathReadout"].replace("{hours} h", "{hours}").replace("{value} " + dataset["currency"], "{value}")
-    return template.format(month=month, hours=calculator_figure(hours, dataset),
-                           value=calculator_figure(value, dataset, True))
+    return (f'<p class="path-readout-title">{html.escape(dataset["pathReadout"])}</p>'
+            f'<dl class="path-readout-items"><div><dt>{html.escape(dataset["pathMonthLabel"])}</dt>'
+            f'<dd id="path-readout-month">{month}</dd></div>'
+            f'<div><dt>{html.escape(dataset["pathHoursLabel"])}</dt>'
+            f'<dd id="path-readout-hours" {calculator_figure_attrs(hours, dataset)}>{calculator_headline(hours, dataset)}</dd></div>'
+            f'<div><dt>{html.escape(dataset["pathValueLabel"])}</dt>'
+            f'<dd id="path-readout-value" {calculator_figure_attrs(value, dataset, True)}>{calculator_headline(value, dataset, True)}</dd></div></dl>')
 
 
 def calculator_icon(paths: str, title: str, viewbox: str = "0 0 32 32", decorative: bool = False) -> str:
@@ -1661,7 +1665,7 @@ def render_calculator_path(dataset: dict, totals: dict, horizon: int = 24) -> st
             f'<div id="path-ticks" class="path-ticks" aria-hidden="true">{"".join(ticks)}</div>'
             f'<p class="path-months" aria-hidden="true">{esc(dataset["pathMonthsWord"])}</p></div>'
             f'<div id="path-milestones" class="path-milestones">{"".join(milestones)}</div>'
-            f'<p id="path-readout" class="path-readout">{readout}</p>'
+            f'<div id="path-readout" class="path-readout">{readout}</div>'
             f'<p class="path-caption">{esc(dataset["pathCaption"])}</p>'
             f'<table id="path-table" class="sr-only"><caption>{esc(dataset["pathTitle"])}</caption>'
             f'<thead><tr><th scope="col">{esc(dataset["pathMonthLabel"])}</th>'
@@ -1844,15 +1848,20 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                             f'step="{1 if is_cost else step:g}" data-step="{1 if is_cost else step:g}" '
                             f'value="{round(value) if is_cost else value:g}" autocomplete="off" disabled></div>'
                             f'</div><div class="{"people-track" if not is_cost else "cost-track"}">{slider}</div></div>')
+        def department_readout(prefix: str, collapsed: bool = False) -> str:
+            attrs = f' id="department-summary-{index}" hidden' if collapsed else ""
+            classes = "department-readout department-summary" if collapsed else "department-readout"
+            return (f'<dl class="{classes}"{attrs}><div><dt>{glyph("repetitive", labels["repetitive"], True)}{short_label("repetitive")}<span class="sr-only">{label("repetitive")}</span></dt>'
+                    f'<dd id="{prefix}-repetitive-{index}">{hours(row["repetitive"])}</dd></div>'
+                    f'<div><dt>{glyph("saved", labels["saved"], True)}{short_label("saved")}<span class="sr-only">{label("saved")}</span></dt><dd id="{prefix}-saved-{index}">{hours(row["saved"])}</dd></div>'
+                    f'<div><dt>{glyph("month-value", labels["month-value"], True)}{short_label("month-value")}<span class="sr-only">{label("month-value")} ({currency})</span></dt><dd id="{prefix}-money-{index}">{money(row["savedValue"])}</dd></div></dl>')
+
         cards.append(f'<article class="department-card" id="department-{index}" aria-labelledby="dept-{key}">'
                      f'<div class="department-head"><h3 id="dept-{key}"><button type="button" class="department-toggle" disabled autocomplete="off" id="toggle-{index}" aria-expanded="true" aria-controls="department-body-{index}">{calculator_icon(icons[index], labels[key], decorative=True)}{label(key)}</button></h3>'
                      f'<label class="include-toggle"><input id="include-{index}" type="checkbox" role="switch" '
                      f'aria-checked="true" aria-label="{label("include")} {label(key)}" checked autocomplete="off" disabled>'
-                     f'<span aria-hidden="true"></span></label></div><p class="department-summary text-note" id="department-summary-{index}" hidden></p><div id="department-body-{index}">{"".join(controls)}'
-                     f'<dl class="department-readout"><div><dt>{glyph("repetitive", labels["repetitive"], True)}{short_label("repetitive")}<span class="sr-only">{label("repetitive")}</span></dt>'
-                     f'<dd id="row-repetitive-{index}">{hours(row["repetitive"])}</dd></div>'
-                     f'<div><dt>{glyph("saved", labels["saved"], True)}{short_label("saved")}<span class="sr-only">{label("saved")}</span></dt><dd id="row-saved-{index}">{hours(row["saved"])}</dd></div>'
-                     f'<div><dt>{glyph("month-value", labels["month-value"], True)}{short_label("month-value")}<span class="sr-only">{label("month-value")} ({currency})</span></dt><dd id="row-money-{index}">{money(row["savedValue"])}</dd></div></dl></div></article>')
+                     f'<span aria-hidden="true"></span></label></div>{department_readout("summary", True)}<div id="department-body-{index}">{"".join(controls)}'
+                     f'{department_readout("row")}</div></article>')
         share = row["savedValue"] / initial["savedValue"] * 100
         bars.append(f'<div class="department-share" id="share-{index}"><div class="share-caption"><span>{label(key)}</span>'
                     f'<span><span class="sr-only">{label("month-value")} ({currency}) </span>'
@@ -2023,13 +2032,14 @@ def company_sizes(lang: str) -> str:
     for segment in data["segments"][1:]:
         token = next(t["text"] for t in segment["tokens"] if t["icon"] == "money")
         if token == "—":
-            # The US small-business dataset defines staff only, not annual sales.
-            value = "annual sales not specified"
+            value = next(t["text"] for t in segment["tokens"] if t["icon"] == "people") + " people"
         else:
             value = ("over " if lang == "en" else "más de ") if token.startswith(">") else ""
             value += data["currency"] + " " + token.replace("$", "").lstrip(">")
-        sizes.append(segment["label"] + " " + value)
-    return ("Annual sales: " if lang == "en" else "Ventas anuales: ") + " · ".join(sizes) + "."
+            if lang == "en" and segment["key"] == "mid":
+                value += " annual revenue"
+        sizes.append(segment["label"] + (": " if lang == "en" else " ") + value)
+    return ("" if lang == "en" else "Ventas anuales: ") + " · ".join(sizes) + "."
 
 
 def capability_icon(index: int) -> str:
@@ -2124,8 +2134,12 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             for card in it["cards"]:
                 if card.get("note"):
                     notes.append(f'<p class="small terms package-note">{inline(card["note"], ext)}</p>')
-                label = inline(card["button"], ext)
-                button = render_cta(label, BOOKING_HREF, cta_icon, " cta-outline" if kind == "home" else "")
+                name, separator, price = card["button"].partition(" · ")
+                label = f'<span class="package-button-copy"><span class="package-button-name">{inline(name, ext)}</span>'
+                if separator:
+                    label += f' <span class="package-button-price">{inline(price, ext)}</span>'
+                label += '</span>'
+                button = render_cta(label, BOOKING_HREF, cta_icon, " cta-outline package-button")
                 cards.append(f'<article class="package-card float-card"><h3>{inline(card["title"], ext)}</h3>'
                              f'<p>{inline(card["text"], ext)}</p><p class="action">{button}</p></article>')
             parts.append('<div class="package-cards">' + "".join(cards) + '</div>' + "".join(notes))

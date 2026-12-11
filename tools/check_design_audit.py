@@ -519,7 +519,7 @@ class DesignAuditChecks(unittest.TestCase):
                 with self.subTest(lang=lang, horizon=horizon):
                     source = build.render_calculator_path(dataset, totals, horizon)
                     expected = build.calculator_path_readout(dataset, 12, totals["savedHours"], totals["savedValue"])
-                    self.assertTrue(f'<p id="path-readout" class="path-readout">{expected}</p>' in source)
+                    self.assertTrue(f'<div id="path-readout" class="path-readout">{expected}</div>' in source)
                     nodes = {a["id"]: a for _, a in Page(source).nodes if "id" in a}
                     self.assertEqual(nodes["path-marker"]["style"],
                                      f'left:{(10 + 220 * 12 / horizon) / 240 * 100:.2f}%;'
@@ -635,9 +635,10 @@ class DesignAuditChecks(unittest.TestCase):
                         self.assertEqual(len(Page(card).elements("h3")), 1)
                         buttons = [a for a in Page(card).elements("a") if "cta" in a.get("class", "").split()]
                         self.assertEqual(len(buttons), 1)
-                        labels = (["AI Operating Blueprint · USD 7,500", "AI Operating Leadership · USD 17,000/month", "Request a quote"]
-                                  if lang else ["Anteproyecto · MXN 138,750 + IVA", "Dirección Operativa · MXN 314,500/mes + IVA", "Cotizar"])
+                        labels = (["AI Operating Blueprint USD 7,500", "AI Operating Leadership USD 17,000/month", "Request a quote"]
+                                  if lang else ["Anteproyecto MXN 138,750 + IVA", "Dirección Operativa MXN 314,500/mes + IVA", "Cotizar"])
                         self.assertEqual(next(n["text"] for n in MotionPage(card).nodes if n["tag"] == "a"), labels[i])
+                        self.assertEqual(buttons[0]["class"], "cta cta-outline package-button")
                 guarantee = "If, for reasons on our side," if lang else "Si por causas nuestras"
                 self.assertNotIn(guarantee, product.split('id="recorrido"', 1)[1].split("</section>", 1)[0])
                 self.assertIn(guarantee, product.split('id="paquetes"', 1)[1].split("</section>", 1)[0])

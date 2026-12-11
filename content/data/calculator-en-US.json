@@ -16,7 +16,7 @@
   "pathMonthLabel": "Month",
   "pathHoursLabel": "Hours a month",
   "pathValueLabel": "Value a month (USD)",
-  "pathReadout": "Illustrative capacity value · Month {month} · {hours} h · {value} USD a month",
+  "pathReadout": "Illustrative capacity value",
   "pathDescription": "Monthly level at month 12: {savedHours} hours a month ({savedValue}). Automatable (ceiling): {technicalHours} hours a month ({technicalValue}). Illustrative path from month 0 to the ceiling at month {horizon}.",
   "pathKeyboardHint": "Use the Left and Right arrow keys to explore one month at a time.",
   "departments": [

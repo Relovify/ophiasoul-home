@@ -494,8 +494,9 @@
       pathMonth = Math.max(0, Math.min(pathHorizon, Math.round(month)));
       var hours = pathValue(pathMonth, pathTotals.savedHours, pathTotals.technicalHours);
       var value = pathValue(pathMonth, pathTotals.savedValue, pathTotals.technicalValue);
-      var template = model.pathReadout.replace('{hours} h', '{hours}').replace('{value} ' + currency, '{value}');
-      el('path-readout').innerHTML = pathTemplate(template, { month: pathMonth, hours: figure(hours), value: figure(value, true) });
+      put('path-readout-month', String(pathMonth));
+      putFigure('path-readout-hours', hours);
+      putFigure('path-readout-value', value, true);
       el('path-marker').style.left = String(pathX(pathMonth) / 240 * 100) + '%';
       el('path-marker').style.top = String(pathY(hours) / 160 * 100) + '%';
     };
@@ -624,9 +625,9 @@
         put('row-repetitive-' + i, hoursText(row.repetitive));
         put('row-saved-' + i, hoursText(row.saved));
         put('row-money-' + i, money.format(row.savedValue));
-        put('department-summary-' + i, model.pathCeilingLabel + ' ' + hoursText(row.repetitive) + ' · ' +
-          (english ? 'Saved' : 'Ahorradas') + ' ' + hoursText(row.saved) + ' · ' +
-          (english ? '$ a month' : '$ al mes') + ' ' + money.format(row.savedValue));
+        put('summary-repetitive-' + i, hoursText(row.repetitive));
+        put('summary-saved-' + i, hoursText(row.saved));
+        put('summary-money-' + i, money.format(row.savedValue));
         put('share-money-' + i, money.format(row.savedValue));
         Object.keys(row).forEach(function (key) {
           put('exact-' + key + '-' + i, key === 'saved' || key === 'repetitive' ? hoursText(row[key]) : money.format(row[key]) + ' ' + currency);
