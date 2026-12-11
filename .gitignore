@@ -1,1 +1,4 @@
 __pycache__/
+
+# Temporary Chrome data folders from tools/page_weight.mjs
+tools/.page-weight-chrome-*/
