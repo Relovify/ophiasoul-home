@@ -1,0 +1,74 @@
+--- a/content/en/caio.md
++++ b/content/en/caio.md
+@@ -22,7 +22,7 @@
+ >> [Let's talk](booking:)
+ 
+ == 02 · text · id=partida ==
+-## Where most companies start
++## The starting point
+ 
+ In many companies, AI already lives in pilots, in personal accounts and in trials that never reached production.
+ 
+@@ -33,11 +33,15 @@
+ 
+ Ophiasoul takes on your company's AI leadership part time and leads the transformation from within, without the long-term commitment of a full-time executive.
+ 
++It includes a clear strategy for what comes next.
++
+ Jaime, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
+ 
+ ### Why we work part-time inside your company
+ 
+ An outside advisor holds no place in your organization and only gives recommendations. A full-time Chief AI Officer costs more than a mid-sized company can carry when it is not itself an AI company. Ophiasoul works inside your company for a few months, as part of the team, without the long-term commitment or the cost of a full-time hire.
++
++In English, this role is called Chief AI Officer, working on a fractional basis.
+ 
+ == 04 · calculator · id=calc · screens=2 ==
+ ## What is it worth to give your team hours back?
+@@ -117,6 +121,8 @@
+ 
+ ^? The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
+ 
++Prefer to tell us in writing first? [Six short questions.](https://ophiasoul.ai/solicitud)
++
+ == 09 · footer ==
+ Ophiasoul · Oficinas Valle, S.A. de C.V.
+ 
+--- a/content/en/conditions.md
++++ b/content/en/conditions.md
+@@ -30,7 +30,7 @@
+ 
+ This is an estimate with your assumptions, not a promise of results. The AI Operating Blueprint measures the real baseline of one process in two weeks.
+ 
+-Each person counts 195.3 productive hours a month, based on the legal 48-hour week in force in 2026. The figures are sample companies built from public sources, not measurements of your company.
++Each person counts 195.3 productive hours a month, based on the legal 48-hour week in force in 2026. The figures are from sample companies built from public sources, not measurements of your company.
+ 
+ == 05 · text · id=lista ==
+ ## The checklist
+--- a/content/en/home.md
++++ b/content/en/home.md
+@@ -50,12 +50,12 @@
+ ## We run our company on what we build.
+ 
+ tag: Evidence :: Instead of hallucinations :: Every action verified against evidence.
+-tag: Records and artifacts :: Instead of actions no one can see :: Records and artifacts for every step.
++tag: Records and artifacts :: Instead of acting blindly :: Records and artifacts for every step.
+ tag: Privacy filters :: Instead of external models training on your data :: Privacy filters, local processing where possible, your IP protected and ongoing security updates.
+ tag: Open models :: Instead of paying for the priciest model for everything :: The right model and effort for each step, with open models where they suffice.
+ tag: Session hygiene :: Instead of defaults :: Dynamic model and effort settings, context management and session hygiene so every token does more work.
+-tag: Specialised, private context :: Instead of average context :: Your company's own specialised, private context, in your name.
+-tag: Governance :: Instead of no governance :: Governance built for you, with auditable records and clear accountability.
++tag: Private context :: Instead of average context :: Your company's own specialised, private context, in your name.
++tag: Governance :: Instead of no governance :: Governance built for you, with auditable records and clear owners.
+ tag: AI speed :: Instead of work that waits on people :: AI speed in communication, intake, processing and publishing, with a person approving what matters.
+ tag: Judgment and authenticity :: Instead of generic AI output :: Judgment, empathy, emotion and authenticity built into the rubrics we use to evaluate every result.
+ 
+@@ -104,7 +104,7 @@
+ +++ Who's behind it?
+ Behind Ophiasoul is Jaime.
+ 
+-He leads your AI program alongside you, from within your company.
++He leads your AI program with you, from inside your operation.
+ 
+ [Meet Jaime](about)
+ +++

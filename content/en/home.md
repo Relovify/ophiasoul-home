@@ -50,12 +50,12 @@ phase: From month 4 :: In production :: Improvements, monthly report, change man
 ## We run our company on what we build.
 
 tag: Evidence :: Instead of hallucinations :: Every action verified against evidence.
-tag: Records and artifacts :: Instead of actions no one can see :: Records and artifacts for every step.
+tag: Records and artifacts :: Instead of acting blindly :: Records and artifacts for every step.
 tag: Privacy filters :: Instead of external models training on your data :: Privacy filters, local processing where possible, your IP protected and ongoing security updates.
 tag: Open models :: Instead of paying for the priciest model for everything :: The right model and effort for each step, with open models where they suffice.
 tag: Session hygiene :: Instead of defaults :: Dynamic model and effort settings, context management and session hygiene so every token does more work.
-tag: Specialised, private context :: Instead of average context :: Your company's own specialised, private context, in your name.
-tag: Governance :: Instead of no governance :: Governance built for you, with auditable records and clear accountability.
+tag: Private context :: Instead of average context :: Your company's own specialised, private context, in your name.
+tag: Governance :: Instead of no governance :: Governance built for you, with auditable records and clear owners.
 tag: AI speed :: Instead of work that waits on people :: AI speed in communication, intake, processing and publishing, with a person approving what matters.
 tag: Judgment and authenticity :: Instead of generic AI output :: Judgment, empathy, emotion and authenticity built into the rubrics we use to evaluate every result.
 
@@ -104,7 +104,7 @@ Free, with no sign-up.
 +++ Who's behind it?
 Behind Ophiasoul is Jaime.
 
-He leads your AI program alongside you, from within your company.
+He leads your AI program with you, from inside your operation.
 
 [Meet Jaime](about)
 +++

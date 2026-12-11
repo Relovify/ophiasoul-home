@@ -30,7 +30,7 @@ Running means that the agreed process is in real use in your operation and meets
 
 This is an estimate with your assumptions, not a promise of results. The AI Operating Blueprint measures the real baseline of one process in two weeks.
 
-Each person counts 195.3 productive hours a month, based on the legal 48-hour week in force in 2026. The figures are sample companies built from public sources, not measurements of your company.
+Each person counts 195.3 productive hours a month, based on the legal 48-hour week in force in 2026. The figures are from sample companies built from public sources, not measurements of your company.
 
 == 05 · text · id=lista ==
 ## The checklist

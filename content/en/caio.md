@@ -22,7 +22,7 @@ label: AI Systems Leadership and Design
 >> [Let's talk](booking:)
 
 == 02 · text · id=partida ==
-## Where most companies start
+## The starting point
 
 In many companies, AI already lives in pilots, in personal accounts and in trials that never reached production.
 
@@ -33,11 +33,15 @@ Trying it is easy. The hard part is a real business process that runs every day,
 
 Ophiasoul takes on your company's AI leadership part time and leads the transformation from within, without the long-term commitment of a full-time executive.
 
+It includes a clear strategy for what comes next.
+
 Jaime, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
 
 ### Why we work part-time inside your company
 
 An outside advisor holds no place in your organization and only gives recommendations. A full-time Chief AI Officer costs more than a mid-sized company can carry when it is not itself an AI company. Ophiasoul works inside your company for a few months, as part of the team, without the long-term commitment or the cost of a full-time hire.
+
+In English, this role is called Chief AI Officer, working on a fractional basis.
 
 == 04 · calculator · id=calc · screens=2 ==
 ## What is it worth to give your team hours back?
@@ -116,6 +120,8 @@ On the call we look at your process and, if it makes sense, agree when to start.
 >> [Let's talk](booking:)
 
 ^? The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
+
+Prefer to tell us in writing first? [Six short questions.](https://ophiasoul.ai/solicitud)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
