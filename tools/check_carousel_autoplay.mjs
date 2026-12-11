@@ -42,9 +42,12 @@ await withBrowser(async ({ context, base }) => {
         await strip.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
         await running(index);
         const time = await strip.locator('.logo-scroll').evaluate(node => node.getAnimations()[0].currentTime);
-        await page.waitForTimeout(100);
-        assert(await strip.locator('.logo-scroll').evaluate(node => node.getAnimations()[0].currentTime) > time,
-          `${path} ${width}: animation time did not advance`);
+        // A just-started animation can still hold its start time for a frame or two, so give it
+        // up to one second to move past the sampled time; a stalled loop still fails here.
+        await page.waitForFunction(([index, start]) => {
+          const row = document.querySelectorAll('.logo-strip')[index].querySelector('.logo-scroll');
+          return row.getAnimations()[0].currentTime > start;
+        }, [index, time], { timeout: 1000 }).catch(() => assert.fail(`${path} ${width}: animation time did not advance`));
         const toggle = strip.locator('.logo-toggle');
         assert(await toggle.isVisible(), `${path} ${width}: missing pause button`);
         await toggle.evaluate(node => node.click());
