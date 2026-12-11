@@ -81,7 +81,7 @@
 
   var tagButtons = document.querySelectorAll('[data-tag]');
   var tagCopies = document.querySelectorAll('[data-tag-copy]');
-  var selectedTag, tagPanel, tagHome, tagSlot, tagMotionTimer;
+  var selectedTag, tagPanel, tagHome, tagSlot;
   var phoneTags = window.matchMedia('(max-width: 619.98px)');
   function placeTagPanel() {
     if (!selectedTag) return;
@@ -107,11 +107,8 @@
     selectedTag = button;
     Array.prototype.forEach.call(tagButtons, function (tag) {
       var chosen = tag === button;
-      tag.classList.toggle('tag-selected', chosen);
       tag.setAttribute('aria-pressed', String(chosen));
     });
-    window.clearTimeout(tagMotionTimer);
-    tagMotionTimer = window.setTimeout(function () { button.classList.remove('tag-selected'); }, 580);
     Array.prototype.forEach.call(tagCopies, function (copy) {
       copy.hidden = copy.getAttribute('data-tag-copy') !== button.getAttribute('data-tag');
     });
@@ -136,9 +133,8 @@
     button.addEventListener('click', function () { expand(button.getAttribute('aria-expanded') !== 'true'); });
     expand(false);
   });
-  var outcomeCards = document.querySelectorAll('[data-outcome]');
   var iconSections = document.querySelectorAll('[data-home] #personas, [data-home] #nosotros, [data-home] #recorrido');
-  if (iconSections.length && window.IntersectionObserver && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (iconSections.length && window.IntersectionObserver) {
     var iconObserver = new window.IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
@@ -146,21 +142,11 @@
         iconObserver.unobserve(entry.target);
       });
     }, { threshold: 0.12 });
-    Array.prototype.forEach.call(iconSections, function (section) { iconObserver.observe(section); });
+    Array.prototype.forEach.call(iconSections, function (section) {
+      section.classList.add('icons-ready');
+      iconObserver.observe(section);
+    });
   }
-  if (outcomeCards.length && window.IntersectionObserver) {
-    var outcomeObserver = new window.IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('outcome-play');
-        outcomeObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0.35 });
-    Array.prototype.forEach.call(outcomeCards, function (card) { outcomeObserver.observe(card); });
-  } else {
-    Array.prototype.forEach.call(outcomeCards, function (card) { card.classList.add('outcome-play'); });
-  }
-
   var deferredGears = document.querySelectorAll('.slide:not(.cover) > .art-gears');
   if (deferredGears.length && window.IntersectionObserver) {
     var gearsObserver = new window.IntersectionObserver(function (entries) {

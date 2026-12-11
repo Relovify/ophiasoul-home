@@ -71,15 +71,14 @@ class SiteMotionChecks(unittest.TestCase):
     def test_art_and_functional_sequences_restore_only_requested_motion(self):
         names = set(re.findall(r"animation:\s*([\w-]+)", CSS))
         self.assertEqual(names - {"none"}, {"logo-drift", "hero-rim", "hero-glyph-float", "hero-metal-pulse", "hero-metal-sweep",
-                                             "gear-turn", "memory-float", "memory-breathe", "hours-return", "process-run",
-                                             "approval-arrive", "record-write", "capability-select", "icon-draw",
-                                             "icon-sweep", "icon-fan", "icon-drip", "icon-lift", "icon-blink",
-                                             "icon-close", "icon-light", "icon-flicker", "icon-tip", "icon-tick",
-                                             "icon-confirm", "icon-stamp"})
+                                             "gear-turn", "memory-float", "memory-breathe", "icon-draw", "icon-fade"})
         reduced = CSS.split("@media (prefers-reduced-motion: reduce) {", 2)[-1]
         for selector in (".cover-mark", ".mark-sheen::after", ".art-gears::before", ".ml-faint",
-                         ".ml-bright", ".outcome-icon *", ".tag .capability-icon"):
+                         ".ml-bright"):
             self.assertIn(selector, reduced)
+        self.assertIn("icon-fade 200ms", CSS)
+        self.assertNotIn(".outcome-icon *", reduced)
+        self.assertNotIn(".tag .capability-icon", reduced)
         self.assertIn("animation: none; transition: none", reduced)
         self.assertIn(".logo-paused .logo-scroll", CSS)
         self.assertIn("toggle.setAttribute('aria-pressed', String(paused))", JS)

@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from fnmatch import fnmatchcase
 import html
+import hashlib
 import importlib.util
 import re
 import unittest
@@ -744,7 +745,12 @@ if (true) /a\/\/b/.test(url); // remove'''
                 self.assertTrue(any("screen" in c and "min-width: 60em" in c and "min-height: 45em" in c for c in context))
                 self.assertIn("min-height:", body)
 
-    def test_home_icons_share_accents_geometry_and_complete_rest_states(self):
+    def test_home_icons_use_exact_lucide_geometry_and_complete_rest_states(self):
+        # Frozen Lucide 0.460.0 inner markup from the brief, before pathLength injection.
+        expected = {'file-search': '022aa082113ae9a575a71d8ce2d136fa3baa8c486adc730983129d979347ca23', 'files': 'e591f23bfb6fb08c6c2e106a83d5f1bc6ac17b5a8e39aaab15a2ae4900349edc', 'filter': 'ccf914f29b3cf0f1f535e8e19f602f45552b462e4ea3fd1a12415f57ae9f63cb', 'box': '15230af2069a5e04bb809a3d789ae4fe5e626293331fa5b369f80b3c47c096bf', 'square-terminal': 'c7f291469b5149916d225747e886e2566c9a202ad36bee14526f0f514a9ae5db', 'folder-lock': '02c357ee60c3a7d840e55510a62107cd30b6525954e1daba0c71e4c440a4d59b', 'network': '54fab09183cd9531d9802213a09b6b9304ac3bfb088feee7d8d15a9421b67e44', 'zap': '070720212809b90fccb947cc663d53c8b3f8a988299c408f692bfaf5c2602cb4', 'scale': 'ec113ff6d43bf04cf95065b7d3e17c3c368f4293075f6f27dafc0890047e2695', 'timer-reset': '0ef0dc90a64fa8dba9cdb78c0cf465ab8d30d2f806d2717a7debb63c59d878de', 'workflow': '6651f1f24d41fb8e0ba04f34916e2a3e959c98c12f96842157e1f4ff128849e9', 'badge-check': '45ceae65b870755bc6e827d82c9f044e2ce14e84d869f3356df16d757cc038cc', 'drafting-compass': '6ff927d35a3ec75451152527904882f3c11d905edde0264378b2ef6d3c70c9ab', 'hammer': '23df249ff8d11cf060e9525ea6a480f05059cdeabff0689dc38989f99af541a6', 'circle-check': '8d2b658a3e1e98cce45cc6b10864b276d62bc5d908648e1434dd79c6fb82fb71'}
+        tile_names = ('file-search', 'files', 'filter', 'box', 'square-terminal', 'folder-lock', 'network', 'zap', 'scale')
+        outcome_names = ('timer-reset', 'workflow', 'badge-check')
+        phase_names = ('drafting-compass', 'hammer', 'circle-check')
         for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
             drawings = []
             for language in ('', 'en/'):
@@ -752,45 +758,88 @@ if (true) /a\/\/b/.test(url); // remove'''
                 page = MotionPage(source)
                 icons = page.with_class('capability-icon') + page.with_class('outcome-icon') + page.with_class('phase-icon')
                 self.assertEqual(len(icons), 15)
-                self.assertEqual(len(page.with_class('icon-accent')), 15)
                 self.assertEqual(len(page.with_class('phase-icon-box')), 3)
-                for icon in icons:
-                    children = [n for n in page.nodes if icon in n['parents'] and n['tag'] in ('path', 'circle', 'rect')]
+                for icon, name in zip(icons, tile_names + outcome_names + phase_names):
+                    self.assertEqual(icon['attrs'], {
+                        'class': icon['attrs']['class'], 'viewbox': '0 0 24 24', 'fill': 'none',
+                        'stroke': 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round',
+                        'stroke-linejoin': 'round', 'aria-hidden': 'true', 'focusable': 'false',
+                    })
+                    children = [n for n in page.nodes if icon in n['parents']]
                     self.assertTrue(children)
+                    self.assertTrue(all(n['tag'] in ('path', 'circle', 'rect', 'line', 'polygon') for n in children))
                     self.assertTrue(all(n['attrs'].get('pathlength') == '1' for n in children))
-                    self.assertEqual(icon['attrs']['aria-hidden'], 'true')
-                    self.assertTrue(any('icon-fill' in n['attrs'].get('class', '').split() for n in children))
-                    accent = [n for n in page.with_class('icon-accent') if icon in n['parents']]
-                    self.assertEqual(len(accent), 1)
-                    for node in accent:
-                        if node['tag'] == 'circle':
-                            self.assertGreaterEqual(float(node['attrs']['r']), 11)
-                        if node['tag'] == 'rect':
-                            self.assertGreaterEqual(float(node['attrs']['width']), 20)
-                            self.assertGreaterEqual(float(node['attrs']['height']), 17)
-                for subject in ('sweep', 'pages', 'drop', 'lid', 'cursor', 'shackle', 'node', 'bolt', 'scale', 'hand', 'check', 'stamp'):
-                    self.assertTrue(page.with_class('icon-' + subject), subject)
-                drawings.append(re.findall(r'<svg class="(?:capability-icon|demo outcome-icon[^\"]*|phase-icon)".*?</svg>', source, re.S))
+                    geometry = [(n['tag'], {k: v for k, v in n['attrs'].items() if k != 'pathlength'}) for n in children]
+                    digest = hashlib.sha256(repr(geometry).encode()).hexdigest()
+                    self.assertEqual(digest, expected[name], name)
+                for button, name in zip(page.with_class('tag'), tile_names):
+                    self.assertEqual(button['attrs']['data-tag'], str(tile_names.index(name)))
+                for subject in ('fill', 'accent', 'ink', 'cut', 'sweep', 'pages', 'drop', 'lid', 'cursor',
+                                'shackle', 'node', 'bolt', 'scale', 'hand', 'check', 'stamp'):
+                    self.assertFalse(page.with_class('icon-' + subject), subject)
+                self.assertFalse(page.with_class('demo'))
+                drawings.append(re.findall(r'<svg class="(?:capability-icon|outcome-icon[^\"]*|phase-icon)".*?</svg>', source, re.S))
             self.assertEqual(drawings[0], drawings[1])
-        parsed = list(rules((ROOT / 'src/site.css').read_text()))
+
+    def test_home_icons_draw_once_with_fade_and_no_hover_motion(self):
+        css = (ROOT / 'src/site.css').read_text()
+        parsed = list(rules(css))
         animated = [(body, context) for selector, body, context in parsed if '.icons-enter' in selector]
-        self.assertEqual(len(animated), 1)
-        self.assertIn('@media screen and (prefers-reduced-motion: no-preference)', animated[0][1])
-        self.assertNotIn('both', animated[0][0])
-        self.assertNotIn('infinite', animated[0][0])
-        self.assertFalse(any('stroke-dashoffset' in body for selector, body, context in parsed if not context))
-        # Every new subject motion is finite, below 600 ms, and screen-only.
-        subjects = {'icon-sweep', 'icon-fan', 'icon-drip', 'icon-lift', 'icon-blink', 'icon-close',
-                    'icon-light', 'icon-flicker', 'icon-tip', 'icon-tick', 'icon-confirm', 'icon-stamp'}
-        seen = set()
+        self.assertEqual(len(animated), 2)
+        for body, context in animated:
+            self.assertIn('both', body)
+            self.assertNotIn('infinite', body)
+            self.assertIn('calc(var(--icon-order, 0) * var(--icon-stagger))', body)
+            if context == ('@media screen and (prefers-reduced-motion: no-preference)',):
+                self.assertIn('icon-draw 700ms cubic-bezier(0.23, 1, 0.32, 1)', body)
+            else:
+                self.assertEqual(context, ('@media screen and (prefers-reduced-motion: reduce)',))
+                self.assertIn('icon-fade 200ms linear', body)
         for selector, body, context in parsed:
-            motion = re.search(r'animation:\s*(icon-[\w-]+)\s+([.\d]+)s', body)
-            if motion and motion[1] in subjects:
-                seen.add(motion[1])
+            if '.icons-ready' in selector:
+                self.assertTrue(any('screen' in c for c in context))
+            if '.icons-ready' in selector and ('stroke-dashoffset' in body or 'stroke-dasharray' in body):
                 self.assertEqual(context, ('@media screen and (prefers-reduced-motion: no-preference)',))
-                self.assertLess(float(motion[2]) + (.2 if motion[1] == 'icon-light' else 0), .6)
-                self.assertNotRegex(body, r'infinite|\bboth\b|\bforwards\b')
-        self.assertEqual(seen, subjects)
+                self.assertIn('stroke-dasharray: 1 1', body)
+                self.assertIn('stroke-dashoffset: 1', body)
+            if any(s in selector for s in ('.tag', '.outcome-card', '.home-phases', '.capability-icon', '.outcome-icon', '.phase-icon')):
+                self.assertNotIn('vector-effect', body)
+                self.assertNotRegex(body, r'(?:^|;)\s*(?:transform|translate|rotate|scale)\s*:')
+                self.assertNotRegex(body, r'(?:fill|stroke|color):\s*var\(--link\)')
+                if any(s in selector for s in (':hover', ':focus', 'selected', 'aria-pressed')):
+                    self.assertNotIn('animation:', body)
+        for name, properties in (('icon-draw', {'stroke-dashoffset', 'opacity'}), ('icon-fade', {'opacity'})):
+            frames = re.search(r'@keyframes ' + name + r' \{((?:[^{}]|\{[^{}]*\})*)\}', css)[1]
+            self.assertEqual(set(re.findall(r'([\w-]+):', frames)), properties)
+            self.assertIn('from {', frames)
+            self.assertIn('opacity: 0', frames)
+            self.assertIn('to {', frames)
+            self.assertIn('opacity: 1', frames)
+            if name == 'icon-draw':
+                self.assertIn('10% { opacity: 1; }', frames)
+                self.assertIn('to { stroke-dashoffset: 0; opacity: 1; }', frames)
+        screen = {s: b for s, b, c in parsed if c == ('@media screen',)}
+        self.assertIn('opacity: 0', next(b for s, b in screen.items() if '.icons-ready' in s))
+        self.assertIn('--icon-stagger: 50ms', screen['.tags, .outcome-cards, .home-phases'])
+        phone = {s: b for s, b, c in parsed if c == ('@media screen and (max-width: 619.98px)',)}
+        self.assertIn('--icon-stagger: 35ms', phone['.tags, .outcome-cards, .home-phases'])
+        for index in range(1, 9):
+            # data-tag stays stable when the floating explanation adds a phone li.
+            self.assertTrue(any(f'.tag[data-tag="{index}"]' in s and f'--icon-order: {index}' in b for s, b in screen.items()))
+        self.assertLess(8 * 50, 500)
+        self.assertLess(8 * 35, 500)
+        for removed in ('capability-select', 'icon-stamp', 'icon-sweep', 'icon-fan', 'icon-drip', 'icon-lift',
+                        'icon-blink', 'icon-close', 'icon-light', 'icon-flicker', 'icon-tip', 'icon-tick', 'icon-confirm',
+                        'hours-return', 'process-run', 'approval-arrive', 'record-write'):
+            self.assertNotIn(removed, css)
+
+    def test_home_icon_sizes_and_gold_tokens_preserve_round13_surfaces(self):
+        parsed = list(rules((ROOT / 'src/site.css').read_text()))
+        default = {s: b for s, b, c in parsed if not c}
+        art = default['.outcome-icon, .capability-icon, .phase-icon']
+        self.assertIn('color: var(--icon-gold)', art)
+        self.assertIn('filter: drop-shadow(0 1px .4px var(--icon-shade)) drop-shadow(0 -.5px .3px var(--icon-tint))', art)
+        self.assertIn('width: 100%; height: auto; aspect-ratio: 8 / 5', default['.outcome-icon'])
         screen = {s: b for s, b, c in parsed if c == ('@media screen',)}
         self.assertIn('width: 48px; height: 48px', screen['.capability-icon'])
         self.assertIn('width: 34px; height: 34px', screen['.phase-icon'])
@@ -802,18 +851,22 @@ if (true) /a\/\/b/.test(url); // remove'''
                       if s == '.capability-icon' and c == ('@media screen and (max-width: 619.98px)',)))
         self.assertFalse(any('display: none' in b for s, b, c in parsed
                              if '.phase-icon-box' in s and any('max-width' in item for item in c)))
-        accents = screen[':is(.capability-icon, .outcome-icon, .phase-icon) .icon-accent']
-        self.assertIn('color: var(--link)', accents)
-        self.assertIn('opacity: 1', accents)
-        self.assertIn('stroke-width: 4.5', screen[':is(.capability-icon, .outcome-icon, .phase-icon) .icon-ink'])
         light = next(b for s, b, c in parsed if s == ':root' and not c)
         dark = next(b for s, b, c in parsed if ':root[data-ground="dark"]' in s and c == ('@media screen',))
-        for body, tint, opacity, blue, ground in ((light, '183, 154, 86', '.20', '#3F4FF0', '#FBF9F5'),
-                                                 (dark, '216, 197, 141', '.22', '#6B77FF', '#0B0B17')):
-            self.assertIn(f'--icon-body: rgba({tint}, {opacity})', body)
+        light_tokens = dict(re.findall(r'(--[\w-]+):\s*(#[0-9A-Fa-f]{6})', light))
+        dark_tokens = dict(light_tokens, **dict(re.findall(r'(--[\w-]+):\s*(#[0-9A-Fa-f]{6})', dark)))
+        for body, tokens, tint, blue, ground in ((light, light_tokens, '183, 154, 86', '#3F4FF0', '#FBF9F5'),
+                                                 (dark, dark_tokens, '216, 197, 141', '#6B77FF', '#0B0B17')):
+            self.assertEqual([tokens[k] for k in ('--icon-gold', '--icon-tint', '--icon-shade')],
+                             ['#B79A56', '#D8C58D', '#75602F'])
+            self.assertNotIn('--icon-body', body)
             self.assertIn(f'--tile-wash: rgba({tint}, .06)', body)
             self.assertIn(f'--tile-wash-selected: rgba({tint}, .12)', body)
             self.assertGreaterEqual(contrast(blue, ground), 3)
+        printed = {s: b for s, b, c in parsed if c == ('@media print',)}
+        self.assertIn('display: block', printed['.phase-icon-box'])
+        self.assertFalse(any('opacity: 0' in b or 'stroke-dashoffset: 1' in b for s, b in printed.items()
+                             if any(k in s for k in ('icon', 'icons-ready', 'icons-enter'))))
 
     def test_outcome_controls_and_icon_grid_keep_content_without_scripts(self):
         for filename in ("index.html", "en/index.html"):
@@ -823,7 +876,7 @@ if (true) /a\/\/b/.test(url); // remove'''
             self.assertEqual(len(page.with_class("capability-icon")), 9)
             for icon in page.with_class("outcome-icon") + page.with_class("capability-icon"):
                 self.assertEqual(icon["attrs"]["aria-hidden"], "true")
-                self.assertEqual(icon["attrs"]["stroke-width"], "1.6")
+                self.assertEqual(icon["attrs"]["stroke-width"], "1.5")
                 self.assertEqual(icon["attrs"]["stroke"], "currentColor")
             original = (ROOT / "content" / ("en/home.md" if filename.startswith("en/") else "home.md")).read_text()
             for button in page.with_class("outcome-toggle"):

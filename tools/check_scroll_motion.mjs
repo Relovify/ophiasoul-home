@@ -152,14 +152,12 @@ check('all nine tags select one pressed button and its full explanation', () => 
     f.tags[i].handlers.click();
     assert.deepEqual(f.tags.map(t => t.attrs['aria-pressed']), f.tags.map((_, index) => String(i === index)));
     assert.deepEqual(f.copies.map(c => c.hidden), f.copies.map((_, index) => i !== index));
-    assert(f.tags[i].classList.contains('tag-selected'));
-    const motionTimers = [...f.timers.values()].filter(timer => timer.delay === 580);
-    assert.equal(motionTimers.length, 1, 'one selection motion cleanup remains after rapid picks');
-    motionTimers[0].fn();
-    assert(!f.tags[i].classList.contains('tag-selected'), 'release the motion class so hover can replay');
+    assert(f.tags.every(tag => !tag.classList.contains('tag-selected')), 'selection never adds an icon motion class');
+    assert.equal([...f.timers.values()].filter(timer => timer.delay === 580).length, 0);
     assert.equal(f.tags[i].attrs['aria-pressed'], 'true', 'keep the selected tile wash and explanation');
     f.tags[i].handlers.click();
-    assert(f.tags[i].classList.contains('tag-selected'), 'selecting the same tile can replay its motion');
+    assert(!f.tags[i].classList.contains('tag-selected'), 'repeated selection does not replay icon motion');
+    assert.equal(f.tags[i].attrs['aria-pressed'], 'true');
   }
 });
 check('phone panels follow the pressed tile in reading order and sit below its two-column row', () => {
@@ -205,8 +203,8 @@ check('rays draw after load and idle, cap DPR and debounce resize at every requi
     assert.equal(f.rays.width, Math.round(width * dpr)); assert.equal(f.rays.height, Math.round(900 * dpr));
     assert(f.clears >= 10, 'mask retains fades and two feathered erasures per text block');
     for (let i = 0; i < 3; i++) f.emit('resize');
-    assert.equal(f.timers.size, 2);
-    assert.deepEqual([...f.timers.values()].map(timer => timer.delay).sort((a, b) => a - b), [150, 580]);
+    assert.equal(f.timers.size, 1);
+    assert.deepEqual([...f.timers.values()].map(timer => timer.delay), [150]);
     assert.equal(f.drawCount, 1); f.flush(); assert.equal(f.drawCount, 2); assert.equal(f.lines, count * 2);
   }
   const fallback = fixture({ idle: false, loaded: true, observers: false });
@@ -231,7 +229,7 @@ check('rays cap at 30 fps and cancel frames offscreen, in hidden tabs and under 
   const reduced = fixture({ reduced: true, loaded: true }); reduced.idle();
   assert.equal(reduced.drawCount, 1); assert.equal(reduced.frames.size, 0);
 });
-check('outcome buttons toggle panels and each viewport sequence runs once', () => {
+check('outcome buttons toggle panels without a second icon motion controller', () => {
   for (const observers of [true, false]) {
     const f = fixture({ canvas: false, observers });
     for (let i = 0; i < 3; i++) {
@@ -239,23 +237,20 @@ check('outcome buttons toggle panels and each viewport sequence runs once', () =
       f.buttons[i].handlers.click(); assert(!f.panels[i].hidden);
       assert.equal(f.buttons[i].attrs['aria-expanded'], 'true');
       f.buttons[i].handlers.click(); assert(f.panels[i].hidden);
-      if (observers) {
-        const observer = f.observed.find(o => o.targets.has(f.cards[i]));
-        observer.emit(f.cards[i], false); assert(!f.cards[i].classList.contains('outcome-play'));
-        observer.emit(f.cards[i], true); assert(!observer.targets.has(f.cards[i]));
-      }
-      assert(f.cards[i].classList.contains('outcome-play'));
+      assert.equal(f.observed.find(o => o.targets.has(f.cards[i])), undefined);
+      assert(!f.cards[i].classList.contains('outcome-play'));
     }
   }
 });
-check('home icon strokes draw once on entry and stay complete without motion or observers', () => {
+check('home icons draw or fade once on entry and stay complete without observers', () => {
   for (const reduced of [false, true]) {
     for (const observers of [false, true]) {
       const f = fixture({ canvas: false, reduced, observers });
       for (const section of f.iconSections) {
         assert(!section.classList.contains('icons-enter'));
         const observer = f.observed.find(o => o.targets.has(section));
-        if (reduced || !observers) { assert.equal(observer, undefined); continue; }
+        assert.equal(section.classList.contains('icons-ready'), observers);
+        if (!observers) { assert.equal(observer, undefined); continue; }
         observer.emit(section, false); assert(!section.classList.contains('icons-enter'));
         observer.emit(section, true); assert(section.classList.contains('icons-enter'));
         assert(!observer.targets.has(section), 'completed sections are no longer observed');
