@@ -72,7 +72,7 @@ class SiteMotionChecks(unittest.TestCase):
         names = set(re.findall(r"animation:\s*([\w-]+)", CSS))
         self.assertEqual(names - {"none"}, {"logo-drift", "hero-rim", "hero-glyph-float", "hero-metal-pulse", "hero-metal-sweep",
                                              "gear-turn", "memory-float", "memory-breathe", "hours-return", "process-run",
-                                             "approval-arrive", "record-write", "capability-select"})
+                                             "approval-arrive", "record-write", "capability-select", "icon-draw"})
         reduced = CSS.split("@media (prefers-reduced-motion: reduce) {", 2)[-1]
         for selector in (".cover-mark", ".mark-sheen::after", ".art-gears::before", ".ml-faint",
                          ".ml-bright", ".outcome-icon *", ".tag .capability-icon"):

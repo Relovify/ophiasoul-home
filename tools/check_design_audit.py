@@ -67,6 +67,7 @@ class DesignAuditChecks(unittest.TestCase):
         }
         pages = build.load_pages(None)
         self.assertEqual({p['meta']['output'] for p in pages if p['meta']['layout'] == 'document'}, set(expected))
+        expected.update({'index.html': ['recorrido'], 'en/index.html': ['recorrido']})
         for page in pages:
             output = page['meta']['output']
             blocks = page['blocks']
@@ -102,6 +103,16 @@ class DesignAuditChecks(unittest.TestCase):
             trial['blocks'][1]['options']['float'] = value
             with self.subTest(layout=layout, kind=kind, value=value):
                 self.assertTrue(any('bare option' in p.message for p in build.check_page(trial, {}, {}, [])))
+        # Home permits only the process block. Other screens keep the original rule.
+        for output in ('index.html', 'en/index.html'):
+            home = next(p for p in pages if p['meta']['output'] == output)
+            for sid in ('recorrido', 'personas', 'nosotros'):
+                trial = deepcopy(home)
+                block = next(b for b in trial['blocks'] if b['options'].get('id') == sid)
+                block['options']['float'] = ''
+                errors = [p for p in build.check_page(trial, {}, {}, []) if 'bare option' in p.message]
+                with self.subTest(output=output, block=sid):
+                    self.assertEqual(bool(errors), sid != 'recorrido')
 
     def test_float_styles_use_separate_blue_tokens_and_keep_print_surfaces(self):
         parsed = list(rules((ROOT / 'src/site.css').read_text()))
@@ -190,7 +201,7 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertTrue(build.check_caio_preload(path, source.replace('<link rel="stylesheet"', gears + '<link rel="stylesheet"', 1)))
 
     def test_standalone_root_clipping_and_disabled_button_contrast(self):
-        for name in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
+        for name in ("404.html", "solicitud.html", "en/request.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
             source = (ROOT / name).read_text()
             styles = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", source, re.S))
             parsed = list(rules(styles))
@@ -352,7 +363,7 @@ class DesignAuditChecks(unittest.TestCase):
             rule = next(body for selector, body, _ in rules(shared) if ".text-" + name in selector)
             for declaration in ("font-size:", "font-weight:", "line-height: var(--lh-read, 1.7)", "color:", "max-width: 66ch"):
                 self.assertIn(declaration, rule)
-        for filename in ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
+        for filename in ("404.html", "solicitud.html", "en/request.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
             source = (ROOT / filename).read_text()
             self.assertEqual(re.search(r'<style id="paragraph-system">\s*(.*?)\s*</style>', source, re.S)[1], shared)
         # The ivory result and dark intake covers retain their local readable inks.
@@ -492,7 +503,7 @@ class DesignAuditChecks(unittest.TestCase):
                                     for parent in headings[0]["parents"]), relative)
                 found.append(relative)
         self.assertEqual(sorted(found), ["en/index.html", "index.html"])
-        for name in ("solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
+        for name in ("solicitud.html", "en/request.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html"):
             styles = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", (ROOT / name).read_text(), re.S))
             for selector, body, _ in rules(styles):
                 if "h1 span" in selector:
@@ -732,6 +743,31 @@ if (true) /a\/\/b/.test(url); // remove'''
             if 'data-screens=' in selector:
                 self.assertTrue(any("screen" in c and "min-width: 60em" in c and "min-height: 45em" in c for c in context))
                 self.assertIn("min-height:", body)
+
+    def test_home_icons_share_accents_geometry_and_complete_rest_states(self):
+        for prefix in ('', 'preview/light/', 'preview/dark/', 'preview/mix/'):
+            drawings = []
+            for language in ('', 'en/'):
+                source = (ROOT / prefix / language / 'index.html').read_text()
+                page = MotionPage(source)
+                icons = page.with_class('capability-icon') + page.with_class('outcome-icon') + page.with_class('phase-icon')
+                self.assertEqual(len(icons), 15)
+                self.assertEqual(len(page.with_class('icon-accent')), 15)
+                self.assertEqual(len(page.with_class('phase-icon-box')), 3)
+                for icon in icons:
+                    children = [n for n in page.nodes if icon in n['parents'] and n['tag'] in ('path', 'circle', 'rect')]
+                    self.assertTrue(children)
+                    self.assertTrue(all(n['attrs'].get('pathlength') == '1' for n in children))
+                    self.assertEqual(icon['attrs']['aria-hidden'], 'true')
+                drawings.append(re.findall(r'<svg class="(?:capability-icon|demo outcome-icon[^\"]*|phase-icon)".*?</svg>', source, re.S))
+            self.assertEqual(drawings[0], drawings[1])
+        parsed = list(rules((ROOT / 'src/site.css').read_text()))
+        animated = [(body, context) for selector, body, context in parsed if '.icons-enter' in selector]
+        self.assertEqual(len(animated), 1)
+        self.assertIn('@media screen and (prefers-reduced-motion: no-preference)', animated[0][1])
+        self.assertNotIn('both', animated[0][0])
+        self.assertNotIn('infinite', animated[0][0])
+        self.assertFalse(any('stroke-dashoffset' in body for selector, body, context in parsed if not context))
 
     def test_outcome_controls_and_icon_grid_keep_content_without_scripts(self):
         for filename in ("index.html", "en/index.html"):

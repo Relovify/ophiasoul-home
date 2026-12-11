@@ -41,8 +41,6 @@ Jaime, as your part-time head of AI, runs your AI program with you: operations f
 
 An outside advisor holds no place in your organization and only gives recommendations. A full-time Chief AI Officer costs more than a mid-sized company can carry when it is not itself an AI company. Ophiasoul works inside your company for a few months, as part of the team, without the long-term commitment or the cost of a full-time hire.
 
-In English, this role is called Chief AI Officer, working on a fractional basis.
-
 == 04 · calculator · id=calc · screens=2 ==
 ## What is it worth to give your team hours back?
 
@@ -121,7 +119,7 @@ On the call we look at your process and, if it makes sense, agree when to start.
 
 ^? The button opens an email to gtm@ophiasoul.ai. We reply with a choice of times.
 
-Prefer to tell us in writing first? [Six short questions.](https://ophiasoul.ai/solicitud)
+Prefer to tell us in writing first? [Six short questions.](request)
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.

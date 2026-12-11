@@ -20,8 +20,6 @@ An AI consultancy works from outside: it holds no place in your organization and
 
 Ophiasoul takes on AI leadership part time and leads the transformation from inside, without the long-term commitment of hiring a full-time executive.
 
-In English, this role is called Chief AI Officer, working on a fractional basis.
-
 == 03 · text · id=cambia ==
 ## What changes for your company.
 

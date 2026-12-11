@@ -135,6 +135,17 @@
     expand(false);
   });
   var outcomeCards = document.querySelectorAll('[data-outcome]');
+  var iconSections = document.querySelectorAll('[data-home] #personas, [data-home] #nosotros, [data-home] #recorrido');
+  if (iconSections.length && window.IntersectionObserver && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var iconObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('icons-enter');
+        iconObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    Array.prototype.forEach.call(iconSections, function (section) { iconObserver.observe(section); });
+  }
   if (outcomeCards.length && window.IntersectionObserver) {
     var outcomeObserver = new window.IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {

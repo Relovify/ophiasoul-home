@@ -40,6 +40,7 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
     copies.push(node({ 'data-tag-copy': String(i) }));
   }
   const cards = ['time', 'flow', 'log'].map(kind => node({ 'data-outcome': kind }));
+  const iconSections = [node(), node(), node()];
   const panels = cards.map(() => node());
   const buttons = cards.map((card, i) => node({ 'aria-controls': 'outcome-' + i, 'aria-expanded': 'true' }));
   const gradient = () => ({ addColorStop() {} });
@@ -64,6 +65,7 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
     },
     getElementById(id) { return id === 'tagpanel' ? tagPanel : panels[Number(id.split('-')[1])]; },
     querySelectorAll(selector) {
+      if (selector === '[data-home] #personas, [data-home] #nosotros, [data-home] #recorrido') return iconSections;
       if (selector === '.slide.layered') return [hero];
       if (selector === '[data-outcome]') return cards;
       if (selector === '.outcome-toggle') return buttons;
@@ -107,7 +109,7 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
   };
   runInNewContext(script, { document: doc, window: win, URL });
   return {
-    root, hero, strip, toggle, tags, copies, cards, panels, buttons, rays, observed, timers, frames, tagHome, tagsList, tagPanel,
+    root, hero, strip, toggle, tags, copies, cards, iconSections, panels, buttons, rays, observed, timers, frames, tagHome, tagsList, tagPanel,
     phone(on) { phone.matches = on; phoneChanged(); },
     get lines() { return lines; }, get clears() { return clears; }, get drawCount() { return drawCount; },
     frame(time) { now = time; const work = [...frames.values()]; frames.clear(); work.forEach(fn => fn(time)); },
@@ -234,6 +236,21 @@ check('outcome buttons toggle panels and each viewport sequence runs once', () =
         observer.emit(f.cards[i], true); assert(!observer.targets.has(f.cards[i]));
       }
       assert(f.cards[i].classList.contains('outcome-play'));
+    }
+  }
+});
+check('home icon strokes draw once on entry and stay complete without motion or observers', () => {
+  for (const reduced of [false, true]) {
+    for (const observers of [false, true]) {
+      const f = fixture({ canvas: false, reduced, observers });
+      for (const section of f.iconSections) {
+        assert(!section.classList.contains('icons-enter'));
+        const observer = f.observed.find(o => o.targets.has(section));
+        if (reduced || !observers) { assert.equal(observer, undefined); continue; }
+        observer.emit(section, false); assert(!section.classList.contains('icons-enter'));
+        observer.emit(section, true); assert(section.classList.contains('icons-enter'));
+        assert(!observer.targets.has(section), 'completed sections are no longer observed');
+      }
     }
   }
 });

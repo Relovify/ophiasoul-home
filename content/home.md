@@ -37,7 +37,7 @@ outcome: flow :: Funcionando :: El proceso acordado está en uso real en tu oper
 outcome: log :: A tu nombre :: Un registro exportable de cada acción automatizada.
 
 
-== 04 · text · id=recorrido · layout=stack ==
+== 04 · text · id=recorrido · layout=stack · float ==
 ## Entregamos sistemas que funcionan.
 
 label: Cómo funciona

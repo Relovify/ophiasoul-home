@@ -39,7 +39,7 @@ JS_FILE = ASSETS / "site.js"
 SRC = ROOT / "src"
 PREVIEW = ROOT / "preview"
 PRIVATE_NAMES = ("James", "Maru")
-STANDALONE_HTML = ("404.html", "solicitud.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html")
+STANDALONE_HTML = ("404.html", "solicitud.html", "en/request.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html")
 
 
 def strip_comments(source: str, javascript: bool = False) -> str:
@@ -899,7 +899,10 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                 out.append(Problem(name, number, "structure", "`screens=1` or `screens=2` is only for a section in a screens layout"))
             elif key == "layout" and value != "stack":
                 out.append(Problem(name, number, "structure", "Only layout=stack is supported"))
-            elif key == "float" and (value or meta["layout"] != "document" or kind not in ("text", "steps")):
+            elif key == "float" and (value or kind not in ("text", "steps") or
+                                     (meta["layout"] != "document" and not
+                                      (meta["output"] in ("index.html", "en/index.html") and
+                                       meta["layout"] == "screens" and kind == "text" and options.get("id") == "recorrido"))):
                 out.append(Problem(name, number, "structure", "`float` is a bare option for text or steps in a document layout"))
         if options.get("id"):
             if options["id"] in seen_ids:
@@ -1365,9 +1368,10 @@ def check_site(pages: list[dict]) -> tuple[list[Problem], list[str]]:
         out_path = page["meta"].get("output", page["name"] + ".html")
         outputs[target_key("", out_path[:-5])] = page["name"]
         anchors[page["name"]] = block_ids(page)
-    if (ROOT / "solicitud.html").is_file():
-        outputs["solicitud"] = "solicitud"
-        anchors["solicitud"] = set(re.findall(r'\bid="([^"]+)"', (ROOT / "solicitud.html").read_text()))
+    for form in ("solicitud", "en/request"):
+        if (ROOT / (form + ".html")).is_file():
+            outputs[form] = form
+            anchors[form] = set(re.findall(r'\bid="([^"]+)"', (ROOT / (form + ".html")).read_text()))
     for page in pages:
         problems += check_page(page, outputs, anchors, notes)
     problems += check_twin_parity(pages)
@@ -1949,25 +1953,26 @@ CHECK_ICON = '<svg class="check-icon" width="18" height="18" viewBox="0 0 24 24"
 
 
 def line_icon(name: str, drawing: str, viewbox: str = "0 0 64 64") -> str:
+    drawing = re.sub(r'<(path|circle|rect|ellipse|line|polyline)\b', r'<\1 pathLength="1"', drawing)
     return (f'<svg class="{name}" viewBox="{viewbox}" fill="none" stroke="currentColor" stroke-width="1.6" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{drawing}</svg>')
 
 
 def outcome_art(kind: str, labels: str = "") -> str:
     drawings = {
-        "time": '<circle cx="64" cy="36" r="11"/><path d="M42 98V75q0-22 22-22t22 22v23M53 98V78m22 20V78"/>'
-                '<g class="returned-hours"><circle cx="153" cy="55" r="22"/><path d="M153 40v15l10 6M126 55h-21m7-7-7 7 7 7"/></g>',
-        "flow": '<path d="M34 69h56m22 0h56"/><g class="process-step step-1"><rect x="21" y="58" width="28" height="22" rx="3"/></g>'
-                '<g class="process-step step-2"><rect x="96" y="58" width="28" height="22" rx="3"/></g>'
-                '<g class="process-step step-3"><rect x="171" y="58" width="28" height="22" rx="3"/></g>'
-                '<g class="person-approval"><circle cx="110" cy="18" r="7"/><path d="M96 43v-5q0-12 14-12t14 12v5M110 43v15"/>'
-                '<circle cx="110" cy="69" r="6"/></g>',
-        "log": '<path d="M48 14h104l20 20v72H48zM152 14v22h20"/>'
-               '<circle cx="72" cy="36" r="6"/><path d="M61 53q0-11 11-11t11 11M94 34h40M94 46h28"/>'
-               '<path class="record-write" pathLength="1" d="M65 69h90M65 82h90M65 95h62"/>'
+        "time": '<circle cx="35" cy="25" r="8"/><path d="M18 64V52q0-15 17-15t17 15v12M27 64V53m16 11V53"/>'
+                '<circle cx="88" cy="37" r="21"/><path d="M88 23v14l9 6M67 43H56m5-5-5 5 5 5"/>'
+                '<circle class="icon-accent" cx="88" cy="16" r="3"/>',
+        "flow": '<path d="M28 49h28m16 0h28"/><rect x="8" y="39" width="24" height="20" rx="5"/>'
+                '<rect x="52" y="39" width="24" height="20" rx="5"/><rect x="96" y="39" width="24" height="20" rx="5"/>'
+                '<circle cx="64" cy="13" r="6"/><path d="M53 31v-3q0-9 11-9t11 9v3M64 31v8"/>'
+                '<path class="icon-accent" d="m59 49 4 4 7-8"/>',
+        "log": '<path d="M35 9h45l15 15v45H35zM80 9v15h15"/><circle cx="49" cy="27" r="4"/>'
+               '<path d="M42 39q0-8 7-8t7 8M65 29h13M46 48h37M46 57h26"/>'
+               '<circle class="icon-accent" cx="89" cy="61" r="3"/>',
     }
     drawing = drawings[kind]
-    art = line_icon(f"demo outcome-icon b-{kind}", drawing, "0 0 220 120")
+    art = line_icon(f"demo outcome-icon b-{kind}", drawing, "0 0 128 80")
     if kind == "flow":
         art += '<ol class="process-labels">' + ''.join(f'<li>{html.escape(label)}</li>' for label in labels.split("|")) + '</ol>'
     return art
@@ -1975,17 +1980,26 @@ def outcome_art(kind: str, labels: str = "") -> str:
 
 def capability_icon(index: int) -> str:
     drawings = (
-        '<path d="M12 10h30v44H12zM19 19h16M19 27h11M19 45h11"/><circle cx="39" cy="37" r="10"/><path d="m46 44 9 9M35 37h8m-4-4v8"/>',
-        '<path d="M12 10h29v38H12zM21 18h28v37H21M28 28h14M28 36h14M28 44h9"/>',
-        '<path d="M8 12h48L38 34v16l-12 5V34z"/><rect x="26" y="18" width="12" height="11" rx="2"/><path d="M29 18v-3a3 3 0 0 1 6 0v3"/>',
-        '<path d="m32 8 21 12v24L32 56 11 44V20zM11 20l21 12 21-12M32 32v24M22 38l-7-4m27-8 7-4M24 12l8 5 8-5"/>',
-        '<rect x="10" y="12" width="44" height="40" rx="4"/><path d="M10 23h44M18 17h2m5 0h2M21 33l7 5-7 5M35 43h8M43 28v7m-4-3h8"/>',
-        '<path d="M10 14h18l6 7h20v31H10z"/><rect x="26" y="34" width="15" height="12" rx="2"/><path d="M29 34v-4a4.5 4.5 0 0 1 9 0v4"/>',
-        '<circle cx="32" cy="13" r="5"/><circle cx="13" cy="48" r="5"/><circle cx="32" cy="48" r="5"/><circle cx="51" cy="48" r="5"/><path d="M32 18v14M13 43V32h38v11M32 32v11"/>',
-        '<path d="M8 25h21m-17 8h13m-9 8h9M39 12 27 35h12l-3 17 20-27H42z"/><circle cx="15" cy="16" r="4"/>',
-        '<path d="M32 9v39M15 20h34M20 20 10 38h20L20 20zm24 0L34 38h20L44 20zM20 55h24"/><circle cx="32" cy="14" r="4"/>',
+        '<rect x="11" y="9" width="30" height="45" rx="4"/><path d="M19 19h14M19 27h8M19 45h8"/><circle cx="40" cy="36" r="10"/><path d="m47 43 8 9"/><path class="icon-accent" d="m35 36 3 3 6-7"/>',
+        '<rect x="10" y="8" width="29" height="39" rx="4"/><rect x="21" y="18" width="32" height="38" rx="4"/><path d="M29 29h16M29 37h16M29 45h9"/><circle class="icon-accent" cx="45" cy="47" r="2.5"/>',
+        '<path d="M8 12h48L38 34v15l-12 6V34z"/><rect x="26" y="18" width="12" height="12" rx="3"/><path d="M29 18v-3a3 3 0 0 1 6 0v3"/><circle class="icon-accent" cx="32" cy="24" r="2"/>',
+        '<path d="m32 8 21 12v24L32 56 11 44V20zM11 20l21 12 21-12M32 32v24M11 34l10 6m22-26-11 6-11-6"/><circle class="icon-accent" cx="43" cy="26" r="3"/>',
+        '<rect x="9" y="11" width="46" height="42" rx="6"/><path d="M9 23h46M18 17h7M20 33l7 6-7 6M35 45h10"/><circle class="icon-accent" cx="44" cy="32" r="3"/>',
+        '<path d="M10 52V17q0-4 4-4h13l7 8h16q4 0 4 4v27z"/><rect x="25" y="34" width="16" height="13" rx="3"/><path d="M28 34v-4a5 5 0 0 1 10 0v4"/><circle class="icon-accent" cx="33" cy="40" r="2"/>',
+        '<circle cx="32" cy="12" r="6"/><circle cx="13" cy="49" r="5"/><circle cx="32" cy="49" r="5"/><circle cx="51" cy="49" r="5"/><path d="M32 18v14M13 44V32h38v12M32 32v12"/><circle class="icon-accent" cx="32" cy="12" r="2.5"/>',
+        '<path d="M8 24h18M12 33h11M16 42h9M39 10 26 35h13l-3 19 20-29H42z"/><circle class="icon-accent" cx="16" cy="14" r="3"/>',
+        '<path d="M32 9v39M14 21q18-8 36 0M20 19 10 38q10 7 20 0L20 19zm24 0L34 38q10 7 20 0L44 19zM20 55h24M32 48l-8 7m8-7 8 7"/><circle class="icon-accent" cx="32" cy="12" r="3"/>',
     )
     return line_icon("capability-icon", drawings[index])
+
+
+def phase_icon(index: int) -> str:
+    drawings = (
+        '<rect x="19" y="14" width="26" height="36" rx="3"/><path d="M26 25h12M26 33h12M26 41h7"/><circle class="icon-accent" cx="43" cy="44" r="3"/>',
+        '<path d="m32 14 18 10v20L32 54 14 44V24zM14 24l18 10 18-10M32 34v20"/><circle class="icon-accent" cx="41" cy="29" r="3"/>',
+        '<circle cx="32" cy="32" r="19"/><path d="m22 32 7 7 14-16"/><circle class="icon-accent" cx="49" cy="22" r="3"/>',
+    )
+    return '<span class="phase-icon-box">' + line_icon("phase-icon", drawings[index]) + '</span>'
 
 
 def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: str = "", lang: str = "es", pdf_icon: bool = False) -> str:
@@ -2011,7 +2025,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
                     f'<div class="outcome-panel" id="outcome-{row[0]}"><p>{inline(row[2], ext)}</p></div></article>' for row in rows)
                 parts.append('<div class="outcome-cards">' + cards + '</div>')
             elif t == "phase":
-                phases = ''.join(f'<li><p class="phase-label">{inline(a, ext)}</p><h3>{inline(b, ext)}</h3><p>{inline(c, ext)}</p></li>' for a, b, c in rows)
+                phases = ''.join(f'<li>{phase_icon(i)}<p class="phase-label">{inline(a, ext)}</p><h3>{inline(b, ext)}</h3><p>{inline(c, ext)}</p></li>' for i, (a, b, c) in enumerate(rows))
                 parts.append('<ol class="home-phases">' + phases + '</ol>')
             else:
                 buttons = ''.join(f'<li><button type="button" class="tag" data-tag="{i}" aria-pressed="{str(i == 0).lower()}" aria-controls="tagpanel">{capability_icon(i)}<span>{inline(a, ext)}</span></button></li>' for i, (a, _, _) in enumerate(rows))
@@ -2188,7 +2202,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             heading_class = ' class="statement"' if sid == "personas" else ""
             label_html = f'<p class="label">{inline(label["text"], ext)}</p>' if label else '<span></span>'
             sections.append(
-                f'<section class="slide home-section {kind}{" layered" if layers else ""}" id="{sid}" aria-labelledby="h-{sid}"{screen_min} data-slide>'
+                f'<section class="slide home-section {kind}{" layered" if layers else ""}{" is-floating" if "float" in block["options"] else ""}" id="{sid}" aria-labelledby="h-{sid}"{screen_min} data-slide>'
                 + gears + memory + '<div class="wrap"><div class="home-heading">' + label_html
                 + f'<h2 id="h-{sid}"{heading_class}>{heading}</h2></div><div class="body">{rest}</div></div></section>')
             continue
@@ -2582,14 +2596,14 @@ def main(argv: list[str] | None = None) -> int:
             '.ghost:disabled{color:var(--soft);border-color:var(--soft)}\n'
             'button[aria-busy="true"]{opacity:.6;cursor:progress}', source)
         logo_css = re.search(r"/\* logo-strip:start \*/(.*?)/\* logo-strip:end \*/", (SRC / "site.css").read_text(), re.S)[1]
-        source = source.replace('<script src="assets/site.js" defer></script>', '')
+        source = re.sub(r'<script src="(?:\.\./)?assets/site.js" defer></script>', '', source)
         source = re.sub(r'<style id="logo-system">.*?</style>\s*', "", source, flags=re.S)
         source = re.sub(r'<section class="logo-strip".*?</section>\s*', "", source, flags=re.S)
         if 'font-b6bd8738ed.woff' not in source:
             logo_css = '@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-b6bd8738ed.woff) format("woff"); }\n' + logo_css
         source = source.replace("</head>", '<style id="logo-system">' + logo_css + '</style></head>')
         source = source.replace("</head>", '<script src="assets/site.js" defer></script></head>')
-        source = re.sub(r'(?=<(?:footer|div) class="foot")', lambda _: logo_strip("en" if name.startswith("questionnaire") else "es"), source, count=1)
+        source = re.sub(r'(?=<(?:footer|div) class="foot")', lambda _: logo_strip("en" if name.startswith(("questionnaire", "en/")) else "es"), source, count=1)
         source = re.sub(r'<style id="paragraph-system">.*?</style>(?:\s|\\n)*', "", source, flags=re.S)
         # Remove local paragraph declarations that the named set replaces.
         def clean_text_rule(match):
@@ -2608,6 +2622,8 @@ def main(argv: list[str] | None = None) -> int:
             body = re.sub(r'<p class="note">.*?</p>|<noscript>.*?</noscript>', collect, body, flags=re.S)
             return match[1] + body.rstrip() + "\n" + "\n".join(notes) + "\n" + match[3]
         source = re.sub(r'(<section\b[^>]*>)(.*?)(</section>)', end_section_notes, source, flags=re.S)
+        if name.startswith("en/"):
+            source = re.sub(r'(?<![./])assets/', '../assets/', source)
         files[path] = source
 
     for path, text in list(files.items()):

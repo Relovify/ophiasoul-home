@@ -10,7 +10,7 @@
 <script>
    
   (function () {
-    var pages = ['caio', 'aviso-de-privacidad', 'lista-de-verificacion', 'solicitud'];
+    var pages = ['caio', 'aviso-de-privacidad', 'lista-de-verificacion', 'solicitud', 'en/request'];
     var p = decodeURIComponent(location.pathname).toLowerCase().replace(/\.html$/, '').replace(/^\/+|[\/\s.,;:!?)\]>"']+$/g, '');
     if (pages.indexOf(p) !== -1) { location.replace('/' + p + location.search + location.hash); }
   })();

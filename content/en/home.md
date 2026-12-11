@@ -37,7 +37,7 @@ outcome: flow :: Running :: The agreed process is in real use in your operation.
 outcome: log :: In your name :: An exportable log of every automated action.
 
 
-== 04 · text · id=recorrido · layout=stack ==
+== 04 · text · id=recorrido · layout=stack · float ==
 ## We deliver systems that work.
 
 label: How it works
@@ -116,7 +116,7 @@ label: Next step
 
 >> [Start your first process](booking:)
 
-contact: Prefer to tell us in writing first? Six short questions. :: ../solicitud
+contact: Prefer to tell us in writing first? Six short questions. :: request
 
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
