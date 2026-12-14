@@ -12,44 +12,53 @@ description: He leads your AI program with you, from inside your operation.
 == 01 · cover ==
 # Jaime is behind Ophiasoul.
 
-! He leads your AI program with you, from inside your operation.
+! He leads your AI program with you, inside your operation.
 
-He has programmed since childhood and has led industrial and service operations. In 2025, he completed a postgraduate program in artificial intelligence and machine learning at the University of Texas at Austin, where he started.
+He has programmed since childhood, studied software engineering, and led global industrial and service operations worth many millions. In 2025, he completed a postgraduate program in artificial intelligence and machine learning at the University of Texas at Austin, where he began his studies in 1997.
 
 == 02 · steps · id=recorrido · long=allowed · float ==
-## The path, year by year.
+## His path, year by year.
 
-- 1983 :: He learned to program at seven.
-- 1999 :: He built SaaS accounting software before the term existed.
-- 2001 :: He studied Computer Science at the University of Texas at Austin, with a minor in Management Information Systems. As a Mexican student, he paid international tuition and worked to cover it: waiting tables, taking whatever work he could find, and tutoring children in Spanish.
-- 2002 to 2006 :: He led the international division of a steel group with sales near one billion dollars during the industry's worst global crisis.
-- 2007 :: He founded a business center in the heart of the municipality with the highest per capita income in Latin America.
-- 2023 :: He helped start up a multinational's largest plant. The multinational was part of one of the leading Nordic private equity funds.
+%% Round 18: mirrors the two year-range subheads of the Spanish page.
+### 1983 to 2001
+
+- 1983 :: He learned to program at seven in Logo, Pascal, and Basic, on the first personal computers with monochrome screens.
+- 1984 :: He took part in one of the first summer camps of the Systems and Computing department at Tec de Monterrey (ITESM).
+- 1996 to 2001 :: He studied Software Engineering at the University of Texas at Austin, with a minor in Management Information Systems. As a Mexican student, he paid international tuition, working as a tutor and a waiter to cover it.
+- 2000 :: He built SaaS accounting software for Latin America before the term existed.
+- 2001 :: He identified, qualified, and connected software companies in Austin as acquisition candidates for one of Mexico's largest conglomerates.
+
+### 2002 to 2026
+
+- 2002 to 2006 :: He led the international division of a Mexican steel group with sales near one billion dollars during the industry's worst global crisis.
+- 2007 to 2021 :: He founded and ran a business center in the heart of the municipality with the highest per capita income in Latin America. It supported the start and growth of more than 1,000 small and medium businesses.
+- 2012 :: He developed and ran his own private telephone exchange, serving more than 500 mobile users a day.
+- 2023 :: He helped start up the largest plant of a Nordic multinational, part of one of Europe's leading investment funds.
 - 2024 :: He returned to university to specialize in artificial intelligence and machine learning. He completed the postgraduate program in 2025.
-- 2026 :: More than 350 AI and technology certificates and badges from more than 25 leading companies and institutions to date.
+- 2026 :: More than 350 artificial intelligence and technology certificates and badges to date, from more than 25 leading companies and institutions.
 
 == 03 · text · id=tecnologia ==
 ## Technology before it had a name.
 
-In 1999, Jaime was a Computer Science student at the University of Texas at Austin. He built one of Latin America's first accounting software services, before the word SaaS existed.
+In 1999, Jaime was a Software Engineering student at the University of Texas at Austin. He built one of Latin America's first accounting software services, before the word SaaS existed.
 
 There was no manual for delivering software over the internet. He did it because it made sense, years before the industry gave it a name.
 
-> **What he learned:** new technology matters for the process it solves, not its name. That is why we start with one of your business processes, not a tool.
+> **What he learned:** new technology matters for the process it solves, not its name. That is why we start with a business process in your company, not a tool.
 
 == 04 · text · id=operacion ==
 ## Fifteen years running his own company.
 
 In 2007, Jaime founded a business center and ran it until the end of 2021. He closed it to prepare and build digital platforms.
 
-He served more than 1,000 companies. His tenants included global vehicle manufacturers.
+He served more than 1,000 companies. His tenants include the most prestigious global vehicle manufacturers from the United States, Asia, and Europe.
 
-He built the telephone system that more than 300 people used every day.
+He built the telephone system that more than 300 mobile users relied on every day.
 
 > **What he learned:** technology only counts when it works every day for the people who use it. That is why a process is not finished until it is easy to maintain, scale, and improve.
 
 == 05 · text · id=planta ==
-## Starting a plant, from signing to production.
+## Starting a plant, from signing the lease to production.
 
 In 2023, as sourcing manager for the Americas, he helped start up a multinational's largest plant from Monterrey. The multinational was part of one of the leading Nordic private equity funds. He was involved from signing the lease through full production and cost targets.
 
@@ -59,38 +68,36 @@ For the group's main products, supply chain savings reached tens of millions of 
 
 > **What he learned:** a startup is measured against cost targets. That is why your process starts with a measured baseline and a metric agreed in writing.
 
-== 06 · text · id=estudiante · long=allowed ==
+== 06 · text · id=estudiante ==
 ## Being a student again.
 
-In 2024, after decades leading operations, Jaime returned to the University of Texas at Austin, where he had studied. Forbes named it among the United States' “new Ivies” for three consecutive years (2024 to 2026). He returned for a postgraduate program in artificial intelligence and machine learning applied to business, which he completed in 2025.
+In 2024, after decades leading operations, Jaime returned to the University of Texas at Austin, where he had studied. Forbes named it among the United States' “new Ivies” for three consecutive years (2024 to 2026). He returned for a postgraduate program in artificial intelligence and machine learning applied to business.
 
-“I thought I had to know, or at least seem to know. Learning began when I let myself say, ‘I don't know.’”
-
-> **What he learned:** no one has to arrive knowing AI. That is why the person responsible for your process learns to work with it before the process enters production.
+> **What he learned:** the artificial intelligence industry grows so fast that we are all beginners and students. That is why we prepare the person responsible for your process first, before the artificial intelligence process enters production.
 
 == 07 · text · id=este-ano ==
 ## A year of hands-on building.
 
-For the past year, Jaime has worked full time building and refining the core processes of our own operation with AI. That is why he knows firsthand the details of implementing them in the most efficient way.
+For the past year, Jaime has worked full time building and refining the core processes of our own operation with artificial intelligence. That is why he knows firsthand the details of implementing them in the most efficient way.
 
 == 08 · text · id=formacion · float ==
-## Education and recent courses.
+## Education and relevant courses:
 
-- Studies in Computer Science, with a minor in Management Information Systems, University of Texas at Austin, 1996 to 2001.
+- Studies in Software Engineering, with a minor in Management Information Systems, University of Texas at Austin, 1996 to 2001.
 - Postgraduate program in Artificial Intelligence and Machine Learning for Business Applications, University of Texas at Austin, 2024 to 2025.
 - At Anthropic Academy: the Claude API, MCP, Agent Skills, and AI Fluency.
 - In 2026, more than 350 AI and technology certificates and badges from more than 25 issuers, including Anthropic, OpenAI, Microsoft, Google, NVIDIA, and Salesforce.
 - Executive education at IMD (Lausanne, 2003), the World Steel Association (2002), and EGADE Business School (2007).
-- FAA-licensed glider pilot since 1992. He trained at a gliding school in Boulder, Colorado, and first flew solo at 15.
+- FAA-licensed glider pilot since 1992. He trained at a gliding school in Boulder, Colorado, and first flew solo at 14.
 
 == 09 · text · id=hilo ==
-## How it connects: first we strengthen the person, then the process.
+## How it connects: first we optimize and strengthen the person responsible, then the artificial intelligence process.
 
-Jaime built technology before it had a name, led operations from inside, and returned to study when AI arrived.
+Jaime built technology before it had a name, led operations from inside, and returned to study and prepare when artificial intelligence arrived.
 
-That is why Ophiasoul works inside your operation and starts with people. The person responsible for a process first learns to work with AI. Then that process enters production under their responsibility.
+That is why Ophiasoul works inside your operation and starts with the people responsible. The person who answers for a process first learns to work with artificial intelligence in their daily workflows. Then they can run other processes in production with artificial intelligence under their responsibility.
 
-> We prepare everyone for the transition, not just the process. And we deliver systems that we use every day to run our own company.
+> We prepare people first for the transition, not just the process itself. And we deliver proven systems through a methodology we use every day to run our own company.
 
 [AI Systems Leadership and Design](caio)
 

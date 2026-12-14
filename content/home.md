@@ -64,8 +64,9 @@ tag: Criterio y autenticidad :: En vez de contenido genérico de IA :: Criterio,
 
 label: Paquetes
 
-package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, medido en horas y dinero. :: Anteproyecto · MXN 138,750 + IVA
-package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses. :: Dirección Operativa · MXN 314,500/mes + IVA
+package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, medido en horas y dinero. :: Anteproyecto · $138,750
+package-note: MXN + IVA
+package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses. :: Dirección Operativa · $314,500/mes
 package: Proyectos a la medida :: Desarrollos más grandes, con alcance y precio según el valor medido. :: Cotizar
 
 [Ver Dirección de IA](caio)

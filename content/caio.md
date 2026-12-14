@@ -79,8 +79,9 @@ calc it: Tecnología (TI)
 
 tab: Paquetes
 
-package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar. :: Anteproyecto · MXN 138,750 + IVA
-package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses, con un responsable nombrado de tu lado. :: Dirección Operativa · MXN 314,500/mes + IVA
+package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar. :: Anteproyecto · $138,750
+package-note: MXN + IVA
+package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses, con un responsable nombrado de tu lado. :: Dirección Operativa · $314,500/mes
 package-note: Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Condiciones](condiciones#garantia)
 package: Proyectos a la medida :: Desarrollos más grandes después del Anteproyecto, con alcance y precio según el valor medido en él. :: Cotizar
 

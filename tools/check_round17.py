@@ -19,8 +19,8 @@ class Round17Checks(unittest.TestCase):
 
     def test_packages_share_exact_two_line_markup_and_outline_style(self):
         expected = {
-            "es": [("Anteproyecto", "MXN 138,750 + IVA"),
-                   ("Dirección Operativa", "MXN 314,500/mes + IVA"), ("Cotizar", None)],
+            "es": [("Anteproyecto", "$138,750"),
+                   ("Dirección Operativa", "$314,500/mes"), ("Cotizar", None)],
             "en": [("AI Operating Blueprint", "USD 7,500"),
                    ("AI Operating Leadership", "USD 17,000/month"), ("Request a quote", None)],
         }

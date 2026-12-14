@@ -636,7 +636,7 @@ class DesignAuditChecks(unittest.TestCase):
                         buttons = [a for a in Page(card).elements("a") if "cta" in a.get("class", "").split()]
                         self.assertEqual(len(buttons), 1)
                         labels = (["AI Operating Blueprint USD 7,500", "AI Operating Leadership USD 17,000/month", "Request a quote"]
-                                  if lang else ["Anteproyecto MXN 138,750 + IVA", "Dirección Operativa MXN 314,500/mes + IVA", "Cotizar"])
+                                  if lang else ["Anteproyecto $138,750", "Dirección Operativa $314,500/mes", "Cotizar"])
                         self.assertEqual(next(n["text"] for n in MotionPage(card).nodes if n["tag"] == "a"), labels[i])
                         self.assertEqual(buttons[0]["class"], "cta cta-outline package-button")
                 guarantee = "If, for reasons on our side," if lang else "Si por causas nuestras"
@@ -685,7 +685,7 @@ class DesignAuditChecks(unittest.TestCase):
         for path in served_html():
             source = path.read_text()
             lang = re.search(r'<html[^>]*lang="([^"]+)"', source)[1]
-            expected = "Your time is yours again. Be there for your loved ones." if lang == "en" else "Tu tiempo vuelve a ser tuyo. Para estar con los tuyos."
+            expected = "Your time is yours again. Be there for your loved ones." if lang == "en" else "Tu tiempo vuelve a ser tuyo. Para estar presente con tu gente."
             self.assertEqual(source.count(expected), 1, path)
             self.assertIn('class="text-note foot-tagline"', source, path)
             self.assertNotRegex(source, r">(?:Agendar(?: llamada)?|Book(?: a call)?)<")

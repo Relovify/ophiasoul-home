@@ -41,7 +41,7 @@ PREVIEW = ROOT / "preview"
 PRIVATE_NAMES = ("James", "Maru")
 STANDALONE_HTML = ("404.html", "solicitud.html", "en/request.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html")
 FOOTER_TAGLINES = {
-    "es": "Tu tiempo vuelve a ser tuyo. Para estar con los tuyos.",
+    "es": "Tu tiempo vuelve a ser tuyo.  Para estar presente con tu gente.",
     "en": "Your time is yours again. Be there for your loved ones.",
 }
 FOOTER_LABELS = {
@@ -1334,8 +1334,10 @@ def page_numbers(page: dict) -> set[str]:
     source = "\n".join(line for line in lines if not line.lstrip().startswith("%%"))
     if page.get("name") in ("home", "caio", "en/home", "en/caio"):
         currency = "USD" if page["meta"].get("lang") == "en" else "MXN"
+        # Spanish buttons show the figure as «$138,750» (James, 2026-12-14T19:28Z); «MXN + IVA» is a package note.
+        currency = r"(?:MXN |\$)" if currency == "MXN" else currency + " "
         source = re.sub(r"(?m)^(package: [^\n]+ :: [^\n]+ :: [^\n]+ · )" + currency
-                        + r" \d+(?:,\d{3})*(?=(?:/(?:mes|month))?(?: \+ IVA)?$)", r"\1", source)
+                        + r"\d+(?:,\d{3})*(?=(?:/(?:mes|month))?(?: \+ IVA)?$)", r"\1", source)
     return {re.sub(r"[,.]", "", number) for number in re.findall(r"\d+(?:[,.]\d+)*", source)}
 
 
@@ -1366,8 +1368,10 @@ def page_numbers(page: dict) -> set[str]:
     source = "\n".join(line for line in lines if not line.lstrip().startswith("%%"))
     if page.get("name") in ("home", "caio", "en/home", "en/caio"):
         currency = "USD" if page["meta"].get("lang") == "en" else "MXN"
+        # Spanish buttons show the figure as «$138,750» (James, 2026-12-14T19:28Z); «MXN + IVA» is a package note.
+        currency = r"(?:MXN |\$)" if currency == "MXN" else currency + " "
         source = re.sub(r"(?m)^(package: [^\n]+ :: [^\n]+ :: [^\n]+ · )" + currency
-                        + r" \d+(?:,\d{3})*(?=(?:/(?:mes|month))?(?: \+ IVA)?$)", r"\1", source)
+                        + r"\d+(?:,\d{3})*(?=(?:/(?:mes|month))?(?: \+ IVA)?$)", r"\1", source)
     return {re.sub(r"[,.]", "", number) for number in re.findall(r"\d+(?:[,.]\d+)*", source)}
 
 

@@ -89,10 +89,10 @@ class ContentGuardChecks(unittest.TestCase):
         pages = deepcopy(build.load_pages(None))
         home = next(page for page in pages if page["name"] == "home")
         for block in home["blocks"]:
-            block["lines"] = [line.replace("MXN 138,750", "MXN 138,751") for line in block["lines"]]
+            block["lines"] = [line.replace("$138,750", "$138,751") for line in block["lines"]]
         problems = build.check_twin_numbers(pages)
         self.assertEqual(problems, [])
-        pages = self.pair("MXN 138,750", "USD 7,500")
+        pages = self.pair("$138,750", "USD 7,500")
         self.assertEqual(build.check_twin_numbers(pages)[0].message, "missing numbers from Spanish twin: 138750")
         pages[0]["name"] = "home"
         self.assertEqual(build.check_twin_numbers(pages)[0].message, "missing numbers from Spanish twin: 138750")
