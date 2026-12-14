@@ -23,6 +23,7 @@ Programa desde niño, estudio ingenieria de software, dirigió operaciones indus
 
 - 1983 :: Aprendió a programar a los siete años en Logo, Pascal, y Basic, en las primeras computadoras personales con pantalla monocromatica.
 - 1984 :: Participo en uno de los primeros campamentos de verano del departamento de Sistemas y Computacion del Tec de Monterrey (ITESM).
+- 1995 :: Posgraduado con Honores (Delta Phi) de la Academia Militar de Missouri
 - 1996 a 2001 :: Estudió Ingenieria de Software en la Universidad de Texas en Austin, con especialidad secundaria en Sistemas de Información Directiva. Como estudiante mexicano pagó la colegiatura de extranjero trabajando como tutor y mesero para costearla.
 - 2000 :: Construyó software de contabilidad SaaS para LATAM, antes de que existiera el término.
 - 2001 :: Trabajo en identificar, calificar y enlazar empresas de software en Austin, como candidatas a ser compradas por uno de los conglomerados Mexicanos mas grandes.

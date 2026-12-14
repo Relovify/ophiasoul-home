@@ -24,6 +24,7 @@ He has programmed since childhood, studied software engineering, and led global 
 
 - 1983 :: He learned to program at seven in Logo, Pascal, and Basic, on the first personal computers with monochrome screens.
 - 1984 :: He took part in one of the first summer camps of the Systems and Computing department at Tec de Monterrey (ITESM).
+- 1995 :: Postgraduate year with honors (Delta Phi) at Missouri Military Academy.
 - 1996 to 2001 :: He studied Software Engineering at the University of Texas at Austin, with a minor in Management Information Systems. As a Mexican student, he paid international tuition, working as a tutor and a waiter to cover it.
 - 2000 :: He built SaaS accounting software for Latin America before the term existed.
 - 2001 :: He identified, qualified, and connected software companies in Austin as acquisition candidates for one of Mexico's largest conglomerates.
