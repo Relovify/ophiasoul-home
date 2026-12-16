@@ -656,17 +656,17 @@ class DesignAuditChecks(unittest.TestCase):
         source = (ROOT / "quien-esta-detras.html").read_text()
         page = MotionPage(source)
         text = " ".join(node["text"] for node in page.nodes if node["tag"] in ("p", "span", "li", "h2"))
-        # James's round 18 text, verbatim as he wrote it (round 15 page answers, 2026-12-14T19:28Z).
+        # James's round 18 text with his round 19 picks applied (fix-list answers and Codex review, 2026-12-16T18:00Z).
         for sentence in (
-            "Programa desde niño, estudio ingenieria de software, dirigió operaciones industriales globales y de servicios multi-millonarias. En 2025 terminó un posgrado en inteligencia artificial y aprendizaje automático en la Universidad de Texas en Austin, donde empezó sus estudios en 1997.",
-            "Estudió Ingenieria de Software en la Universidad de Texas en Austin, con especialidad secundaria en Sistemas de Información Directiva. Como estudiante mexicano pagó la colegiatura de extranjero trabajando como tutor y mesero para costearla.",
+            "Programa desde niño, estudió ingeniería de software y dirigió operaciones industriales globales y de servicios multimillonarias. En 2025 terminó un posgrado en inteligencia artificial y aprendizaje automático en la Universidad de Texas en Austin, donde empezó sus estudios en 1996.",
+            "Estudió Ingeniería de Software en la Universidad de Texas en Austin, con especialidad secundaria en Sistemas de Información Directiva. Como estudiante mexicano pagó la colegiatura de extranjero trabajando como tutor y mesero para costearla.",
             "Volvió a la universidad para especializarse en inteligencia artificial y aprendizaje automático; terminó el posgrado en 2025.",
             "Quince años operando su propia empresa.",
             "En 2007 Jaime fundó un centro de negocios y lo dirigió hasta finales de 2021, cuando lo cerró para prepararse y crear plataformas digitales.",
-            "Atendió a más de 1,000 empresas, y entre sus inquilinos incluyen las mas prestigiosas armadoras globales de Estados Unidos, Asia, y Europa.",
-            "Él mismo construyó el sistema telefónico que usaban a diario más de 300 personas moviles.",
-            "En 2024, después de décadas dirigiendo operaciones, Jaime volvió a la Universidad de Texas en Austin, donde había estudiado --y que Forbes ha nombrado tres años seguidos (2024 a 2026) entre las “nuevas Ivy” de Estados Unidos-- para cursar un posgrado en inteligencia artificial y aprendizaje automático aplicados a los negocios.",
-            "Estudios en Ingenieria de Software, con especialidad secundaria en Sistemas de Información Directiva, Universidad de Texas en Austin, 1996 a 2001.",
+            "Atendió a más de 1,000 empresas, y entre sus inquilinos estuvieron las armadoras globales más prestigiosas de Estados Unidos, Asia y Europa.",
+            "Él mismo construyó el sistema telefónico que usaban a diario más de 300 personas desde sus móviles.",
+            "En 2024, después de décadas dirigiendo operaciones, Jaime volvió a la Universidad de Texas en Austin, donde había estudiado —y que Forbes ha nombrado tres años seguidos (2024 a 2026) entre las “nuevas Ivy” de Estados Unidos— para cursar un posgrado en inteligencia artificial y aprendizaje automático aplicados a los negocios.",
+            "Estudios en Ingeniería de Software, con especialidad secundaria en Sistemas de Información Directiva, Universidad de Texas en Austin, 1996 a 2001.",
             "Posgrado en Inteligencia Artificial y Aprendizaje Automático para Aplicaciones de Negocio, Universidad de Texas en Austin, 2024 a 2025.",
             "Más de 350 certificados e insignias en inteligencia artificial y tecnología a la fecha, de más de 25 empresas e instituciones líderes.",
             "En 2026, más de 350 certificados e insignias de IA y tecnología, de más de 25 emisores, entre ellos Anthropic, OpenAI, Microsoft, Google, NVIDIA y Salesforce.",

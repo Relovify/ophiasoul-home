@@ -14,26 +14,26 @@ description: He leads your AI program with you, from inside your operation.
 
 ! He leads your AI program with you, inside your operation.
 
-He has programmed since childhood, studied software engineering, and led global industrial and service operations worth many millions. In 2025, he completed a postgraduate program in artificial intelligence and machine learning at the University of Texas at Austin, where he began his studies in 1997.
+He has programmed since childhood, studied software engineering, and led global industrial and service operations worth many millions. In 2025, he completed a postgraduate program in artificial intelligence and machine learning at the University of Texas at Austin, where he began his studies in 1996.
 
 == 02 · steps · id=recorrido · long=allowed · float ==
 ## His path, year by year.
 
-%% Round 18: mirrors the two year-range subheads of the Spanish page.
+%% Mirrors the two year-range subheads of the Spanish page.
 ### 1983 to 2001
 
 - 1983 :: He learned to program at seven in Logo, Pascal, and Basic, on the first personal computers with monochrome screens.
 - 1984 :: He took part in one of the first summer camps of the Systems and Computing department at Tec de Monterrey (ITESM).
-- 1995 :: Postgraduate year with honors (Delta Phi) at Missouri Military Academy.
+- 1995 :: High-school postgraduate (PG) year with honors (Delta Phi) at Missouri Military Academy.
 - 1996 to 2001 :: He studied Software Engineering at the University of Texas at Austin, with a minor in Management Information Systems. As a Mexican student, he paid international tuition, working as a tutor and a waiter to cover it.
-- 2000 :: He built SaaS accounting software for Latin America before the term existed.
+- 1999 :: He built SaaS accounting software for Latin America before the term existed.
 - 2001 :: He identified, qualified, and connected software companies in Austin as acquisition candidates for one of Mexico's largest conglomerates.
 
 ### 2002 to 2026
 
 - 2002 to 2006 :: He led the international division of a Mexican steel group with sales near one billion dollars during the industry's worst global crisis.
-- 2007 to 2021 :: He founded and ran a business center in the heart of the municipality with the highest per capita income in Latin America. It supported the start and growth of more than 1,000 small and medium businesses.
-- 2012 :: He developed and ran his own private telephone exchange, serving more than 500 mobile users a day.
+- 2007 to 2021 :: He founded and ran a business center in the heart of the municipality with the highest per capita income in Latin America. He supported the start and growth of more than 1,000 small and medium businesses.
+- 2012 :: He developed and ran his own private telephone exchange, serving more than 300 mobile users a day.
 - 2023 :: He helped start up the largest plant of a Nordic multinational, part of one of Europe's leading investment funds.
 - 2024 :: He returned to university to specialize in artificial intelligence and machine learning. He completed the postgraduate program in 2025.
 - 2026 :: More than 350 artificial intelligence and technology certificates and badges to date, from more than 25 leading companies and institutions.
@@ -52,16 +52,16 @@ There was no manual for delivering software over the internet. He did it because
 
 In 2007, Jaime founded a business center and ran it until the end of 2021. He closed it to prepare and build digital platforms.
 
-He served more than 1,000 companies. His tenants include the most prestigious global vehicle manufacturers from the United States, Asia, and Europe.
+He served more than 1,000 companies. His tenants included the most prestigious global vehicle manufacturers from the United States, Asia, and Europe.
 
-He built the telephone system that more than 300 mobile users relied on every day.
+He himself built the telephone system that more than 300 people used every day from their mobile phones.
 
 > **What he learned:** technology only counts when it works every day for the people who use it. That is why a process is not finished until it is easy to maintain, scale, and improve.
 
 == 05 · text · id=planta ==
 ## Starting a plant, from signing the lease to production.
 
-In 2023, as sourcing manager for the Americas, he helped start up a multinational's largest plant from Monterrey. The multinational was part of one of the leading Nordic private equity funds. He was involved from signing the lease through full production and cost targets.
+In 2023, as sourcing manager for the Americas, he helped start up a multinational's largest plant from Monterrey. The multinational was part of one of the leading investment funds backed by Nordic capital. He was involved from signing the lease through full production and cost targets.
 
 He qualified and visited suppliers in North America, China, and Europe to see their processes in detail, in person. He proposed supply chain configurations.
 
