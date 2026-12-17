@@ -14,7 +14,7 @@ description: He leads your AI program with you, from inside your operation.
 
 ! He leads your AI program with you, inside your operation.
 
-He has programmed since childhood, studied software engineering, and led global industrial and service operations worth many millions. In 2025, he completed a postgraduate program in artificial intelligence and machine learning at the University of Texas at Austin, where he began his studies in 1996.
+He has programmed since childhood, studied computer science, and led global industrial and service operations worth many millions. In 2025, he completed a postgraduate program in artificial intelligence and machine learning at the University of Texas at Austin, where he began his studies in 1996.
 
 == 02 · steps · id=recorrido · long=allowed · float ==
 ## His path, year by year.
@@ -25,7 +25,7 @@ He has programmed since childhood, studied software engineering, and led global 
 - 1983 :: He learned to program at seven in Logo, Pascal, and Basic, on the first personal computers with monochrome screens.
 - 1984 :: He took part in one of the first summer camps of the Systems and Computing department at Tec de Monterrey (ITESM).
 - 1995 :: High-school postgraduate (PG) year with honors (Delta Phi) at Missouri Military Academy.
-- 1996 to 2001 :: He studied Software Engineering at the University of Texas at Austin, with a minor in Management Information Systems. As a Mexican student, he paid international tuition, working as a tutor and a waiter to cover it.
+- 1996 to 2001 :: He studied Computer Science at the University of Texas at Austin, with a minor in Management Information Systems. As a Mexican student, he paid international tuition, working as a tutor and a waiter to cover it.
 - 1999 :: He built SaaS accounting software for Latin America before the term existed.
 - 2001 :: He identified, qualified, and connected software companies in Austin as acquisition candidates for one of Mexico's largest conglomerates.
 
@@ -41,7 +41,7 @@ He has programmed since childhood, studied software engineering, and led global 
 == 03 · text · id=tecnologia ==
 ## Technology before it had a name.
 
-In 1999, Jaime was a Software Engineering student at the University of Texas at Austin. He built one of Latin America's first accounting software services, before the word SaaS existed.
+In 1999, Jaime was a Computer Science student at the University of Texas at Austin. He built one of Latin America's first accounting software services, before the word SaaS existed.
 
 There was no manual for delivering software over the internet. He did it because it made sense, years before the industry gave it a name.
 
@@ -84,7 +84,7 @@ For the past year, Jaime has worked full time building and refining the core pro
 == 08 · text · id=formacion · float ==
 ## Education and relevant courses:
 
-- Studies in Software Engineering, with a minor in Management Information Systems, University of Texas at Austin, 1996 to 2001.
+- Studies in Computer Science, with a minor in Management Information Systems, University of Texas at Austin, 1996 to 2001.
 - Postgraduate program in Artificial Intelligence and Machine Learning for Business Applications, University of Texas at Austin, 2024 to 2025.
 - At Anthropic Academy: the Claude API, MCP, Agent Skills, and AI Fluency.
 - In 2026, more than 350 AI and technology certificates and badges from more than 25 issuers, including Anthropic, OpenAI, Microsoft, Google, NVIDIA, and Salesforce.

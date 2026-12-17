@@ -13,7 +13,7 @@ alt: en/about.html
 
 ! Dirige contigo tu programa de IA, dentro de tu operación.
 
-Programa desde niño, estudió ingeniería de software y dirigió operaciones industriales globales y de servicios multimillonarias. En 2025 terminó un posgrado en inteligencia artificial y aprendizaje automático en la Universidad de Texas en Austin, donde empezó sus estudios en 1996.
+Programa desde niño, estudió ciencias de la computación y dirigió operaciones industriales globales y de servicios multimillonarias. En 2025 terminó un posgrado en inteligencia artificial y aprendizaje automático en la Universidad de Texas en Austin, donde empezó sus estudios en 1996.
 
 == 02 · steps · id=recorrido · long=allowed · float ==
 ## Su trayectoria, año por año.
@@ -24,7 +24,7 @@ Programa desde niño, estudió ingeniería de software y dirigió operaciones in
 - 1983 :: Aprendió a programar a los siete años en Logo, Pascal y Basic, en las primeras computadoras personales con pantalla monocromática.
 - 1984 :: Participó en uno de los primeros campamentos de verano del departamento de Sistemas y Computación del Tec de Monterrey (ITESM).
 - 1995 :: Año de posgrado de preparatoria, con honores (Delta Phi), en la Academia Militar de Missouri.
-- 1996 a 2001 :: Estudió Ingeniería de Software en la Universidad de Texas en Austin, con especialidad secundaria en Sistemas de Información Directiva. Como estudiante mexicano pagó la colegiatura de extranjero trabajando como tutor y mesero para costearla.
+- 1996 a 2001 :: Estudió Ciencias de la Computación en la Universidad de Texas en Austin, con especialidad secundaria en Sistemas de Información Directiva. Como estudiante mexicano pagó la colegiatura de extranjero trabajando como tutor y mesero para costearla.
 - 1999 :: Construyó software de contabilidad SaaS para LATAM, antes de que existiera el término.
 - 2001 :: Trabajó identificando, calificando y enlazando empresas de software en Austin, como candidatas a ser compradas por uno de los conglomerados mexicanos más grandes.
 
@@ -40,7 +40,7 @@ Programa desde niño, estudió ingeniería de software y dirigió operaciones in
 == 03 · text · id=tecnologia ==
 ## En la tecnología antes de que tuviera nombre.
 
-En 1999, siendo estudiante de Ingeniería de Software en la Universidad de Texas en Austin, Jaime construyó una de las primeras soluciones de contabilidad como servicio en América Latina, antes de que existiera la palabra SaaS.
+En 1999, siendo estudiante de Ciencias de la Computación en la Universidad de Texas en Austin, Jaime construyó una de las primeras soluciones de contabilidad como servicio en América Latina, antes de que existiera la palabra SaaS.
 
 No había manual para entregar software por internet. Lo hizo porque tenía sentido, años antes de que la industria le pusiera nombre.
 
@@ -83,7 +83,7 @@ Desde hace un año, Jaime trabaja de tiempo completo construyendo y afinando los
 == 08 · text · id=formacion · float ==
 ## Formación y cursos relevantes:
 
-- Estudios en Ingeniería de Software, con especialidad secundaria en Sistemas de Información Directiva, Universidad de Texas en Austin, 1996 a 2001.
+- Estudios en Ciencias de la Computación, con especialidad secundaria en Sistemas de Información Directiva, Universidad de Texas en Austin, 1996 a 2001.
 - Posgrado en Inteligencia Artificial y Aprendizaje Automático para Aplicaciones de Negocio, Universidad de Texas en Austin, 2024 a 2025.
 - En Anthropic Academy: la API de Claude, MCP, Agent Skills y AI Fluency.
 - En 2026, más de 350 certificados e insignias de IA y tecnología, de más de 25 emisores, entre ellos Anthropic, OpenAI, Microsoft, Google, NVIDIA y Salesforce.
