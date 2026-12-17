@@ -1,0 +1,12 @@
+# Vercel serves only the published site. Sources, local previews and tools stay
+# out, the same set _config.yml keeps out of GitHub Pages.
+/src
+/content
+/preview
+/tools
+/build.py
+/_config.yml
+/README.md
+/CNAME
+/.hallmark
+/.gitignore
