@@ -1338,6 +1338,10 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 [data-layout="document"] .document-band > .wrap { border-top: 0; padding: clamp(20px, 4vw, 40px); }
 [data-layout="document"] .document-band.is-floating > .wrap::before { content: none; }
 .document-band .wrap { display: block; max-width: 52rem; }
+ 
+
+.document-band .wrap.stack > * + * { margin-top: 18px; }
+@media (min-width: 940px) { .document-band .wrap.stack > * + * { margin-top: 28px; } }
 .document-band h2, .document-cover h1, .document-cover .label { text-align: center; }
 .document-band .body { max-width: 66ch; margin-inline: auto; }
 .document-cover .cover-grid { display: block; }
