@@ -1343,7 +1343,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .document-band .wrap.stack > * + * { margin-top: 18px; }
 @media (min-width: 940px) { .document-band .wrap.stack > * + * { margin-top: 28px; } }
 .document-band h2, .document-cover h1, .document-cover .label { text-align: center; }
-.document-band .body { max-width: 66ch; margin-inline: auto; }
+.document-band .body { max-width: var(--measure); margin-inline: auto; }    
 .document-cover .cover-grid { display: block; }
 .document-cover .cover-text { max-width: 52rem; margin-inline: auto; text-align: center; }
 .document-cover .cover-text > p { margin-inline: auto; }
