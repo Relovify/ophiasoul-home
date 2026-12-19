@@ -174,7 +174,7 @@
   var ambient = [];
   function addAmbient(selector, rank, art) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
-      ambient.push({ el: el, rank: rank, art: art, seen: 0, fits: true });    
+      ambient.push({ el: el, rank: rank, art: art, seen: 0, fits: true, lead: rank === 0 });    
     });
   }
   addAmbient('.slide.cover.layered', 0, true);    
@@ -187,7 +187,9 @@
     if (!motionPaused && !document.hidden) {    
       ambient.forEach(function (item) {
         if (!item.fits) return;
-        if (!chosen || item.rank < chosen.rank || (item.rank === chosen.rank && item.seen > chosen.seen)) chosen = item;
+        var order = item.rank === 0 ? (item.lead ? 0 : 3) : item.rank;
+        var chosenOrder = chosen ? (chosen.rank === 0 ? (chosen.lead ? 0 : 3) : chosen.rank) : 4;
+        if (order < chosenOrder || (order === chosenOrder && item.seen > chosen.seen)) chosen = item;
       });
     }
     ambient.forEach(function (item) {
@@ -212,6 +214,7 @@
         item.seen = entry.isIntersecting ? shown : 0;
         if (item.rank === 1) item.el.classList.toggle('logo-strip-idle', !entry.isIntersecting);
         item.fits = entry.isIntersecting && (!entry.boundingClientRect || shown >= Math.min(whole * 0.5, screen * 0.3));
+        item.lead = item.rank === 0 && entry.isIntersecting && (!entry.boundingClientRect || shown >= Math.min(whole, screen * 0.5));
       });
       pickAmbient();
     }, { threshold: steps });
