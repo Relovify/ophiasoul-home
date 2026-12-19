@@ -25,21 +25,23 @@
   --ink: #25294A;           /* body ink, 13.4:1 */
   --ink-2: #555B87;         /* hints, captions, the name, 6.2:1 */
   --ink-2-card: #555B87;    /* the same captions on a card */
-  --accent-text: #1F5F5B;   /* labels, step times, subheads: deep teal, the one highlight of the light screens, 7.0:1
+  --accent-text: #1F5F5B;   /* labels, step times, subheads: deep teal, the one highlight of the light screens: 7.02:1 on
+                               this ground (#FBF9F5), 6.84:1 on ivory #FAF6EC
                                (James, 2026-12-01, branch design/redesign-2026-12-01; was old-brass shade #604B24) */
   --mark: #1F5F5B;          /* meaningful marks: dots, list markers, step dots: the same teal (was gold #75602F) */
   --hairline: #C2A96A;      /* card borders, separators */
   --line: #B79A56;          /* the header hairline */
   --field-line: #887A58;    /* input borders */
   --link: #3F4FF0;
-  --focus: #4B5BFF;
-  --step-on: rgba(113, 122, 184, .65); /* Quiet blue on light ground. Dark sections keep their blue. */
+  --focus: #3F4FF0;         /* the guidance blue: 5.57:1 on the ground, 5.11:1 on a card */
+  --guide: #3F4FF0;         /* blue has one job, guidance: links, focus, the selected state, the progress line */
+  --step-on: #3F4FF0;       /* solid guidance blue on light; dark sections use their lighter blue */
   --step-off: #C2A96A;
   --card: #F3EFE9;
   --card-on-band: #FBF9F5;
   --card-shadow: none;      /* light cards are flat */
-  --float-shadow: 0 6px 32px rgba(75, 91, 255, 0.10);
-  --float-accent: rgba(113, 122, 184, .65); /* light progress blue */
+  --float-shadow: 0 8px 26px rgba(37, 41, 74, .08), 0 2px 6px rgba(37, 41, 74, .04);   /* neutral: no blue glow */
+  --float-accent: #3F4FF0;  /* the short guidance bar over a floating panel */
   --field: #FBF9F5;
   --cta-fill: #1F5F5B;      /* deep teal, never on the mark */
   --cta-label: #FBF9F5;     /* 7.0:1 on the fill */
@@ -144,16 +146,18 @@
     --hairline: #75602F;    /* ancient-gold shade */
     --line: #B79A56;
     --field-line: #887A58;
-    --link: #6B77FF;        /* body-size link text on obsidian, 5.3:1 */
+    --link: #6B77FF;        /* body-size link text on obsidian, 5.31:1; 4.77:1 on a dark card */
+    --focus: #6B77FF;
+    --guide: #6B77FF;
     --tile-wash: rgba(216, 197, 141, .06);
     --tile-wash-selected: rgba(216, 197, 141, .12);
-    --step-on: #4B5BFF;     /* filled progress segments on obsidian: Maru's blue, carousel SPEC.md */
+    --step-on: #6B77FF;     /* filled progress segments and line art on obsidian: the lighter guidance blue, 5.31:1 */
     --step-off: #75602F;
     --card: #15172F;        /* deep-indigo shade: surface material on dark */
     --card-on-band: #15172F;
     --card-shadow: 0 8px 12px rgba(0, 0, 0, 0.55);  /* carousel shadow, level 1 */
-    --float-shadow: 0 2px 36px rgba(75, 91, 255, 0.16);
-    --float-accent: #4B5BFF;
+    --float-shadow: 0 8px 12px rgba(0, 0, 0, 0.55);   /* neutral, as the dark cards */
+    --float-accent: #6B77FF;
     --field: #0B0B17;
     --cta-label: #EEE6D2;   /* 5.9:1 on the fill; the ground colour would be 2.6:1 */
     --frame-w: 0px;         /* a dark surface has no frame (LIGHT-FAMILY.md) */
@@ -204,7 +208,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events
 [hidden] { display: none !important; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 10; max-width: calc(100% - 16px);
   padding: 8px 16px; color: var(--link); background: var(--ground); transform: translateY(calc(-100% - 16px)); }
-.skip-link:focus { transform: none; outline: 2px solid var(--focus); outline-offset: 3px; }
+.skip-link:focus { transform: none; outline: 2px solid var(--focus); outline-offset: 4px; }
 main:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .frame {
@@ -326,7 +330,7 @@ b, strong { font-weight: 500; }
 
 a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }   /* a link answers the pointer: a thicker line, no motion (Taste TS-OPH-3) */
-a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 3px; }
 .cta:focus-visible { border-radius: 999px; }
 .wordmark:hover { color: var(--ink); }
 details.fold > summary:hover { color: var(--accent-text); }
@@ -899,7 +903,12 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .flow-diagram { display: block; width: 100%; height: auto; }
 .flow-track { fill: none; stroke: url(#flow-track-metal); stroke-width: 1.5; }
 .flow-node { fill: none; }
-.flow-glyph { color: var(--icon-gold); }
+.flow-glyph { color: var(--icon-gold); stroke-width: calc(1.75 * 24 / 42); }
+/* the flow line scales with its column, so its glyphs do too (42 px from 900 px wide, about 12 to 41 px below):
+   the stroke is set per band of widths, which keeps the rendered weight within about a quarter of 1.75 px */
+@media (max-width: 899.98px) { .flow-glyph { stroke-width: calc(1.75 * 24 / 38); } }
+@media (max-width: 767.98px) { .flow-glyph { stroke-width: calc(1.75 * 24 / 26); } }
+@media (max-width: 479.98px) { .flow-glyph { stroke-width: calc(1.75 * 24 / 15); } }
 .flow-spark { display: none; }
 .flow-labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0;
   font-size: var(--fs-caption); line-height: 1.5; color: var(--ink); text-align: center; }
@@ -950,7 +959,9 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .outcome-card h3, .home-phases h3 { margin: 0 0 8px; font-size: 1.25rem; line-height: 1.3; color: var(--head-2); font-weight: 400; }
 .outcome-card p, .home-phases > li > p { font-size: 1rem; }
 .stage { min-height: 142px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding-bottom: 12px; margin-bottom: 18px; }
-.outcome-icon { display: block; width: 112px; height: 112px; margin-inline: auto; }
+/* Rendered line weights: outcomes 3 px (2.5 px on phones), capabilities 2 px, phases and steps 1.75 px. Each icon
+   draws on a 24-unit grid, so its stroke width is the rendered weight times 24 over its size in pixels. */
+.outcome-icon { display: block; width: 112px; height: 112px; margin-inline: auto; stroke-width: calc(3 * 24 / 112); }
 .outcome-icon, .capability-icon, .phase-icon {
   color: var(--icon-gold);
   filter: drop-shadow(0 1px .4px var(--icon-shade)) drop-shadow(0 -.5px .3px var(--icon-tint));
@@ -959,16 +970,23 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .process-labels li { min-width: 0; max-width: 100%; font: inherit; overflow-wrap: anywhere; }
 .tag:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .outcome-panel[hidden] { display: none; }
-.capability-icon { width: 52px; height: 52px; flex: 0 0 auto; }
+.capability-icon { width: 52px; height: 52px; flex: 0 0 auto; stroke-width: calc(2 * 24 / 52); }
 @media screen {
-  .capability-icon { width: 48px; height: 48px; }
-  .phase-icon { width: 34px; height: 34px; }
+  .capability-icon { width: 48px; height: 48px; stroke-width: calc(2 * 24 / 48); }
+  .phase-icon { width: 34px; height: 34px; stroke-width: calc(1.75 * 24 / 34); }
   [data-home] #recorrido.is-floating > .wrap { position: relative; padding: clamp(20px, 4vw, 40px); border-radius: 12px; background: var(--card); box-shadow: var(--float-shadow); }
   [data-home] #recorrido.is-floating > .wrap::before { content: ""; position: absolute; top: 0; left: clamp(20px, 4vw, 40px); width: 48px; height: 3px; background: var(--float-accent); }
 }
 @media screen {
-  .tag, .outcome-card { transition: box-shadow .22s ease-out, background-color .22s ease-out; }
-  .tags, .outcome-cards, .home-phases { --icon-stagger: 50ms; }
+  .tag, .outcome-card { transition: box-shadow 160ms ease-out, background-color 160ms ease-out; }
+  /* entrances: 20 ms between icons (16 ms on phones), at most 8 steps, so every entrance ends under 600 ms */
+  .tags, .outcome-cards, .home-phases, .travel-steps, .package-cards { --icon-stagger: 20ms; }
+  [data-slide] { --icon-stagger: 20ms; }   /* every section defines it: an undefined token would void the animation */
+  .package-cards > :nth-child(2), .travel-steps > :nth-child(2) { --icon-order: 1; }
+  .package-cards > :nth-child(3), .travel-steps > :nth-child(3) { --icon-order: 2; }
+  .travel-steps > :nth-child(4) { --icon-order: 3; }
+  .travel-steps > :nth-child(5) { --icon-order: 4; }
+  .travel-steps > :nth-child(6) { --icon-order: 5; }
   .tag[data-tag="1"], :is(.outcome-cards, .home-phases) > :nth-child(2) { --icon-order: 1; }
   .tag[data-tag="2"], :is(.outcome-cards, .home-phases) > :nth-child(3) { --icon-order: 2; }
   .tag[data-tag="3"] { --icon-order: 3; }
@@ -977,20 +995,25 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .tag[data-tag="6"] { --icon-order: 6; }
   .tag[data-tag="7"] { --icon-order: 7; }
   .tag[data-tag="8"] { --icon-order: 8; }
-  .icons-ready :is(.capability-icon, .outcome-icon, .phase-icon) :is(path, circle, rect, line, polygon) { opacity: 0; }
+  .icons-ready :is(.capability-icon, .outcome-icon, .phase-icon, .step-glyph, .flow-glyph, .anchor-icon) :is(path, circle, rect, line, polygon) { opacity: 0; }
 }
 @media screen and (max-width: 619.98px) {
-  .outcome-icon { width: 88px; height: 88px; }
-  .tags, .outcome-cards, .home-phases { --icon-stagger: 35ms; }
+  .outcome-icon { width: 88px; height: 88px; stroke-width: calc(2.5 * 24 / 88); }
+  .tags, .outcome-cards, .home-phases, .travel-steps, .package-cards { --icon-stagger: 16ms; }
+  [data-slide] { --icon-stagger: 16ms; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .icons-ready :is(.capability-icon, .outcome-icon, .phase-icon) :is(path, circle, rect, line, polygon) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-  .icons-enter :is(.capability-icon, .outcome-icon, .phase-icon) :is(path, circle, rect, line, polygon) { animation: icon-draw 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--icon-order, 0) * var(--icon-stagger)) both; }
+  /* draw 360 ms: the strokes; grow 420 ms: the whole icon, .96 → 1 with its opacity; once, never on hover */
+  .icons-ready :is(.capability-icon, .outcome-icon, .phase-icon, .step-glyph, .flow-glyph, .anchor-icon) :is(path, circle, rect, line, polygon) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .icons-enter :is(.capability-icon, .outcome-icon, .phase-icon, .step-glyph, .flow-glyph, .anchor-icon) :is(path, circle, rect, line, polygon) { animation: icon-draw 360ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--icon-order, 0) * var(--icon-stagger)) both; }
+  .icons-enter :is(.capability-icon, .outcome-icon, .phase-icon, .step-glyph, .flow-glyph, .anchor-icon) { animation: icon-grow 420ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--icon-order, 0) * var(--icon-stagger)) both; }
 }
 @media screen and (prefers-reduced-motion: reduce) {
-  .icons-enter :is(.capability-icon, .outcome-icon, .phase-icon) :is(path, circle, rect, line, polygon) { animation: icon-fade 200ms linear calc(var(--icon-order, 0) * var(--icon-stagger)) both; }
+  /* shown complete: one fade of at most 120 ms, no stagger */
+  .icons-enter :is(.capability-icon, .outcome-icon, .phase-icon, .step-glyph, .flow-glyph, .anchor-icon) :is(path, circle, rect, line, polygon) { animation: icon-fade 120ms linear both; }
 }
 @keyframes icon-draw { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes icon-grow { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
 @keyframes icon-fade { from { opacity: 0; } to { opacity: 1; } }
 .home-phases { list-style: none; padding: 0; }
 .home-phases > li { position: relative; padding: 38px 28px 0 0; border-top: 1px solid var(--hairline); }
@@ -1006,21 +1029,22 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .phase-label { color: var(--key); text-transform: uppercase; letter-spacing: .08em; }
 .capabilities { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px); align-items: start; }
 .tags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; }
-.tag { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: 100%; height: 100%; min-width: 0; font: 400 .9375rem/1.3 var(--font); padding: 14px 10px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--ground); color: var(--ink); min-height: 44px; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
-.tag:hover, .tag[aria-pressed="true"] { border-color: var(--key); background: var(--band); color: var(--head-1); }
+.tag { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: 100%; height: 100%; min-width: 0; font: 400 .9375rem/1.3 var(--font); padding: 14px 10px; border-radius: 4px; border: 1px solid var(--hairline); background: var(--ground); color: var(--ink); min-height: 44px; cursor: pointer; text-align: left; overflow-wrap: anywhere; position: relative; }
+/* gold stays material: the tile's edge; the selected state is guidance blue, a 3 px leading bar */
+.tag:hover, .tag[aria-pressed="true"] { border-color: var(--line); background: var(--band); color: var(--head-1); }
+.tag[aria-pressed="true"]::before { content: ""; position: absolute; inset-block: 12px; inset-inline-start: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--guide); }
 .tag[aria-pressed="true"] span { text-decoration: underline; text-underline-offset: 4px; }
 @media screen {
   .tag { background: linear-gradient(var(--tile-wash), var(--tile-wash)), var(--ground); padding: 22px 14px; border-radius: 8px; }
   .tag:hover, .tag:focus-visible, .tag[aria-pressed="true"] { background: linear-gradient(var(--tile-wash-selected), var(--tile-wash-selected)), var(--ground); box-shadow: var(--float-shadow); }
 }
 @media screen and (max-width: 619.98px) {
-  .capability-icon { width: 40px; height: 40px; }
+  .capability-icon { width: 40px; height: 40px; stroke-width: calc(2 * 24 / 40); }
   .tag { padding: 18px 12px; }
 }
 .tagpanel { min-height: 6em; padding: 18px 0; border-block: 1px solid var(--hairline); }
 .tagpanel .was { font-size: .875rem; color: var(--ink-2); margin-bottom: 4px; }
 .tagpanel .is { font-size: 1.2rem; line-height: 1.5; }
-.home-section .package-cards { gap: 20px; }
 .home-section .package-card h3 { color: var(--head-2); font-size: 1.25rem; font-weight: 400; line-height: 1.3; }
 .cta.cta-outline { background: linear-gradient(var(--ground), var(--ground)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2) 55%, var(--rim-3)) border-box; color: var(--accent-text); }
 .cta.cta-outline:hover { background: linear-gradient(var(--band), var(--band)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2) 55%, var(--rim-3)) border-box; }
@@ -1074,7 +1098,6 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .stage { max-width: 320px; }
   .home-phases > li { padding: 0 0 22px 22px; border-top: 0; border-left: 1px solid var(--hairline); }
   .home-phases > li::before { top: 4px; left: -6px; }
-  .home-section .package-cards { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 820px) {
   [data-home] .cover-grid, .home-heading, .capabilities { grid-template-columns: minmax(0, 1fr); }
@@ -1086,7 +1109,8 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 }
 
 @media (max-width: 619.98px) {
-  .tags { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* phones: nine full-width buttons; the one answer opens right under the selected one */
+  .tags { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .tagpanel-slot { grid-column: 1 / -1; min-width: 0; }
   .tagpanel-slot .tagpanel { padding: 12px 0; }
 }
@@ -1127,7 +1151,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 @media print {
   .outcome-panel[hidden], [data-tag-copy][hidden] { display: block; }
   .phase-icon-box { display: block; margin-bottom: 12px; }
-  .phase-icon { width: 34px; height: 34px; }
+  .phase-icon { width: 34px; height: 34px; stroke-width: calc(1.75 * 24 / 34); }
   .hero-cta::before { display: none; }
 }
 
@@ -1247,39 +1271,54 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .checklist-answer { display: flex; align-items: flex-start; gap: 10px; background: var(--band); border: 1px solid var(--hairline); border-radius: 12px; padding: 14px 16px; margin: 12px 0 24px; color: var(--ink); }
 .checklist-answer .check-icon { margin-top: 6px; }
 .checklist-answer p { margin: 0; }
-@media (min-width: 620px) { .contrast-cards, .package-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 940px) { .contrast-cards, .package-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 620px) { .contrast-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 940px) { .contrast-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* packages: stacked with 20 px gaps below 900 px, three equal columns with 24 px gaps from 900 px */
+.package-cards, .home-section .package-cards { gap: 20px; }
+@media (min-width: 900px) { .package-cards, .home-section .package-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
 
 /* logo-strip:start */
 .logo-strip { padding: 32px 0; color: var(--ink, #25294A); min-width: 0; width: 100%; }
 .logo-strip .label { font: 400 0.9375rem/1.7 var(--font, "Albert Sans", sans-serif); margin: 0 16px 20px; }
-.logo-clip { width: 100%; overflow: hidden; --logo-fade: clamp(48px, 7.5vw, 96px); }
+.logo-clip { width: 100%; overflow: hidden; --logo-fade: 28px; }
 .logo-ready .logo-clip {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--logo-fade), #000 calc(100% - var(--logo-fade)), transparent);
   mask-image: linear-gradient(to right, transparent, #000 var(--logo-fade), #000 calc(100% - var(--logo-fade)), transparent); }
 .logo-controls { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .logo-clip { flex: 1; min-width: 0; }
-.logo-clip:focus-visible, .logo-toggle:focus-visible { outline: 2px solid var(--focus, #4B5BFF); outline-offset: -3px; }
+.logo-clip:focus-visible { outline: 2px solid var(--focus, #3F4FF0); outline-offset: -3px; }   /* inside: the strip runs edge to edge */
+.logo-toggle:focus-visible { outline: 2px solid var(--focus, #3F4FF0); outline-offset: 4px; }
 .logo-scroll { display: flex; width: 100%; }
 .logo-ready .logo-scroll { width: max-content; animation: logo-drift var(--logo-duration, 158s) linear infinite; }
-.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 53px; padding-right: 53px; }
+/* Desktop: 200 px slots, a 30 px icon beside a 160 px box for the 22 px name, 28 px between slots and 28 px fades.
+   Under 620 px: 112 px slots, the 25 px icon stacked over its 15 px name, no space between slots (each name is
+   centred in its own slot, so the slot's own whitespace keeps them apart), 4 px fades: three whole slots at 393 and
+   402 px. Names wrap, never cut, in full navy; the icons stay at 55%. */
+.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 28px; padding-right: 28px; }
 .logo-strip:not(.logo-ready) .logo-row { width: 100%; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
 .logo-strip:not(.logo-ready) .logo-row[aria-hidden="true"] { display: none; }
-.logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 13px; height: 43px; }
-.logo-name { font: 400 1.5625rem/43px "Albert Sans", sans-serif; color: var(--ink-2, #555B87); white-space: nowrap; }
-.logo-row svg { display: block; flex: 0 0 auto; width: 40px; height: 40px; opacity: 0.55; }
-.logo-item[data-logo="microsoft"] svg { width: 33px; height: 33px; }
-.logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll { animation-play-state: paused; }
-.logo-toggle { display: none; flex: none; place-items: center; width: 32px; height: 32px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
+.logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; width: 200px; min-height: 43px; }
+.logo-name { width: 160px; font: 400 22px/37.4px "Albert Sans", sans-serif; color: var(--ink, #25294A); white-space: normal; overflow-wrap: break-word; }
+.logo-row svg { display: block; flex: 0 0 auto; width: 30px; height: 30px; opacity: 0.55; }
+.logo-item[data-logo="microsoft"] svg { width: 25px; height: 25px; }
+.logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll,
+.logo-strip.ambient-hold .logo-scroll, .motion-paused .logo-scroll { animation-play-state: paused; }
+.logo-toggle { display: none; flex: none; place-items: center; width: 44px; height: 44px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
 .logo-ready .logo-toggle { display: inline-grid; }
 .logo-toggle:hover { border-color: var(--line, #B79A56); }
 .logo-toggle .i-play, .logo-toggle[aria-pressed="true"] .i-pause { display: none; }
 .logo-toggle[aria-pressed="true"] .i-play { display: block; }
 @keyframes logo-drift { to { transform: translateX(-50%); } }
-@media (max-width: 479px) { .logo-row svg { width: 33px; height: 33px; } }
 @media (max-width: 619.98px) {
-  .logo-row svg { width: 33px; height: 33px; }
-  .logo-item[data-logo="microsoft"] svg { width: 30px; height: 30px; }
+  .logo-controls { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .logo-clip { flex: 0 0 100%; --logo-fade: 4px; }
+  .logo-toggle { margin: 0 16px 0 0; }
+  .logo-row { gap: 0; padding-right: 0; }
+  .logo-item { flex-direction: column; justify-content: flex-start; gap: 8px; width: 112px; }
+  .logo-row svg { width: 25px; height: 25px; }
+  .logo-item[data-logo="microsoft"] svg { width: 22px; height: 22px; }
+  .logo-name { display: block; width: 112px; font-size: 15px; line-height: 25.5px; text-align: center; }
+  .logo-strip:not(.logo-ready) .logo-row { gap: 8px 0; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-clip { -webkit-mask-image: none; mask-image: none; }
@@ -1287,17 +1326,17 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
   .logo-scroll { width: 100%; animation: none; }
   .logo-ready .logo-scroll { width: 100%; animation: none; }
   .logo-ready .logo-toggle { display: none; }
-  .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 40px; padding: 0 16px; }
+  .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 28px; padding: 0 16px; }
   .logo-row[aria-hidden="true"] { display: none; }
 }
 @media (max-width: 619.98px) and (prefers-reduced-motion: reduce) {
   .logo-clip, .logo-ready .logo-clip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
   .logo-clip::-webkit-scrollbar { display: none; }
   .logo-scroll, .logo-ready .logo-scroll { width: max-content; animation: none; }
-  .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 40px; padding: 0 16px; }
+  .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding: 0 16px; }
   .logo-row[aria-hidden="true"], .logo-ready .logo-toggle { display: none; }
   .logo-item { scroll-snap-align: start; }
-  .logo-item[data-logo="microsoft"] svg { width: 30px; height: 30px; }
+  .logo-item[data-logo="microsoft"] svg { width: 22px; height: 22px; }
 }
 /* logo-strip:end */
 .estimate.estimate-ivory { background: #FBF9F5; border-color: var(--hairline); color: #25294A;
@@ -1396,14 +1435,16 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .outcome-card .stage { margin-inline: auto; }
 .tag.float-card { align-items: center; justify-content: center; text-align: center; padding: 20px 12px; }
 .package-card.float-card { padding: 24px; text-align: center; }
+@media (max-width: 619.98px) { .package-card.float-card { padding: 20px; } }
+/* the tints tell the three apart (10% gold, 14% blue, 10% teal); every button wears the same gold rim */
 .package-card:nth-child(1) { --float-tint: color-mix(in srgb, var(--card) 90%, #B79A56); --package-accent: #B79A56; }
-.package-card:nth-child(2) { --float-tint: color-mix(in srgb, var(--card) 93%, #3F4FF0); --package-accent: #3F4FF0; }
-.package-card:nth-child(3) { --float-tint: color-mix(in srgb, var(--card) 90%, #1F5F5B); --package-accent: #1F5F5B; }
-.package-card .action > .cta.package-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 80px; padding: 12px 8px; box-sizing: border-box; white-space: normal; text-align: center; font-size: var(--fs-caption); background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, var(--rim-1), var(--package-accent) 55%, var(--rim-3)) border-box; }
+.package-card:nth-child(2) { --float-tint: color-mix(in srgb, var(--card) 86%, #3F4FF0); --package-accent: #B79A56; }
+.package-card:nth-child(3) { --float-tint: color-mix(in srgb, var(--card) 90%, #1F5F5B); --package-accent: #B79A56; }
+.package-card .action > .cta.package-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: auto; min-height: 80px; padding: 12px 8px; box-sizing: border-box; white-space: normal; text-align: center; font-size: var(--fs-caption); background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, var(--rim-1), var(--package-accent) 55%, var(--rim-3)) border-box; }
 .package-card .action > .cta.package-button:hover { background: linear-gradient(var(--band), var(--band)) padding-box, linear-gradient(135deg, var(--rim-1), var(--package-accent) 55%, var(--rim-3)) border-box; }
 .package-button-copy { display: grid; gap: 4px; }
-.package-button-name { font-size: 14px; line-height: 1.3; white-space: nowrap; }
-.package-button-price { font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.package-button-name { font-size: 14px; line-height: 1.3; white-space: normal; }
+.package-button-price { font-size: 12px; line-height: 1.3; white-space: normal; }
 .package-note { max-width: 66ch; margin: 20px auto 0; text-align: center; }
 .home-section#preguntas .fold { padding: 18px 24px; }
 .home-section#preguntas .fold .link-line { font-size: var(--fs-caption); margin-top: 12px; }
@@ -1421,7 +1462,7 @@ ol.travel-steps li { padding: 0 0 0 56px; min-height: 48px; align-content: cente
 ol.travel-steps li::before { left: 23px; top: 48px; height: calc(100% - 20px); width: 2px; border-radius: 0; background: var(--hairline); }
 ol.travel-steps li:last-child::before { content: none; }
 .step-icon { position: absolute; left: 0; top: 0; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--band); color: var(--accent-text); }
-.step-glyph { width: 28px; height: 28px; }
+.step-glyph { width: 28px; height: 28px; stroke-width: calc(1.75 * 24 / 28); }
 @media screen and (prefers-reduced-motion: no-preference) {
   .home-phases > li:not(:last-child)::after { background: radial-gradient(ellipse at center, var(--step-on) 0 24%, transparent 70%) -16px center / 16px 6px no-repeat, linear-gradient(var(--hairline), var(--hairline)); animation: step-light 8s ease-in-out infinite; animation-play-state: paused; }
   .home-phases > li:nth-child(2)::after { animation-delay: 4s; }
@@ -1432,12 +1473,10 @@ ol.travel-steps li:last-child::before { content: none; }
   .travel-steps li:nth-child(4)::before { animation-delay: 9s; }
   .travel-steps li:nth-child(5)::before { animation-delay: 12s; }
   ol.travel-steps.motion-active li::before { animation-play-state: running; }
-  .icons-ready :is(.step-glyph, .flow-glyph) :is(path, circle, rect, line, polygon) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-  .icons-enter :is(.step-glyph, .flow-glyph) :is(path, circle, rect, line, polygon) { animation: icon-draw 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--icon-order, 0) * var(--icon-stagger, 50ms)) both; }
   .flow-spark { display: block; fill: none; stroke: var(--step-on); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 3 437; animation: flow-light 10s linear infinite; animation-play-state: paused; }
   .offer-flow.motion-active .flow-spark { animation-play-state: running; }
   [data-home] .cover .art-r71::before { animation: gear-turn 180s linear infinite; transform-origin: center; }
-  [data-home] .cover-mark::after { content: ""; position: absolute; inset: 10%; border-radius: 50%; border: 1px solid transparent; border-top-color: rgba(75, 91, 255, .16); border-left-color: rgba(75, 91, 255, .05); pointer-events: none; animation: gear-turn 240s linear infinite reverse; }
+  [data-home] .cover-mark::after { content: ""; position: absolute; inset: 10%; border-radius: 50%; border: 1px solid transparent; border-top-color: rgba(107, 119, 255, .16); border-left-color: rgba(107, 119, 255, .05); pointer-events: none; animation: gear-turn 240s linear infinite reverse; }
   .art-paused .art-r71::before, .art-paused .cover-mark::after { animation-play-state: paused !important; }
 }
 @keyframes step-light { 0% { background-position: -16px center, center; } 45%, 100% { background-position: calc(100% + 16px) center, center; } }
@@ -1490,4 +1529,105 @@ ol.travel-steps li:last-child::before { content: none; }
   .float-card { box-shadow: none; break-inside: avoid; }
   .home-phases > li::after, ol.travel-steps li::before { animation: none; }
   #technical-fill, .share-track > span { transform: none; }
+}
+
+/* ── colour roles, icon weights, motion, packages and capabilities (December 2026) ──
+   One job per colour: gold is material (icons, rims, hairlines; never the only carrier of a meaning), teal names
+   (labels, step times), brass marks one key phrase a section, blue guides (links, focus, the selected state).
+   No element carries two of teal, brass and blue. */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-draw: 360ms;     /* an icon's strokes */
+  --motion-grow: 420ms;     /* an icon's scale .96 → 1 and opacity */
+  --motion-connect: 420ms;  /* a connector drawing in */
+  --motion-respond: 160ms;  /* hover, selection, the FAQ chevron */
+  --motion-still: 120ms;    /* the reduced-motion fade */
+  --stagger: 20ms;          /* between icons of a group: at most 8 steps, so every entrance ends under 600 ms */
+}
+@media (max-width: 619.98px) { :root { --stagger: 16ms; } }
+.phase-label { color: var(--accent-text); }   /* a timing is a name: teal, as the step times */
+
+/* conditions: a footnote on its own line under the paragraph it qualifies; the qualification itself stays at body size */
+.conditions-link, .home-section#preguntas .fold .conditions-link { margin: 14px 0 0; font-size: var(--fs-caption); line-height: var(--lh-read); }
+.conditions-link a { color: var(--link); text-decoration-line: underline; }
+.package-note + .conditions-link { max-width: 66ch; margin-inline: auto; text-align: center; }
+.package-note + .conditions-link + .calculator-link { margin-top: 20px; text-align: center; }   /* caio: under the centred guarantee */
+.gross-value-note { font-size: var(--fs-body); }
+
+/* the calculator, a secondary link wherever it appears; the teal booking button stays the one main action */
+.calculator-link a, .outcome-link a { color: var(--link); text-decoration-line: underline; }
+.outcome-link { margin: 12px 0 0; font-size: 1rem; }
+[data-home] .cover-text > p.calculator-link { margin: -8px 0 0; font-size: var(--fs-body); line-height: var(--lh-read); }
+.bar-calc { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 4px;
+  font: 400 var(--fs-label)/1.2 var(--font); color: var(--link); text-decoration-line: underline; text-underline-offset: 3px; white-space: nowrap; }
+.bar-calc-icon { display: none; flex: none; width: 22px; height: 22px; stroke-width: calc(1.75 * 24 / 22); }
+@media screen { [data-home][data-ground="mix"] .bar { --link: #6B77FF; --focus: #6B77FF; } }
+@media (max-width: 719.98px) {
+  .bar-calc { padding: 0; text-decoration-line: none; }
+  .bar-calc-icon { display: block; }
+  .bar-calc-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* icons: the rendered line weights of the icon table (non-scaling strokes), gold on every ground */
+.anchor-icon, .fold-chevron { display: block; flex: none; }
+.anchor-icon { color: var(--icon-gold); filter: drop-shadow(0 1px .4px var(--icon-shade)) drop-shadow(0 -.5px .3px var(--icon-tint)); }
+.text-icon { width: 40px; height: 40px; stroke-width: calc(2 * 24 / 40); }
+.package-icon { width: 32px; height: 32px; margin: 0 auto 12px; stroke-width: calc(1.75 * 24 / 32); }
+.anchor-head { display: grid; gap: 16px; justify-items: start; }
+@media (max-width: 619.98px) {
+  .text-icon { width: 32px; height: 32px; stroke-width: calc(1.75 * 24 / 32); }
+  .package-icon { width: 28px; height: 28px; stroke-width: calc(1.75 * 24 / 28); }
+  .anchor-head { gap: 12px; }
+}
+/* the boxes of the phases and the steps are opaque: no connector shows through a symbol */
+.phase-icon-box { z-index: 1; background-color: var(--card); }
+.step-icon { z-index: 1; background-color: var(--band); }
+
+/* FAQ: one blue chevron at the end of each question turns over when the answer opens */
+.home-section#preguntas details.fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 16px; align-items: center; min-height: 48px; }
+.home-section#preguntas details.fold > summary::before { content: none; }
+.home-section#preguntas .fold { padding: 4px 20px; }
+.fold-chevron { width: 20px; height: 20px; color: var(--guide); stroke-width: calc(2 * 24 / 20); transition: transform var(--motion-respond) ease-out; }
+details[open] > summary > .fold-chevron { transform: rotate(180deg); }
+@media (max-width: 619.98px) { .home-section#preguntas .fold { padding: 2px 16px; } }
+
+/* capabilities on phones: each button a full-width row, 56 px at least, 16 px padding, 12 px between icon and label */
+@media (max-width: 619.98px) {
+  .tag.float-card { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 16px; text-align: left; }
+}
+
+
+/* the motion control: one page-wide pause, repeated beside each section with a loop */
+.motion-control { margin: 16px 0 0; }
+.motion-toggle { min-width: 44px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--hairline); border-radius: 999px; background: transparent;
+  color: var(--ink); font: 400 var(--fs-caption)/1.3 var(--font); cursor: pointer; }
+.motion-toggle:hover { border-color: var(--line); }
+.home-phases + .motion-control, .travel-steps + .motion-control { text-align: center; }
+
+/* connectors draw in once (420 ms), then their point of light keeps travelling */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .icons-ready .home-phases > li:not(:last-child)::after { clip-path: inset(0 100% 0 0); transition: clip-path 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .icons-ready ol.travel-steps li:not(:last-child)::before { clip-path: inset(0 0 100% 0); transition: clip-path 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .icons-enter .home-phases > li:not(:last-child)::after, .icons-enter ol.travel-steps li:not(:last-child)::before { clip-path: inset(0); }
+  .icons-ready .flow-track { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .icons-enter .flow-track { stroke-dashoffset: 0; }
+  /* the point of light sets out only once its connector has drawn */
+  .home-phases > li:first-child::after, .travel-steps li:first-child::before, .flow-spark { animation-delay: 420ms; }   /* later connectors already wait seconds */
+}
+@media screen and (max-width: 619.98px) and (prefers-reduced-motion: no-preference) {
+  .icons-ready .home-phases > li:not(:last-child)::after { clip-path: inset(0 0 100% 0); }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  .fold-chevron, .tag, .outcome-card { transition: none; }
+  .motion-control { display: none; }
+}
+
+/* the ambient budget (site.js): a loop that is not the chosen one holds; a reading screen's own art holds still */
+.home-phases.ambient-hold > li::after, ol.travel-steps.ambient-hold li::before,
+.offer-flow.ambient-hold .flow-spark, .slide.ambient-hold > .art-gears::before,
+.motion-paused .home-phases > li::after, .motion-paused ol.travel-steps li::before,
+.motion-paused .flow-spark, .motion-paused .art-gears::before, .motion-paused .hero-cta::before { animation-play-state: paused !important; }
+.slide:not(.cover):not(.close) > .art-gears::before, .slide:not(.cover) :is(.ml-faint, .ml-bright) { animation: none; }
+@media print {
+  .motion-control, .bar-calc { display: none; }
 }
