@@ -362,9 +362,14 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         conditions_paths = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
                             if tag == "a" and re.fullmatch(target, a.get("href", ""))]
         assert len(conditions_paths) == 1, filename
-        assert conditions_paths[0][-1] == ("p", {"class": "gross-value-note"}), filename
+        # the conditions link is a footnote on its own line, right under the gross-value note
+        assert conditions_paths[0][-1] == ("p", {"class": "conditions-link"}), filename
         gross_note = visible.split('<p class="gross-value-note">', 1)[1].split('</p>', 1)[0]
-        assert re.search(r'\S.*\. <a href="' + target + r'">[^<]+</a>$', gross_note), filename
+        assert re.search(r'\S.*\.$', gross_note) and "<a " not in gross_note, filename
+        footnote = visible.split('<p class="gross-value-note">', 1)[1].split('</p>', 1)[1]
+        assert re.match(r'<p class="conditions-link"><a href="' + target + r'">'
+                        + ("See the calculator conditions" if lang == "en" else re.escape("Consulta las condiciones."))
+                        + r'</a></p>', footnote), filename
         assert heading_positions[2] < visible.index('id="calculator-disclaimer"')
         assert 'id="calculator-conditions"' not in source
         starting_note = html.escape(datasets[lang]["startingFiguresNote"])
@@ -573,7 +578,7 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         assert len(gross_notes) == 1 and all(not is_notes(path) for path in gross_notes), filename
         assert all(not any(tag == "details" or "hidden" in a for tag, a in path) for path in gross_notes), filename
         gross_text = required[5]
-        assert gross_note.startswith(gross_text + " <a "), filename
+        assert gross_note == gross_text, filename
         assert any("realistic" in a.get("class", "").split() for _, a in gross_notes[0]), filename
         visible_text = " ".join("".join(t for t, path in Calculator(source).text
                                       if not any(tag in ("script", "style") for tag, _ in path)).split())

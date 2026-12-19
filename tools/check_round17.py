@@ -44,14 +44,18 @@ class Round17Checks(unittest.TestCase):
         self.assertIn("margin-top: auto", css[".package-card .action"])
         button = css[".package-card .action > .cta.package-button"]
         for declaration in ("display: flex", "align-items: center", "justify-content: center",
-                            "width: 100%", "height: 80px", "box-sizing: border-box", "var(--package-accent)"):
+                            "width: 100%", "height: auto", "min-height: 80px", "box-sizing: border-box", "var(--package-accent)"):
             self.assertIn(declaration, button)
         self.assertIn("font-size: 14px", css[".package-button-name"])
         self.assertIn("font-size: 12px", css[".package-button-price"])
         for selector in (".package-button-name", ".package-button-price"):
-            self.assertIn("white-space: nowrap", css[selector])
-        for i, accent in enumerate(("#B79A56", "#3F4FF0", "#1F5F5B"), 1):
-            self.assertIn("--package-accent: " + accent, css[f".package-card:nth-child({i})"])
+            # names and prices wrap inside a button that grows from 80 px, never cut
+            self.assertIn("white-space: normal", css[selector])
+            self.assertNotIn("nowrap", css[selector])
+        # the same gold rim on all three buttons; the card tints (10% gold, 14% blue, 10% teal) tell them apart
+        for i, (tint, colour) in enumerate((("90%", "#B79A56"), ("86%", "#3F4FF0"), ("90%", "#1F5F5B")), 1):
+            self.assertIn("--package-accent: #B79A56", css[f".package-card:nth-child({i})"])
+            self.assertIn(f"color-mix(in srgb, var(--card) {tint}, {colour})", css[f".package-card:nth-child({i})"])
 
     def test_collapsed_areas_use_the_open_readout_structure_without_dots(self):
         for path in self.surfaces("caio.html"):

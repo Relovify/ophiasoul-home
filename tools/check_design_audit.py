@@ -63,8 +63,8 @@ class DesignAuditChecks(unittest.TestCase):
                 folds = [n for n in page.nodes if n["tag"] == "details" and faq in n["parents"]]
                 self.assertEqual(len(folds), 7)
                 self.assertTrue(all("float-card" in n["attrs"]["class"].split() for n in folds))
-                for index, label, target in ((3, "Conditions" if lang == "en" else "Condiciones", "conditions" if lang == "en" else "condiciones"),
-                                             (5, "Checklist", "ai-vendor-checklist" if lang == "en" else "lista-de-verificacion")):
+                for index, label, target in ((3, "See the guarantee conditions" if lang == "en" else "Consulta las condiciones.", "conditions" if lang == "en" else "condiciones"),
+                                             (5, "Checklist" if lang == "en" else "Lista de verificación", "ai-vendor-checklist" if lang == "en" else "lista-de-verificacion")):
                     anchors = [n for n in page.nodes if n["tag"] == "a" and folds[index] in n["parents"]]
                     self.assertEqual(len(anchors), 1)
                     anchor = anchors[0]
@@ -74,6 +74,8 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertEqual(parent["tag"], "p")
                     self.assertEqual(parent["text"], label)
                     self.assertIn("link-line", parent["attrs"]["class"].split())
+                    if index == 3:
+                        self.assertIn("conditions-link", parent["attrs"]["class"].split())
                 self.assertNotIn("Sin costo y sin registro", home)
                 self.assertNotIn("Free, with no sign-up", home)
                 for filename, label in (("index.html", "Questions" if lang == "en" else "Preguntas"),
@@ -83,6 +85,11 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertRegex(agenda, r'<p>[^<]+</p>\s*<p class="link-line"><a href="[^"]+">' + label + r'</a></p>')
         css = {selector: body for selector, body, context in rules((ROOT / "src/site.css").read_text()) if not context}
         self.assertIn("font-size: var(--fs-caption)", css['.home-section#preguntas .fold .link-line'])
+        # a conditions footnote: its own line, 14 px, underlined, 12-18 px above
+        footnote = css['.conditions-link, .home-section#preguntas .fold .conditions-link']
+        self.assertIn("font-size: var(--fs-caption)", footnote)
+        self.assertRegex(footnote, r"margin: 1[2-8]px 0 0")
+        self.assertIn("text-decoration-line: underline", css['.conditions-link a'])
 
     def test_shared_footer_labels_and_taglines_are_exact_on_every_page(self):
         labels = {
@@ -98,9 +105,13 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertEqual(taglines[0]["text"], build.FOOTER_TAGLINES[lang], path)
             footers = page.with_class("foot")
             self.assertEqual(len(footers), 1, path)
+            calculator = {"es": "Calculadora de tiempo y valor", "en": "Time-value calculator"}[lang]
             for anchor in [n for n in page.nodes if n["tag"] == "a" and footers[0] in n["parents"]]:
                 target = Path(urlsplit(anchor["attrs"]["href"]).path).name.removesuffix(".html")
-                if target in labels[lang]:
+                if urlsplit(anchor["attrs"]["href"]).fragment == "calculator":
+                    self.assertEqual(target, "caio", path)
+                    self.assertEqual(anchor["text"], calculator, path)
+                elif target in labels[lang]:
                     self.assertEqual(anchor["text"], labels[lang][target], path)
 
     def test_estimate_button_has_exact_label_and_blue_aa_contrast(self):
@@ -195,8 +206,11 @@ class DesignAuditChecks(unittest.TestCase):
         for selector, body, context in parsed:
             if '--float-shadow:' not in body:
                 continue
-            self.assertIn('--float-accent: rgba(113, 122, 184, .65)' if selector == ':root' else '--float-accent: #4B5BFF', body)
-            self.assertRegex(body, r'--float-shadow:\s*0 \d+px \d+px rgba\(75, 91, 255, 0\.\d+\)')
+            self.assertIn('--float-accent: #3F4FF0' if selector == ':root' else '--float-accent: #6B77FF', body)
+            self.assertIn('--step-on: #3F4FF0' if selector == ':root' else '--step-on: #6B77FF', body)
+            # a neutral shadow: no blue glow
+            self.assertRegex(body, r'--float-shadow:\s*0 \d+px \d+px rgba\((?:0, 0, 0|37, 41, 74), \.?\d*\.?\d+\)')
+            self.assertNotRegex(body, r'--float-shadow:[^;]*rgba\((?:75, 91, 255|113, 122, 184|63, 79, 240)')
             tokens = dict(re.findall(r'(--[\w-]+):\s*(#[0-9A-Fa-f]{6})', body))
             for ink in ('--ink', '--ink-2', '--link'):
                 ratio = contrast(tokens[ink], tokens['--card'])
@@ -339,8 +353,17 @@ class DesignAuditChecks(unittest.TestCase):
         parsed_rules = list(rules(css))
         self.assertFalse(any('[data-logo="utaustin"]' in selector for selector, _, _ in parsed_rules))
         default = {selector: body for selector, body, context in parsed_rules if not context}
-        self.assertIn("width: 40px; height: 40px", default['.logo-row svg'])
-        self.assertIn("width: 33px; height: 33px", default['.logo-item[data-logo="microsoft"] svg'])
+        self.assertIn("width: 30px; height: 30px", default['.logo-row svg'])
+        self.assertIn("width: 25px; height: 25px", default['.logo-item[data-logo="microsoft"] svg'])
+        self.assertIn("width: 200px", default['.logo-item'])
+        self.assertIn("width: 160px; font: 400 22px/37.4px", default['.logo-name'])
+        self.assertNotIn("nowrap", default['.logo-name'])
+        self.assertIn("width: 44px; height: 44px", default['.logo-toggle'])
+        stacked = {selector: body for selector, body, context in parsed_rules if context == ("@media (max-width: 619.98px)",)}
+        self.assertIn("flex-direction: column", stacked['.logo-item'])
+        self.assertIn("width: 112px", stacked['.logo-item'])
+        self.assertIn("width: 25px; height: 25px", stacked['.logo-row svg'])
+        self.assertIn("font-size: 15px; line-height: 25.5px", stacked['.logo-name'])
         reduced = {selector: body for selector, body, context in parsed_rules
                    if context == ("@media (prefers-reduced-motion: reduce)",)}
         self.assertIn("animation: none", reduced[".logo-scroll"])
@@ -348,7 +371,7 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("display: none", reduced['.logo-row[aria-hidden="true"]'])
         phone = {selector: body for selector, body, context in parsed_rules
                  if context == ("@media (max-width: 619.98px) and (prefers-reduced-motion: reduce)",)}
-        self.assertIn("width: 30px; height: 30px", phone['.logo-item[data-logo="microsoft"] svg'])
+        self.assertIn("width: 22px; height: 22px", phone['.logo-item[data-logo="microsoft"] svg'])
         self.assertIn("animation: none", phone['.logo-scroll, .logo-ready .logo-scroll'])
         self.assertIn("overflow-x: auto", phone['.logo-clip, .logo-ready .logo-clip'])
         self.assertIn("scroll-snap-type: x mandatory", phone['.logo-clip, .logo-ready .logo-clip'])
@@ -453,8 +476,9 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertRegex(css, r'\.slider, \.lever, \.department-lever, \.department-card\s*\{\s*touch-action: pan-y')
 
     def test_served_pages_do_not_use_the_retired_product_names(self):
+        ruled = "En inglés, a este papel se le llama fractional Chief AI Officer."
         for path in served_html():
-            self.assertNotRegex(path.read_text(), re.compile(
+            self.assertNotRegex(path.read_text().replace(ruled, ""), re.compile(
                 r"Dirección de IA a tiempo parcial|Fractional AI leadership|fractional Chief AI Officer", re.I),
                 path.relative_to(ROOT).as_posix())
 
@@ -650,7 +674,7 @@ class DesignAuditChecks(unittest.TestCase):
                                  " ".join(n["text"] for n in MotionPage(product).nodes if n["tag"] == "p"))
                 self.assertIn("USD 5 million to 100 million in annual revenue." if lang else "Ventas de MXN 95 a 1,900 millones al año.", product.split('id="calc"', 1)[1].split("</section>", 1)[0])
                 self.assertIn(build.company_sizes("en" if lang else "es"), html.unescape(home))
-                self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime, como tu director de inteligencia artificial", product)
+                self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime dirige contigo el programa de IA a tiempo parcial.", product)
                 if lang:
                     self.assertRegex(home, r'<a href="about(?:\.html)?">Meet Jaime</a>')
 
@@ -850,18 +874,30 @@ if (true) /a\/\/b/.test(url); // remove'''
     def test_home_icons_draw_once_with_fade_and_no_hover_motion(self):
         css = (ROOT / 'src/site.css').read_text()
         parsed = list(rules(css))
-        animated = [(selector, body, context) for selector, body, context in parsed if '.icons-enter' in selector]
+        animated = [(selector, body, context) for selector, body, context in parsed
+                    if '.icons-enter' in selector and 'animation' in body]
+        # draw (the strokes, 360 ms), grow (the icon, 420 ms) and the reduced-motion fade (120 ms, shown complete)
         self.assertEqual(len(animated), 3)
+        kinds = set()
         for selector, body, context in animated:
             self.assertIn('both', body)
             self.assertNotIn('infinite', body)
-            self.assertIn('calc(var(--icon-order, 0) * var(--icon-stagger, 50ms))' if '.step-glyph' in selector
-                          else 'calc(var(--icon-order, 0) * var(--icon-stagger))', body)
             if context == ('@media screen and (prefers-reduced-motion: no-preference)',):
-                self.assertIn('icon-draw 700ms cubic-bezier(0.23, 1, 0.32, 1)', body)
+                self.assertIn('calc(var(--icon-order, 0) * var(--icon-stagger))', body)
+                if 'icon-draw' in body:
+                    self.assertIn('icon-draw 360ms cubic-bezier(0.23, 1, 0.32, 1)', body)
+                    self.assertIn(':is(path, circle, rect, line, polygon)', selector)
+                    kinds.add('draw')
+                else:
+                    self.assertIn('icon-grow 420ms cubic-bezier(0.23, 1, 0.32, 1)', body)
+                    self.assertNotIn(':is(path', selector)
+                    kinds.add('grow')
             else:
                 self.assertEqual(context, ('@media screen and (prefers-reduced-motion: reduce)',))
-                self.assertIn('icon-fade 200ms linear', body)
+                self.assertIn('icon-fade 120ms linear', body)
+                self.assertNotIn('calc(', body)
+                kinds.add('fade')
+        self.assertEqual(kinds, {'draw', 'grow', 'fade'})
         for selector, body, context in parsed:
             if '.icons-ready' in selector:
                 self.assertTrue(any('screen' in c for c in context))
@@ -875,21 +911,25 @@ if (true) /a\/\/b/.test(url); // remove'''
                 self.assertNotRegex(body, r'(?:fill|stroke|color):\s*var\(--link\)')
                 if any(s in selector for s in (':hover', ':focus', 'selected', 'aria-pressed')):
                     self.assertNotIn('animation:', body)
-        for name, properties in (('icon-draw', {'stroke-dashoffset', 'opacity'}), ('icon-fade', {'opacity'})):
+        for name, properties in (('icon-draw', {'stroke-dashoffset', 'opacity'}), ('icon-grow', {'opacity', 'scale'}),
+                                 ('icon-fade', {'opacity'})):
             frames = re.search(r'@keyframes ' + name + r' \{((?:[^{}]|\{[^{}]*\})*)\}', css)[1]
             self.assertEqual(set(re.findall(r'([\w-]+):', frames)), properties)
             self.assertIn('from {', frames)
             self.assertIn('opacity: 0', frames)
             self.assertIn('to {', frames)
             self.assertIn('opacity: 1', frames)
+            if name == 'icon-grow':
+                self.assertIn('from { opacity: 0; scale: .96; }', frames)
+                self.assertIn('to { opacity: 1; scale: 1; }', frames)
             if name == 'icon-draw':
                 self.assertIn('10% { opacity: 1; }', frames)
                 self.assertIn('to { stroke-dashoffset: 0; opacity: 1; }', frames)
         screen = {s: b for s, b, c in parsed if c == ('@media screen',)}
         self.assertIn('opacity: 0', next(b for s, b in screen.items() if '.icons-ready' in s))
-        self.assertIn('--icon-stagger: 50ms', screen['.tags, .outcome-cards, .home-phases'])
+        self.assertIn('--icon-stagger: 20ms', screen['.tags, .outcome-cards, .home-phases, .travel-steps, .package-cards'])
         phone = {s: b for s, b, c in parsed if c == ('@media screen and (max-width: 619.98px)',)}
-        self.assertIn('--icon-stagger: 35ms', phone['.tags, .outcome-cards, .home-phases'])
+        self.assertIn('--icon-stagger: 16ms', phone['.tags, .outcome-cards, .home-phases, .travel-steps, .package-cards'])
         for index in range(1, 9):
             # data-tag stays stable when the floating explanation adds a phone li.
             self.assertTrue(any(f'.tag[data-tag="{index}"]' in s and f'--icon-order: {index}' in b for s, b in screen.items()))
@@ -966,9 +1006,22 @@ if (true) /a\/\/b/.test(url); // remove'''
                              else ['captura', 'procesamiento', 'publicación'])
             self.assertFalse(any(node['tag'] == 'text' and any('outcome-icon' in parent['attrs'].get('class', '').split()
                                                             for parent in node['parents']) for node in page.nodes))
+            calculator_links = 0
             for panel in page.with_class("outcome-panel"):
                 self.assertNotIn("hidden", panel["attrs"])
-                self.assertIn(panel["text"].strip(), original)
+                lines = [n for n in page.nodes if n["tag"] == "p" and panel in n["parents"]]
+                self.assertTrue(lines)
+                self.assertEqual("".join(n["text"] for n in lines), panel["text"])
+                for line in lines:
+                    self.assertIn(line["text"].strip(), original)
+                    if "outcome-link" in line["attrs"].get("class", "").split():
+                        # the secondary calculator link under the «Recupera tiempo» / "Win back time" card
+                        self.assertEqual(panel["attrs"]["id"], "outcome-time")
+                        anchor = next(n for n in page.nodes if n["tag"] == "a" and line in n["parents"])
+                        self.assertTrue(anchor["attrs"]["href"].endswith("caio#calculator") or
+                                        anchor["attrs"]["href"].endswith("caio.html#calculator"), anchor["attrs"]["href"])
+                        calculator_links += 1
+            self.assertEqual(calculator_links, 1, filename)
             for panel in page.nodes:
                 if 'data-tag-copy' in panel['attrs']:
                     self.assertNotIn('hidden', panel['attrs'])
@@ -996,7 +1049,10 @@ if (true) /a\/\/b/.test(url); // remove'''
         self.assertIn('overflow-wrap: anywhere', declarations['.process-labels li'])
         phone = {selector: body for selector, body, context in rules(css)
                  if context == ('@media (max-width: 619.98px)',)}
-        self.assertIn('repeat(2, minmax(0, 1fr))', phone['.tags'])
+        # phones: nine full-width buttons in one column, the answer right under the selected one
+        self.assertIn('grid-template-columns: minmax(0, 1fr)', phone['.tags'])
+        for declaration in ('min-height: 56px', 'padding: 16px', 'gap: 12px'):
+            self.assertIn(declaration, phone['.tag.float-card'])
         self.assertIn('gap: 12px', declarations['.tags'])
         self.assertIn('grid-column: 1 / -1', phone['.tagpanel-slot'])
         script = (ROOT / 'src/site.js').read_text()

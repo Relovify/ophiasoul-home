@@ -130,7 +130,9 @@ class HeroMotionChecks(unittest.TestCase):
         for prefix in ("", "en/"):
             page = (ROOT / prefix / "index.html").read_text()
             self.assertIn('<canvas class="hero-rays" aria-hidden="true"></canvas>', page)
-            self.assertEqual(len(re.findall(r'<(?:p|h1|a) data-clear|<a class="cta hero-cta" data-clear', page)), 4)
+            # the rays keep clear of the heading, the copy, the booking button and the calculator link under it
+            self.assertEqual(len(re.findall(r'<(?:p|h1|a) data-clear|<a class="cta hero-cta" data-clear', page)), 5)
+            self.assertEqual(page.count('<p data-clear class="link-line calculator-link">'), 1)
 
     def test_hero_art_restored_rim_is_seven_seconds_and_reduced_motion_is_still(self):
         # James: "the glow effect around the CTA is too much, it should just be a little light spark along the rim."

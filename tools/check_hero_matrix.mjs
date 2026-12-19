@@ -30,7 +30,7 @@ for (const file of ['src/site.js', 'assets/site.js']) {
           fill() { dots.push({ canvas, point: this.point, alpha: this.globalAlpha }); },
           createRadialGradient(...args) { const g = { args, stops: [], addColorStop(...s) { this.stops.push(s); } }; gradients.push({ canvas, g }); return g; },
           createLinearGradient(...args) { return { args, stops: [], addColorStop(...s) { this.stops.push(s); } }; },
-          stroke() { if (this.strokeStyle === '#4B5BFF') blueStrokes.push(canvas); },
+          stroke() { if (this.strokeStyle === '#6B77FF') blueStrokes.push(canvas); },
         };
         canvas.getContext = () => ctx; return canvas;
       }
@@ -158,14 +158,14 @@ for (const file of ['src/site.js', 'assets/site.js']) {
     }
     assert(moving.dots.length >= geometry.arcs.length + geometry.axes.length);
     assert(moving.dots.every(d => d.canvas === lights && d.point[2] >= 20 && d.point[2] <= 40));
-    assert(moving.gradients.filter(d => d.canvas === lights).every(d => d.g.stops[0][1] === '#4B5BFF'));
+    assert(moving.gradients.filter(d => d.canvas === lights).every(d => d.g.stops[0][1] === '#6B77FF'));
     const firstGlow = moving.dots[0].point;
     const maskPass = moving.draws.findIndex(d => d.canvas === lights && d.image === maskCanvas);
     assert.equal(moving.draws[maskPass].op, 'destination-in'); assert.equal(moving.draws[maskPass].alpha, 1);
     assert(moving.draws.indexOf(composite) > maskPass, 'wire mask precedes hero composite');
     assert(moving.draws.some(d => d.canvas === moving.canvas && d.op === 'destination-in'), 'retain text mask');
     const sweep = moving.draws.find(d => d.canvas === lights && d.fill && d.style?.stops?.length === 3).style;
-    assert.equal(sweep.stops[1][1], '#4B5BFF');
+    assert.equal(sweep.stops[1][1], '#6B77FF');
     const sweepStart = sweep.args[0];
     for (let frame = 1; frame <= 360; frame++) {
       moving.frame(frame * 40 + 1);
