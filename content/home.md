@@ -62,7 +62,7 @@ tag: Trabajo automatizado :: En vez de trabajo que espera a las personas :: Auto
 tag: Criterio y autenticidad :: En vez de contenido genérico de IA :: Evaluamos cada resultado con criterios de empatía, emoción y autenticidad.
 
 == 06 · text · id=paquetes · layout=stack ==
-## Cómo trabajamos contigo
+## Opciones para trabajar juntos
 
 label: Paquetes
 

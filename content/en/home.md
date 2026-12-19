@@ -62,7 +62,7 @@ tag: AI speed :: Instead of work that waits on people :: AI speed in communicati
 tag: Judgment and authenticity :: Instead of generic AI output :: Judgment, empathy, emotion and authenticity built into the rubrics we use to evaluate every result.
 
 == 06 · text · id=paquetes · layout=stack ==
-## How we work with you
+## Ways to work together
 
 label: Packages
 
