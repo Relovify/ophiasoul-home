@@ -754,6 +754,8 @@
         source_url: window.location.href.split('#')[0], submitted_at: estimate.date.toISOString(), email: estimate.email,
         first_name: estimate.first_name, last_name: estimate.last_name, company_name: estimate.company_name,
         consent_email: estimate.consent ? 'yes' : '', segment: estimate.segment,
+         
+        horizon_months: 24,
         saved_hours_month: t.savedHours, saved_value_month: t.savedValue, annual_value: t.annualValue,
         technical_hours_month: t.technicalHours, currency: currency, answers_text: answers.join(' · ').replace(/\s*[\r\n]+\s*/g, ' '),
       };

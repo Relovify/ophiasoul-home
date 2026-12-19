@@ -106,7 +106,7 @@ calc email: Correo de trabajo
 calc first-name: Nombre (opcional)
 calc last-name: Apellido (opcional)
 calc company: Empresa (opcional)
-calc download-data: Tu estimación se queda en tu navegador hasta que pides el PDF. Entonces recibimos tu estimación y tus datos de contacto.
+calc download-data: Tu estimación se queda en tu navegador hasta que pides el PDF. En ese momento nos llegan tu estimación y tus datos de contacto.
 calc consent: Pueden escribirme por correo sobre esta estimación.
 calc privacy: [Lee nuestro Aviso de privacidad](aviso-de-privacidad)
 calc submit: Descargar PDF

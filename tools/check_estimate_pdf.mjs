@@ -21,17 +21,17 @@ async function offlinePdfCheck() {
     const locale = model.locale, currency = model.currency;
     const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     const decimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-    const money = new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
-    const exactWhole = value => Math.round(Number(value.toFixed(2)));
-    const headlineStart = source.indexOf('    var headline = function');
-    const headlineEnd = source.indexOf('    var figureAttrs', headlineStart);
-    const headline = new Function('english', 'num', 'currency', 'exactWhole', source.slice(headlineStart, headlineEnd) + '; return headline;')(english, num, currency, exactWhole);
+    // One display rule: whole units, from the same helpers the page uses.
+    const helperStart = source.indexOf('    var exactWhole = function');
+    const helperEnd = source.indexOf('    var putFigure', helperStart);
+    assert(helperStart >= 0 && helperEnd > helperStart);
+    const { moneyText, hoursText } = new Function('num', source.slice(helperStart, helperEnd) + '; return { moneyText: moneyText, hoursText: hoursText };')(num);
+    assert.equal(moneyText(31924.6), '$31,925');
     const estimateTitle = english ? 'Estimate of the time and money AI can win back' : 'Estimación de tiempo y dinero recuperable con IA';
-    const gross = decode(html.match(/<p class="gross-value-note">([^<]+) <a /s)[1]);
+    const gross = decode(html.match(/<p class="gross-value-note">([^<]+)<\/p>/s)[1]);
     const booking = decode(html.match(/<a class="cta" href="([^"]+)"/)[1]);
     const document = { querySelector(selector) {
       if (selector === 'script[src$="site.js"]') return { src: 'http://localhost/assets/site.js' };
-      if (selector === '.gross-value-note') return { firstChild: { textContent: gross + ' ' } };
       if (selector === '.bar a.cta') return { href: booking };
       throw Error('Unexpected selector: ' + selector);
     } };
@@ -40,19 +40,21 @@ async function offlinePdfCheck() {
       const bytes = await readFile(join(root, url.pathname));
       return { ok: true, arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
     };
-    const pdfFactory = new Function('document', 'window', 'fetch', 'loadPdfLibraries', 'english', 'locale', 'currency', 'decimals', 'hourlyMoney', 'money', 'headline', 'hoursText', 'model', 'estimateTitle', 'return (' + source.slice(start, end).trim() + ');');
-    const makePdf = pdfFactory(document, { PDFLib, fontkit }, localFetch, async () => {}, english, locale, currency, decimals, money, money, headline, value => num.format(value) + ' h', model, estimateTitle);
     const labels = Object.fromEntries([...String(await readFile(join(root, english ? 'content/en/caio.md' : 'content/caio.md'), 'utf8')).matchAll(/^calc ([\w-]+): (.+)$/gm)].map(match => [match[1], match[2]]));
+    model.labels = labels;
+    assert.equal(gross, labels['result-caution']);
+    const pdfFactory = new Function('document', 'window', 'fetch', 'loadPdfLibraries', 'english', 'locale', 'currency', 'decimals', 'moneyText', 'hoursText', 'model', 'estimateTitle', 'return (' + source.slice(start, end).trim() + ');');
+    const makePdf = pdfFactory(document, { PDFLib, fontkit }, localFetch, async () => {}, english, locale, currency, decimals, moneyText, hoursText, model, estimateTitle);
     const company = model.companies.mid;
     const rows = model.departments.map((area, i) => ({ name: labels[area.key], people: company.people[i], cost: company.costPerHour[i],
       technical: Math.round(company.people[i] * model.hoursPerMonth * area.automationScore), saved: Math.round(company.people[i] * model.hoursPerMonth * area.firstYearRate),
       value: Math.round(company.people[i] * model.hoursPerMonth * area.firstYearRate * company.costPerHour[i]) }));
-    const headlineMarkup = html.match(/<dl class="headline-results">(.*?)<\/dl>/s)[1];
-    const headlines = [...headlineMarkup.matchAll(/<dt>(.*?)<\/dt><dd[^>]*>(.*?)<\/dd>/g)].map(match => ({ label: decode(match[1]), value: decode(match[2]) }));
-    for (const horizon of [18, 24]) {
+    const figure = id => decode(html.match(new RegExp('id="' + id + '"[^>]*>([^<]+)<'))[1]);
+    const headlines = [{ label: labels['result-label'], value: figure('r-savedValue') },
+      { label: labels['department-hours'], value: figure('r-savedHours') }, { label: labels['annual-label'], value: figure('r-annualValue') }];
+    {
       const estimate = { date: new Date('2026-12-05T12:00:00Z'), company_name: 'Example Company', segmentLabel: model.segments.find(segment => segment.key === 'mid').label,
-        rows, headlines, horizon, columns: [labels.people, labels.cost, labels.technical, english ? 'Saved' : 'Ahorradas', english ? '$ a month' : '$ al mes'],
-        points: Array.from({ length: horizon + 1 }, (_, month) => ({ month, hours: month * 100 })) };
+        rows, headlines, columns: [labels.people, labels.cost.replace('{currency}', currency), labels['limit-hours'], labels['department-hours'], labels['department-value']] };
       let lowest = 792;
       const drawn = [];
       const drawText = PDFLib.PDFPage.prototype.drawText;
@@ -63,7 +65,24 @@ async function offlinePdfCheck() {
       };
       let bytes;
       try { bytes = await makePdf(estimate); } finally { PDFLib.PDFPage.prototype.drawText = drawText; }
-      assert.equal(drawn.filter(line => line.size === 6.5).map(line => line.text).join(' '), gross + ' ' + model.pathCaption);
+      assert.equal(drawn.filter(line => line.size === 6.5).map(line => line.text).join(' '), gross + ' ' + labels.rounding);
+      // The four steps replace the path chart: message first, then the steps in order.
+      const body = drawn.filter(line => line.size === 8).map(line => line.text).join(' ');
+      const stepTexts = [labels['reinvest-body'], ...['baseline', 'time', 'use', 'outcome'].map((step, i) => (i + 1) + '. ' + labels[step + '-heading'] + ': ' + labels[step + '-body'])];
+      let cursor = -1;
+      for (const text of stepTexts) {
+        const at = body.indexOf(text);
+        assert(at > cursor, 'PDF step missing or out of order: ' + text);
+        cursor = at;
+      }
+      assert(drawn.some(line => line.text === labels['reinvest-heading']), 'PDF lacks the reinvestment heading');
+      assert(!drawn.some(line => /A possible path|Un camino posible/.test(line.text)), 'PDF still draws the path');
+      for (const stat of headlines) assert(drawn.some(line => line.text === stat.value), 'PDF lacks ' + stat.value);
+      // Column headers never collide with the first row, however many lines they wrap to.
+      const firstRowIndex = drawn.findIndex(line => line.text === rows[0].name && line.size === 8);
+      const headerLines = drawn.slice(0, firstRowIndex).filter(line => line.size === 7);
+      assert(firstRowIndex > 0 && headerLines.length >= 6, 'PDF table header missing');
+      assert(headerLines.every(line => line.y > drawn[firstRowIndex].y + 7), 'PDF table header overlaps the first row');
       const pdf = await PDFDocument.load(bytes);
       assert.equal(pdf.getPageCount(), 1);
       assert.equal(pdf.getTitle(), estimateTitle);
@@ -80,7 +99,7 @@ async function offlinePdfCheck() {
       assert(model.sources.some((_, i) => model.sources.slice(0, i + 1).map(source => source.title).join(' · ') === completeSources), 'PDF sources end inside an item');
       if (sources.endsWith('…')) assert.notEqual(completeSources, model.sources.map(source => source.title).join(' · '));
       else assert.equal(sources, model.sources.map(source => source.title).join(' · '));
-      console.log(`PASS: offline ${locale}, ${horizon} months: embedded fonts, one Letter page, balanced title, complete source items, annotation; lowest text y=${lowest}.`);
+      console.log(`PASS: offline ${locale}: embedded fonts, one Letter page, balanced title, four steps, whole-unit figures, complete source items, annotation; lowest text y=${lowest}.`);
     }
   }
 }
@@ -95,12 +114,12 @@ else await withBrowser(async ({ context, base, temporary }) => {
     await page.locator('#estimate-open').click();
     await page.locator('#estimate-email').fill('estimate@example.test');
     await page.locator('#estimate-company_name').fill('Example Company');
-    for (const horizon of [18, 24]) {
-      await page.locator('#path-horizon-' + horizon).check();
+    assert.equal(await page.locator('[id^="path-horizon"]').count(), 0);
+    {
       const download = page.waitForEvent('download');
       await page.locator('#estimate-submit').click();
       const file = await download;
-      const path = join(temporary, lang + '-' + horizon + '.pdf');
+      const path = join(temporary, lang + '.pdf');
       await file.saveAs(path);
       const pdf = await PDFDocument.load(await readFile(path));
       assert.equal(pdf.getPageCount(), 1);
@@ -109,5 +128,5 @@ else await withBrowser(async ({ context, base, temporary }) => {
       assert(pdf.getPage(0).node.Annots()?.size() > 0, 'Booking link annotation missing');
     }
   }
-  console.log('PASS: ES/EN PDFs at both horizons have one US Letter page, localised metadata and a link annotation. Temporary PDFs removed.');
+  console.log('PASS: ES/EN PDFs have one US Letter page, localised metadata and a link annotation. Temporary PDFs removed.');
 });
