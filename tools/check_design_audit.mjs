@@ -515,4 +515,4 @@ check('named logo loops start before fonts, keep 32 px per second on resize and 
     } else { assert(!strip.classList.contains('logo-strip-idle')); }
   }
 });
-console.log(`${passed} behavior checks passed. Browser rendering and native range behavior are not tested.`);
+console.log(`${passed} behavior checks passed. Browser rendering is tested by check_calculator_ux.mjs and check_touch_scroll.mjs.`);
