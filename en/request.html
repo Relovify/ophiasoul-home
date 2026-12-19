@@ -110,14 +110,14 @@ a:hover{text-decoration-thickness:2px}
 .logo-clip { flex: 1; min-width: 0; }
 .logo-clip:focus-visible, .logo-toggle:focus-visible { outline: 2px solid var(--focus, #4B5BFF); outline-offset: -3px; }
 .logo-scroll { display: flex; width: 100%; }
-.logo-ready .logo-scroll { width: max-content; animation: logo-drift var(--logo-duration, 95s) linear infinite; }
-.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 32px; padding-right: 32px; }
+.logo-ready .logo-scroll { width: max-content; animation: logo-drift var(--logo-duration, 158s) linear infinite; }
+.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 53px; padding-right: 53px; }
 .logo-strip:not(.logo-ready) .logo-row { width: 100%; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
 .logo-strip:not(.logo-ready) .logo-row[aria-hidden="true"] { display: none; }
-.logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; height: 26px; }
-.logo-name { font: 400 0.9375rem/26px "Albert Sans", sans-serif; color: var(--ink-2, #555B87); white-space: nowrap; }
-.logo-row svg { display: block; flex: 0 0 auto; width: 24px; height: 24px; opacity: 0.55; }
-.logo-item[data-logo="microsoft"] svg { width: 20px; height: 20px; }
+.logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 13px; height: 43px; }
+.logo-name { font: 400 1.5625rem/43px "Albert Sans", sans-serif; color: var(--ink-2, #555B87); white-space: nowrap; }
+.logo-row svg { display: block; flex: 0 0 auto; width: 40px; height: 40px; opacity: 0.55; }
+.logo-item[data-logo="microsoft"] svg { width: 33px; height: 33px; }
 .logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll { animation-play-state: paused; }
 .logo-toggle { display: none; flex: none; place-items: center; width: 32px; height: 32px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
 .logo-ready .logo-toggle { display: inline-grid; }
@@ -125,10 +125,10 @@ a:hover{text-decoration-thickness:2px}
 .logo-toggle .i-play, .logo-toggle[aria-pressed="true"] .i-pause { display: none; }
 .logo-toggle[aria-pressed="true"] .i-play { display: block; }
 @keyframes logo-drift { to { transform: translateX(-50%); } }
-@media (max-width: 479px) { .logo-row svg { width: 20px; height: 20px; } }
+@media (max-width: 479px) { .logo-row svg { width: 33px; height: 33px; } }
 @media (max-width: 619.98px) {
-  .logo-row svg { width: 20px; height: 20px; }
-  .logo-item[data-logo="microsoft"] svg { width: 18px; height: 18px; }
+  .logo-row svg { width: 33px; height: 33px; }
+  .logo-item[data-logo="microsoft"] svg { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-clip { -webkit-mask-image: none; mask-image: none; }
@@ -136,17 +136,17 @@ a:hover{text-decoration-thickness:2px}
   .logo-scroll { width: 100%; animation: none; }
   .logo-ready .logo-scroll { width: 100%; animation: none; }
   .logo-ready .logo-toggle { display: none; }
-  .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 0 16px; }
+  .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 40px; padding: 0 16px; }
   .logo-row[aria-hidden="true"] { display: none; }
 }
 @media (max-width: 619.98px) and (prefers-reduced-motion: reduce) {
   .logo-clip, .logo-ready .logo-clip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
   .logo-clip::-webkit-scrollbar { display: none; }
   .logo-scroll, .logo-ready .logo-scroll { width: max-content; animation: none; }
-  .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 24px; padding: 0 16px; }
+  .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 40px; padding: 0 16px; }
   .logo-row[aria-hidden="true"], .logo-ready .logo-toggle { display: none; }
   .logo-item { scroll-snap-align: start; }
-  .logo-item[data-logo="microsoft"] svg { width: 18px; height: 18px; }
+  .logo-item[data-logo="microsoft"] svg { width: 30px; height: 30px; }
 }
 </style><script src="../assets/site.js" defer></script><style id="paragraph-system">
 .text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
