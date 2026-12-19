@@ -1,31 +1,127 @@
 /* Ophiasoul site script. UI and optional motion, bound with addEventListener (no inline handlers):
-   1. the header shows from the second screen on (the progress is drawn per screen, from the memory graph);
+   1. the header menu: one row when it fits, else the «Menú» disclosure; on home, dark over the hero, then ivory;
    2. printing opens every collapsed section, then closes them again;
    3. the returned-hours calculator, a dashboard that works in the browser and sends nothing;
    4. capability selection, outcome panels and hero rays. */
 (function () {
   'use strict';
 
-  /* 1. the header shows from the second screen on (D-20261202-01): after one screen of scrolling, or once the first
-        section's bottom passes mid-screen, whichever comes first (a tall first section on a phone must not hide it
-        for long) */
-  var first = document.querySelector('[data-slide]');
+  /* 1. the header, sticky from the top on every page and never hidden. The menu's five links stand in one row whenever
+        the row fits, measured with the real fonts (again once they load, and on every resize); otherwise «Menú»
+        opens them in a panel that closes on Escape, on a press or a focus outside it, and on a link. On home the
+        header is dark while the hero is behind it and ivory once the hero's bottom passes its own. */
   var root = document.documentElement;
-  var queued = false;
-  function follow() {
-    queued = false;
-    var on = root.hasAttribute && root.hasAttribute('data-home') || !first || window.scrollY >= window.innerHeight || first.getBoundingClientRect().bottom < window.innerHeight * 0.5;
-    root.classList.toggle('bar-on', on);
+  function header() {
+    var bar = document.querySelector('header.bar');
+    var menu = bar && bar.querySelector('details.menu');
+    if (!menu) { return; }
+    var row = bar.querySelector('.bar-row');
+    var summary = menu.querySelector('summary');
+    var firstLink = menu.querySelector('.menu-nav a');
+    var hero = bar.getAttribute('data-tone') === 'dark' ? document.querySelector('[data-home] .slide.cover') : null;
+    var wide = false, need = 0, queued = false;
+
+    function compact() { return !wide && menu.open; }
+    function close(focusSummary) {
+      menu.open = false;
+      if (focusSummary) { summary.focus(); }
+    }
+    /* the width the row needs: the row is applied for one synchronous layout and taken off again before any paint */
+    function measure() {
+      var was = wide, open = menu.open;
+      if (!was) { menu.open = true; bar.setAttribute('data-wide', ''); }
+      try {
+        var total = 0, shown = 0;
+        Array.prototype.forEach.call(row.children, function (child) {
+          var width = child.getBoundingClientRect().width;
+          if (width > 0) { total += width; shown++; }
+        });
+        var gap = parseFloat(window.getComputedStyle(row).columnGap) || 0;
+        need = Math.ceil(total + gap * Math.max(shown - 1, 0));
+      } finally {
+        if (!was) { bar.removeAttribute('data-wide'); menu.open = open; }
+      }
+    }
+    function setWide(on) {
+      if (on === wide) { return; }
+      var active = document.activeElement;
+      wide = on;
+      if (on) {
+        menu.open = true;
+        bar.setAttribute('data-wide', '');
+        if (active === summary && firstLink) { firstLink.focus(); }   // the button leaves; focus never disappears
+      } else {
+        bar.removeAttribute('data-wide');
+        if (!menu.contains(active) || active === summary) { menu.open = false; }
+      }
+    }
+    function fit() {
+      queued = false;
+      measure();
+      setWide(need <= row.getBoundingClientRect().width);
+      root.style.setProperty('--header-h', bar.getBoundingClientRect().height + 'px');
+      tone();
+    }
+    function tone() {
+      if (!hero) { return; }
+      bar.setAttribute('data-tone', hero.getBoundingClientRect().bottom > bar.getBoundingClientRect().bottom ? 'dark' : 'light');
+    }
+    function queue() {
+      if (queued) { return; }
+      queued = true;
+      window.requestAnimationFrame(fit);
+    }
+    var toneQueued = false;
+    window.addEventListener('scroll', function () {
+      if (!hero || toneQueued) { return; }
+      toneQueued = true;
+      window.requestAnimationFrame(function () { toneQueued = false; tone(); });
+    }, { passive: true });
+    window.addEventListener('resize', queue);
+    window.addEventListener('load', queue);
+    window.addEventListener('pageshow', queue);
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(queue); }
+    if (window.ResizeObserver) {
+      new window.ResizeObserver(function () {
+        root.style.setProperty('--header-h', bar.getBoundingClientRect().height + 'px');
+      }).observe(bar);
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && compact()) { close(true); }
+    });
+    menu.addEventListener('focusout', function (event) {
+      if (compact() && event.relatedTarget && !menu.contains(event.relatedTarget)) { close(false); }
+    });
+    document.addEventListener('pointerdown', function (event) {
+      if (compact() && !menu.contains(event.target)) { close(false); }
+    });
+    menu.querySelector('.menu-panel').addEventListener('click', function (event) {
+      var link = event.target.closest ? event.target.closest('a[href]') : null;
+      if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) { return; }
+      if (wide) { return; }
+      menu.open = false;
+      var hash = link.getAttribute('href').charAt(0) === '#' ? link.getAttribute('href') : '';
+      var target = hash && document.getElementById(hash.slice(1));
+      if (!target) { return; }
+      // the browser jumps to the fragment (16 px under the header, scroll-padding); then its heading takes focus
+      window.setTimeout(function () {
+        var heading = /^H[1-6]$/.test(target.tagName) ? target : target.querySelector('h1, h2, h3');
+        var focusable = heading || target;
+        if (!focusable.hasAttribute('tabindex')) {
+          focusable.setAttribute('tabindex', '-1');
+          focusable.addEventListener('blur', function drop() {
+            focusable.removeAttribute('tabindex');
+            focusable.removeEventListener('blur', drop);
+          });
+        }
+        focusable.focus({ preventScroll: true });
+      }, 0);
+    });
+    fit();
   }
-  function queue() {
-    if (queued) { return; }
-    queued = true;
-    window.requestAnimationFrame(follow);
-  }
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue);
-  follow();
-  root.classList.add('js', 'header-ready');
+  header();
+  root.classList.add('js');
 
   Array.prototype.forEach.call(document.querySelectorAll('.logo-strip'), function (strip) {
     var row = strip.querySelector('.logo-row');
