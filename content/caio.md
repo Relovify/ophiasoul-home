@@ -41,34 +41,83 @@ Quien asesora desde fuera no ocupa un lugar en tu organización y solo da recome
 En inglés, a este papel se le llama fractional Chief AI Officer.
 
 == 04 · calculator · id=calc · screens=2 ==
-## ¿Cuánto vale devolverle horas a tu equipo?
+## ¿Cuánto podría valer para tu equipo recuperar tiempo?
 
-Elige una empresa de ejemplo y ajusta cada área.
+Empieza con una empresa de ejemplo. Después ajusta las áreas a tu equipo.
 
-calc segment: Segmento
-calc people-unit: personas
-calc cost-unit: por hora
-calc people-hint: Personal de oficina en esta área, sin la primera línea.
-calc cost-hint: Sueldo más prestaciones e impuestos sobre nómina, por hora.
-calc include: Incluir
-calc decrease: Disminuir personas en
-calc increase: Aumentar personas en
-calc team-hours: Horas de oficina del equipo al mes
+calc size-heading: Elige un punto de partida
+calc market-note: Este ejemplo usa datos de México y pesos mexicanos. Al cambiar de idioma cambia el mercado y el ejemplo vuelve a empezar.
+calc result-heading: Lo que podría valer ese tiempo
+calc result-status: Estimación ilustrativa
+calc result-label: Valor mensual estimado del tiempo liberado, en el mes 12
+calc per-month: al mes
+calc hours-month: horas al mes
+calc result-caution: Calculamos el valor de las horas liberadas con el costo por hora de tu equipo. Es antes de los costos de implementación y operación. No es un ahorro garantizado en efectivo.
+calc result-sources: Consulta los supuestos y las fuentes
+calc annual-label: Valor anualizado del tiempo liberado, en el mes 12
+calc annual-note: Multiplicamos la estimación mensual por 12. No es el valor total del primer año.
+calc result-empty: Agrega personal a un área para ver una estimación.
+calc result-updated: Estimación actualizada: {value} y {hours} horas al mes en el mes 12.
+calc result-return: Volver a tu estimación
+calc departments-heading: Ajusta tu equipo
+calc departments-intro: Abre un área para ajustar su personal y su costo por hora.
+calc include: Incluir esta área
+calc people: Personal de oficina, en equivalentes de tiempo completo
+calc people-help: Cuenta solo al personal de oficina. Usa 0.5 para una persona de medio tiempo.
+calc people-short: personal de oficina
+calc people-error: Escribe un número de {min} a {max}, en pasos de 0.5.
+calc cost: Costo por hora por persona ({currency})
+calc cost-help: Incluye sueldo, prestaciones e impuestos sobre nómina.
+calc cost-short: costo por hora
+calc cost-error: Escribe un número entero de {min} a {max}.
+calc decrease: Disminuir {field} en {department}
+calc increase: Aumentar {field} en {department}
+calc department-hours: Horas liberadas estimadas al mes, en el mes 12
+calc department-value: Valor mensual estimado del tiempo liberado, en el mes 12
+calc breakdown-heading: De dónde sale el valor estimado
+calc breakdown-note: Cada barra muestra cuánto aporta cada área a la estimación mensual.
+calc reinvest-heading: Pon esas horas a trabajar
+calc reinvest-body: El tiempo liberado no se convierte solo en utilidad. Dale un propósito a esas horas: atender a más clientes, reducir retrasos o mejorar la calidad. Mide el resultado después de los costos de implementación y operación.
+calc baseline-heading: Medir el trabajo de hoy
+calc baseline-body: Empezamos con el tiempo, el costo y la calidad de un proceso.
+calc time-heading: Revisar el tiempo liberado
+calc time-body: Comparamos el trabajo antes y después, incluidas la revisión y las correcciones.
+calc use-heading: Decidir a dónde van las horas
+calc use-body: Juntos definimos qué trabajo van a apoyar esas horas y quién se hace cargo.
+calc outcome-heading: Medir el resultado en el negocio
+calc outcome-body: Revisamos qué cambió en volumen de trabajo, calidad, ingresos o costos.
+calc reinvest-booking: Platiquemos sobre un proceso
+calc method-heading: Cómo hacemos esta estimación
+calc formula: Personal de oficina × horas de trabajo supuestas = horas del equipo al mes. Horas del equipo al mes × porcentaje supuesto de tiempo liberado = horas liberadas estimadas. Horas liberadas estimadas × costo por hora = valor mensual del tiempo liberado.
+calc rounding: Redondeamos las cifras para mostrarlas. Las cifras redondeadas de cada área pueden no sumar exactamente el total.
+calc sizes-heading: Tamaños de empresa
+calc limit-heading: El límite superior del modelo
+calc limit-hours: Horas que podrían automatizarse al mes
+calc limit-value: Valor del tiempo en el límite superior del modelo
+calc scores-caption: Supuestos del modelo, basados en la investigación de exposición
 calc department: Área
-calc people: Personas (tiempo completo)
-calc cost: Costo/h con prestaciones
-calc repetitive: Automatizable (techo)
-calc saved: Horas ahorradas al mes el primer año
-calc technical: Automatizable (techo)
-calc realistic: Nivel mensual al mes 12
-calc month-hours: Horas al mes
-calc month-value: Valor al mes
-calc year-value: Valor anualizado al mes 12
+calc score: Puntuación
+calc source: Fuente
+calc sources-heading: Fuentes y fechas
+calc download-button: Descargar mi estimación
+calc download-helper: Escribe tu correo de trabajo para descargar un PDF.
+calc download-heading: Descargar mi estimación
+calc email: Correo de trabajo
+calc first-name: Nombre (opcional)
+calc last-name: Apellido (opcional)
+calc company: Empresa (opcional)
+calc download-data: Tu estimación se queda en tu navegador hasta que pides el PDF. Entonces recibimos tu estimación y tus datos de contacto.
+calc consent: Pueden escribirme por correo sobre esta estimación.
+calc privacy: [Lee nuestro Aviso de privacidad](aviso-de-privacidad)
+calc submit: Descargar PDF
+calc email-error: Escribe un correo de trabajo válido.
+calc download-error: No pudimos preparar tu PDF. Inténtalo de nuevo.
+calc download-ready: Tu PDF está listo.
 calc management: Dirección
 calc admin: Administración y finanzas
 calc sales: Ventas
 calc service: Atención al cliente
-calc operations: Operaciones y logística (oficina)
+calc operations: Operaciones y logística de oficina
 calc hr: Recursos humanos
 calc it: Tecnología (TI)
 

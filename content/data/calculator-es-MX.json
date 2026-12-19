@@ -4,21 +4,8 @@
   "status": "final",
   "showBoundaryOnCards": false,
   "hoursPerMonth": 195.3,
-  "hoursBasis": "195.3 horas productivas por persona al mes, basadas en la semana legal de 48 horas vigente en 2026.",
-  "startingFiguresNote": "Las cifras iniciales son valores típicos del mercado para cada tamaño de empresa, según nuestras fuentes.",
-  "pathTitle": "Un camino posible",
-  "pathCaption": "Ilustración, no pronóstico. Cada paso depende del Anteproyecto y de que cada fase funcione.",
-  "pathHorizonLabel": "Tiempo supuesto para llegar al techo técnico",
-  "pathHorizonOption": "{months} meses",
-  "pathMonthsWord": "meses",
-  "pathRealisticLabel": "Nivel mensual al mes 12",
-  "pathCeilingLabel": "Automatizable (techo)",
-  "pathMonthLabel": "Mes",
-  "pathHoursLabel": "Horas al mes",
-  "pathValueLabel": "Valor al mes (MXN)",
-  "pathReadout": "Valor ilustrativo de capacidad",
-  "pathDescription": "Nivel mensual al mes 12: {savedHours} horas al mes ({savedValue} MXN). Automatizable (techo): {technicalHours} horas al mes ({technicalValue} MXN). Camino ilustrativo del mes 0 al techo en el mes {horizon}.",
-  "pathKeyboardHint": "Usa las flechas izquierda y derecha para explorar un mes a la vez.",
+  "hoursBasis": "Suponemos 195.3 horas de trabajo por persona al mes, con base en la semana legal de 48 horas vigente en 2026.",
+  "startingFiguresNote": "Usamos fuentes públicas para fijar las cifras iniciales. Son ejemplos, no mediciones de tu empresa.",
   "departments": [
     {
       "key": "management",
@@ -70,7 +57,8 @@
           "icon": "money",
           "text": "≤$4 M"
         }
-      ]
+      ],
+      "detail": "Hasta 10 personas y hasta $4 millones de ventas al año"
     },
     {
       "key": "small",
@@ -85,12 +73,13 @@
           "icon": "money",
           "text": "$4–95 M"
         }
-      ]
+      ],
+      "detail": "De 11 a 50 personas y de $4 a $95 millones de ventas al año"
     },
     {
       "key": "mid",
       "label": "Mediana",
-      "boundary": "Ventas de MXN 95 a 1,900 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
+      "boundary": "Ventas de más de MXN 95 millones y hasta 1,900 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
       "tokens": [
         {
           "icon": "people",
@@ -100,7 +89,8 @@
           "icon": "money",
           "text": "$95–1,900 M"
         }
-      ]
+      ],
+      "detail": "Más de $95 millones y hasta $1,900 millones de ventas al año"
     },
     {
       "key": "enterprise",
@@ -115,7 +105,8 @@
           "icon": "money",
           "text": ">$1,900 M"
         }
-      ]
+      ],
+      "detail": "Más de $1,900 millones de ventas al año"
     }
   ],
   "segmentSource": "Las clases oficiales vienen de la estratificación de la Secretaría de Economía (DOF, 30 de junio de 2009) y de los censos económicos del INEGI.",
@@ -217,13 +208,13 @@
       "salesText": "$3,793 millones"
     }
   },
-  "sampleLine": "Empresa de ejemplo: {staff} personas; ventas anuales de {sales}. Excluimos del cálculo a {frontline} personas de primera línea.",
+  "sampleLine": "Empresa de ejemplo: {staff} personas y ventas anuales de {sales}. Dejamos fuera de esta estimación a {frontline} personas de primera línea.",
   "microLimit": "Las ventas del ejemplo corresponden al límite oficial de la microempresa.",
-  "midDefinition": "Por empresa mediana entendemos ventas de unos MXN 95 a 1,900 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
-  "realisticNote": "7% de las horas de cada área, 14% en atención al cliente, según estudios con mediciones.",
-  "technicalNote": "Supuesto del modelo, informado por la investigación de exposición (OIT 2025). No es una promesa.",
+  "midDefinition": "Por empresa mediana entendemos ventas de más de MXN 95 millones y hasta unos 1,900 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
+  "realisticNote": "Aplicamos el 7 % a las horas de cada área y el 14 % en atención al cliente. Son supuestos del modelo basados en los estudios citados abajo.",
+  "technicalNote": "Usamos la investigación sobre exposición de las ocupaciones (OIT 2025) para fijar este supuesto del modelo. La exposición no muestra cuánto trabajo puedes automatizar. No es un pronóstico ni una meta de entrega.",
   "rateLine": "Montos en pesos mexicanos (MXN).",
-  "noteUnderCalculator": "Las cifras son ejemplos ilustrativos, construidos con fuentes públicas (Censos Económicos 2024 del INEGI, las leyes laborales y de seguridad social vigentes en 2026, Banxico y la OIT 2025). No son mediciones de tu empresa.",
+  "noteUnderCalculator": "Las cifras iniciales se basan en fuentes públicas de México: los Censos Económicos 2024 del INEGI, las leyes laborales y de seguridad social vigentes en 2026, Banxico y la OIT 2025.",
   "sourcesLinkLabel": "Fuentes",
   "sourcesId": "fuentes",
   "sources": [
