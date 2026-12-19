@@ -935,7 +935,10 @@ def block_ids(page: dict) -> set[str]:
                     ids.add(it["id"])
                 ids.update(fold_ids(it["items"]))
         return ids
-    return {b["options"].get("id") or f"b{b['number']}" for b in page["blocks"] if b["kind"] != "footer"} | set().union(
+    # a calculator block also carries `#calculator` (its start, where every calculator link lands) and
+    # `#calculator-results` (its result card)
+    calculator = {"calculator", "calculator-results"} if any(b["kind"] == "calculator" for b in page["blocks"]) else set()
+    return {b["options"].get("id") or f"b{b['number']}" for b in page["blocks"] if b["kind"] != "footer"} | calculator | set().union(
         *(fold_ids(b["items"]) for b in page["blocks"]))
 
 
@@ -2036,7 +2039,7 @@ def render_calculator(items: list[dict], ext: str, lang: str) -> str:
                    f'<th>{"Source" if lang == "en" else "Fuente"}</th></tr></thead><tbody>{score_rows}</tbody></table>')
     gross = ("Gross value of released capacity, before implementation and operating costs; not guaranteed cash savings." if lang == "en" else
              "Valor bruto de la capacidad liberada, antes de costos de implementación y operación; no es un ahorro garantizado.")
-    gross_note = f'<p class="gross-value-note">{gross} {conditions}</p>'
+    gross_note = f'<p class="gross-value-note">{gross}</p>' + (f'<p class="conditions-link">{conditions}</p>' if conditions else "")
     realistic = realistic[:-6] + gross_note + '</div>'
     mid_focus = next((it["text"] for it in items if it["type"] == "mid-focus"), "")
     focus_note = f'<p class="mid-focus">{html.escape(mid_focus)}</p>' if mid_focus else ""
@@ -2117,13 +2120,46 @@ LUCIDE_ICONS = {
     "drafting-compass": '<path d="m12.99 6.74 1.93 3.44" /> <path d="M19.136 12a10 10 0 0 1-14.271 0" /> <path d="m21 21-2.16-3.84" /> <path d="m3 21 8.02-14.26" /> <circle cx="12" cy="5" r="2" />',
     "hammer": '<path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9" /> <path d="m18 15 4-4" /> <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" />',
     "circle-check": '<circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" />',
+    "compass": '<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" />',
+    "folder-key": '<circle cx="16" cy="20" r="2" /> <path d="M10 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v2" /> <path d="m22 14-4.5 4.5" /> <path d="m21 15 1 1" />',
+    "clipboard-list": '<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" />',
+    "waypoints": '<circle cx="12" cy="4.5" r="2.5" /> <path d="m10.2 6.3-3.9 3.9" /> <circle cx="4.5" cy="12" r="2.5" /> <path d="M7 12h10" /> <circle cx="19.5" cy="12" r="2.5" /> <path d="m13.8 17.7 3.9-3.9" /> <circle cx="12" cy="19.5" r="2.5" />',
+    "blocks": '<rect width="7" height="7" x="14" y="3" rx="1" /> <path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3" />',
+    "chevron-down": '<path d="m6 9 6 6 6-6" />',
+    "calculator": '<rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" />',
 }
 
 
 def line_icon(name: str, drawing: str, stroke_width: str = "1.5") -> str:
+    # Every primitive draws as one stroke (pathLength="1"). The rendered line weights of the icon table are set in
+    # site.css as stroke widths scaled to each icon's size; vector-effect="non-scaling-stroke" is not used, because
+    # in Chromium it measures the pathLength dash in screen pixels and leaves a scaled-up icon half drawn.
     drawing = re.sub(r'<(path|circle|rect|line|polygon)\b', r'<\1 pathLength="1"', drawing)
     return (f'<svg class="{name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{stroke_width}" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{drawing}</svg>')
+
+
+def anchor_icon(name: str, kind: str = "text") -> str:
+    """A decorative gold line icon above a heading: `text` for a text card, `package` for a package card."""
+    return line_icon(f"anchor-icon {kind}-icon", LUCIDE_ICONS[name])
+
+
+PACKAGE_ICONS = ("clipboard-list", "waypoints", "blocks")
+CALCULATOR_NAV = {"es": "Calculadora", "en": "Calculator"}
+TEXT_ICONS = {"partida": "network", "direccion": "compass", "nombre": "folder-key"}   # caio's three text cards
+CHEVRON = line_icon("fold-chevron", LUCIDE_ICONS["chevron-down"])
+
+
+def split_trailing_link(text: str) -> tuple[str, str]:
+    """`words [link](address)` → (`words`, `[link](address)`); a text with no trailing link → (text, "")."""
+    links = list(LINK_RE.finditer(text))
+    if links and links[-1].end() == len(text.rstrip()) and text[:links[-1].start()].strip():
+        return text[:links[-1].start()].rstrip(), links[-1][0]
+    return text, ""
+
+
+def conditions_target(href: str) -> bool:
+    return bool(re.match(r"(?:\.\./)?(?:condiciones|conditions)#", href))
 
 
 def outcome_art(kind: str, labels: str = "") -> str:
@@ -2178,17 +2214,21 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             groups.add(t)
             rows = [i["values"] for i in items if i["type"] == t]
             if t == "outcome":
+                def outcome_panel(text):
+                    words_, link = split_trailing_link(text)
+                    return f'<p>{inline(words_, ext)}</p>' + (f'<p class="outcome-link">{inline(link, ext)}</p>' if link else "")
                 cards = ''.join(
                     f'<article class="outcome-card float-card" data-outcome="{row[0]}"><div class="stage">{outcome_art(row[0], row[3] if len(row) > 3 else "")}</div>'
                     f'<h3>{inline(row[1], ext)}</h3>'
-                    f'<div class="outcome-panel" id="outcome-{row[0]}"><p>{inline(row[2], ext)}</p></div></article>' for row in rows)
+                    f'<div class="outcome-panel" id="outcome-{row[0]}">{outcome_panel(row[2])}</div></article>' for row in rows)
                 parts.append('<div class="outcome-cards">' + cards + '</div>')
             elif t == "phase":
                 phases = ''.join(f'<li>{phase_icon(i)}<p class="phase-label">{inline(a, ext)}</p><h3>{inline(b, ext)}</h3><p>{inline(c, ext)}</p></li>' for i, (a, b, c) in enumerate(rows))
                 parts.append('<ol class="home-phases">' + phases + '</ol>')
             else:
                 buttons = ''.join(f'<li><button type="button" class="tag float-card" data-tag="{i}" aria-pressed="{str(i == 0).lower()}" aria-controls="tagpanel">{capability_icon(i)}<span>{inline(a, ext)}</span></button></li>' for i, (a, _, _) in enumerate(rows))
-                panels = ''.join(f'<div data-tag-copy="{i}"><p class="was">{inline(b, ext)}</p><p class="is">{inline(c, ext)}</p></div>' for i, (_, b, c) in enumerate(rows))
+                panels = ''.join(f'<div data-tag-copy="{i}">' + (f'<p class="was">{inline(b, ext)}</p>' if b.strip() else "")
+                                 + f'<p class="is">{inline(c, ext)}</p></div>' for i, (_, b, c) in enumerate(rows))
                 parts.append('<div class="capabilities"><ul class="tags">' + buttons + '</ul><div class="tagpanel" id="tagpanel" aria-live="polite">' + panels + '</div></div>')
             continue
         if t == "calc-label":
@@ -2220,6 +2260,11 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             cls = {"small": "small", "terms": "small terms", "statement": "statement-line"}.get(it["style"], "")
             if LINK_RE.fullmatch(it["text"].strip()):
                 cls = (cls + " link-line").strip()   # a line that is one link: a full tap target on a phone
+                target = LINK_RE.fullmatch(it["text"].strip())[2]
+                if conditions_target(target):
+                    cls += " conditions-link"     # a footnote on its own line, never a second argument
+                elif target.endswith("#calculator"):
+                    cls += " calculator-link"     # a secondary link: the booking button stays the one main action
             attr = f' class="{cls}"' if cls else ""
             icon = CHECK_ICON + " " if it["style"] == "checklist-legend" else ""
             if icon:
@@ -2240,16 +2285,22 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
         elif t == "packages":
             cards = []
             notes = []
-            for card in it["cards"]:
+            for index, card in enumerate(it["cards"]):
                 if card.get("note"):
-                    notes.append(f'<p class="small terms package-note">{inline(card["note"], ext)}</p>')
+                    note, link = split_trailing_link(card["note"])
+                    if link and not conditions_target(LINK_RE.fullmatch(link)[2]):
+                        note, link = card["note"], ""
+                    notes.append(f'<p class="small terms package-note">{inline(note, ext)}</p>')
+                    if link:
+                        notes.append(f'<p class="conditions-link">{inline(link, ext)}</p>')
                 name, separator, price = card["button"].partition(" · ")
                 label = f'<span class="package-button-copy"><span class="package-button-name">{inline(name, ext)}</span>'
                 if separator:
                     label += f' <span class="package-button-price">{inline(price, ext)}</span>'
                 label += '</span>'
                 button = render_cta(label, BOOKING_HREF, cta_icon, " cta-outline package-button")
-                cards.append(f'<article class="package-card float-card"><h3>{inline(card["title"], ext)}</h3>'
+                icon = anchor_icon(PACKAGE_ICONS[index], "package") if index < len(PACKAGE_ICONS) else ""
+                cards.append(f'<article class="package-card float-card">{icon}<h3>{inline(card["title"], ext)}</h3>'
                              f'<p>{inline(card["text"], ext)}</p><p class="action">{button}</p></article>')
             parts.append('<div class="package-cards">' + "".join(cards) + '</div>' + "".join(notes))
         elif t == "subhead":
@@ -2289,7 +2340,10 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
                 inner = inner.replace("\n", " ")
             anchor = f' id="{html.escape(it["id"], quote=True)}"' if it.get("id") else ""
             fold_class = "fold float-card" if kind == "home" else "fold"
-            parts.append(f'<details class="{fold_class}"{anchor}><summary>{inline(it["summary"], ext)}</summary> <div class="fold-body">{inner}</div></details>')
+            chevron = CHEVRON if kind == "home" else ""
+            summary = (f'<span class="summary-text">{inline(it["summary"], ext)}</span>{chevron}' if chevron
+                       else inline(it["summary"], ext))
+            parts.append(f'<details class="{fold_class}"{anchor}><summary>{summary}</summary> <div class="fold-body">{inner}</div></details>')
         elif t == "pill":
             parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
 
@@ -2312,7 +2366,7 @@ def offer_flow(items: list[dict]) -> str:
             '<stop offset="0" stop-color="#75602F"/><stop offset="0.38" stop-color="#D8C58D"/>'
             '<stop offset="0.52" stop-color="#F3DFA0"/><stop offset="0.7" stop-color="#B79A56"/>'
             '<stop offset="1" stop-color="#75602F"/></linearGradient></defs>'
-            '<path class="flow-track" d="M100 24H500"/><path class="flow-spark" d="M100 24H500"/>'
+            '<path class="flow-track" pathLength="1" d="M100 24H500"/><path class="flow-spark" d="M100 24H500"/>'
             + ''.join(f'<g class="flow-node"><rect x="{x - 24}" y="0" width="48" height="48" rx="12" fill="var(--card)" stroke="none"/>'
                       + line_icon("flow-glyph", LUCIDE_ICONS[name]).replace('<svg ', f'<svg x="{x - 24}" y="0" width="48" height="48" ', 1) + '</g>'
                       for x, name in zip((100, 300, 500), ("drafting-compass", "hammer", "circle-check")))
@@ -2395,6 +2449,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 head = re.sub(r"<(p|h1) ", r"<\1 data-clear ", head).replace('<hr class="tick" aria-hidden="true">', "")
                 head = head.replace("en tiempo", "en&nbsp;tiempo")
                 rest = rest.replace('<p>', '<p data-clear>').replace('class="cta"', 'class="cta hero-cta" data-clear')
+                rest = rest.replace('<p class="link-line calculator-link">', '<p data-clear class="link-line calculator-link">')
             sections.append(
                 f'<section class="slide cover{" document-cover" if floating_document else ""}{" layered" if layers else ""}" id="{sid}"{named}{screen_min} data-slide>\n'
                 + rays + gears + memory +
@@ -2406,6 +2461,9 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             statement = ' class="statement"' if title and ((is_home and sid == "personas") or "*" in title["text"]) else ""
             heading = inline(title["text"], ext) if title else ""
             h2 = f'<h2 id="h-{sid}"{statement}>{heading}</h2>\n      ' if title else ""
+            if is_caio and sid in TEXT_ICONS and h2:
+                # a decorative anchor above the heading of each plain text card (the heading carries the meaning)
+                h2 = f'<div class="anchor-head">{anchor_icon(TEXT_ICONS[sid])}{h2.rstrip()}</div>\n      '
             named = f' aria-labelledby="h-{sid}"' if title else ""
             rest = render_items(items, ext, assets, kind, "", lang, pdf_icon=is_home and sid == "lista", travel=is_caio and kind == "steps")
             if Path(meta["output"]).stem == "caio" and sid == "recorrido":
@@ -2424,7 +2482,8 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 inner = (f'    <div class="wrap cover-grid close-grid">\n      <div class="cover-text">\n      {h2}<div class="body">\n      {rest}\n      </div>\n      </div>\n'
                          f'      <div class="cover-mark"><picture><source type="image/webp" srcset="{assets}{MARK_SM_WEBP} 240w, {assets}{MARK_WEBP} 480w" sizes="(min-width: 940px) 360px, 168px"><img class="mark" width="480" height="480" src="{assets}{MARK}" srcset="{assets}{MARK_SM} 240w, {assets}{MARK} 480w" sizes="(min-width: 940px) 360px, 168px" loading="lazy" decoding="async" alt=""></picture></div>\n    </div>\n')
             else:
-                inner = f'    <div class="wrap {shape}">\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
+                start = ' id="calculator"' if kind == "calculator" else ""   # where every calculator link lands
+                inner = f'    <div class="wrap {shape}"{start}>\n      {h2}<div class="body">\n      {rest}\n      </div>\n    </div>\n'
             if is_about and sid == "formacion":
                 inner += '    ' + logo_strip(lang, assets, certifications=True) + '\n'
             band = kind == "close" and (is_home or is_about or Path(meta["output"]).stem in ("lista-de-verificacion", "ai-vendor-checklist"))
@@ -2474,7 +2533,13 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
             label = (f'<span class="cta-full">{label}</span>'
                      f'<span class="cta-short">{html.escape(cta_short, quote=False)}</span>')
         head_cta = render_cta(label, cta_href, cta_icon, " cta-head" + (" cta-outline" if is_home else "") + (" has-short" if cta_short else ""))
-    bar_end = f'<div class="bar-end">{switch}{head_cta}</div>'
+    # the calculator, one secondary link on every page; under 480 px it shows its icon and keeps its name for readers
+    calc_name = CALCULATOR_NAV[lang]
+    calc_href = ("#calculator" if is_caio else href_to(target_key(here, "caio"), ext, here) + "#calculator")
+    calc_link = (f'<a class="bar-calc" href="{html.escape(calc_href, quote=True)}">'
+                 + line_icon("bar-calc-icon", LUCIDE_ICONS["calculator"])
+                 + f'<span class="bar-calc-text">{calc_name}</span></a>')
+    bar_end = f'<div class="bar-end">{calc_link}{switch}{head_cta}</div>'
 
     lane = "lane: light" if ground == "light" else f"ground: {ground}"
     indexed = not preview and meta["output"] in INDEXED
