@@ -96,12 +96,21 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
       return match ? controls.find(c => c.getAttribute('data-index') === match[1] && c.getAttribute('data-delta') === match[2]) : null;
     },
   };
-  const html = { lang, classList: classes('') }, windowHandlers = {};
+  const html = { lang, classList: classes(''), style: { setProperty() {} } }, windowHandlers = {};
+  // the header: a mark, the calculator icon, the menu and the call to action; 'header' makes its measuring fail
+  const box = width => () => { if (fail === 'header') throw Error('layout unavailable'); return { width, height: 64, top: 0, bottom: 64 }; };
+  const rowNode = { children: [180, 44, 774, 116].map(width => ({ getBoundingClientRect: box(width) })), getBoundingClientRect: box(1111) };
+  const menu = { open: false, events: {}, addEventListener(event, handler) { this.events[event] = handler; }, contains: () => false,
+    querySelector: selector => selector === 'summary' ? { focus() {} } : selector === '.menu-panel' ? { addEventListener() {} } : null };
+  const bar = { attrs: { 'data-tone': 'light' }, getAttribute(k) { return this.attrs[k] ?? null; }, setAttribute(k, v) { this.attrs[k] = v; },
+    removeAttribute(k) { delete this.attrs[k]; }, hasAttribute(k) { return k in this.attrs; }, getBoundingClientRect: box(1111),
+    querySelector: selector => selector === 'details.menu' ? menu : selector === '.bar-row' ? rowNode : null };
   const frames = new Map();
   let frameId = 0, preferenceChanged;
   const preference = { matches: reduced, addEventListener: (event, handler) => { preferenceChanged = handler; } };
   const win = { location: { hash: '' }, scrollY: 0, innerHeight: 900, addEventListener: (event, handler) => { (windowHandlers[event] ??= []).push(handler); }, requestAnimationFrame: fn => fn() };
   win.scrollBy = (x, y) => { win.lastFocusScroll = y; };
+  win.getComputedStyle = () => ({ columnGap: '20px' });
   let summaryCallback;
   const summaryTargets = new Set(), timers = new Map();
   let timerId = 0;
@@ -121,9 +130,7 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
     addEventListener() {},
     documentElement: html,
     getElementById: id => elements.get(id),
-    querySelector: selector => selector === '.calc' ? calc : selector === '[data-slide]' ? {
-      getBoundingClientRect() { if (fail === 'header') throw Error('controller unavailable'); return { bottom: 900 - win.scrollY }; },
-    } : null,
+    querySelector: selector => selector === '.calc' ? calc : selector === 'header.bar' ? bar : null,
     querySelectorAll(selector) {
       if (selector.includes(':has(')) throw new SyntaxError('Unsupported selector');
       if (selector === 'a[href="#' + sourcesId + '"]') return [sourcesLink];
@@ -133,7 +140,7 @@ function fixture(lang = 'es', fail = '', reduced = null, observer = false) {
   };
   const context = { document: doc, window: win, Event: class { constructor(type, options) { this.type = type; Object.assign(this, options); } }, Intl: fail === 'calculator' ? { NumberFormat() { throw Error('formatter unavailable'); } } : Intl };
   return {
-    controls, radios, elements, html, win, frames, notes, sources, summary, doc,
+    controls, radios, elements, html, win, frames, notes, sources, summary, doc, bar, menu,
     model: JSON.parse(calc.getAttribute('data-model')),
     run() { runInNewContext(script, context, { filename: fileURLToPath(new URL('assets/site.js', root)) }); },
     set(id, value) { const target = elements.get(id); target.value = value; handlers.input({ target }); },
@@ -612,17 +619,19 @@ check('calculator initialization failure leaves controls disabled', () => {
   assert(f.controls.filter(c => !/^estimate-/.test(c.id || '')).every(c => c.disabled));
   assert(f.elements.get('estimate-open').hidden && f.elements.get('estimate-form').hidden);
 });
-check('header follows scrolling after successful initialization', () => {
+check('the header stays shown before and after scrolling once initialized', () => {
   const f = fixture(); f.run();
   assert(f.html.classList.contains('js'));
-  assert(f.html.classList.contains('header-ready'));
-  assert(!f.html.classList.contains('bar-on'));
-  f.scroll(950); assert(f.html.classList.contains('bar-on'));
+  for (const y of [0, 950]) {
+    f.scroll(y);
+    for (const token of ['header-ready', 'bar-on']) assert(!f.html.classList.contains(token), token);
+  }
 });
-check('header initialization failure never enables hiding', () => {
+check('header initialization failure leaves the plain disclosure', () => {
   const f = fixture('es', 'header'); assert.throws(() => f.run());
   assert(!f.html.classList.contains('js'));
-  assert(!f.html.classList.contains('header-ready'));
+  assert(!f.bar.attrs['data-wide'] && f.bar.attrs['data-wide'] !== '');
+  assert(!f.menu.open);
 });
 
 check('home outcomes stay visible and capability icons retain real controls', () => {

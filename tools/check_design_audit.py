@@ -601,27 +601,18 @@ class DesignAuditChecks(unittest.TestCase):
 
     def test_first_paint_header_has_hero_clearance(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
-        for selector, context in (
-            ('html:not(.header-ready) .bar', ()),
-            ('.bar', ('@media (prefers-reduced-motion: reduce)',)),
-        ):
-            body = next(body for sel, body, ctx in parsed_rules if sel == selector and ctx == context)
-            self.assertIn('margin-bottom: 0;', body)
-        for selector, context in (
-            ('html:not(.header-ready) .slide.cover', ()),
-            ('.slide.cover', ('@media (prefers-reduced-motion: reduce)',)),
-        ):
-            body = next(body for sel, body, ctx in parsed_rules if sel == selector and ctx == context)
-            self.assertIn('padding-top: max(24px, 8vh);', body)
-        for layout, padding in (
-            ('screens', 'max(calc(var(--bar-h) + 16px), clamp(48px, 8vh, 96px))'),
-            ('document', 'calc(var(--bar-h) + 16px)'),
-        ):
-            selector = f'html.header-ready[data-layout="{layout}"] .slide.cover'
-            body = next(body for sel, body, ctx in parsed_rules
-                        if sel == selector and ctx == ('@media screen and (prefers-reduced-motion: no-preference)',))
-            self.assertIn(f'padding-top: {padding};', body)
-            self.assertNotIn('bar-on', selector)
+        # the header is sticky in the flow from the first paint on every page: nothing lays it over the cover,
+        # nothing hides it, and the cover's first heading never has to make room for it
+        body = next(body for sel, body, ctx in parsed_rules if sel == '.bar' and ctx == ())
+        self.assertIn('position: sticky;', body)
+        self.assertIn('top: 0;', body)
+        for sel, body, ctx in parsed_rules:
+            self.assertNotIn('header-ready', sel)
+            self.assertNotIn('bar-on', sel)
+            if re.search(r'(?:^|[\s,])\.bar(?![\w-])', sel):
+                self.assertNotRegex(body, r'margin-bottom:\s*calc\(-|opacity:\s*0(?:;|\s)|visibility:\s*hidden', sel)
+        body = next(body for sel, body, ctx in parsed_rules if sel == '.slide.cover' and ctx == ())
+        self.assertIn('padding-top: max(24px, 8vh);', body)
 
     def test_built_contrasts_and_home_actions(self):
         forbidden = ('Auditoría', 'auditamos', '>Audit<', 'evidence-review-card')
