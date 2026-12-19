@@ -46,12 +46,7 @@
     measureLogos();
     fontsReady.then(measureLogos);
     window.addEventListener('resize', measureLogos);
-    if (window.IntersectionObserver) {
-      var logoObserver = new window.IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { entry.target.classList.toggle('logo-strip-idle', !entry.isIntersecting); });
-      });
-      logoObserver.observe(strip);
-    }
+     
   });
 
   var skip = document.querySelector('.skip-link');
@@ -86,14 +81,8 @@
   function placeTagPanel() {
     if (!selectedTag) return;
     var phone = phoneTags.matches;
-    var selectedRow = Math.floor(Number(selectedTag.getAttribute('data-tag')) / 2);
-    Array.prototype.forEach.call(tagButtons, function (tag, index) {
-      var row = Math.floor(index / 2);
-      tag.parentNode.style.gridRow = phone ? String(row + 1 + (row > selectedRow ? 1 : 0)) : '';
-      tag.parentNode.style.gridColumn = phone ? String(index % 2 + 1) : '';
-    });
     if (phone) {
-      tagSlot.style.gridRow = String(selectedRow + 2);
+       
       tagSlot.appendChild(tagPanel);
       selectedTag.parentNode.after(tagSlot);
       tagPanel.setAttribute('tabindex', '0');
@@ -126,7 +115,7 @@
     });
   }
 
-  var iconSections = document.querySelectorAll('[data-home] #personas, [data-home] #nosotros, #recorrido');
+  var iconSections = document.querySelectorAll('[data-home] #personas, [data-home] #nosotros, #recorrido, #paquetes, #partida, #direccion, #nombre, [data-home] #preguntas');
   if (iconSections.length && window.IntersectionObserver) {
     var iconObserver = new window.IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -134,7 +123,7 @@
         entry.target.classList.add('icons-enter');
         iconObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
     Array.prototype.forEach.call(iconSections, function (section) {
       section.classList.add('icons-ready');
       iconObserver.observe(section);
@@ -174,12 +163,70 @@
     Array.prototype.forEach.call(deferredGears, function (gears) { gears.setAttribute('data-gears-ready', ''); });
   }
 
-  var artSections = document.querySelectorAll('.slide.layered, .intake-art');
-  Array.prototype.forEach.call(artSections, function (section) {
+   
+
+
+
+
+  var motionKey = 'ophiasoul-motion';
+  var motionPaused = false;
+  try { motionPaused = window.sessionStorage.getItem(motionKey) === 'paused'; } catch (error) { motionPaused = false; }
+  var ambient = [];
+  function addAmbient(selector, rank, art) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
+      ambient.push({ el: el, rank: rank, art: art, seen: 0, fits: true });    
+    });
+  }
+  addAmbient('.slide.cover.layered', 0, true);    
+  addAmbient('.logo-strip', 1, false);
+  addAmbient('.home-phases, .offer-flow, .travel-steps', 2, false);
+  addAmbient('.slide.close.layered', 2, true);
+  function pickAmbient() {
+    var coordinated = !!window.IntersectionObserver;
+    var chosen = null;
+    if (!motionPaused && !document.hidden) {    
+      ambient.forEach(function (item) {
+        if (!item.fits) return;
+        if (!chosen || item.rank < chosen.rank || (item.rank === chosen.rank && item.seen > chosen.seen)) chosen = item;
+      });
+    }
+    ambient.forEach(function (item) {
+      var hold = coordinated ? item !== chosen : motionPaused;
+      item.el.classList.toggle('ambient-hold', hold);
+      if (item.art) {
+        item.el.classList.toggle('art-paused', hold);
+        item.el.classList.toggle('rim-paused', hold);
+      }
+    });
+  }
+  if (window.IntersectionObserver && ambient.length) {
+    var steps = [];
+    for (var step = 0; step <= 20; step++) steps.push(step / 20);
+    var ambientObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var item = ambient.filter(function (candidate) { return candidate.el === entry.target; })[0];
+        if (!item) return;
+        var shown = entry.intersectionRect ? entry.intersectionRect.height : (entry.isIntersecting ? 1 : 0);
+        var whole = entry.boundingClientRect ? entry.boundingClientRect.height : 0;
+        var screen = entry.rootBounds ? entry.rootBounds.height : (window.innerHeight || 0);
+        item.seen = entry.isIntersecting ? shown : 0;
+        if (item.rank === 1) item.el.classList.toggle('logo-strip-idle', !entry.isIntersecting);
+        item.fits = entry.isIntersecting && (!entry.boundingClientRect || shown >= Math.min(whole * 0.5, screen * 0.3));
+      });
+      pickAmbient();
+    }, { threshold: steps });
+    ambient.forEach(function (item) { ambientObserver.observe(item.el); });
+    root.classList.add('ambient-ready');
+  }
+  document.addEventListener('visibilitychange', pickAmbient);
+  if (!window.IntersectionObserver) pickAmbient();
+
+   
+  Array.prototype.forEach.call(document.querySelectorAll('.intake-art'), function (section) {
     var visible = true;
     function pauseArt() {
-      section.classList.toggle('art-paused', !visible || document.hidden);
-      section.classList.toggle('rim-paused', !visible || document.hidden);
+      section.classList.toggle('art-paused', !visible || document.hidden || motionPaused);
+      section.classList.toggle('rim-paused', !visible || document.hidden || motionPaused);
     }
     if (window.IntersectionObserver) {
       new window.IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; pauseArt(); }).observe(section);
@@ -187,6 +234,33 @@
     document.addEventListener('visibilitychange', pauseArt);
     pauseArt();
   });
+
+   
+  var english = /^en/.test(root.lang || (root.getAttribute ? root.getAttribute('lang') : '') || '');
+  var motionWords = english ? ['Pause motion', 'Resume motion'] : ['Pausar movimiento', 'Reanudar movimiento'];
+  var motionButtons = [];
+  function showMotionState() {
+    root.classList.toggle('motion-paused', motionPaused);
+    motionButtons.forEach(function (button) { button.textContent = motionWords[motionPaused ? 1 : 0]; });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-home] #recorrido .body, .product-band#recorrido .body, .slide.close.layered .body'), function (body) {
+    var row = document.createElement('p');
+    row.className = 'motion-control';
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'motion-toggle';
+    button.addEventListener('click', function () {
+      motionPaused = !motionPaused;
+      try { window.sessionStorage.setItem(motionKey, motionPaused ? 'paused' : 'running'); } catch (error) {   }
+      showMotionState();
+      pickAmbient();
+      Array.prototype.forEach.call(document.querySelectorAll('.intake-art'), function (art) { art.classList.toggle('art-paused', motionPaused); });
+    });
+    row.appendChild(button);
+    body.appendChild(row);
+    motionButtons.push(button);
+  });
+  showMotionState();
 
    
 (function () {
@@ -198,7 +272,7 @@
   var still = !!(mq && mq.matches);
   var ctx, mask, W, H, dpr, cx, cy, mr, small, items = [], fields = [], vis = true, raf = 0, last = 0, T = 0;
   var GOLD = '183,154,86', KEY = '212,201,143';
-  var BLUE = '#4B5BFF';
+  var BLUE = '#6B77FF';
 
   function hash(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function rel(el) {  
@@ -331,7 +405,7 @@
 
   function glow(x, y, radius, alpha) {
     var g = lightCtx.createRadialGradient(x, y, 0, x, y, radius);
-    g.addColorStop(0, BLUE); g.addColorStop(1, 'rgba(75,91,255,0)');
+    g.addColorStop(0, BLUE); g.addColorStop(1, 'rgba(107,119,255,0)');
     lightCtx.globalAlpha = alpha; lightCtx.fillStyle = g;
     lightCtx.beginPath(); lightCtx.arc(x, y, radius, 0, Math.PI * 2); lightCtx.fill();
   }
@@ -374,8 +448,8 @@
     var broad = radius * 2.5, reach = w + h * .35;
     var x = ((t / 10.5 + .37) % 1) * (reach + broad * 2) - broad;
     var sweep = lightCtx.createLinearGradient(x - broad, 0, x + broad, broad * .7);
-    sweep.addColorStop(0, 'rgba(75,91,255,0)'); sweep.addColorStop(.5, BLUE);
-    sweep.addColorStop(1, 'rgba(75,91,255,0)');
+    sweep.addColorStop(0, 'rgba(107,119,255,0)'); sweep.addColorStop(.5, BLUE);
+    sweep.addColorStop(1, 'rgba(107,119,255,0)');
     lightCtx.globalAlpha = .55; lightCtx.fillStyle = sweep; lightCtx.fillRect(0, 0, w, h);
     lightCtx.setTransform(1, 0, 0, 1, 0, 0); lightCtx.globalAlpha = 1;
     lightCtx.globalCompositeOperation = 'destination-in';
