@@ -40,6 +40,58 @@ SRC = ROOT / "src"
 PREVIEW = ROOT / "preview"
 PRIVATE_NAMES = ("James", "Maru")
 STANDALONE_HTML = ("404.html", "solicitud.html", "en/request.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html")
+STANDALONE_FORMS = STANDALONE_HTML[1:]   # the four pages with headings and text; 404 takes only the tokens
+# Sizes and gaps a standalone page may not set in its own <style>: they come from the standalone-type block of
+# src/site.css, so every page keeps the same headings and spacing.
+STANDALONE_OWNED = {
+    "h1": "font-size|font-weight|line-height|letter-spacing|margin[a-z-]*",
+    "h1 span": "font-size|font-weight|line-height|letter-spacing|margin[a-z-]*",
+    "h2": "font-size|font-weight|line-height|letter-spacing|margin[a-z-]*",
+    "h3": "font-size|line-height|margin[a-z-]*",
+    ".kicker": "font-size|font-weight|line-height|letter-spacing|margin[a-z-]*",
+    "p": "margin[a-z-]*|max-width",
+    ".q": "margin[a-z-]*|max-width",
+    ".step p": "margin[a-z-]*|max-width",
+    ".step .q": "margin[a-z-]*|max-width|font-size|font-weight",
+    ".mark": "margin[a-z-]*",
+    ".panel": "margin[a-z-]*|padding[a-z-]*|max-width",
+    ".panel .kicker": "margin[a-z-]*",
+    "label": "margin[a-z-]*",
+}
+
+
+def html_flag(source: str, flag: str) -> str:
+    """Give <html> a bare attribute once: stamping it again on a rebuilt page leaves one copy."""
+    def stamp(match):
+        tag = re.sub(rf"\s{flag}(?=[\s>])", "", match[0])
+        return tag[:-1] + f" {flag}>"
+    return re.sub(r"<html\b[^>]*>", stamp, source, count=1)
+
+
+def standalone_type_css() -> str:
+    """The standalone-type block of src/site.css: the headings and gaps copied into each standalone page."""
+    return re.search(r"/\* standalone-type:start \*/(.*?)/\* standalone-type:end \*/",
+                     (SRC / "site.css").read_text(encoding="utf-8"), re.S)[1].strip()
+
+
+def check_standalone_type(name: str, source: str) -> list[str]:
+    """A standalone page takes its heading sizes and gaps from the shared block, never from its own rules."""
+    errors = []
+    for attrs, body in re.findall(r"<style\b([^>]*)>(.*?)</style>", source, re.S) if name in STANDALONE_FORMS else []:
+        if re.search(r'\bid="(?:type-system|paragraph-system|logo-system)"', attrs):
+            continue
+        body = re.sub(r"@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\s*\}", r"\1", body)
+        for selectors, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", body):
+            for selector in (" ".join(sel.split()) for sel in selectors.split(",")):
+                owned = STANDALONE_OWNED.get(selector)
+                if owned:
+                    for prop in re.findall(rf"(?:^|;)\s*({owned})\s*:", declarations):
+                        errors.append(f"{name}: `{selector}` sets {prop} itself; it comes from the standalone-type block of src/site.css")
+    if name in STANDALONE_FORMS and not re.search(r"<html\b[^>]*\bdata-standalone\b", source):
+        errors.append(f"{name}: <html> lacks data-standalone, so the shared headings and gaps do not apply")
+    if '<style id="type-system">' not in source:
+        errors.append(f"{name}: the shared type-system style is missing; run build.py")
+    return errors
 FOOTER_TAGLINES = {
     "es": "Tu tiempo vuelve a ser tuyo.  Para estar presente con tu gente.",
     "en": "Your time is yours again. Be there for your loved ones.",
@@ -316,6 +368,55 @@ def check_html_placeholders(files: dict[Path, str]) -> list[str]:
             if path.suffix == ".html" and placeholder.search(html.unescape(source))]
 
 
+VOICE_FILE = CONTENT / "VOICE.md"
+GREETING_WORD = r"(?:Hola|Hi|Hello|Dear|Querid[oa]s?|Estimad[oa]s?)\b"
+GREETING_ALONE = re.compile(GREETING_WORD + r"[^.:!?<]{0,40}[:,.!]?", re.I)   # «Hola, Manuel:» or "Hi Joe," and nothing else
+
+
+def voice_words() -> list[tuple[str, str, tuple[str, ...]]]:
+    """The refused words of content/VOICE.md: (word, reason, pages where it is allowed)."""
+    text = VOICE_FILE.read_text(encoding="utf-8")
+    section = text.split("## Words the build refuses", 1)[1]
+    out = []
+    for word, rest in re.findall(r"(?m)^- `([^`]+)` — (.*)$", section):
+        reason, _, allowed = rest.partition(" except on ")
+        out.append((word, reason.strip(), tuple(allowed.split())))
+    if not out:
+        sys.exit("build.py: content/VOICE.md lists no refused words")
+    return out
+
+
+def visible_text(source: str) -> str:
+    """The words a reader sees or hears: text and alt/aria labels, without scripts, styles or markup."""
+    source = re.sub(r"<(script|style)\b.*?</\1>", " ", source, flags=re.S | re.I)
+    labels = " ".join(re.findall(r'\b(?:alt|aria-label|placeholder|title)="([^"]*)"', source))
+    return html.unescape(re.sub(r"<[^>]+>", " ", source) + " " + labels)
+
+
+def check_voice(name: str, source: str, words: list) -> list[str]:
+    """The tone and letter rules of content/VOICE.md that a machine can check."""
+    errors = []
+    text = visible_text(source)
+    for word, reason, allowed in words:
+        if name in allowed:
+            continue
+        if re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", text, re.I):
+            errors.append(f"{name} says \u201c{word}\u201d: {reason} (content/VOICE.md)")
+    for paragraph in re.findall(r"<p\b[^>]*>(.*?)</p>", source, re.S):
+        words_seen = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", paragraph)).split())
+        if re.match(GREETING_WORD, words_seen, re.I) and not GREETING_ALONE.fullmatch(words_seen):
+            errors.append(f"{name}: the greeting runs into the letter (\u201c{words_seen[:40]}\u2026\u201d); "
+                          "put the greeting in a paragraph of its own (content/VOICE.md)")
+    levels = [int(level) for level in re.findall(r"<h([1-6])\b", source)]
+    if levels.count(1) > 1:
+        errors.append(f"{name} has {levels.count(1)} h1 headings; a page has one")
+    for before, after in zip(levels, levels[1:]):
+        if after > before + 1:
+            errors.append(f"{name} jumps from an h{before} to an h{after}; headings go in order (content/VOICE.md)")
+            break
+    return errors
+
+
 def check_served_html() -> list[str]:
     """Check public HTML, including hand-written pages, using Pages exclusions."""
     excludes = []
@@ -331,6 +432,7 @@ def check_served_html() -> list[str]:
             excludes.append(value)
 
     errors = []
+    words = voice_words()
     sprite = ASSETS / "logos.svg"
     symbol_ids = re.findall(r'<symbol\b[^>]*\bid="([^"]+)"', sprite.read_text(encoding="utf-8")) if sprite.is_file() else []
     if len(symbol_ids) != 28 or set(symbol_ids) != {"logo-" + slug for slug, _ in LOGOS}:
@@ -348,6 +450,9 @@ def check_served_html() -> list[str]:
             errors.extend(check_gears_preload(path, source))
             if path.name == "index.html":
                 errors.extend(f"{relative.as_posix()}: {error}" for error in check_home_html(source))
+            if relative.as_posix() in STANDALONE_HTML:
+                errors.extend(check_standalone_type(relative.as_posix(), source))
+            errors.extend(check_voice(relative.as_posix(), source, words))
             if re.search(r"D-\d{8}-\d+|GR-\d+|FL-\d+", source):
                 errors.append(f"{relative.as_posix()} contains an internal code")
             strips = re.findall(r'<section class="logo-strip".*?</section>', source, re.S)
@@ -2457,7 +2562,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 # ───────────────────────────── commands ─────────────────────────────
 
 def load_pages(only: list[str] | None) -> list[dict]:
-    paths = sorted(p for p in [*CONTENT.glob("*.md"), *CONTENT.glob("en/*.md")] if p.name.lower() != "readme.md")
+    paths = sorted(p for p in [*CONTENT.glob("*.md"), *CONTENT.glob("en/*.md")] if p.name.lower() not in ("readme.md", "voice.md"))
     pages = [parse_page(p) for p in paths]
     for page, path in zip(pages, paths):
         if path.parent != CONTENT:
@@ -2659,12 +2764,13 @@ def main(argv: list[str] | None = None) -> int:
     files[wire_path] = wire_bytes
     paragraph_css = re.search(r"/\* paragraph-system:start \*/(.*?)/\* paragraph-system:end \*/",
                               (SRC / "site.css").read_text(encoding="utf-8"), re.S)[1].strip()
+    type_css = standalone_type_css()
     for name in STANDALONE_HTML:
         path = ROOT / name
         source = path.read_text(encoding="utf-8")
         if name in ("solicitud.html", "en/request.html"):
             # These standalone forms remain their own source. Change presentation only.
-            source = re.sub(r'(<html\b[^>]*?)(?: data-request)?(>)', r'\1 data-request\2', source, count=1)
+            source = html_flag(source, "data-request")
             source = source.replace('class="step"', 'class="step float-card"')
             source = source.replace('class="intake-shell"', 'class="intake-shell middle-band"')
             source = re.sub(r'\.intake-panel\{position:relative;isolation:isolate\}.*?(?=select\{)', '', source, flags=re.S)
@@ -2698,6 +2804,10 @@ def main(argv: list[str] | None = None) -> int:
         source = source.replace("</head>", '<script src="assets/site.js" defer></script></head>')
         source = re.sub(r'(?=<(?:footer|div) class="foot")', lambda _: logo_strip("en" if name.startswith(("questionnaire", "en/")) else "es"), source, count=1)
         source = re.sub(r'<style id="paragraph-system">.*?</style>(?:\s|\\n)*', "", source, flags=re.S)
+        source = re.sub(r'<style id="type-system">.*?</style>\s*', "", source, flags=re.S)
+        if name in STANDALONE_FORMS:
+            source = html_flag(source, "data-standalone")
+        source = source.replace("</head>", '<style id="type-system">\n' + type_css + '\n</style>\n</head>', 1)
         # Remove local paragraph declarations that the named set replaces.
         def clean_text_rule(match):
             selector, body = match.groups()
