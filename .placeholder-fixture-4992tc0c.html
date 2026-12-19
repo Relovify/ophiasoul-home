@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<title>Ophiasoul</title>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<script>
+   
+  (function () {
+    var pages = ['caio', 'aviso-de-privacidad', 'lista-de-verificacion', 'solicitud', 'en/request'];
+    var p = decodeURIComponent(location.pathname).toLowerCase().replace(/\.html$/, '').replace(/^\/+|[\/\s.,;:!?)\]>"']+$/g, '');
+    if (pages.indexOf(p) !== -1) { location.replace('/' + p + location.search + location.hash); }
+  })();
+</script>
+<style>
+  :root { --ground:#FBF9F5; --band:#F3EFE9; --gold:#B79A56; --ink:#15172F; }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body {overflow-x:clip; margin:0; min-height:100%; background:var(--band); color:var(--ink); }
+  body {overflow-x:clip; display:flex; min-height:100vh; padding:16px; font-family:"Albert Sans", system-ui, sans-serif; font-weight:300; }
+  main {
+    flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
+    background:var(--ground); border:3px solid var(--gold); border-radius:12px; padding:48px 16px; text-align:center;
+  }
+  picture { display:contents; }
+  source { display:none; }
+  img { width:min(240px, 55vw); height:auto; filter:drop-shadow(0 6px 14px rgba(117,96,47,.18)); }
+  h1 { margin:0; font-weight:300; font-size:1.25rem; letter-spacing:.32em; text-transform:uppercase; padding-left:.32em; }
+  p{ margin:0;    }
+  a { color:#3F4FF0; }
+</style>
+<style>.foot-brand{display:flex;align-items:center;gap:12px}.foot-brand img{flex:0 0 32px;width:32px;height:32px;filter:none}</style>
+<style id="logo-system">@font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/font-b6bd8738ed.woff) format("woff"); }
+
+.logo-strip { padding: 32px 0; color: var(--ink, #25294A); min-width: 0; width: 100%; }
+.logo-strip .label { font: 400 0.9375rem/1.7 var(--font, "Albert Sans", sans-serif); margin: 0 16px 20px; }
+.logo-clip { width: 100%; overflow: hidden; --logo-fade: 28px; }
+.logo-ready .logo-clip {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--logo-fade), #000 calc(100% - var(--logo-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--logo-fade), #000 calc(100% - var(--logo-fade)), transparent); }
+.logo-controls { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.logo-clip { flex: 1; min-width: 0; }
+.logo-clip:focus-visible { outline: 2px solid var(--focus, #3F4FF0); outline-offset: -3px; }    
+.logo-toggle:focus-visible { outline: 2px solid var(--focus, #3F4FF0); outline-offset: 4px; }
+.logo-scroll { display: flex; width: 100%; }
+.logo-ready .logo-scroll { width: max-content; animation: logo-drift var(--logo-duration, 158s) linear infinite; }
+ 
+
+
+
+.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 28px; padding-right: 28px; }
+.logo-strip:not(.logo-ready) .logo-row { width: 100%; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
+.logo-strip:not(.logo-ready) .logo-row[aria-hidden="true"] { display: none; }
+.logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; width: 200px; min-height: 43px; }
+.logo-name { width: 160px; font: 400 22px/37.4px "Albert Sans", sans-serif; color: var(--ink, #25294A); white-space: normal; overflow-wrap: break-word; }
+.logo-row svg { display: block; flex: 0 0 auto; width: 30px; height: 30px; opacity: 0.55; }
+.logo-item[data-logo="microsoft"] svg { width: 25px; height: 25px; }
+.logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll,
+.logo-strip.ambient-hold .logo-scroll, .motion-paused .logo-scroll { animation-play-state: paused; }
+.logo-toggle { display: none; flex: none; place-items: center; width: 44px; height: 44px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
+.logo-ready .logo-toggle { display: inline-grid; }
+.logo-toggle:hover { border-color: var(--line, #B79A56); }
+.logo-toggle .i-play, .logo-toggle[aria-pressed="true"] .i-pause { display: none; }
+.logo-toggle[aria-pressed="true"] .i-play { display: block; }
+@keyframes logo-drift { to { transform: translateX(-50%); } }
+@media (max-width: 619.98px) {
+  .logo-controls { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .logo-clip { flex: 0 0 100%; --logo-fade: 4px; }
+  .logo-toggle { margin: 0 16px 0 0; }
+  .logo-row { gap: 0; padding-right: 0; }
+  .logo-item { flex-direction: column; justify-content: flex-start; gap: 8px; width: 112px; }
+  .logo-row svg { width: 25px; height: 25px; }
+  .logo-item[data-logo="microsoft"] svg { width: 22px; height: 22px; }
+  .logo-name { display: block; width: 112px; font-size: 15px; line-height: 25.5px; text-align: center; }
+  .logo-strip:not(.logo-ready) .logo-row { gap: 8px 0; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-clip { -webkit-mask-image: none; mask-image: none; }
+  .logo-ready .logo-clip { -webkit-mask-image: none; mask-image: none; }
+  .logo-scroll { width: 100%; animation: none; }
+  .logo-ready .logo-scroll { width: 100%; animation: none; }
+  .logo-ready .logo-toggle { display: none; }
+  .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 28px; padding: 0 16px; }
+  .logo-row[aria-hidden="true"] { display: none; }
+}
+@media (max-width: 619.98px) and (prefers-reduced-motion: reduce) {
+  .logo-clip, .logo-ready .logo-clip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
+  .logo-clip::-webkit-scrollbar { display: none; }
+  .logo-scroll, .logo-ready .logo-scroll { width: max-content; animation: none; }
+  .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding: 0 16px; }
+  .logo-row[aria-hidden="true"], .logo-ready .logo-toggle { display: none; }
+  .logo-item { scroll-snap-align: start; }
+  .logo-item[data-logo="microsoft"] svg { width: 22px; height: 22px; }
+}
+</style><script src="assets/site.js" defer></script><style id="type-system">
+ 
+
+
+:root { --fs-display: 2.6875rem; --fs-title: 2.125rem; --fs-h3: 1.375rem; --fs-body: 1.09375rem; --fs-label: 0.9375rem;
+  --lh-read: 1.7; --measure: 32rem; --space-label: 14px; --space-head: 18px; --space-para: 18px; --space-block: 28px; }
+@media (min-width: 940px) { :root { --space-head: 28px; } }
+[data-standalone] h1 { font-weight: 300; font-size: clamp(1.875rem, 7vw, var(--fs-display)); line-height: 1.2; letter-spacing: 0.04em; margin: 0 0 var(--space-head); text-wrap: balance; color: var(--head); }
+[data-standalone] h1 span { display: block; color: var(--head); font-weight: 400; font-size: clamp(1.1875rem, 4.4vw, var(--fs-h3)); line-height: 1.4; letter-spacing: 0; margin-top: var(--space-para); }
+[data-standalone] h2 { font-weight: 300; font-size: clamp(1.5rem, 5.4vw, var(--fs-title)); line-height: 1.3; letter-spacing: 0.04em; margin: 0 0 var(--space-head); text-wrap: balance; color: var(--head); }
+[data-standalone] .kicker { font-weight: 500; font-size: var(--fs-label); line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 var(--space-label); }
+[data-standalone] p { margin: 0 0 var(--space-para); }
+[data-standalone] .step p, [data-standalone] .step .q { max-width: var(--measure); }
+[data-standalone] .q { margin: 0 0 var(--space-block); font-weight: 400; color: var(--head); font-size: clamp(1.1875rem, 4.4vw, var(--fs-h3)); }
+[data-standalone] .mark { margin: 0 0 var(--space-block); }
+[data-standalone] .panel { max-width: calc(var(--measure) + 50px); padding: 22px 24px; margin: var(--space-label) 0 var(--space-block); }
+[data-standalone] .panel .kicker { margin-bottom: 10px; }
+[data-standalone] label { margin: 0 0 10px; }
+</style>
+<style id="paragraph-system">
+.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-lead, .statement-line, .q {
+  font-size: var(--fs-h3, 1.375rem); font-weight: 300; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-list, li, .pairs {
+  font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
+}
+.text-note, .field label, .lever label, .department-lever label, .department-readout dt, .headline-stat dt, .share-caption, .path-horizon legend, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .technical-caption, .path-caption, .path-readout, .path-months, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
+.text-source, .segment-source, #fuentes li, #sources li {
+  font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
+}
+</style>
+</head>
+<body>
+<main>
+  <picture><source type="image/webp" srcset="/glyph.webp"><img src="/glyph.png" width="720" height="720" alt="Ophiasoul"></picture>
+  <h1>Ophiasoul</h1>
+  <p>Esta página no existe.<br><a href="/caio">Ir a Dirección de IA y diseño de sistemas</a></p>
+  <p lang="en">This page does not exist. <a href="/en/">Go to the home page</a> · <a href="/en/caio">AI Systems Leadership and Design</a></p>
+  <section class="logo-strip" id="work-with" aria-label="Con qué trabajamos"><div class="wrap"><h2 class="label" id="work-with-title">Con qué trabajamos</h2></div><div class="logo-controls"><div class="logo-clip" tabindex="0" role="region" aria-labelledby="work-with-title"><div class="logo-scroll"><div class="logo-row">
+<span class="logo-item" data-logo="anthropic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-anthropic"/></svg><span class="logo-name">Anthropic</span></span>
+<span class="logo-item" data-logo="openai"><svg viewBox="1.68 1.75 16.65 16.5" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-openai"/></svg><span class="logo-name">OpenAI</span></span>
+<span class="logo-item" data-logo="googlegemini"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-googlegemini"/></svg><span class="logo-name">Google Gemini</span></span>
+<span class="logo-item" data-logo="github"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-github"/></svg><span class="logo-name">GitHub</span></span>
+<span class="logo-item" data-logo="vercel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-vercel"/></svg><span class="logo-name">Vercel</span></span>
+<span class="logo-item" data-logo="supabase"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-supabase"/></svg><span class="logo-name">Supabase</span></span>
+<span class="logo-item" data-logo="cloudflare"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-cloudflare"/></svg><span class="logo-name">Cloudflare</span></span>
+<span class="logo-item" data-logo="hetzner"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-hetzner"/></svg><span class="logo-name">Hetzner</span></span>
+<span class="logo-item" data-logo="huggingface"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-huggingface"/></svg><span class="logo-name">Hugging Face</span></span>
+<span class="logo-item" data-logo="ollama"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-ollama"/></svg><span class="logo-name">Ollama</span></span>
+<span class="logo-item" data-logo="grok"><svg viewBox="0.36364 0.5 33.33276 32" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-grok"/></svg><span class="logo-name">Grok</span></span>
+</div><div class="logo-row" aria-hidden="true">
+<span class="logo-item" data-logo="anthropic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-anthropic"/></svg><span class="logo-name">Anthropic</span></span>
+<span class="logo-item" data-logo="openai"><svg viewBox="1.68 1.75 16.65 16.5" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-openai"/></svg><span class="logo-name">OpenAI</span></span>
+<span class="logo-item" data-logo="googlegemini"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-googlegemini"/></svg><span class="logo-name">Google Gemini</span></span>
+<span class="logo-item" data-logo="github"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-github"/></svg><span class="logo-name">GitHub</span></span>
+<span class="logo-item" data-logo="vercel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-vercel"/></svg><span class="logo-name">Vercel</span></span>
+<span class="logo-item" data-logo="supabase"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-supabase"/></svg><span class="logo-name">Supabase</span></span>
+<span class="logo-item" data-logo="cloudflare"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-cloudflare"/></svg><span class="logo-name">Cloudflare</span></span>
+<span class="logo-item" data-logo="hetzner"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-hetzner"/></svg><span class="logo-name">Hetzner</span></span>
+<span class="logo-item" data-logo="huggingface"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-huggingface"/></svg><span class="logo-name">Hugging Face</span></span>
+<span class="logo-item" data-logo="ollama"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-ollama"/></svg><span class="logo-name">Ollama</span></span>
+<span class="logo-item" data-logo="grok"><svg viewBox="0.36364 0.5 33.33276 32" aria-hidden="true" focusable="false" fill="currentColor"><use href="assets/logos.svg#logo-grok"/></svg><span class="logo-name">Grok</span></span>
+</div></div></div><button class="logo-toggle" type="button" aria-pressed="false" aria-label="Pausar el carrusel"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path class="i-pause" d="M3 2v8M9 2v8" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-play" d="M3 1l8 5-8 5z" fill="currentColor"/></svg></button></div>
+
+</section><footer class="foot"><div class="foot-brand"><picture><source type="image/webp" srcset="/glyph.webp"><img width="32" height="32" src="/glyph.png" loading="lazy" decoding="async" alt=""></picture><p class="text-note foot-tagline">Tu tiempo vuelve a ser tuyo.  Para estar presente con tu gente.</p></div></footer>
+</main>
+<img alt=""></body>
+</html>
