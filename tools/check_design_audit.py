@@ -281,6 +281,8 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertNotRegex(body, r"(?:^|;)\s*opacity\s*:", (name, selector))
                 if selector == ":root" or selector.endswith(".end"):
                     tokens = dict(re.findall(r"(--[\w-]+):\s*(#[0-9A-Fa-f]{6})", body))
+                    if not tokens:   # the shared type-system :root carries sizes and gaps, no colours
+                        continue
                     for button in (".go:disabled", ".ghost:disabled"):
                         disabled = declarations[button]
                         ink = tokens[re.search(r"color:var\((--[\w-]+)\)", disabled)[1]]

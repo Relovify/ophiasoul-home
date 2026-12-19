@@ -12,6 +12,10 @@ Every page of ophiasoul.ai is one text file in this folder. Edit the text file, 
 
 The two questionnaire pages are hand-written HTML.
 
+**Before you write, read [VOICE.md](VOICE.md):** how the site sounds (tú, short sentences, the first person), how a page
+is laid out, and the words the build refuses. Sizes and gaps come from the tokens at the top of `src/site.css`; never set
+one in a single rule.
+
 ## The one rule
 
 **The order of the blocks in the file is the order on the page.** A block is everything from one `== 03 · text ==` line to the next.

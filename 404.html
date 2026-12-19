@@ -82,7 +82,26 @@
   .logo-item { scroll-snap-align: start; }
   .logo-item[data-logo="microsoft"] svg { width: 30px; height: 30px; }
 }
-</style><script src="assets/site.js" defer></script><style id="paragraph-system">
+</style><script src="assets/site.js" defer></script><style id="type-system">
+ 
+
+
+:root { --fs-display: 2.6875rem; --fs-title: 2.125rem; --fs-h3: 1.375rem; --fs-body: 1.09375rem; --fs-label: 0.9375rem;
+  --lh-read: 1.7; --measure: 32rem; --space-label: 14px; --space-head: 18px; --space-para: 18px; --space-block: 28px; }
+@media (min-width: 940px) { :root { --space-head: 28px; } }
+[data-standalone] h1 { font-weight: 300; font-size: clamp(1.875rem, 7vw, var(--fs-display)); line-height: 1.2; letter-spacing: 0.04em; margin: 0 0 var(--space-head); text-wrap: balance; color: var(--head); }
+[data-standalone] h1 span { display: block; color: var(--head); font-weight: 400; font-size: clamp(1.1875rem, 4.4vw, var(--fs-h3)); line-height: 1.4; letter-spacing: 0; margin-top: var(--space-para); }
+[data-standalone] h2 { font-weight: 300; font-size: clamp(1.5rem, 5.4vw, var(--fs-title)); line-height: 1.3; letter-spacing: 0.04em; margin: 0 0 var(--space-head); text-wrap: balance; color: var(--head); }
+[data-standalone] .kicker { font-weight: 500; font-size: var(--fs-label); line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 var(--space-label); }
+[data-standalone] p { margin: 0 0 var(--space-para); }
+[data-standalone] .step p, [data-standalone] .step .q { max-width: var(--measure); }
+[data-standalone] .q { margin: 0 0 var(--space-block); font-weight: 400; color: var(--head); font-size: clamp(1.1875rem, 4.4vw, var(--fs-h3)); }
+[data-standalone] .mark { margin: 0 0 var(--space-block); }
+[data-standalone] .panel { max-width: calc(var(--measure) + 50px); padding: 22px 24px; margin: var(--space-label) 0 var(--space-block); }
+[data-standalone] .panel .kicker { margin-bottom: 10px; }
+[data-standalone] label { margin: 0 0 10px; }
+</style>
+<style id="paragraph-system">
 .text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
   font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
 }

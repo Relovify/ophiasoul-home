@@ -14,6 +14,37 @@ import build
 
 
 class ContentGuardChecks(unittest.TestCase):
+    def test_voice_refuses_listed_words_except_on_allowed_pages(self):
+        words = build.voice_words()
+        self.assertTrue(any(word == "usted" for word, _, _ in words))
+        self.assertTrue(build.check_voice("x.html", "<p>Le pedimos a usted que espere.</p>", words))
+        self.assertTrue(build.check_voice("x.html", '<img alt="Built on HighLevel">', words))
+        self.assertEqual(build.check_voice("x.html", "<p>Hola a ustedes.</p>", words), [])
+        self.assertTrue(build.check_voice("x.html", "<p>Una consultoría trabaja desde fuera.</p>", words))
+        self.assertEqual(build.check_voice("explicacion-consultoria.html", "<p>Una consultoría trabaja desde fuera.</p>", words), [])
+        self.assertEqual(build.check_voice("x.html", '<a href="explicacion-consultoria">Cómo trabajamos</a>', words), [])
+
+    def test_greeting_stands_alone(self):
+        words = build.voice_words()
+        for ok in ("<p>Hola, Manuel:</p><p>Soy Jaime.</p>", "<p>Hi Joe,</p><p>I run Ophiasoul.</p>", "<p>Hola:</p>"):
+            self.assertEqual(build.check_voice("x.html", ok, words), [], ok)
+        for bad in ("<p>Hola, Manuel. Soy Jaime y dirijo Ophiasoul.</p>", "<p>Hi Joe. I run Ophiasoul.</p>"):
+            self.assertTrue(build.check_voice("x.html", bad, words), bad)
+
+    def test_headings_go_in_order(self):
+        words = build.voice_words()
+        self.assertEqual(build.check_voice("x.html", "<h1>a</h1><h2>b</h2><h3>c</h3><h2>d</h2>", words), [])
+        self.assertTrue(build.check_voice("x.html", "<h1>a</h1><h3>c</h3>", words))
+        self.assertTrue(build.check_voice("x.html", "<h1>a</h1><h1>b</h1>", words))
+
+    def test_standalone_page_may_not_set_its_own_heading_sizes_or_gaps(self):
+        page = '<html lang="es" data-standalone><head><style>h2{font-size:40px;color:red}</style><style id="type-system">x</style></head></html>'
+        errors = build.check_standalone_type("solicitud.html", page)
+        self.assertTrue(any("font-size" in error for error in errors))
+        clean = page.replace("font-size:40px;", "")
+        self.assertEqual(build.check_standalone_type("solicitud.html", clean), [])
+        self.assertTrue(build.check_standalone_type("solicitud.html", clean.replace(" data-standalone", "")))
+
     def test_html_guard_checks_text_attributes_entities_and_all_marker_forms(self):
         fixture = build.ROOT / "fixture.html"
         for marker in ("[line to approve]", "[heading to approve]", "[copy\nto approve]",
