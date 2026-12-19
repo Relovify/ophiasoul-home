@@ -165,8 +165,8 @@
 
   /* Ambient motion budget: at most one looping animation runs on screen. The candidates are the hero, each logo
      strip, the home phase connectors, the product flow line, the product step connectors and the closing gears.
-     The hero wins while a good part of it is in view (half of it, or 30% of the screen), then a logo strip, then
-     whichever loop shows most; every other loop holds. One page-wide pause holds them all for the rest of the
+     The hero wins while it fills at least half the screen, then a logo strip in view, then whichever other loop
+     shows most, and last the hero again while any good part of it shows; every other loop holds. One page-wide pause holds them all for the rest of the
      visit. Without IntersectionObserver nothing is coordinated and the loops run as before. */
   var motionKey = 'ophiasoul-motion';
   var motionPaused = false;
@@ -174,7 +174,7 @@
   var ambient = [];
   function addAmbient(selector, rank, art) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
-      ambient.push({ el: el, rank: rank, art: art, seen: 0, fits: true });   /* as before: running until the observer says otherwise */
+      ambient.push({ el: el, rank: rank, art: art, seen: 0, fits: true, lead: rank === 0 });   /* running until the observer says otherwise */
     });
   }
   addAmbient('.slide.cover.layered', 0, true);   /* art: the hero's rays, rim and gears hold through art-paused / rim-paused */
@@ -187,7 +187,9 @@
     if (!motionPaused && !document.hidden) {   /* reduced motion: the stylesheet and the rays stop their own loops */
       ambient.forEach(function (item) {
         if (!item.fits) return;
-        if (!chosen || item.rank < chosen.rank || (item.rank === chosen.rank && item.seen > chosen.seen)) chosen = item;
+        var order = item.rank === 0 ? (item.lead ? 0 : 3) : item.rank;
+        var chosenOrder = chosen ? (chosen.rank === 0 ? (chosen.lead ? 0 : 3) : chosen.rank) : 4;
+        if (order < chosenOrder || (order === chosenOrder && item.seen > chosen.seen)) chosen = item;
       });
     }
     ambient.forEach(function (item) {
@@ -212,6 +214,7 @@
         item.seen = entry.isIntersecting ? shown : 0;
         if (item.rank === 1) item.el.classList.toggle('logo-strip-idle', !entry.isIntersecting);
         item.fits = entry.isIntersecting && (!entry.boundingClientRect || shown >= Math.min(whole * 0.5, screen * 0.3));
+        item.lead = item.rank === 0 && entry.isIntersecting && (!entry.boundingClientRect || shown >= Math.min(whole, screen * 0.5));
       });
       pickAmbient();
     }, { threshold: steps });
