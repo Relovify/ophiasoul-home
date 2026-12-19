@@ -243,7 +243,8 @@
     root.classList.toggle('motion-paused', motionPaused);
     motionButtons.forEach(function (button) { button.textContent = motionWords[motionPaused ? 1 : 0]; });
   }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-home] #recorrido .body, .product-band#recorrido .body, .slide.close.layered .body'), function (body) {
+  /* placed right under the phase or step connectors, and at the end of the closing section's text */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-home] #recorrido .home-phases, .product-band#recorrido .travel-steps, .slide.close.layered .body'), function (anchor) {
     var row = document.createElement('p');
     row.className = 'motion-control';
     var button = document.createElement('button');
@@ -257,7 +258,8 @@
       Array.prototype.forEach.call(document.querySelectorAll('.intake-art'), function (art) { art.classList.toggle('art-paused', motionPaused); });
     });
     row.appendChild(button);
-    body.appendChild(row);
+    if (anchor.classList.contains('body')) anchor.appendChild(row);
+    else anchor.after(row);
     motionButtons.push(button);
   });
   showMotionState();
