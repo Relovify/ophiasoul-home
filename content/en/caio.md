@@ -74,7 +74,7 @@ calc operations: Operations and logistics (office)
 calc hr: HR
 calc it: IT
 
-^ [Conditions](conditions#calculadora)
+^ [See the calculator conditions](conditions#calculadora)
 
 == 05 · text · id=paquetes · layout=stack ==
 ## Packages
@@ -83,8 +83,10 @@ tab: Packages
 
 package: AI Operating Blueprint :: One business process in two weeks, with the baseline measured in hours and in money, and a written proposal or a written reason not to continue. :: AI Operating Blueprint · USD 7,500
 package: AI Operating Leadership :: Your first AI process in production in 4 months, with a named owner on your side. :: AI Operating Leadership · USD 17,000/month
-package-note: If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [Conditions](conditions#garantia)
+package-note: If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [See the guarantee conditions](conditions#garantia)
 package: Custom projects :: Bigger builds after the Blueprint, scoped and priced based on the value it measured. :: Request a quote
+
+[Explore an illustrative estimate](caio#calculator)
 
 == 06 · steps · id=recorrido · art=gears ==
 ## How it works
@@ -126,6 +128,6 @@ Prefer to tell us in writing first?
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice](privacy-notice) [Conditions](conditions) [Checklist](index#lista)
+[Time-value calculator](caio#calculator) [Privacy notice](privacy-notice) [Conditions](conditions) [Checklist](index#lista)
 
 pill: reLovify

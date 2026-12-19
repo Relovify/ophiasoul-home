@@ -40,6 +40,6 @@ Esta lista no sustituye la revisión de tu área legal.
 == 06 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Dirección de IA y diseño de sistemas](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Dirección de IA y diseño de sistemas](caio) [Calculadora de tiempo y valor](caio#calculator)
 
 pill: reLovify

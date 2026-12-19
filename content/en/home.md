@@ -20,6 +20,8 @@ Your first AI process working in 4 months.
 
 >> [Book your call](booking:)
 
+[Estimate what time back could be worth](caio#calculator)
+
 == 02 · text · id=work-with · layout=stack ==
 ## What we work with
 
@@ -32,7 +34,7 @@ label: People first
 
 We prepare every person for the transition, not only the process.
 
-outcome: time :: Win back time :: Invest it where it pays most for your company.
+outcome: time :: Win back time :: Invest it where it pays most for your company. [Estimate your team's capacity value](caio#calculator)
 outcome: flow :: Running :: The agreed process is in real use in your operation. :: intake|processing|publishing
 outcome: log :: In your name :: An exportable log of every automated action.
 
@@ -68,6 +70,8 @@ package: AI Operating Blueprint :: One business process in two weeks, measured i
 package: AI Operating Leadership :: Your first AI process in production in 4 months. :: AI Operating Leadership · USD 17,000/month
 package: Custom projects :: Bigger builds, scoped and priced based on the measured value. :: Request a quote
 
+[Explore an illustrative estimate](caio#calculator)
+
 [See AI Leadership](caio)
 
 == 07 · text · id=preguntas · layout=stack · long=allowed ==
@@ -88,7 +92,7 @@ One business process in two weeks, with the baseline measured in hours and in mo
 +++ What if it does not work in 4 months?
 If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
 
-[Conditions](conditions#garantia)
+[See the guarantee conditions](conditions#garantia)
 +++
 
 +++ Who owns what is built?
@@ -123,6 +127,6 @@ Prefer to tell us in writing first?
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio) [Who's behind it](about) [How we work](how-we-work)
+[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio) [Time-value calculator](caio#calculator) [Who's behind it](about) [How we work](how-we-work)
 
 pill: reLovify

@@ -32,13 +32,13 @@ Probarla es fácil. Lo difícil es que un proceso de negocio real funcione todos
 
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo. Incluye una estrategia clara para lo que sigue.
 
-Jaime, como tu director de inteligencia artificial a tiempo parcial, dirige contigo tu programa de IA: operación desde dentro, gestión del cambio, entrega del despliegue gobernado, la hoja de ruta de IA y un reporte mensual de lo que está en uso y las horas que devuelve.
+Jaime dirige contigo el programa de IA a tiempo parcial. Trabajamos con tu equipo para poner los procesos en uso, definir responsables y acompañar los cambios. Cada mes reportamos qué está funcionando, cuánto tiempo devuelve y qué sigue.
 
 ### Por qué trabajamos a tiempo parcial y desde dentro
 
 Quien asesora desde fuera no ocupa un lugar en tu organización y solo da recomendaciones. Un director de inteligencia artificial de tiempo completo cuesta más de lo que una empresa mediana puede sostener cuando no es, ella misma, una empresa de IA. Ophiasoul trabaja dentro de tu empresa durante unos meses, como parte del equipo, sin el compromiso a largo plazo ni el costo de una contratación de tiempo completo.
 
-En inglés, a este papel se le llama Chief AI Officer fraccional.
+En inglés, a este papel se le llama fractional Chief AI Officer.
 
 == 04 · calculator · id=calc · screens=2 ==
 ## ¿Cuánto vale devolverle horas a tu equipo?
@@ -72,7 +72,7 @@ calc operations: Operaciones y logística (oficina)
 calc hr: Recursos humanos
 calc it: Tecnología (TI)
 
-^ [Condiciones](condiciones#calculadora)
+^ [Consulta las condiciones.](condiciones#calculadora)
 
 == 05 · text · id=paquetes · layout=stack ==
 ## Paquetes
@@ -82,8 +82,10 @@ tab: Paquetes
 package: Anteproyecto Operativo de IA :: Un proceso de negocio en dos semanas, con la línea base medida en horas y en dinero, y una propuesta por escrito o una razón por escrito para no continuar. :: Anteproyecto · $138,750
 package-note: MXN + IVA
 package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses, con un responsable nombrado de tu lado. :: Dirección Operativa · $314,500/mes
-package-note: Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Condiciones](condiciones#garantia)
+package-note: Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Consulta las condiciones.](condiciones#garantia)
 package: Proyectos a la medida :: Desarrollos más grandes después del Anteproyecto, con alcance y precio según el valor medido en él. :: Cotizar
+
+[Calcula el valor para tu equipo](caio#calculator)
 
 == 06 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
@@ -125,6 +127,6 @@ En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Lista de verificación](index#lista)
+[Calculadora de tiempo y valor](caio#calculator) [Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Lista de verificación](index#lista)
 
 pill: reLovify
