@@ -24,11 +24,12 @@ EXPECTED_EN = {
     "mid": (4160, 193680, 679, 31925, 383098),
     "enterprise": (134668, 7820496, 21910, 1286024, 15432287),
 }
+# One display rule everywhere: whole units with grouped thousands, rounded once from the unrounded model.
 DISPLAY = {
-    "es": {"micro": ("75 h", "MXN 9.6 mil"), "small": ("150 h", "MXN 29 mil"),
-           "mid": ("1,200 h", "MXN 200 mil"), "enterprise": ("9,800 h", "MXN 2 millones")},
-    "en": {"micro": ("60 h", "USD 2.4K"), "small": ("140 h", "USD 5.7K"),
-           "mid": ("680 h", "USD 32K"), "enterprise": ("22,000 h", "USD 1.3M")},
+    "es": {"micro": ("75", "$9,624", "$115,493"), "small": ("150", "$28,675", "$344,099"),
+           "mid": ("1,203", "$204,135", "$2,449,624"), "enterprise": ("9,843", "$2,014,641", "$24,175,687")},
+    "en": {"micro": ("60", "$2,429", "$29,151"), "small": ("142", "$5,718", "$68,620"),
+           "mid": ("679", "$31,925", "$383,098"), "enterprise": ("21,910", "$1,286,024", "$15,432,287")},
 }
 KEYS = ("technicalHours", "technicalValue", "savedHours", "savedValue", "annualValue")
 EXPECTED_TOKENS = {
@@ -44,13 +45,6 @@ datasets = {
     for lang, locale in (("es", "es-MX"), ("en", "en-US"))
 }
 EXPECTED_BY_LANG = {}
-
-
-def independent_path(month, horizon, realistic, ceiling):
-    if month <= 12:
-        return realistic * (2 * month / 12 - (month / 12) ** 2)
-    fraction = (month - 12) / (horizon - 12)
-    return realistic + (ceiling - realistic) * fraction ** 2 * (3 - 2 * fraction)
 
 
 for lang, dataset in datasets.items():
@@ -87,23 +81,11 @@ for lang, dataset in datasets.items():
         assert rounded == (EXPECTED if lang == "es" else EXPECTED_EN)[key], (lang, key, rounded)
         actual = build.calculator_totals(company["people"], company["costPerHour"], dataset)
         assert all(math.isclose(actual[field], value, rel_tol=1e-12) for field, value in zip(KEYS, values)), key
-        assert build.calculator_headline(actual["savedHours"], dataset) == DISPLAY[lang][key][0]
-        assert build.calculator_headline(actual["savedValue"], dataset, True) == DISPLAY[lang][key][1]
-        for field in KEYS:
-            attrs = build.calculator_figure_attrs(actual[field], dataset, not field.endswith("Hours"))
-            assert f'data-exact="{int(build.calculator_number(actual[field]).replace(",", ""))}"' in attrs
-            assert ("exact:" if lang == "en" else "exacto:") in attrs
-        for horizon in (18, 24):
-            for first, ceiling in (("savedHours", "technicalHours"), ("savedValue", "technicalValue")):
-                # Check every tenth of a month, including both joins and endpoints.
-                series = [independent_path(m / 10, horizon, actual[first], actual[ceiling])
-                          for m in range(horizon * 10 + 1)]
-                assert series[0] == 0, (lang, key, horizon, first)
-                assert math.isclose(series[120], actual[first]), (lang, key, horizon, first)
-                assert math.isclose(series[-1], actual[ceiling]), (lang, key, horizon, first)
-                assert all(a <= b for a, b in zip(series, series[1:])), (lang, key, horizon, first)
-                assert all(math.isclose(build.calculator_path_value(m / 10, horizon, actual[first], actual[ceiling]),
-                                        value, abs_tol=1e-8) for m, value in enumerate(series))
+        assert build.calculator_number(actual["savedHours"]) == DISPLAY[lang][key][0]
+        assert build.calculator_money(actual["savedValue"]) == DISPLAY[lang][key][1]
+        # The annual value comes from the unrounded monthly model, never from the rounded monthly figure.
+        assert build.calculator_money(actual["annualValue"]) == DISPLAY[lang][key][2]
+        assert math.isclose(actual["annualValue"], actual["savedValue"] * 12, rel_tol=1e-12)
         assert math.fsum(company["people"]) + company["frontline"] == company["staff"], key
         print(key, *(f"{value:,}" for value in rounded), sep=" | ")
 
@@ -147,26 +129,29 @@ for lang, dataset in datasets.items():
         with patch.object(build, "load_calculator_data", return_value=changed):
             rendered = build.render_calculator(items, "", lang)
         assert ("data-calculator-placeholder" in rendered) == (status == "placeholder")
-        changed_diagram = rendered.split('<figure class="method-diagram">', 1)[1].split('</figure>', 1)[0]
-        assert '>× 100 h<' in changed_diagram and '>× 25%<' in changed_diagram
-        assert f'>× 50–50% ({"ILO" if lang == "en" else "OIT"} ' in changed_diagram
+        # The rendered starting figures follow the changed hours basis and rates, not anything in the code.
+        changed_totals = build.calculator_totals(changed["companies"]["mid"]["people"], changed["companies"]["mid"]["costPerHour"], changed)
+        assert f'id="r-savedHours" data-exact="{build.calculator_number(changed_totals["savedHours"]).replace(",", "")}">' \
+               f'{build.calculator_number(changed_totals["savedHours"])}<' in rendered
+        assert f'>{build.calculator_money(changed_totals["savedValue"])}<' in rendered
         if status == "placeholder":
-            assert rendered.index(changed["placeholderNotice"]) < rendered.index('class="dash-head"')
+            assert rendered.index(changed["placeholderNotice"]) < rendered.index('class="calc-size"')
     for show_boundary in (True, False):
         changed["showBoundaryOnCards"] = show_boundary
         with patch.object(build, "load_calculator_data", return_value=changed):
             rendered = build.render_calculator(items, "", lang)
         assert 'class="company-boundary"' not in rendered
-        assert rendered.count('class="company-tokens"') == 4
-    changed["segments"][0]["tokens"] = [{"icon": "money", "text": '<test & "token">'}]
+        assert rendered.count('<label class="size-card') == 4 and rendered.count('class="size-detail"') == 4
+    changed["segments"][0]["detail"] = '<test & "detail">'
     changed["segments"][0]["boundary"] = '<full & "definition">'
     changed["segmentSource"] = '<source & "citation">'
     with patch.object(build, "load_calculator_data", return_value=changed):
         rendered = build.render_calculator(items, "", lang)
-    assert '<span>&lt;test &amp; &quot;token&quot;&gt;</span>' in rendered
-    assert 'title="&lt;full &amp; &quot;definition&quot;&gt;"' in rendered
-    assert '<span class="sr-only">&lt;full &amp; &quot;definition&quot;&gt;</span>' in rendered
+    assert '>&lt;test &amp; &quot;detail&quot;&gt;</span>' in rendered
+    assert ':</dt> <dd>&lt;full &amp; &quot;definition&quot;&gt;</dd>' in rendered
     assert '<p class="segment-source">&lt;source &amp; &quot;citation&quot;&gt;</p>' in rendered
+    assert not any(key.startswith("path") for key in dataset), lang
+assert not any(hasattr(build, name) for name in ("calculator_headline", "calculator_path_value", "render_calculator_path"))
 print("PASS: independent datasets, exact English and Spanish totals, market-free code and status-driven notices.")
 
 class Calculator(HTMLParser):
@@ -201,332 +186,197 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
         ("en", "en/caio.html", "USD", EXPECTED_BY_LANG["en"]["mid"]),
     ):
         source = (root / (prefix + filename)).read_text()
-        department_labels = {it["id"]: it["text"] for page in build.load_pages(None)
-                             if page["meta"]["lang"] == lang
-                             for block in page["blocks"] for it in block["items"] if it["type"] == "calc-label"}
-        calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)
-        controls_source = calculator[0]
-        visible = controls_source + '<dl class="sr-only exact-results">' + calculator[1].split('</section>', 1)[0]
-        parsed = Calculator('<div class="calc dash sample-calc"' + visible)
-        # Dataset assumptions retain their source precision.
+        labels = {it["id"]: it["text"] for page in build.load_pages(None)
+                  if page["meta"]["lang"] == lang
+                  for block in page["blocks"] for it in block["items"] if it["type"] == "calc-label"}
+        visible = '<div class="calc dash sample-calc"' + source.split('<div class="calc dash sample-calc"', 1)[1].split('</section>', 1)[0]
+        parsed = Calculator(visible)
+        by_id = {a["id"]: a for _, a in parsed.nodes if "id" in a}
+        text_of = lambda element_id: "".join(t for t, path in parsed.text if any(a.get("id") == element_id for _, a in path))
         # Emitted money, hours, controls and proportional bars must not contain float noise.
-        figures = re.sub(r'data-model="[^"]*"', '', controls_source + calculator[1].split('</dl>', 1)[0])
+        figures = re.sub(r'data-model="[^"]*"', '', visible)
         figures = re.sub(r'data-cost="[^"]*"', '', figures)
         figures = re.sub(r'(?:min|max)="[^"]*"', '', figures)
-        figures = re.sub(r'<p class="small calc-rate">.*?</p>', '', figures)
+        figures = re.sub(r'<p id="calculator-rate">.*?</p>', '', figures)
+        figures = re.sub(r'<details class="fold" id="(?:sources|fuentes)">.*?</details>', '', figures, flags=re.S)  # source titles and URLs, not figures
         assert not re.search(r'\d+\.\d{3,}', figures), (prefix + filename, "excess figure precision")
-        model_attr = next(a["data-model"] for tag, a in Calculator(source).nodes if "data-model" in a)
-        model = json.loads(model_attr)
+        model = json.loads(next(a["data-model"] for tag, a in parsed.nodes if "data-model" in a))
         assert model["companies"] == datasets[lang]["companies"]
         assert model["departments"] == datasets[lang]["departments"]
         assert model["hoursPerMonth"] == datasets[lang]["hoursPerMonth"]
         assert model["currency"] == currency and "rate" not in model
         assert model["showBoundaryOnCards"] is (lang == "en")
-        assert "sourceNotes" not in model
+        assert "sourceNotes" not in model and model["labels"] == labels
+        assert set(labels) == set(build.CALC_LABELS)
         if lang == "en":
-            visible_text = " ".join(text for text, path in Calculator(source).text
-                                    if not any(tag in ("script", "style") or "hidden" in attrs
-                                               or attrs.get("aria-hidden") == "true"
-                                               or "sr-only" in attrs.get("class", "").split()
-                                               for tag, attrs in path))
+            all_text = " ".join(t for t, path in parsed.text)
             for boundary in ("5 to 10 people.", "10 to 50 people.",
                              "USD 5 million to 100 million in annual revenue.",
                              "Over USD 100 million in annual revenue."):
-                assert boundary in visible_text, (prefix + filename, boundary)
+                assert boundary in all_text, (prefix + filename, boundary)
             for old_band in ("Fewer than 10 employees", "10 to 99 employees",
                              "$10 million to $1 billion", "$10M–$1B", "Over $1 billion"):
-                assert old_band not in visible_text, (prefix + filename, old_band)
+                assert old_band not in all_text, (prefix + filename, old_band)
             assert datasets[lang]["midDefinition"] == "Middle market means USD 5 million to 100 million in annual revenue."
-            assert not any(tag == "p" and "mid-focus" in attrs.get("class", "").split()
-                           for tag, attrs in Calculator(source).nodes), prefix + filename
             for note in datasets[lang]["sourceNotes"].values():
                 if isinstance(note, str):
                     assert note not in html.unescape(source)
-        boundaries = [a for tag, a in parsed.nodes if "company-boundary" in a.get("class", "").split()]
-        assert not boundaries, prefix + filename
-        summary = visible.split('<div class="company-summary">', 1)[1].split('</div>', 1)[0]
-        summary_glyphs = re.findall(r'<svg\b[^>]*>(.*?)</svg>', summary)
-        token_glyphs = dict(zip(("people", "money"),
-                               (re.sub(r'<title>.*?</title>', '', svg) for svg in summary_glyphs[:2])))
+        else:
+            # The 95 million boundary belongs to one size only.
+            assert datasets[lang]["segments"][2]["detail"].startswith("Más de $95 millones")
+            assert datasets[lang]["segments"][2]["boundary"].startswith("Ventas de más de MXN 95 millones y hasta 1,900 millones")
+            assert "más de MXN 95 millones" in datasets[lang]["midDefinition"]
+        assert 'company-boundary' not in visible and 'company-option' not in visible, prefix + filename
+        # Company size: four native radios as cards; only the middle one starts chosen; circles never carry the choice.
+        cards = re.findall(r'<label class="size-card[^"]*" for="segment-(\w+)" data-size="\1">(.*?)</label>', visible)
+        assert [key for key, _ in cards] == [s["key"] for s in datasets[lang]["segments"]], filename
+        for (key, card), segment in zip(cards, datasets[lang]["segments"]):
+            radio = by_id["segment-" + key]
+            assert radio["type"] == "radio" and radio["name"] == "company-segment" and radio["value"] == key
+            assert ("checked" in radio) == (key == "mid") and radio["aria-describedby"] == "size-detail-" + key
+            assert f'<span class="size-name">{html.escape(segment["label"])}</span>' in card
+            assert f'<span class="size-detail" id="size-detail-{key}">{html.escape(segment["detail"])}</span>' in card
+            assert '<span class="size-circle" aria-hidden="true"></span>' in card
+            assert re.search(r'<svg class="size-check"[^>]*aria-hidden="true"', card)
+        assert re.findall(r'<label class="size-card( is-chosen)?"', visible) == ["", "", " is-chosen", ""]
+        assert len([a for tag, a in parsed.nodes if a.get("role") == "radiogroup" and a.get("aria-labelledby") == "segment-label"]) == 1
+        assert text_of("segment-label") == labels["size-heading"]
+        company = datasets[lang]["companies"]["mid"]
+        assert text_of("company-sample") == build.calculator_text(datasets[lang]["sampleLine"], staff=build.calculator_number(company["staff"]),
+                                                                  sales=company["salesText"], frontline=build.calculator_number(company["frontline"]))
         definitions = visible.split('<dl class="calculator-definitions">', 1)[1].split('</dl>', 1)[0]
         assert definitions.count('class="segment-definition"') == 4
         for segment in datasets[lang]["segments"]:
-            card = next(card for card in re.findall(r'<div class="company-option">(.*?)</div>', visible)
-                        if f'id="segment-{segment["key"]}"' in card)
-            boundary = html.escape(segment["boundary"])
-            button = next(a for tag, a in Calculator(card).nodes if tag == "button" and a.get("data-segment") == segment["key"])
-            assert button["title"] == segment["boundary"]
-            assert button["aria-pressed"] == str(segment["key"] == "mid").lower()
-            assert ("is-chosen" in button["class"].split()) == (segment["key"] == "mid")
-            assert f'<b>{html.escape(segment["label"])}</b>' in card
-            assert f'<span class="sr-only">{boundary}</span>' in card
-            assert '<span class="company-tokens" aria-hidden="true">' in card
-            assert f'<dt>{html.escape(segment["label"])}:</dt> <dd>{boundary}</dd>' in definitions
-            tokens = re.findall(r'<span class="company-token" data-icon="([^"]+)">'
-                                r'(<svg\b[^>]*>.*?</svg>)<span>(.*?)</span></span>', card)
-            assert [(icon, html.unescape(text)) for icon, svg, text in tokens] == [
-                (t["icon"], t["text"]) for t in segment["tokens"]]
-            for icon, svg, text in tokens:
-                assert icon in ("people", "money") and 'aria-hidden="true"' in svg
-                assert svg.split('>', 1)[1].removesuffix('</svg>') == token_glyphs[icon]
-        results = next(a for tag, a in parsed.nodes if a.get("id") == "calculator-results")
-        assert results["tabindex"] == "0" and results["role"] == "region"
-        assert results["aria-label"] == ("Results" if lang == "en" else "Resultados")
+            assert f'<dt>{html.escape(segment["label"])}:</dt> <dd>{html.escape(segment["boundary"])}</dd>' in definitions
+        # The result card: heading, status, label, amount, hours, caution, sources link, annual fold, download, conditions.
+        results = by_id["calculator-results"]
+        assert results["tabindex"] == "0" and results["role"] == "region" and results["aria-labelledby"] == "result-title"
+        assert {"estimate", "realistic", "estimate-ivory"} <= set(results["class"].split())
         placeholder = datasets[lang]["status"] == "placeholder"
         assert ("data-calculator-placeholder" in visible) == placeholder
-        assert ("Placeholder figures. United States data is in preparation." in visible) == placeholder
-        hidden = calculator[1].split('</dl>', 1)[0]
-        assert not re.search(r'\d+\.\d+', hidden), (filename, "fractional screen-reader result")
-        order = ['class="company-picker"', 'class="department-controls"', 'id="calculator-results"',
-                 'id="calculator-path"', 'class="fold calculator-notes']
-        assert [visible.index(marker) for marker in order] == sorted(visible.index(marker) for marker in order)
-        for name in ("people", "cost"):
-            assert visible.count(f'id="hint-{name}"') == 1
-            assert visible.count(f'aria-describedby="hint-{name}"') == 14
-        assert len([a for tag, a in parsed.nodes if tag == "table"]) == 2, filename
+        card = visible.split('id="calculator-results"', 1)[1].split('<div class="department-controls"', 1)[0]
+        card_order = ['id="result-title"', 'class="result-status"', 'id="result-label"', 'id="r-savedValue"', 'class="result-unit"',
+                      'id="r-savedHours"', 'class="gross-value-note"', 'class="result-sources"', 'class="fold result-annual"',
+                      'id="r-annualValue"', 'id="estimate-open"', 'id="download-helper"', 'class="conditions-link"']
+        assert [card.index(m) for m in card_order] == sorted(card.index(m) for m in card_order), filename
+        assert text_of("result-title") == labels["result-heading"] and text_of("result-label") == labels["result-label"]
+        assert text_of("estimate-open") == labels["download-button"] and "hidden" in by_id["estimate-open"]
+        annual = next(a for tag, a in parsed.nodes if tag == "details" and "result-annual" in a.get("class", "").split())
+        assert "open" not in annual
+        annual_path = next(path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == "r-annualValue")
+        assert any(a is annual for _, a in annual_path), filename
+        method_id = "assumptions" if lang == "en" else "supuestos"
+        assert f'<p class="result-sources"><a href="#{method_id}">{html.escape(labels["result-sources"])}</a></p>' in card
+        gross_note = visible.split('<p class="gross-value-note">', 1)[1].split('</p>', 1)[0]
+        assert html.unescape(gross_note) == labels["result-caution"] and "<a " not in gross_note, filename
+        assert visible.count('class="gross-value-note"') == 1
+        target = r'conditions(?:\.html)?#calculadora' if lang == "en" else r'condiciones(?:\.html)?#calculadora'
+        assert re.search(r'<p class="conditions-link"><a href="' + target + r'">'
+                         + ("See the calculator conditions" if lang == "en" else re.escape("Consulta las condiciones."))
+                         + r'</a></p></div>', card), filename
+        conditions_paths = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
+                            if tag == "a" and re.fullmatch(target, a.get("href", ""))]
+        assert len(conditions_paths) == 1 and conditions_paths[0][-1] == ("p", {"class": "conditions-link"}), filename
+        for key, value in zip(KEYS, expected):
+            attrs = by_id["r-" + key]
+            assert int(attrs["data-exact"]) == value, (filename, key)
+            shown = build.calculator_number(value) if key.endswith("Hours") else "$" + build.calculator_number(value)
+            assert text_of("r-" + key) == shown, (filename, key)
+        # Order: size, result, departments, breakdown, steps, method.
+        order = ['class="calc-size"', 'id="calculator-results"', 'class="department-controls"', 'class="calc-breakdown"',
+                 'class="calc-reinvest"', 'class="fold calculator-notes']
+        assert [visible.index(m) for m in order] == sorted(visible.index(m) for m in order), filename
+        # Seven closed departments, each with an include checkbox, two number fields and four 44 px steppers.
+        departments = [(tag, a) for tag, a in parsed.nodes if a.get("class") == "department-card"]
+        assert len(departments) == 7 and all(tag == "details" and "open" not in a for tag, a in departments), filename
+        for index, department in enumerate(datasets[lang]["departments"]):
+            include = by_id[f"include-{index}"]
+            assert include["type"] == "checkbox" and "checked" in include
+            for name in ("people", "cost"):
+                field = by_id[f"f-{name}-{index}"]
+                assert field["type"] == "number" and field["aria-describedby"] == f"help-f-{name}-{index} error-f-{name}-{index}"
+                assert "hidden" in by_id[f"error-f-{name}-{index}"]
+                assert field["step"] == field["data-step"] == ("1" if name == "cost" else "0.5")
+                if name == "people":
+                    assert float(field["min"]) == 0 and float(field["max"]) == max(company["people"]) * 3
+                    assert float(field["value"]) == company["people"][index]
+                else:
+                    assert float(field["min"]) == math.ceil(min(company["costPerHour"]) * 0.25)
+                    assert float(field["max"]) == math.floor(max(company["costPerHour"]) * 3)
+                    assert float(field["data-cost"]) == company["costPerHour"][index]
+                    assert int(field["value"]) == round(company["costPerHour"][index])
+                nudge = (1 if lang == "en" else 5) if name == "cost" else 0.5
+                for end, sign in (("down", -1), ("up", 1)):
+                    button = by_id[f"f-{name}-{index}-{end}"]
+                    assert float(button["data-delta"]) == sign * nudge and button["data-field"] == name and button["data-index"] == str(index)
+                    assert labels[department["key"]] in html.unescape(button["aria-label"]), (filename, name, end)
+        assert len([a for tag, a in parsed.nodes if tag == "table"]) == 1, filename
         assert len([a for tag, a in parsed.nodes if a.get("type") == "number"]) == 14, filename
         assert 'cur-switch' not in visible and 'name="moneda"' not in visible, filename
         assert 'data-cur="' + currency + '"' in visible, filename
-        text = re.sub(r'data-model="[^"]*"', '', controls_source)
-        text = re.sub(r'<p class="small calc-rate">.*?</p>', '', text)
         other = "MXN" if lang == "en" else "USD"
+        text = re.sub(r'data-model="[^"]*"', '', visible)
+        text = re.sub(r'<p id="calculator-rate">.*?</p>', '', text)
         assert other not in html.unescape(text), filename
-        for key, value in zip(KEYS, expected):
-            attrs = next(a for _, a in parsed.nodes if a.get("id") == "r-" + key)
-            assert int(attrs["data-exact"]) == value, (filename, key)
-            shown = build.calculator_headline(value, datasets[lang], not key.endswith("Hours"))
-            assert re.search(r'id="r-' + key + r'"[^>]*>' + re.escape(shown) + r'</dd>', visible), (filename, key)
-            assert ("exact:" if lang == "en" else "exacto:") in attrs["aria-label"]
-        assert len([a for tag, a in parsed.nodes if a.get("class") == "department-card"]) == 7
-        assert len([a for tag, a in parsed.nodes if a.get("role") == "group" and a.get("aria-labelledby") == "segment-label"]) == 1
         controls = [a for tag, a in parsed.nodes if tag in ("input", "button")]
-        assert len(controls) == 73
-        model_controls = [a for a in controls if not re.match(r"^(?:estimate-|choose-|toggle-)", a.get("id", ""))]
-        assert len(model_controls) == 55
+        assert len(controls) == 60
+        model_controls = [a for a in controls if not a.get("id", "").startswith("estimate-")]
+        assert len(model_controls) == 53
         assert all(a.get("autocomplete") == "off" and "disabled" in a for a in model_controls)
         for key, completion in (("email", "email"), ("first_name", "given-name"), ("last_name", "family-name"), ("company_name", "organization")):
             assert next(a for a in controls if a.get("id") == "estimate-" + key)["autocomplete"] == completion
-        for control in controls:
-            if control.get("type") == "range":
-                assert control.get("aria-valuetext") and control.get("aria-labelledby") and control.get("aria-describedby")
+        assert not any(a.get("type") == "range" for a in controls)
         assert [a["id"] for _, a in parsed.nodes if "aria-live" in a] == ["estimate-status", "calculator-status"]
         assert len(re.findall(r'id="share-bar-\d" style="width:[\d.]+%"', visible)) == 7
-        assert len(re.findall(r'id="exact-(?:total-)?[\w-]+"', calculator[1].split('</dl>', 1)[0])) == 33
+        assert len(re.findall(r'id="summary-bar-\d" style="width:[\d.]+%"', visible)) == 7
+        # The breakdown ranks departments by monthly value, highest first, with the value as text.
+        ranked = [int(v) for v in re.findall(r'<li class="department-share" id="share-\d" data-value="(\d+)">', visible)]
+        assert len(ranked) == 7 and ranked == sorted(ranked, reverse=True), filename
+        # Four benefits-realization steps: the message first, then the steps, then one booking link.
+        reinvest = visible.split('<div class="calc-reinvest"', 1)[1].split('</div>', 1)[0]
+        steps = re.findall(r'<li><h4>(.*?)</h4><p>(.*?)</p></li>', reinvest)
+        assert [html.unescape(h) for h, _ in steps] == [labels[s + "-heading"] for s in build.CALC_STEPS], filename
+        assert [html.unescape(p) for _, p in steps] == [labels[s + "-body"] for s in build.CALC_STEPS], filename
+        assert reinvest.index('class="reinvest-body"') < reinvest.index('class="reinvest-steps"') < reinvest.index('class="reinvest-booking"')
+        assert re.search(r'<p class="reinvest-booking"><a href="[^"]+">' + re.escape(html.escape(labels["reinvest-booking"])) + '</a></p>', reinvest)
+        # No path, horizon, milestones, meter, diagram or fixed summary remain.
+        for gone in ('possible-path', 'path-', 'horizon', 'technical-meter', 'method-diagram', 'calc-summary', 'exact-results', 'type="range"'):
+            assert gone not in visible, (filename, gone)
+        # One methodology fold holds every assumption, the formula, sizes, the nested upper limit and every source.
         sources_id = "sources" if lang == "en" else "fuentes"
-        sources = source.split(f'<details class="fold" id="{sources_id}">', 1)[1].split('</details>', 1)[0]
+        sources = visible.split(f'<details class="fold" id="{sources_id}">', 1)[1].split('</details>', 1)[0]
         assert len(re.findall(r'<li(?: lang="en")?>', sources)) == len(datasets[lang]["sources"])
-        target = r'conditions(?:\.html)?#calculadora' if lang == "en" else r'condiciones(?:\.html)?#calculadora'
-        assert re.search(f'href="{target}"', source), filename
-        # The live team-hours caption stays under the meter; notes share one final block.
-        caption = "Team office hours a month" if lang == "en" else "Horas de oficina del equipo al mes"
-        team_hours = math.fsum(datasets[lang]["companies"]["mid"]["people"]) * datasets[lang]["hoursPerMonth"]
-        assert (f'<div class="technical-scale"><span>0 h</span><div>'
-                f'<span id="team-hours">{build.calculator_number(team_hours)} h</span>'
-                f'<p class="technical-caption">{caption}</p></div></div>') in visible, filename
-        team_paths = [path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == "team-hours"]
-        assert len(team_paths) == 1 and any("technical" in a.get("class", "").split() for _, a in team_paths[0]), filename
-        assert 'class="result-currency"' not in visible, filename
-        assert f'<dt>{"Value a month" if lang == "en" else "Valor al mes"} ({currency})</dt>' in visible, filename
         is_notes = lambda path: any("calculator-notes" in a.get("class", "").split() for _, a in path)
         notes = [(tag, a) for tag, a in parsed.nodes if "calculator-notes" in a.get("class", "").split()]
         assert len(notes) == 1
         notes_tag, notes_attrs = notes[0]
-        assert notes_tag == "details" and "open" not in notes_attrs
+        assert notes_tag == "details" and "open" not in notes_attrs and notes_attrs["id"] == method_id
         assert {"fold", "calculator-notes-fold"} <= set(notes_attrs["class"].split())
-        assert "role" not in notes_attrs and "aria-labelledby" not in notes_attrs
-        notes_summary = "Notes and sources" if lang == "en" else "Notas y fuentes"
-        assert f'<summary>{notes_summary}</summary>' in visible
-        definition_lists = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
-                            if tag == "dl" and is_notes(path)]
-        assert definition_lists == [("dl", {"class": "calculator-definitions"})], filename
-        definition_nodes = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
-                            if any(attrs.get("class") == "calculator-definitions" for _, attrs in path)
-                            and tag in ("dt", "dd")]
-        term_count = sum(tag == "dt" for tag, _ in definition_nodes)
-        assert term_count >= 4, filename
-        assert [tag for tag, _ in definition_nodes] == ["dt", "dd"] * term_count, filename
-        for term in (department_labels["people"], department_labels["cost"],
-                     department_labels["technical"], department_labels["realistic"]):
-            assert f'<dt>{html.escape(term)}:</dt>' in definitions, (filename, term)
-        headings = ["Definitions", "Assumptions", "Limits"] if lang == "en" else ["Definiciones", "Supuestos", "Límites"]
-        assert [t for t, path in parsed.text if is_notes(path) and path[-1][0] == "h4"] == headings, filename
-        heading_positions = [visible.index(f'<h4>{heading}</h4>') for heading in headings]
-        assert heading_positions[0] < visible.index('<dl class="calculator-definitions">') < heading_positions[1]
-        for marker in ('class="automation-scores"', 'class="method-diagram"'):
-            assert heading_positions[1] < visible.index(marker) < heading_positions[2], (filename, marker)
-        # The source fold is the only target or link to its fragment inside the notes.
+        assert f'<summary>{html.escape(labels["method-heading"])}</summary>' in visible
+        limit = by_id["upper-limit"]
+        assert "open" not in limit
+        for note_id in ("starting-figures", "hours-basis", "realistic-note", "rounding-note", "calculator-rate", "micro-limit",
+                        "technical-note", "calculator-disclaimer", "upper-limit", "r-technicalHours", "r-technicalValue", sources_id):
+            matches = [path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == note_id]
+            assert len(matches) == 1 and is_notes(matches[0]), (filename, note_id)
+        for note_id in ("r-technicalHours", "r-technicalValue", "technical-note"):
+            path = next(path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == note_id)
+            assert any(a is limit for _, a in path), (filename, note_id)
+        inside = " ".join("".join(t for t, path in parsed.text if is_notes(path)).split())
+        outside = " ".join("".join(t for t, path in parsed.text if not is_notes(path)).split())
+        for key in ("startingFiguresNote", "microLimit", "realisticNote", "technicalNote", "hoursBasis", "rateLine", "noteUnderCalculator"):
+            note_text = " ".join(datasets[lang][key].split())
+            assert inside.count(note_text) == 1 and note_text not in outside, (filename, key)
+        assert labels["rounding"] in inside and labels["rounding"] not in outside
+        formula = re.findall(r'<li>(.*?)</li>', visible.split('<ol class="calculator-formula">', 1)[1].split('</ol>', 1)[0])
+        assert len(formula) == 3 and " ".join(html.unescape(f) for f in formula) == labels["formula"], filename
+        definition_lists = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths) if tag == "dl" and is_notes(path)]
+        assert definition_lists == [("dl", {"class": "calculator-definitions"}), ("dl", {"class": "limit-figures"})], filename
         source_targets = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
                           if is_notes(path) and (a.get("id") == sources_id or a.get("href") == "#" + sources_id)]
         assert source_targets == [("details", {"class": "fold", "id": sources_id})], filename
         assert sum(a.get("id") == sources_id for _, a in parsed.nodes) == 1, filename
-        conditions_paths = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
-                            if tag == "a" and re.fullmatch(target, a.get("href", ""))]
-        assert len(conditions_paths) == 1, filename
-        # the conditions link is a footnote on its own line, right under the gross-value note
-        assert conditions_paths[0][-1] == ("p", {"class": "conditions-link"}), filename
-        gross_note = visible.split('<p class="gross-value-note">', 1)[1].split('</p>', 1)[0]
-        assert re.search(r'\S.*\.$', gross_note) and "<a " not in gross_note, filename
-        footnote = visible.split('<p class="gross-value-note">', 1)[1].split('</p>', 1)[1]
-        assert re.match(r'<p class="conditions-link"><a href="' + target + r'">'
-                        + ("See the calculator conditions" if lang == "en" else re.escape("Consulta las condiciones."))
-                        + r'</a></p>', footnote), filename
-        assert heading_positions[2] < visible.index('id="calculator-disclaimer"')
-        assert 'id="calculator-conditions"' not in source
-        starting_note = html.escape(datasets[lang]["startingFiguresNote"])
-        starting_paragraph = f'<p class="starting-figures">{starting_note}</p>'
-        page_text = "".join(text for text, _ in Calculator(source).text)
-        assert page_text.count(datasets[lang]["startingFiguresNote"]) == 1, (prefix + filename, "starting figures count")
-        assert starting_paragraph in visible, filename
-        starting_paths = [path for (tag, attrs), path in zip(parsed.nodes, parsed.paths)
-                          if tag == "p" and attrs.get("class") == "starting-figures"]
-        assert len(starting_paths) == 1, filename
-        assert not any(tag == "details" or "hidden" in attrs for tag, attrs in starting_paths[0]), filename
-        assert starting_paths[0][-1][0] == "div"
-        assert {"estimate", "realistic"} <= set(starting_paths[0][-1][1].get("class", "").split()), filename
-        # The chart follows the results as a direct calculator child, with no-script data.
-        chart_path = next(path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == "path-svg")
-        assert chart_path[-1][1]["id"] == "path-plot"
-        assert chart_path[-3][1]["class"] == "estimate possible-path"
-        assert chart_path[-4][1]["class"] == "calc dash sample-calc"
-        assert not any(a.get("id") == "calculator-results" for _, a in chart_path), filename
-        calculator_children = [(tag, a) for (tag, a), path in zip(parsed.nodes, parsed.paths)
-                               if path and path[-1][1].get("class") == "calc dash sample-calc"]
-        results_child = next(i for i, (_, a) in enumerate(calculator_children) if a.get("class") == "calculator-workspace")
-        assert calculator_children[results_child + 1][1].get("class") == "estimate-download", filename
-        assert calculator_children[results_child + 2][1].get("class") == "estimate possible-path", filename
-        by_id = {a["id"]: a for _, a in parsed.nodes if "id" in a}
-        chart = by_id["path-svg"]
-        assert chart["role"] == "img"
-        assert chart["viewbox"] == "0 0 240 160" and chart["preserveaspectratio"] == "none"
-        assert chart["aria-labelledby"].split() == ["path-title", "path-description"]
-        assert all(target in by_id for target in chart["aria-labelledby"].split())
-        assert by_id["path-chart"]["tabindex"] == "0"
-        assert "hidden" in by_id["path-horizon"]
-        assert "checked" in by_id["path-horizon-24"] and "checked" not in by_id["path-horizon-18"]
-        description = ''.join(text for text, path in parsed.text if path and path[-1][1].get("id") == "path-description")
-        initial_company = datasets[lang]["companies"]["mid"]
-        initial = build.calculator_totals(initial_company["people"], initial_company["costPerHour"], datasets[lang])
-        for field in ("savedHours", "technicalHours", "savedValue", "technicalValue"):
-            assert build.calculator_number(initial[field]) in description, (filename, field)
-        assert "24" in description
-        readout = re.search(r'<div id="path-readout" class="path-readout">(.*?</dl>)</div>', visible)[1]
-        assert readout == build.calculator_path_readout(datasets[lang], 12, initial["savedHours"], initial["savedValue"]), filename
-        for month in (6, 12, 18, 24):
-            assert f'data-month="{month}"' in visible
-            h = independent_path(month, 24, initial["savedHours"], initial["technicalHours"])
-            v = independent_path(month, 24, initial["savedValue"], initial["technicalValue"])
-            assert f'{build.calculator_number(h)} h; {build.calculator_number(v)} {currency}.' in description
-        assert visible.index('class="path-caption"') > visible.index('id="path-readout"')
-        assert by_id["path-marker"]["style"] == (
-            f'left:{(10 + 220 * 12 / 24) / 240 * 100:.2f}%;'
-            f'top:{(140 - 120 * initial["savedHours"] / initial["technicalHours"]) / 160 * 100:.2f}%'), filename
-        assert page_text.count(datasets[lang]["pathCaption"]) == 1, filename
-        panel_text = ''.join(text for text, path in parsed.text
-                             if any(a.get("class") == "estimate possible-path" for _, a in path))
-        assert not re.search(r"audit|auditoría", panel_text, re.I), filename
-        table_source = visible.split('<table id="path-table" class="sr-only">', 1)[1].split('</table>', 1)[0]
-        assert f'<caption>{html.escape(datasets[lang]["pathTitle"])}</caption>' in table_source
-        rows = re.findall(r'<tr data-month="(\d+)"><th scope="row">\d+</th><td>(.*?)</td><td>(.*?)</td></tr>', table_source)
-        assert [int(month) for month, _, _ in rows] == [0, 6, 12, 18, 24], filename
-        for month, hours, value in rows:
-            assert hours == build.calculator_number(independent_path(int(month), 24, initial["savedHours"], initial["technicalHours"]))
-            assert value == "$" + build.calculator_number(independent_path(int(month), 24, initial["savedValue"], initial["technicalValue"]))
-        # Evaluate the SVG's quadratic and cubic Bezier segments independently.
-        coordinates = [float(n) for n in re.findall(r"[\d.]+", by_id["path-curve"]["d"])]
-        assert len(coordinates) == 12
-        points = list(zip(coordinates[::2], coordinates[1::2]))
-        assert points[0] == (10, 140) and points[-1] == (230, 20)
-        for month in range(25):
-            if month <= 12:
-                t = month / 12
-                weights = ((1 - t) ** 2, 2 * t * (1 - t), t ** 2)
-                segment = points[:3]
-            else:
-                t = (month - 12) / 12
-                weights = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t ** 2 * (1 - t), t ** 3)
-                segment = points[2:]
-            x, y = (sum(weight * point[axis] for weight, point in zip(weights, segment)) for axis in (0, 1))
-            assert math.isclose(x, 10 + 220 * month / 24, abs_tol=0.01)
-            target_hours = independent_path(month, 24, initial["savedHours"], initial["technicalHours"])
-            assert math.isclose(y, 140 - 120 * target_hours / initial["technicalHours"], abs_tol=0.01)
-        # Check the diagram independently against the JSON, including its text alternative.
-        diagram_nodes = [(tag, a, path) for (tag, a), path in zip(parsed.nodes, parsed.paths)
-                         if "method-diagram" in a.get("class", "").split()]
-        assert len(diagram_nodes) == 1, filename
-        diagram_tag, _, diagram_path = diagram_nodes[0]
-        assert diagram_tag == "figure" and is_notes(diagram_path), filename
-        assert diagram_path[-1][1].get("class") == "note-section float-card", filename
-        assert diagram_path[-2][1].get("class") == "fold-body", filename
-        diagram = Calculator(re.search(r'<figure class="method-diagram">.*?</figure>', visible, re.S)[0])
-        figcaption = "How the calculator works" if lang == "en" else "Cómo calcula la calculadora"
-        assert f'<figcaption>{figcaption}</figcaption>' in visible
-        data = datasets[lang]
-        hours_parameter = f'{data["hoursPerMonth"]:,g}'
-        distinct_rates = sorted({d["firstYearRate"] for d in data["departments"]})
-        rate_parameter = (f"{distinct_rates[0] * 100:g}% ({distinct_rates[-1] * 100:g}%" +
-                          (" for customer service)" if lang == "en" else " en atención al cliente)"))
-        scores = [d["automationScore"] for d in data["departments"]]
-        source_year = re.search(r"(\d{4})", data["technicalNote"])[1]
-        range_parameter = f'{min(scores) * 100:g}–{max(scores) * 100:g}% ({"ILO" if lang == "en" else "OIT"} {source_year})'
-        visual = lambda path: any("method-visual" in a.get("class", "").split() for _, a in path)
-        assert [a for tag, a in diagram.nodes if a.get("class") == "method-visual"] == [
-            {"class": "method-visual", "aria-hidden": "true"}]
-        visual_text = [text for text, path in diagram.text if visual(path)]
-        for parameter in (hours_parameter + " h", rate_parameter, range_parameter):
-            assert visual_text.count("× " + parameter) == 1, (filename, parameter)
-        visual_rows = [a for tag, a in diagram.nodes if "method-row" in a.get("class", "").split()]
-        assert len(visual_rows) == 4, filename
-        row_text = [[text for text, path in diagram.text if any(attrs is row for _, attrs in path)]
-                    for row in visual_rows]
-        team_label = "Team hours" if lang == "en" else "Horas del equipo"
-        saved_label = "Saved" if lang == "en" else "Ahorradas"
-        month_label = "$ a month" if lang == "en" else "$ al mes"
-        year_label = department_labels["year-value"] + ", " + currency
-        ceiling_label = "technical ceiling" if lang == "en" else "techo técnico"
-        repetitive_label = department_labels["technical"]
-        technical_label = "Technical $ a month" if lang == "en" else "$ técnico al mes"
-        assert row_text == [
-            [department_labels["people"], "× " + hours_parameter + " h", "=", team_label],
-            [team_label, "× " + rate_parameter, "=", saved_label],
-            [saved_label, "×", department_labels["cost"], "=", month_label, "× 12", "=", year_label],
-            [team_label, "× " + range_parameter, "=", repetitive_label,
-             "×", department_labels["cost"], "=", technical_label],
-        ], (filename, row_text)
-        for (_, a), path in zip(diagram.nodes, diagram.paths):
-            if "method-step" in a.get("class", "").split():
-                assert visual(path), filename
-                assert any("method-row" in attrs.get("class", "").split() for _, attrs in path)
-            if a.get("class") == "method-operator":
-                assert not any("method-step" in attrs.get("class", "").split() for _, attrs in path)
-        cost_name = department_labels["cost"]
-        cost_steps = [a for _, a in diagram.nodes if a.get("class") == "method-step" and "aria-label" in a]
-        assert len(cost_steps) == 2 and all(a["aria-label"] == cost_name for a in cost_steps)
-        assert [a for tag, a in diagram.nodes if tag == "ol"] == [{"class": "sr-only"}]
-        formula_items = [path for (tag, _), path in zip(diagram.nodes, diagram.paths) if tag == "li"]
-        assert len(formula_items) == 6
-        assert all(path[-1] == ("ol", {"class": "sr-only"}) and not visual(path) for path in formula_items)
-        lines = re.findall(r'<li>(.*?)</li>', html.unescape(re.search(
-            r'<ol class="sr-only">(.*?)</ol>', visible, re.S)[1]))
-        assert hours_parameter in lines[0] and range_parameter in lines[1] and rate_parameter in lines[3]
-        assert cost_name.lower() in lines[2] and cost_name.lower() in lines[4] and "12" in lines[5]
-        team_words = "team hours multiplied by" if lang == "en" else "horas del equipo multiplicadas por"
-        assert team_words in lines[1] and "× " + rate_parameter in lines[3], filename
-        assert 'id="mid-definition"' not in visible
-        note_ids = {"micro-limit", "hint-people", "hint-cost", "realistic-note",
-                    "technical-note", "hours-basis", "calculator-rate", "browser-note",
-                    "calculator-disclaimer", sources_id}
-        for note_id in note_ids:
-            matches = [path for (_, a), path in zip(parsed.nodes, parsed.paths) if a.get("id") == note_id]
-            assert len(matches) == 1 and is_notes(matches[0]), (filename, note_id)
-        inside = " ".join("".join(t for t, path in parsed.text if is_notes(path)).split())
-        outside = " ".join("".join(t for t, path in parsed.text if not is_notes(path)).split())
-        assert caption in outside and caption not in inside, filename
-        for key in ("microLimit", "realisticNote", "technicalNote", "hoursBasis", "rateLine", "noteUnderCalculator"):
-            note_text = " ".join(datasets[lang][key].split())
-            assert note_text in inside and note_text not in outside, (filename, key)
-        definition_items = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
-                            if tag == "div" and a.get("class") == "segment-definition"]
-        assert len(definition_items) == 4 and all(is_notes(path) for path in definition_items)
+        assert parsed.paths[next(i for i, (_, a) in enumerate(parsed.nodes) if "calculator-notes" in a.get("class", "").split())][-1][1].get("class") == "calc dash sample-calc"
         source_paragraphs = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
                              if tag == "p" and "segment-source" in a.get("class", "").split()]
         if lang == "es":
@@ -536,56 +386,19 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             assert f'</dl><p class="segment-source">{html.escape(segment_source)}</p>' in visible, filename
         else:
             assert not source_paragraphs, filename
-        for phrase in ("Office staff in this area, not the front line.", "Salary plus benefits and payroll taxes, per hour.",
-                       "Your estimate stays in your browser until you request the PDF using your work email; then we receive your estimate and contact details.") if lang == "en" else (
-                       "Personal de oficina en esta área, sin la primera línea.", "Sueldo más prestaciones e impuestos sobre nómina, por hora.",
-                       "Tu estimación se queda en tu navegador hasta que pides el PDF con tu correo de trabajo; entonces recibimos tu estimación y tus datos de contacto."):
-            assert phrase in inside and phrase not in outside, (filename, phrase)
-        notes_index = next(i for i, (_, a) in enumerate(parsed.nodes) if "calculator-notes" in a.get("class", "").split())
-        assert parsed.paths[notes_index][-1][1].get("class") == "calc dash sample-calc", filename
-        assert not any(a.get("class") == "department-controls" for _, a in parsed.paths[notes_index]), filename
-        assert any(a.get("class") == "sr-only exact-results" for _, a in calculator_children), filename
-        assert all(is_notes(path) for (_, a), path in zip(parsed.nodes, parsed.paths)
-                   if a.get("class") == "method-diagram" or a.get("id") == sources_id), filename
-        assert all(is_notes(path) for path in parsed.paths[notes_index + 1:]), filename
-        assert 'id="company-sample" class="sr-only"' in visible
-        assert 'id="segment-label" class="sr-only"' in visible
-        assert 'calculator-legend' not in visible
-        short_labels = [department_labels["people"], department_labels["cost"], department_labels["technical"],
-                        "Saved" if lang == "en" else "Ahorradas", "$ a month" if lang == "en" else "$ al mes"]
-        for card in re.findall(r'<article class="department-card"[^>]*>(.*?)</article>', visible):
-            glyphs = re.findall(r'(<svg\b[^>]*>.*?</svg>)<span class="metric-label" aria-hidden="true">(.*?)</span>', card)
-            assert [html.unescape(text) for _, text in glyphs] == short_labels[2:] + short_labels, filename
-            assert all('aria-hidden="true"' in icon for icon, _ in glyphs), filename
-        for index in range(7):
-            for name in ("people", "cost"):
-                field = next(a for _, a in parsed.nodes if a.get("id") == f"value-f-{name}-{index}")
-                assert field["type"] == "number" and field["data-range"] == f"f-{name}-{index}"
-                assert field["aria-labelledby"] and field["aria-describedby"] and field["data-step"]
-        required = ([ "Monthly level at month 12", "Annualized value at month 12, USD",
-                      "Full-time equivalents", "Loaded cost/h", "Automatable (ceiling)",
-                      "Gross value of released capacity, before implementation and operating costs; not guaranteed cash savings.",
-                      "Turn on a department and add staff.", "0.5 means one person half-time." ] if lang == "en" else
-                    [ "Nivel mensual al mes 12", "Valor anualizado al mes 12, MXN",
-                      "Personas (tiempo completo)", "Costo/h con prestaciones", "Automatizable (techo)",
-                      "Valor bruto de la capacidad liberada, antes de costos de implementación y operación; no es un ahorro garantizado.",
-                      "Activa un área y añade personal.", "0.5 es una persona a medio tiempo." ])
-        for phrase in required:
-            assert phrase in html.unescape(visible), (filename, phrase)
-        assert visible.count('class="gross-value-note"') == 1
-        gross_notes = [path for (tag, a), path in zip(parsed.nodes, parsed.paths)
-                       if tag == "p" and a.get("class") == "gross-value-note"]
-        assert len(gross_notes) == 1 and all(not is_notes(path) for path in gross_notes), filename
-        assert all(not any(tag == "details" or "hidden" in a for tag, a in path) for path in gross_notes), filename
-        gross_text = required[5]
-        assert gross_note == gross_text, filename
-        assert any("realistic" in a.get("class", "").split() for _, a in gross_notes[0]), filename
+        # Every label from the content appears where the visitor can read it, exactly once in the markup or the model.
+        for key in ("size-heading", "market-note", "result-status", "per-month", "hours-month", "annual-label", "annual-note",
+                    "result-return", "departments-heading", "departments-intro", "include", "people-help", "cost-help",
+                    "breakdown-heading", "breakdown-note", "reinvest-heading", "reinvest-body", "sizes-heading",
+                    "limit-heading", "limit-hours", "limit-value", "scores-caption", "sources-heading",
+                    "download-helper", "download-data", "consent", "submit"):
+            assert html.escape(labels[key], quote=True) in visible or html.escape(labels[key], quote=False) in visible, (filename, key)
         visible_text = " ".join("".join(t for t, path in Calculator(source).text
                                       if not any(tag in ("script", "style") for tag, _ in path)).split())
-        statements = ([gross_text,
+        statements = ([labels["result-caution"],
                        "a written proposal or a written reason not to continue",
                        "If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month."]
-                      if lang == "en" else [gross_text,
+                      if lang == "en" else [labels["result-caution"],
                        "una propuesta por escrito o una razón por escrito para no continuar",
                        "Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura.",
                        "Mediana: " + datasets[lang]["segments"][2]["boundary"]])
@@ -604,16 +417,14 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                 if src.get("lang") == "en":
                     assert '<li lang="en">' + '<a' in visible
 js = (root / "assets/site.js").read_text()
-assert "calculatorVisible && !resultsVisible" in js
-assert "summaryObserver.observe(el('calculator-results'))" in js
-assert "summary-showing" in js
 assert "input.value.trim() !== ''" in js and "if (!valid) { return; }" in js
+assert "}, 400);" in js and "result-fits" in js and "labels['result-updated']" in js
+for gone in ("calculatorVisible", "summaryObserver", "summary-showing", "path-horizon", "pathCaption"):
+    assert gone not in js, gone
 print("PASS: both currencies, all four samples, eight generated calculators, accessible controls and no-script figures.")
-print("PASS: each calculator shows its starting figures note once, in the realistic panel.")
-print("PASS: all samples and both horizons have monotonic hours and money curves with exact endpoints; eight initial charts have accessible descriptions and formula-matched tables.")
-print("PASS: notes group definitions, assumptions and limits; each has one definition list and one source target in both languages.")
-print("PASS: assumptions retain the dataset-driven method diagram and six accessible formula lines in both languages.")
-print("PASS: closed notes retain all four definitions; department labels and diagram glyphs are decorative; other icons retain names and titles.")
+print("PASS: one rounding rule; the annual value comes from the unrounded monthly model.")
+print("PASS: the result card leads; seven closed departments with include checkboxes and steppers; ranked bars; four steps.")
+print("PASS: one closed methodology fold holds assumptions, formula, sizes, the nested upper limit and every source.")
 
 # Run the actual site script for restored controls and source links outside the notes.
 # The behavior fixture checks clicks, hash changes and restored hashes in both languages.

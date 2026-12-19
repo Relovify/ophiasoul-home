@@ -586,7 +586,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .size-card:has(input:checked), .size-card.is-chosen { border: 3px solid var(--guide); padding: 14px; }
 .size-card:has(input:checked) .size-check, .size-card.is-chosen .size-check { opacity: 1; }
 .size-card:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
-.company-sample, .calculator-market { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2-card); }
+.company-sample { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2-card); }
+.calculator-market { margin: 0; max-width: var(--measure); font-size: var(--fs-caption); line-height: var(--lh-read); color: var(--ink-2-card); }
  
 .calculator-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; align-items: start; }
 .estimate.realistic.estimate-ivory { display: grid; gap: 14px; min-width: 0; padding: 28px; border: 2px solid var(--hairline); border-radius: 16px;
@@ -677,6 +678,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .reinvest-steps p { margin: 0; max-width: var(--measure); color: var(--ink-2-card); }
 .reinvest-booking { margin: 0; }
  
+.calculator-notes, .calculator-notes p, .calculator-notes li, .calculator-notes details.fold > summary { font-size: var(--fs-caption); font-weight: 400; color: var(--ink-2-card); line-height: var(--lh-read); }
+details.calculator-notes-fold > summary { min-height: 44px; font-size: var(--fs-label); font-weight: 500; color: var(--ink); }
 .calculator-notes-fold .fold-body { display: grid; gap: 14px; }
 .calculator-notes-fold .fold-body > :is(p, ol, dl, h4) { margin: 0; max-width: var(--measure); }
 .calculator-formula { padding-left: 1.25em; display: grid; gap: 6px; }
@@ -1171,7 +1174,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
  
 
  
-.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
+.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.gross-value-note):not(.segment-source):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
   font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
 }
 .text-lead, .statement-line, .q {
@@ -1180,7 +1183,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .text-list, li, .pairs {
   font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
 }
-.text-note, .field label, .lever label, .department-lever label, .department-readout dt, .headline-stat dt, .share-caption, .path-horizon legend, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .technical-caption, .path-caption, .path-readout, .path-months, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
+.text-note, .field label, .lever label, .department-readout dt, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
   font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
 }
 .text-source, .segment-source, #fuentes li, #sources li {
