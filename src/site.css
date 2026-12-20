@@ -1089,8 +1089,22 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 .cta.cta-outline:hover { background: linear-gradient(var(--band), var(--band)) padding-box, linear-gradient(135deg, var(--rim-1), var(--rim-2) 55%, var(--rim-3)) border-box; }
 #preguntas .body { max-width: 46rem; margin-inline: auto; display: grid; gap: 16px; }
 #preguntas details.fold { margin: 0; }
-#preguntas summary { padding: 20px 2px; font-size: 1.125rem; color: var(--head-2); }
-#preguntas .fold-body { padding: 0 2px 22px; max-width: 40rem; }
+/* FAQ: each question reads as a heading at the h3 step, set apart from its answer; the answer is body text at the
+   reading measure, a list where it lists */
+#preguntas summary, #preguntas .body > h3 { font-size: var(--fs-h3); font-weight: 500; line-height: 1.35; color: var(--head-2); }
+#preguntas summary { padding: 20px 2px; }
+#preguntas.document-band .body { display: block; }   /* one flow: a question 10 px over its answer, 28 px under the last */
+#preguntas .body > h3 { margin: var(--space-block) 0 10px; }
+#preguntas .body > h3:first-child { margin-top: 0; }
+#preguntas .fold-body { padding: 4px 2px 24px; max-width: var(--measure); }
+#preguntas .fold-body > ul.dots { margin-bottom: var(--space-para); }
+/* the company sizes: one row per size between hairlines, the size above its range on a phone, beside it from 620 px */
+dl.pairs.company-sizes { gap: 0; margin-bottom: 0; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
+dl.pairs.company-sizes > div { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--hairline); }
+p + dl.pairs.company-sizes { margin-top: -8px; }
+@media (min-width: 620px) {
+  dl.pairs.company-sizes > div { grid-template-columns: 9rem minmax(0, 1fr); gap: 16px; }
+}
 .home-section.close .body { margin-left: calc((100% - 32px) / 4 + 32px); }
 .home-section.close .body > p:last-child { font-size: .9375rem; color: var(--ink-2); }
 .home-section.close .action { margin-bottom: 20px; }

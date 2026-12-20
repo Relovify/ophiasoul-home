@@ -2165,10 +2165,10 @@ def outcome_art(kind: str, labels: str = "") -> str:
     return art
 
 
-def company_sizes(lang: str) -> str:
-    """Use the calculator's market boundaries without duplicating sales figures."""
+def company_size_rows(lang: str) -> list[tuple[str, str]]:
+    """Use the calculator's market boundaries without duplicating sales figures: one (size, range) row per size."""
     data = load_calculator_data(lang)
-    sizes = []
+    rows = []
     for segment in data["segments"][1:]:
         token = next(t["text"] for t in segment["tokens"] if t["icon"] == "money")
         if token == "—":
@@ -2178,8 +2178,17 @@ def company_sizes(lang: str) -> str:
             value += data["currency"] + " " + token.replace("$", "").lstrip(">")
             if lang == "en" and segment["key"] == "mid":
                 value += " annual revenue"
-        sizes.append(segment["label"] + (": " if lang == "en" else " ") + value)
-    return ("" if lang == "en" else "Ventas anuales: ") + " · ".join(sizes) + "."
+        rows.append((segment["label"], value))
+    return rows
+
+
+def company_sizes(lang: str) -> str:
+    """The FAQ answer on company size: a short two-column list, the size and its range, that reads at a glance on a
+    phone. The Spanish ranges are all sales, so one lead line says so; each English range names its own unit."""
+    rows = "".join(f"<div><dt>{html.escape(size)}</dt><dd>{html.escape(value)}</dd></div>"
+                   for size, value in company_size_rows(lang))
+    lead = "" if lang == "en" else "<p>Ventas anuales:</p>"
+    return f'{lead}<dl class="pairs company-sizes">{rows}</dl>'
 
 
 def capability_icon(index: int) -> str:
@@ -2255,6 +2264,9 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             else:
                 parts.append('<p class="link-row">' + "".join(inline(f"[{a}]({h})", ext) for a, h in links) + "</p>")
             continue
+        if t == "para" and it["text"] == "{company-sizes}":
+            parts.append(company_sizes(lang))   # the sizes and their ranges as a short list, never one long sentence
+            continue
         if t == "para":
             cls = {"small": "small", "terms": "small terms", "statement": "statement-line"}.get(it["style"], "")
             if LINK_RE.fullmatch(it["text"].strip()):
@@ -2268,7 +2280,7 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
             icon = CHECK_ICON + " " if it["style"] == "checklist-legend" else ""
             if icon:
                 attr = ' class="small checklist-legend"'
-            text = inline(company_sizes(lang) if it['text'] == "{company-sizes}" else it['text'], ext)
+            text = inline(it['text'], ext)
             if kind == "cover" and it['text'] in ("[Descargar PDF](ophiasoul-lista-de-verificacion.pdf)", "[Download PDF](ophiasoul-ai-vendor-checklist.pdf)"):
                 text = text.replace('class="file"', 'class="file cta"')
             parts.append(f"<p{attr}>{icon}{text}</p>")

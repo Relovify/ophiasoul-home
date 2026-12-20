@@ -79,7 +79,13 @@ package: Proyectos a la medida :: Desarrollos más grandes, con alcance y precio
 ## Preguntas frecuentes
 
 +++ ¿Qué es la Dirección de IA y diseño de sistemas?
-Jaime dirige contigo el programa de IA a tiempo parcial. Trabajamos con tu equipo para poner los procesos en uso, definir responsables y acompañar los cambios. Cada mes reportamos qué está funcionando, cuánto tiempo devuelve y qué sigue.
+Jaime dirige contigo el programa de IA a tiempo parcial. Trabajamos con tu equipo para:
+
+- poner los procesos en uso
+- definir responsables
+- acompañar los cambios
+
+Cada mes reportamos qué está funcionando, cuánto tiempo devuelve y qué sigue.
 +++
 
 +++ ¿Para qué tamaño de empresa?
@@ -101,7 +107,14 @@ Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, segú
 +++
 
 +++ ¿Qué le pregunto a mi proveedor de IA? {#lista}
-Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa: entrenamiento, retención, ubicación, subencargados, registros y propiedad de los resultados.
+Las preguntas que conviene hacerle a cualquier proveedor de IA sobre los datos de tu empresa:
+
+- entrenamiento
+- retención
+- ubicación
+- subencargados
+- registros
+- propiedad de los resultados
 
 [Lista de verificación](lista-de-verificacion)
 +++

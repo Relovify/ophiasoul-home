@@ -74,11 +74,17 @@ package: Custom projects :: Bigger builds, scoped and priced based on the measur
 
 [See AI Leadership](caio)
 
-== 07 · text · id=preguntas · layout=stack · long=allowed ==
+== 07 · text · id=preguntas · layout=stack ==
 ## Frequently asked questions
 
 +++ What is AI Systems Leadership and Design?
-Jaime, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
+Jaime, as your part-time head of AI, runs your AI program with you:
+
+- operations from within
+- change management
+- delivery of the governed deployment
+- the AI roadmap
+- a monthly report on what is in use and the hours it returns
 +++
 
 +++ What size of company?
@@ -100,7 +106,14 @@ Code, accounts and data in your company's name, with exit clauses, under the thr
 +++
 
 +++ What should I ask my AI vendor? {#lista}
-The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
+The questions to ask any AI vendor about your company's data:
+
+- training
+- retention
+- location
+- subprocessors
+- logs
+- who owns the outputs
 
 [Checklist](ai-vendor-checklist)
 +++

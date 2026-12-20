@@ -101,15 +101,25 @@ class Round17Checks(unittest.TestCase):
         for declaration in ("font-size: var(--fs-caption)", "color: var(--ink-2-card)", "line-height: var(--lh-read)", "max-width: var(--measure)"):
             self.assertIn(declaration, css[".calculator-market"])
 
-    def test_english_faq_is_exact_and_no_built_page_says_not_specified(self):
-        expected = "Small business: 10–50 people · Middle market: USD 5M–100M annual revenue · Enterprise: over USD 100M."
-        self.assertEqual(build.company_sizes("en"), expected)
+    def test_company_sizes_faq_is_exact_and_no_built_page_says_not_specified(self):
+        # the sizes answer is a short list, one size and its range a row; every figure stays as it was
+        expected = {
+            "en": [("Small business", "10–50 people"), ("Middle market", "USD 5M–100M annual revenue"), ("Enterprise", "over USD 100M")],
+            "es": [("Pequeña", "MXN 4–95 M"), ("Mediana", "MXN 95–1,900 M"), ("Grande", "más de MXN 1,900 M")],
+        }
+        for lang, rows in expected.items():
+            self.assertEqual(build.company_size_rows(lang), rows)
         for path in self.surfaces("index.html"):
-            if "en" not in path.relative_to(ROOT).parts:
-                continue
+            lang = "en" if "en" in path.relative_to(ROOT).parts else "es"
             page = Page(path.read_text())
             faq = next(n for n in page.nodes if n["attrs"].get("id") == "preguntas")
-            self.assertIn(expected, [n["text"] for n in page.nodes if n["tag"] == "p" and faq in n["parents"]])
+            sizes = [n for n in page.nodes if n["tag"] == "dl" and faq in n["parents"] and "company-sizes" in n["attrs"].get("class", "").split()]
+            self.assertEqual(len(sizes), 1, path)
+            terms = [n["text"] for n in page.nodes if n["tag"] == "dt" and sizes[0] in n["parents"]]
+            values = [n["text"] for n in page.nodes if n["tag"] == "dd" and sizes[0] in n["parents"]]
+            self.assertEqual(list(zip(terms, values)), expected[lang], path)
+            lead = [n["text"] for n in page.nodes if n["tag"] == "p" and faq in n["parents"]]
+            self.assertEqual("Ventas anuales:" in lead, lang == "es", path)
         for path in build.built_html_paths(build.load_pages(None)):
             self.assertNotIn("not specified", html.unescape(path.read_text()).lower(), path)
 
