@@ -160,7 +160,7 @@ package: Dirección Operativa de IA :: Tu primer proceso con IA en producción e
 package-note: Si por causas nuestras tu proceso de negocio no está funcionando en producción en 4 meses, el mes siguiente no se te factura. Funcionando significa que el proceso acordado está en uso real en tu operación y cumple los criterios de aceptación acordados por escrito. [Consulta las condiciones.](condiciones#garantia)
 package: Proyectos a la medida :: Desarrollos más grandes después del Anteproyecto, con alcance y precio según el valor medido en él. :: Cotizar
 
-[Calcula el valor para tu equipo](caio#calculator)
+[Calculadora de tiempo](caio#calculator)
 
 == 07 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
@@ -202,6 +202,6 @@ En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 == 10 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Calculadora de tiempo y valor](caio#calculator) [Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Lista de verificación](index#lista)
+[Calculadora de tiempo](caio#calculator) [Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Lista de verificación](index#lista)
 
 pill: reLovify

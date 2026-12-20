@@ -2121,7 +2121,7 @@ def anchor_icon(name: str, kind: str = "text") -> str:
 
 
 PACKAGE_ICONS = ("clipboard-list", "waypoints", "blocks")
-CALCULATOR_NAV = {"es": "Calculadora", "en": "Calculator"}
+CALCULATOR_NAV = {"es": "Calculadora de tiempo", "en": "Time Calculator"}
 # The header menu: five links, flat, in the same order in both languages (page key, fragment, label). The logo links
 # home and the call to action stays a separate button. Legal pages, request forms and questionnaires never go here.
 # On the product page the first link is the current page, never the calculator fragment.

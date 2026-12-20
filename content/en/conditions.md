@@ -40,6 +40,6 @@ This checklist does not replace your legal team's review.
 == 06 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice](privacy-notice) [AI Systems Leadership and Design](caio) [Time-value calculator](caio#calculator)
+[Privacy notice](privacy-notice) [AI Systems Leadership and Design](caio) [Time Calculator](caio#calculator)
 
 pill: reLovify

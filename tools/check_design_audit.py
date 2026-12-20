@@ -105,7 +105,7 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertEqual(taglines[0]["text"], build.FOOTER_TAGLINES[lang], path)
             footers = page.with_class("foot")
             self.assertEqual(len(footers), 1, path)
-            calculator = {"es": "Calculadora de tiempo y valor", "en": "Time-value calculator"}[lang]
+            calculator = {"es": "Calculadora de tiempo", "en": "Time Calculator"}[lang]
             for anchor in [n for n in page.nodes if n["tag"] == "a" and footers[0] in n["parents"]]:
                 target = Path(urlsplit(anchor["attrs"]["href"]).path).name.removesuffix(".html")
                 if urlsplit(anchor["attrs"]["href"]).fragment == "calculator":

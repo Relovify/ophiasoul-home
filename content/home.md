@@ -20,7 +20,7 @@ Tu primer proceso con IA funcionando en 4 meses.
 
 >> [Agenda tu llamada](booking:)
 
-[Calcula cuánto vale ese tiempo](caio#calculator)
+[Calculadora de tiempo](caio#calculator)
 
 == 02 · text · id=work-with · layout=stack ==
 ## Con qué trabajamos
@@ -34,7 +34,7 @@ label: Personas primero
 
 Preparamos a todas las personas para la transición, no solo el proceso.
 
-outcome: time :: Recupera tiempo :: Inviértelo donde más rinde para tu empresa. [Calcula cuánto vale ese tiempo](caio#calculator)
+outcome: time :: Recupera tiempo :: Inviértelo donde más rinde para tu empresa. [Calculadora de tiempo](caio#calculator)
 outcome: flow :: Funcionando :: El proceso acordado está en uso real en tu operación. :: captura|procesamiento|publicación
 outcome: log :: A tu nombre :: Un registro exportable de cada acción automatizada.
 
@@ -71,7 +71,7 @@ package-note: MXN + IVA
 package: Dirección Operativa de IA :: Tu primer proceso con IA en producción en 4 meses. :: Dirección Operativa · $314,500/mes
 package: Proyectos a la medida :: Desarrollos más grandes, con alcance y precio según el valor medido. :: Cotizar
 
-[Calcula el valor para tu equipo](caio#calculator)
+[Calculadora de tiempo](caio#calculator)
 
 [Ver Dirección de IA](caio)
 
@@ -126,6 +126,6 @@ label: Siguiente paso
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio) [Calculadora de tiempo y valor](caio#calculator) [Quién está detrás](quien-esta-detras) [Cómo trabajamos](explicacion-consultoria)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio) [Calculadora de tiempo](caio#calculator) [Quién está detrás](quien-esta-detras) [Cómo trabajamos](explicacion-consultoria)
 
 pill: reLovify

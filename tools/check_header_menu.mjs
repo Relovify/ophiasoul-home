@@ -10,8 +10,8 @@ const MENU = {
   en: ['en/caio', 'en/how-we-work', 'en/caio#calculator', 'en/ai-vendor-checklist', 'en/about'],
 };
 const LABELS = {
-  es: ['Dirección de IA', 'Cómo trabajamos', 'Calculadora', 'Lista de verificación', 'Quién está detrás'],
-  en: ['AI leadership', 'How we work', 'Calculator', 'Vendor checklist', 'About'],
+  es: ['Dirección de IA', 'Cómo trabajamos', 'Calculadora de tiempo', 'Lista de verificación', 'Quién está detrás'],
+  en: ['AI leadership', 'How we work', 'Time Calculator', 'Vendor checklist', 'About'],
 };
 const LISTED = { '': 'brand', 'en': 'brand', caio: 0, 'en/caio': 0, 'explicacion-consultoria': 1, 'en/how-we-work': 1,
   'lista-de-verificacion': 3, 'en/ai-vendor-checklist': 3, 'quien-esta-detras': 4, 'en/about': 4 };

@@ -129,6 +129,6 @@ Entregamos sistemas que funcionan.
 == 13 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones#lista) [Dirección de IA y diseño de sistemas](caio) [Calculadora de tiempo y valor](caio#calculator)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones#lista) [Dirección de IA y diseño de sistemas](caio) [Calculadora de tiempo](caio#calculator)
 
 pill: reLovify

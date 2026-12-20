@@ -808,7 +808,7 @@ details.calculator-notes-fold > summary { min-height: 44px; font-size: var(--fs-
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .foot-identity { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .link-row { display: flex; flex-wrap: wrap; gap: 4px 28px; }   /* links side by side in a block: a gap, never a dot */
-@media (max-width: 619px), (pointer: coarse) { .link-row a, .link-line a { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (max-width: 619px), (pointer: coarse) { .link-row a, .link-line a, .outcome-link a { display: inline-flex; align-items: center; min-height: 44px; } }
 /* a link at the end of a footnote: a 44 px tall target without moving the lines (the padding overlaps the leading) */
 @media (max-width: 619px), (pointer: coarse) { .terms a { display: inline-block; padding-block: 12px; margin-block: -12px; } }   /* links set apart by a gap, never a middle dot */
 /* on a phone each footer link is a 44 px tap target, 8 px from the next (Taste TS-OPH-2) */
@@ -985,7 +985,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 [data-home] .slide .action > .cta { display: inline-flex; width: auto; }
 [data-home] .cover-text .label { margin-bottom: 22px; }
 [data-home] h1 { font-size: clamp(2.2rem, 4.6vw, 3.75rem); line-height: 1.1; }
-[data-home] .cover-text > p:not(.label):not(.action) { font-size: clamp(1.125rem, 1.6vw, 1.3rem); line-height: 1.5; margin: 22px 0 32px; }
+[data-home] .cover-text > p:not(.label):not(.action):not(.calculator-link) { font-size: clamp(1.125rem, 1.6vw, 1.3rem); line-height: 1.5; margin: 22px 0 32px; }
 .slide.cover > canvas.hero-rays { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .home-section { padding-block: clamp(56px, 8vw, 104px); }
 .home-section .body { max-width: none; }
@@ -1502,10 +1502,12 @@ ol.travel-steps li:last-child::before { content: none; }
 .package-note + .conditions-link + .calculator-link { margin-top: 20px; text-align: center; }   /* caio: under the centred guarantee */
 .gross-value-note { font-size: var(--fs-body); }
 
-/* the calculator, a secondary link wherever it appears; the teal booking button stays the one main action */
+/* the calculator, a secondary link wherever it appears, named «Calculadora de tiempo» / "Time Calculator" and set at the
+   label step, below the text around it; the teal booking button stays the one main action */
 .calculator-link a, .outcome-link a { color: var(--link); text-decoration-line: underline; }
-.outcome-link { margin: 12px 0 0; font-size: 1rem; }
-[data-home] .cover-text > p.calculator-link { margin: -8px 0 0; font-size: var(--fs-body); line-height: var(--lh-read); }
+.calculator-link, .outcome-card p.outcome-link { font-size: var(--fs-label); line-height: var(--lh-read); }
+.outcome-link { margin: 12px 0 0; }
+[data-home] .cover-text > p.calculator-link { margin: 22px 0 32px; }
 /* the header's calculator: its icon beside «Menú» from 360 px while the links are folded; its name is read out */
 .bar-calc { display: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px;
   color: var(--link); transition: background-color 160ms ease-out; }
