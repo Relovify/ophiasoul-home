@@ -2876,7 +2876,6 @@ def main(argv: list[str] | None = None) -> int:
         source = path.read_text(encoding="utf-8")
         if name in ("solicitud.html", "en/request.html"):
             # These standalone forms remain their own source. Change presentation only.
-            source = html_flag(source, "data-request")
             source = source.replace('class="step"', 'class="step float-card"')
             source = source.replace('class="intake-shell"', 'class="intake-shell middle-band"')
             source = re.sub(r'\.intake-panel\{position:relative;isolation:isolate\}.*?(?=select\{)', '', source, flags=re.S)
@@ -2913,6 +2912,8 @@ def main(argv: list[str] | None = None) -> int:
         source = re.sub(r'<style id="type-system">.*?</style>\s*', "", source, flags=re.S)
         if name in STANDALONE_FORMS:
             source = html_flag(source, "data-standalone")
+        if name in ("solicitud.html", "en/request.html"):
+            source = html_flag(source, "data-request")   # the request surface's own mark, last on <html>
         source = source.replace("</head>", '<style id="type-system">\n' + type_css + '\n</style>\n</head>', 1)
         # Remove local paragraph declarations that the named set replaces.
         def clean_text_rule(match):
