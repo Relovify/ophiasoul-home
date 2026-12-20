@@ -140,7 +140,7 @@ class ScrollMotionChecks(unittest.TestCase):
                 self.assertEqual(statement["tag"], "h2")
                 self.assertIn("statement", statement["attrs"].get("class", ""))
                 product = Page((ROOT / prefix / lang / "caio.html").read_text())
-                self.assertEqual(len(product.with_class("ml-prog")), 7)
+                self.assertEqual(len(product.with_class("ml-prog")), 8)
                 self.assertEqual(len(product.with_class("flow-node")), 3)
                 self.assertEqual(len(product.with_class("flow-pulse")), 0)
                 labels = product.with_class("flow-labels")[0]

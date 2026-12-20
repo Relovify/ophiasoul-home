@@ -124,7 +124,33 @@ calc it: IT
 
 ^ [See the calculator conditions](conditions#calculadora)
 
-== 05 · text · id=paquetes · layout=stack ==
+== 05 · curve · id=curva · long=allowed ==
+## The curve: AI task duration in tests
+
+%% Every number in this block comes from content/data/metr-time-horizons.json, METR's own data. A {name} is filled
+%% from that file by the build; never type a number here. No projection, no point METR did not measure.
+curve intro: Each dot is METR's 50% time horizon: the length of a software or machine-learning task, in a human expert's time, that a model completes about half the time.
+curve scale: We use a log scale: equal distances represent equal multiples of time. The thin line is the 95% interval.
+curve chart-label: 50% time horizon of {count} models in release order, with their 95% intervals, on a log scale of human expert time
+curve legend-frontier: Frontier model, as METR marks it
+curve legend-other: Other model METR measured
+curve axis: Human expert time · log scale
+curve tick-week: 1 week of work
+curve trend: METR's fitted trend: frontier models double their time horizon roughly every {doubling} months (95% interval, {doubling_low} to {doubling_high}).
+curve caveat: The tasks are software and machine-learning work only. METR itself says these capabilities are getting harder to measure, and recent intervals are very wide: {widest_model} is about {widest_horizon} hours, between {widest_low} and {widest_high}.
+curve forecast: This is not a forecast. It does not measure hours your team will save, and the calculator does not use it.
+curve table-summary: Read the chart as a table
+curve col-model: Model
+curve col-released: Released
+curve col-horizon: 50% time horizon
+curve col-interval: 95% interval
+curve col-frontier: Frontier, per METR
+curve yes: Yes
+curve no: No
+curve source: Source: METR, Q4 2026 capability update, {published}. METR's data under CC BY 4.0; chart by Ophiasoul.
+curve source-link: Read the original research
+
+== 06 · text · id=paquetes · layout=stack ==
 ## Packages
 
 tab: Packages
@@ -136,7 +162,7 @@ package: Custom projects :: Bigger builds after the Blueprint, scoped and priced
 
 [Explore an illustrative estimate](caio#calculator)
 
-== 06 · steps · id=recorrido · art=gears ==
+== 07 · steps · id=recorrido · art=gears ==
 ## How it works
 
 flow-labels: AI Operating Blueprint|Build|In production
@@ -148,7 +174,7 @@ flow-labels: AI Operating Blueprint|Build|In production
 - End of month 4 :: In production, with an owner on your side.
 - From month 4 :: Improvements, monthly report, change management and roadmap.
 
-== 07 · text · id=nombre ==
+== 08 · text · id=nombre ==
 ## What stays in your name
 
 - Code, accounts and data in your company's name, with exit clauses, under the three intellectual-property annexes of every proposal.
@@ -159,7 +185,7 @@ The agreed metric, what happens if it is not met and the dependencies on your si
 
 We deliver systems that we use every day to run our own company.
 
-== 08 · close · id=agenda · screens=1 ==
+== 09 · close · id=agenda · screens=1 ==
 ## Next step
 
 On the call we look at your process and, if it makes sense, agree when to start.
@@ -173,7 +199,7 @@ Prefer to tell us in writing first?
 
 [6 questions](request)
 
-== 09 · footer ==
+== 10 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Time-value calculator](caio#calculator) [Privacy notice](privacy-notice) [Conditions](conditions) [Checklist](index#lista)

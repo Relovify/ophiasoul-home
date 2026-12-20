@@ -647,7 +647,7 @@ class DesignAuditChecks(unittest.TestCase):
                 home_sections = [a["id"] for a in Page(home).elements("section")]
                 product_sections = [a["id"] for a in Page(product).elements("section")]
                 self.assertEqual(home_sections, ["b01", "work-with", "personas", "recorrido", "nosotros", "paquetes", "preguntas", "agenda"])
-                self.assertEqual(product_sections, ["b01", "partida", "direccion", "calc", "paquetes", "recorrido", "nombre", "agenda", "work-with"])
+                self.assertEqual(product_sections, ["b01", "partida", "direccion", "calc", "curva", "paquetes", "recorrido", "nombre", "agenda", "work-with"])
                 # Package names are card headings required on both pages.
                 home_section_headings = {n["text"] for n in MotionPage(home).nodes if n["tag"] in ("h1", "h2")}
                 product_section_headings = {n["text"] for n in MotionPage(product).nodes if n["tag"] in ("h1", "h2")}

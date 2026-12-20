@@ -123,7 +123,33 @@ calc it: Tecnología (TI)
 
 ^ [Consulta las condiciones.](condiciones#calculadora)
 
-== 05 · text · id=paquetes · layout=stack ==
+== 05 · curve · id=curva · long=allowed ==
+## La curva: duración de las tareas de IA en pruebas
+
+%% Every number in this block comes from content/data/metr-time-horizons.json, METR's own data. A {name} is filled
+%% from that file by the build; never type a number here. No projection, no point METR did not measure.
+curve intro: Cada punto es el horizonte al 50% que mide METR. Es la duración de una tarea de software o de aprendizaje automático, en tiempo de un experto humano, que el modelo completa más o menos la mitad de las veces.
+curve scale: La escala es logarítmica: la misma distancia es el mismo múltiplo de tiempo. La línea delgada es el intervalo del 95%.
+curve chart-label: Horizonte al 50% de {count} modelos en orden de lanzamiento, con su intervalo del 95%, en escala logarítmica de tiempo de un experto humano
+curve legend-frontier: Modelo de frontera, según METR
+curve legend-other: Otro modelo que midió METR
+curve axis: Tiempo de un experto humano · escala logarítmica
+curve tick-week: 1 semana de trabajo
+curve trend: Según la tendencia que ajusta METR, los modelos de frontera duplican su horizonte más o menos cada {doubling} meses (intervalo del 95%: de {doubling_low} a {doubling_high}).
+curve caveat: Las tareas son solo de software y de aprendizaje automático. El propio METR dice que estas capacidades son cada vez más difíciles de medir y que los intervalos recientes son muy amplios: {widest_model} ronda las {widest_horizon} horas, entre {widest_low} y {widest_high}.
+curve forecast: Esto no es un pronóstico. No mide las horas que ahorrará tu equipo, y la calculadora no lo usa.
+curve table-summary: Lee la gráfica como tabla
+curve col-model: Modelo
+curve col-released: Lanzamiento
+curve col-horizon: Horizonte al 50%
+curve col-interval: Intervalo del 95%
+curve col-frontier: Frontera, según METR
+curve yes: Sí
+curve no: No
+curve source: Fuente: METR, actualización de capacidades del cuarto trimestre de 2026, {published}. Datos de METR bajo licencia CC BY 4.0; gráfica de Ophiasoul.
+curve source-link: Lee la investigación original
+
+== 06 · text · id=paquetes · layout=stack ==
 ## Paquetes
 
 tab: Paquetes
@@ -136,7 +162,7 @@ package: Proyectos a la medida :: Desarrollos más grandes después del Anteproy
 
 [Calcula el valor para tu equipo](caio#calculator)
 
-== 06 · steps · id=recorrido · art=gears ==
+== 07 · steps · id=recorrido · art=gears ==
 ## Cómo funciona
 
 flow-labels: Anteproyecto Operativo de IA|Construcción|En producción
@@ -148,7 +174,7 @@ flow-labels: Anteproyecto Operativo de IA|Construcción|En producción
 - Cierre del mes 4 :: En producción, con un responsable de tu lado.
 - Desde el mes 4 :: Mejoras, reporte mensual, gestión del cambio y hoja de ruta.
 
-== 07 · text · id=nombre ==
+== 08 · text · id=nombre ==
 ## Lo que queda a tu nombre
 
 - Código, cuentas y datos a nombre de tu empresa, con cláusulas de salida, según los tres anexos de propiedad intelectual de cada propuesta.
@@ -159,7 +185,7 @@ La métrica acordada, lo que sucede si no se alcanza y las dependencias de tu la
 
 Entregamos sistemas que usamos todos los días para operar nuestra propia empresa.
 
-== 08 · close · id=agenda · screens=1 ==
+== 09 · close · id=agenda · screens=1 ==
 ## Siguiente paso
 
 En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
@@ -173,7 +199,7 @@ En la llamada vemos tu proceso y, si tiene sentido, acordamos cuándo empezar.
 
 [6 preguntas](https://ophiasoul.ai/solicitud)
 
-== 09 · footer ==
+== 10 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 [Calculadora de tiempo y valor](caio#calculator) [Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Lista de verificación](index#lista)
