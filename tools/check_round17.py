@@ -120,6 +120,9 @@ class Round17Checks(unittest.TestCase):
             self.assertEqual(list(zip(terms, values)), expected[lang], path)
             lead = [n["text"] for n in page.nodes if n["tag"] == "p" and faq in n["parents"]]
             self.assertEqual("Ventas anuales:" in lead, lang == "es", path)
+        # one column of rows on every screen: the tablet rule that splits a plain pair list must not split this one
+        css = {selector: body for selector, body, context in rules((ROOT / "src/site.css").read_text()) if not context}
+        self.assertIn("grid-template-columns: minmax(0, 1fr)", css["dl.pairs.company-sizes"])
         for path in build.built_html_paths(build.load_pages(None)):
             self.assertNotIn("not specified", html.unescape(path.read_text()).lower(), path)
 

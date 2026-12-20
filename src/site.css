@@ -1099,7 +1099,7 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 #preguntas .fold-body { padding: 4px 2px 24px; max-width: var(--measure); }
 #preguntas .fold-body > ul.dots { margin-bottom: var(--space-para); }
 /* the company sizes: one row per size between hairlines, the size above its range on a phone, beside it from 620 px */
-dl.pairs.company-sizes { gap: 0; margin-bottom: 0; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
+dl.pairs.company-sizes { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 0; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
 dl.pairs.company-sizes > div { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--hairline); }
 p + dl.pairs.company-sizes { margin-top: -8px; }
 @media (min-width: 620px) {
