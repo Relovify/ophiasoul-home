@@ -15,7 +15,7 @@ const LABELS = {
 };
 const LISTED = { '': 'brand', 'en': 'brand', caio: 0, 'en/caio': 0, 'explicacion-consultoria': 1, 'en/how-we-work': 1,
   'lista-de-verificacion': 3, 'en/ai-vendor-checklist': 3, 'quien-esta-detras': 4, 'en/about': 4 };
-const UNLISTED = ['condiciones', 'aviso-de-privacidad', 'en/conditions', 'en/privacy-notice'];
+const UNLISTED = ['condiciones', 'aviso-de-privacidad', 'en/conditions', 'en/privacy-notice', 'solicitud', 'en/request'];
 const FORBIDDEN = /(?:^|\/)(?:condiciones|aviso-de-privacidad|conditions|privacy-notice|solicitud|request|cuestionario-[\w-]+|questionnaire-[\w-]+|404)(?:\.html)?(?:#|$)/;
 const PAGES = [...Object.keys(LISTED), ...UNLISTED];
 const WIDTHS = [320, 360, 375, 393, 402, 480, 540, 1024, 1280, 1440];
