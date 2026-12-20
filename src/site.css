@@ -1516,12 +1516,13 @@ ol.travel-steps li:last-child::before { content: none; }
 .package-note + .conditions-link + .calculator-link { margin-top: 20px; text-align: center; }   /* caio: under the centred guarantee */
 .gross-value-note { font-size: var(--fs-body); }
 
-/* the calculator, a secondary link wherever it appears, named «Calculadora de tiempo» / "Time Calculator" and set at the
-   label step, below the text around it; the teal booking button stays the one main action */
+/* the calculator, a secondary link wherever it appears, set at the label step, below the text around it; it is named
+   «Calculadora de tiempo» / "Time Calculator" everywhere except the home hero, which keeps its sentence; the teal booking
+   button stays the one main action */
 .calculator-link a, .outcome-link a { color: var(--link); text-decoration-line: underline; }
 .calculator-link, .outcome-card p.outcome-link { font-size: var(--fs-label); line-height: var(--lh-read); }
 .outcome-link { margin: 12px 0 0; }
-[data-home] .cover-text > p.calculator-link { margin: 22px 0 32px; }
+[data-home] .cover-text > p.calculator-link { margin: 22px 0 32px; text-wrap: balance; }   /* the hero keeps its sentence; on a 320 px phone the English one breaks into two even lines */
 /* the header's calculator: its icon beside «Menú» from 360 px while the links are folded; its name is read out */
 .bar-calc { display: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px;
   color: var(--link); transition: background-color 160ms ease-out; }

@@ -1518,10 +1518,11 @@ ol.travel-steps li:last-child::before { content: none; }
 
  
 
+
 .calculator-link a, .outcome-link a { color: var(--link); text-decoration-line: underline; }
 .calculator-link, .outcome-card p.outcome-link { font-size: var(--fs-label); line-height: var(--lh-read); }
 .outcome-link { margin: 12px 0 0; }
-[data-home] .cover-text > p.calculator-link { margin: 22px 0 32px; }
+[data-home] .cover-text > p.calculator-link { margin: 22px 0 32px; text-wrap: balance; }    
  
 .bar-calc { display: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px;
   color: var(--link); transition: background-color 160ms ease-out; }

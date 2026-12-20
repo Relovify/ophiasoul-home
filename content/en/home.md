@@ -20,7 +20,7 @@ Your first AI process working in 4 months.
 
 >> [Book your call](booking:)
 
-[Time Calculator](caio#calculator)
+[Estimate what time back could be worth](caio#calculator)
 
 == 02 · text · id=work-with · layout=stack ==
 ## What we work with

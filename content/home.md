@@ -20,7 +20,7 @@ Tu primer proceso con IA funcionando en 4 meses.
 
 >> [Agenda tu llamada](booking:)
 
-[Calculadora de tiempo](caio#calculator)
+[Calcula el valor para tu equipo](caio#calculator)
 
 == 02 · text · id=work-with · layout=stack ==
 ## Con qué trabajamos
