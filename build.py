@@ -531,10 +531,10 @@ def season_on(site: dict, today: "date | None" = None) -> str:
     except ValueError:
         return ""
     return name if (today or date.today()) <= end else ""
-KINDS = ("cover", "text", "note", "steps", "calculator", "close", "footer")
-NEEDS_TITLE = ("cover", "text", "steps", "calculator", "close")
+KINDS = ("cover", "text", "note", "steps", "calculator", "curve", "close", "footer")
+NEEDS_TITLE = ("cover", "text", "steps", "calculator", "curve", "close")
 LAYOUTS = ("screens", "document")
-WIDE = ("steps", "calculator")   # kinds whose content runs the full width under the title
+WIDE = ("steps", "calculator", "curve")   # kinds whose content runs the full width under the title
 
 # ── readability limits (protocol §1.2). Change a number here, never per page. ──
 LIMITS = {
@@ -630,6 +630,157 @@ def load_calculator_data(lang: str) -> dict:
         raise ValueError(f"{path.relative_to(ROOT)}: invalid locale or status")
     return data
 
+# ── the AI curve: METR's measured time horizons as a static log-scale dot plot ──
+# Every number the section shows comes from content/data/metr-time-horizons.json (METR's own Figure 10 data):
+# no projection, no extrapolated point, no house estimate. The words live in the content file as `curve name: text`.
+CURVE_DATA = CONTENT / "data" / "metr-time-horizons.json"
+CURVE_PROSE = ("intro", "scale", "trend", "caveat", "forecast", "source")     # shown as paragraphs, checked as paragraphs
+CURVE_LABELS = (*CURVE_PROSE, "source-link", "chart-label", "legend-frontier", "legend-other", "axis", "tick-week",
+                "table-summary", "col-model", "col-released", "col-horizon", "col-interval", "col-frontier", "yes", "no")
+CURVE_SHOWN = ("source-link", "legend-frontier", "legend-other", "table-summary")   # short labels a reader sees unfolded
+CURVE_TICKS = (6, 60, 480, 2400)       # axis ticks in minutes: 6 min, 1 h, 8 h, 40 h (one week of work)
+CURVE_AXIS_MIN = 3                     # minutes; the axis ends at METR's longest task in the suite (data file)
+CURVE_MONTHS = {
+    "es": ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+           "noviembre", "diciembre"),
+    "en": ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+           "November", "December"),
+}
+
+
+def load_curve_data() -> dict:
+    data = json.loads(CURVE_DATA.read_text(encoding="utf-8"))
+    models = data["models"]
+    if len(models) != 15 or [m["released"] for m in models] != sorted(m["released"] for m in models):
+        raise ValueError(f"{CURVE_DATA.relative_to(ROOT)}: expected METR's 15 models in release order")
+    return data
+
+
+def curve_unit(minutes: float) -> str:
+    """A row is told in minutes below one hour and in hours from one hour up; its interval uses the same unit."""
+    return "min" if minutes < 60 else "h"
+
+
+def curve_number(minutes: float, unit: str) -> str:
+    """METR's minutes as shown: whole minutes; hours with one decimal below 10 h, whole hours from 10 h."""
+    value = minutes if unit == "min" else minutes / 60
+    if unit == "h" and value < 10:
+        return f"{math.floor(value * 10 + 0.5) / 10:.1f}"
+    return f"{math.floor(value + 0.5):,}"
+
+
+def curve_date(iso: str, lang: str) -> str:
+    year, month, day = (int(part) for part in iso.split("-"))
+    name = CURVE_MONTHS[lang][month - 1]
+    return f"{day} de {name} de {year}" if lang == "es" else f"{name} {day}, {year}"
+
+
+def curve_values(data: dict, lang: str) -> dict:
+    """The placeholders a label may hold, each filled from the data file."""
+    trend = data["frontier_trend"]
+    one = lambda value: f"{math.floor(value * 10 + 0.5) / 10:.1f}"
+    widest = max(data["models"], key=lambda m: m["horizon_minutes_high_95"] / m["horizon_minutes_low_95"])
+    unit = curve_unit(widest["horizon_minutes"])
+    if unit != "h":
+        raise ValueError("the widest interval is no longer told in hours; reword the `curve caveat:` line")
+    return {"count": str(len(data["models"])), "doubling": one(trend["doubling_months"]),
+            "doubling_low": one(trend["doubling_months_low_95"]), "doubling_high": one(trend["doubling_months_high_95"]),
+            "widest_model": widest["model"], "widest_horizon": curve_number(widest["horizon_minutes"], unit),
+            "widest_low": curve_number(widest["horizon_minutes_low_95"], unit),
+            "widest_high": curve_number(widest["horizon_minutes_high_95"], unit),
+            "published": curve_date(data["published"], lang)}
+
+
+def curve_text(template: str, values: dict) -> str:
+    return re.sub(r"\{([a-z_]+)\}", lambda m: values[m.group(1)], template)
+
+
+def curve_svg(rows: list[dict], labels: dict, values: dict, axis_max: float, wide: bool) -> str:
+    """One chart drawing. The phone drawing puts each model's name above its row; the wide one beside it."""
+    esc = html.escape
+    width, x0, x1 = (720, 212, 630) if wide else (240, 4, 184)
+    row_h, top = (28, 8) if wide else (36, 8)
+    span = math.log(axis_max / CURVE_AXIS_MIN)
+    x = lambda minutes: x0 + (x1 - x0) * math.log(min(max(minutes, CURVE_AXIS_MIN), axis_max) / CURVE_AXIS_MIN) / span
+    bottom = top + row_h * len(rows)
+    axis_lines = [labels["axis"]] if wide else labels["axis"].split(" · ")   # a phone puts the axis name on two lines
+    height = bottom + 30 + 15 * len(axis_lines)
+    parts = [f'<svg class="curve-chart {"curve-wide" if wide else "curve-narrow"}" viewBox="0 0 {width} {height}" '
+             f'role="img" aria-label="{esc(curve_text(labels["chart-label"], values), quote=True)}" focusable="false" '
+             f'data-axis-min="{CURVE_AXIS_MIN}" data-axis-max="{axis_max:g}" data-x0="{x0}" data-x1="{x1}">']
+    for tick in CURVE_TICKS:
+        tx = f"{x(tick):.1f}"
+        unit = curve_unit(tick)
+        text = f"{tick if unit == 'min' else tick // 60} {unit}"     # a tick is a round number: 6 min, 1 h, 8 h, 40 h
+        parts.append(f'<line class="curve-grid" x1="{tx}" x2="{tx}" y1="{top}" y2="{bottom}"/>'
+                     f'<text class="curve-tick" x="{tx}" y="{bottom + 16}" text-anchor="middle" data-minutes="{tick}">{text}</text>')
+        if tick == CURVE_TICKS[-1]:
+            parts.append(f'<text class="curve-tick curve-tick-note" x="{tx}" y="{bottom + 31}" text-anchor="middle">{esc(labels["tick-week"])}</text>')
+    parts.append(f'<line class="curve-base" x1="{x0}" x2="{x1}" y1="{bottom}" y2="{bottom}"/>')
+    for index, row in enumerate(rows):
+        y = top + row_h * index
+        cy = y + (14 if wide else 25)
+        unit = curve_unit(row["horizon_minutes"])
+        mid, low, high = row["horizon_minutes"], row["horizon_minutes_low_95"], row["horizon_minutes_high_95"]
+        past = high > axis_max
+        name = f'{esc(row["model"])} · {curve_number(mid, unit)} {unit}'
+        cx, lx, hx = x(mid), x(low), x(high) - (7 if past else 0)
+        r = 4.5
+        attrs = (f'data-model="{esc(row["model"], quote=True)}" data-released="{row["released"]}" '
+                 f'data-minutes="{mid:g}" data-low="{low:g}" data-high="{high:g}" '
+                 f'data-frontier="{"true" if row["frontier"] else "false"}"')
+        label = (f'<text class="curve-name" x="{x0 - 16}" y="{cy + 4.5}" text-anchor="end">{name}</text>' if wide else
+                 f'<text class="curve-name" x="{x0}" y="{y + 12}">{name}</text>')
+        # the interval runs from its low end to its high end, broken round the dot so a hollow dot stays hollow
+        line = "".join(f'<line class="curve-interval" x1="{a:.1f}" x2="{b:.1f}" y1="{cy}" y2="{cy}"/>'
+                       for a, b in ((lx, cx - r - 1.5), (cx + r + 1.5, hx)) if b > a)
+        arrow = (f'<path class="curve-arrow" d="M{x1:.1f} {cy}l-8 -4.5v9z"/>'
+                 f'<text class="curve-past" x="{x1 + 7}" y="{cy + 4.5}">{curve_number(high, unit)} {unit}</text>' if past else "")
+        dot = (f'<circle class="curve-dot{"" if row["frontier"] else " curve-dot-open"}" cx="{cx:.1f}" cy="{cy}" r="{r}"/>')
+        parts.append(f'<g class="curve-row{" past-axis" if past else ""}" {attrs}>{label}{line}{arrow}{dot}</g>')
+    for n, words_ in enumerate(axis_lines):
+        parts.append(f'<text class="curve-axis" x="{(x0 + x1) / 2:.0f}" y="{bottom + 44 + 15 * n}" text-anchor="middle">{esc(words_)}</text>')
+    parts.append('</svg>')
+    return "".join(parts)
+
+
+def render_curve(items: list[dict], ext: str, lang: str) -> str:
+    """The definition, the chart, the trend and the caveats, then the same rows as a table, then the source."""
+    labels = {it["id"]: it["text"] for it in items if it["type"] == "curve-label"}
+    data = load_curve_data()
+    values = curve_values(data, lang)
+    esc = html.escape
+    text = lambda key: inline(curve_text(labels[key], values), ext)
+    rows = data["models"]
+    axis_max = data["longest_task_minutes"]
+    dot = lambda open_: (f'<svg class="curve-key" viewBox="0 0 12 12" aria-hidden="true" focusable="false">'
+                         f'<circle class="curve-dot{" curve-dot-open" if open_ else ""}" cx="6" cy="6" r="4.5"/></svg>')
+    legend = (f'<ul class="curve-legend"><li>{dot(False)}{esc(labels["legend-frontier"])}</li>'
+              f'<li>{dot(True)}{esc(labels["legend-other"])}</li></ul>')
+    figure = (f'<figure class="curve-figure">{legend}'
+              f'{curve_svg(rows, labels, values, axis_max, wide=False)}{curve_svg(rows, labels, values, axis_max, wide=True)}'
+              f'</figure>')
+    body_rows = []
+    for row in rows:
+        unit = curve_unit(row["horizon_minutes"])
+        cell = lambda key: f'<td data-label="{esc(labels[key], quote=True)}">'   # the column name, shown on a phone
+        body_rows.append(
+            f'<tr data-model="{esc(row["model"], quote=True)}"><th scope="row">{esc(row["model"])}</th>'
+            f'{cell("col-released")}<time datetime="{row["released"]}">{curve_date(row["released"], lang)}</time></td>'
+            f'{cell("col-horizon")}{curve_number(row["horizon_minutes"], unit)} {unit}</td>'
+            f'{cell("col-interval")}{curve_number(row["horizon_minutes_low_95"], unit)}–{curve_number(row["horizon_minutes_high_95"], unit)} {unit}</td>'
+            f'{cell("col-frontier")}{esc(labels["yes"] if row["frontier"] else labels["no"])}</td></tr>')
+    heads = "".join(f'<th scope="col">{esc(labels[key])}</th>'
+                    for key in ("col-model", "col-released", "col-horizon", "col-interval", "col-frontier"))
+    table = (f'<details class="fold curve-table-fold"><summary>{esc(labels["table-summary"])}</summary><div class="fold-body">'
+             f'<table class="curve-table"><thead><tr>{heads}</tr></thead><tbody>{"".join(body_rows)}</tbody></table></div></details>')
+    source = (f'<p class="small curve-source">{text("source")} '
+              f'<a href="{esc(data["post_url"], quote=True)}" hreflang="en">{esc(labels["source-link"])}</a></p>')
+    return (f'<div class="curve" data-curve>'
+            f'<p>{text("intro")}</p><p>{text("scale")}</p>{figure}'
+            f'<p>{text("trend")}</p><p>{text("caveat")}</p><p>{text("forecast")}</p>'
+            f'{table}{source}</div>')
+
 # A block header: `== 03 · text ==`, with options after the kind: `== 03 · text · id=nombre · long=allowed ==`.
 # The separator (· or - or |) has a space on each side, so a name may hold a hyphen.
 HEADER_RE = re.compile(r"^==\s*(\d+)\s+(?:·|-|\|)\s+([a-z]+)((?:\s+(?:·|-|\|)\s+(?:[a-z]+=[^\s·|=]+|float))*)\s*==\s*$")
@@ -638,7 +789,7 @@ OPTION_KEYS = ("id", "long", "art", "screens", "layout", "float")   # screens=1|
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 KEY_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")   # *a key phrase*, not **strong**
-SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |field |result |weeks:|pill:|of:|tab:|flow-labels:|mid-focus:|package:|package-note:|answer:|legend:|outcome:|phase:|tag:|mark-alt:|carousel-pause:)")
+SPECIAL_RE = re.compile(r"^(#{1,3} |- |\d+\. |>|\^\^ |\^\? |\^ |! |\+\+\+|==|%%|label:|calc |curve |field |result |weeks:|pill:|of:|tab:|flow-labels:|mid-focus:|package:|package-note:|answer:|legend:|outcome:|phase:|tag:|mark-alt:|carousel-pause:)")
 
 
 class Problem:
@@ -829,6 +980,12 @@ def parse_body(lines: list[str], number: str, errors: list) -> list[dict]:
             if not sep:
                 errors.append((number, "structure", "a calculator label needs `calc name: text`"))
             items.append({"type": "calc-label", "id": key.strip(), "text": text.strip()})
+            i += 1
+        elif line.startswith("curve "):      # a word of the AI curve: `curve name: text`, see CURVE_LABELS
+            key, sep, text = line[6:].partition(":")
+            if not sep:
+                errors.append((number, "structure", "a curve label needs `curve name: text`"))
+            items.append({"type": "curve-label", "id": key.strip(), "text": text.strip()})
             i += 1
         elif line.startswith("of:"):         # the word between two numbers on a dial: `of: de` → «240 h de 960 h»
             items.append({"type": "of", "text": line[3:].strip()})
@@ -1177,6 +1334,14 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                         check_text_unit(value, f"a {t} line", number, out, name, lim)
                     # Tag explanations share one selected panel. All remain readable without JS.
                     shown += words(it["values"][0]) if t == "tag" else sum(words(v) for v in it["values"][1:])
+                elif t == "curve-label" and it["id"] in CURVE_PROSE + CURVE_SHOWN:
+                    # the curve's paragraphs are checked as paragraphs, with their numbers filled from the data file
+                    filled = curve_text(it["text"], curve_values(load_curve_data(), meta.get("lang", "es")))
+                    if it["id"] in CURVE_PROSE:
+                        check_text_unit(filled, "a paragraph", number, out, name, lim)
+                        if it["id"] != "source":
+                            prose += words(filled)
+                    shown += words(filled)
                 elif t == "field":
                     shown += words(it["label"]) + words(it.get("hint", ""))
                 elif t == "result":
@@ -1262,6 +1427,28 @@ def check_page(page: dict, outputs: dict[str, str], anchors: dict[str, set], not
                 out.append(Problem(name, number, "structure", "the text holds an HTML tag; content files are plain text and the marks in content/README.md"))
         if kind == "steps" and not any(it["type"] == "pairs" for it in flat):
             out.append(Problem(name, number, "structure", "a `steps` block needs its steps as `- when :: what happens` lines"))
+        if kind != "curve" and any(it["type"] == "curve-label" for it in flat):
+            out.append(Problem(name, number, "structure", "`curve` lines belong only in a `curve` block"))
+        if kind == "curve":
+            ids = [it["id"] for it in flat if it["type"] == "curve-label"]
+            if sorted(ids) != sorted(CURVE_LABELS):
+                out.append(Problem(name, number, "structure", f"the curve needs each label once: {', '.join(CURVE_LABELS)}"))
+            elif any(it["type"] not in ("title", "curve-label") for it in flat):
+                out.append(Problem(name, number, "structure", "a `curve` block holds its title and `curve name: text` lines only"))
+            else:
+                for it in flat:
+                    if it["type"] == "curve-label":
+                        # the only digits a curve line may type: the two levels METR measures, the licence, the
+                        # update's name, and the one week under the last tick
+                        bare = re.sub(r"50 ?%|95 ?%|CC BY 4\.0|Q4 2026|trimestre de 2026", "", it["text"])
+                        if it["id"] == "tick-week":
+                            bare = re.sub(r"^1 ", "", bare)
+                        if re.search(r"\d", bare):
+                            out.append(Problem(name, number, "structure", f"`curve {it['id']}:` types a number; "
+                                                                           "numbers come from the data file through a {name}"))
+                        unknown = set(re.findall(r"\{([a-z_]+)\}", it["text"])) - set(curve_values(load_curve_data(), meta.get("lang", "es")))
+                        if unknown:
+                            out.append(Problem(name, number, "structure", f"`curve {it['id']}:` names no value: {', '.join(sorted(unknown))}"))
         if kind == "calculator":
             ids = [it["id"] for it in flat if it["type"] == "calc-label"]
             if sorted(ids) != sorted(CALC_LABELS):
@@ -2015,6 +2202,10 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
                                  + f'<p class="is">{inline(c, ext)}</p></div>' for i, (_, b, c) in enumerate(rows))
                 parts.append('<div class="capabilities"><ul class="tags">' + buttons + '</ul><div class="tagpanel" id="tagpanel" aria-live="polite">' + panels + '</div></div>')
             continue
+        if t == "curve-label":
+            if "__CURVE__" not in parts:
+                parts.append("__CURVE__")
+            continue
         if t == "calc-label":
             if not calc_done:
                 calc_done = True
@@ -2131,6 +2322,8 @@ def render_items(items: list[dict], ext: str, assets: str, kind: str, cta_icon: 
         elif t == "pill":
             parts.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" alt=""><b>{inline(it["text"], ext)}</b></span>')
 
+    if "__CURVE__" in parts:
+        parts[parts.index("__CURVE__")] = render_curve(items, ext, lang)
     if seen_calc:
         calc_index = parts.index("__CALC__")
         parts[calc_index] = render_calculator(items, ext, lang)
@@ -2693,8 +2886,8 @@ def main(argv: list[str] | None = None) -> int:
         if path.name == "index.html":
             for error in check_home_html(text):
                 sys.exit(f"build.py: {path.relative_to(ROOT)}: {error}; refusing")
-        if path.name == "caio.html" and text.count('class="ml-prog"') != 7:
-            sys.exit(f"build.py: {path.relative_to(ROOT)} needs 7 progress drawings; refusing")
+        if path.name == "caio.html" and text.count('class="ml-prog"') != 8:
+            sys.exit(f"build.py: {path.relative_to(ROOT)} needs 8 progress drawings; refusing")
         published_indexed = path.relative_to(ROOT).as_posix() in INDEXED
         if not published_indexed and not re.search(r'<meta name="robots" content="noindex(?:, nofollow)?">', text):
             sys.exit(f"build.py: {path.name} would be built without noindex; refusing")
