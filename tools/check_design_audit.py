@@ -1256,7 +1256,7 @@ if (true) /a\/\/b/.test(url); // remove'''
         self.assertIn("transition: border-color 180ms ease-out", css_rules[".estimate.realistic.estimate-ivory"])
         self.assertIn("width: 44px; height: 44px", css_rules[".calc-step"])
         self.assertIn("grid-template-columns: 44px minmax(0, 8rem) 44px", css_rules[".stepper"])
-        reduced = {selector: body for selector, body, context in parsed_rules if context == ("@media (prefers-reduced-motion: reduce)",)}
+        reduced = {selector: body for selector, body, context in parsed_rules if context == ("@media screen and (prefers-reduced-motion: reduce)",)}
         self.assertIn("transition-duration: 0ms !important", reduced[".size-card, .size-check, .estimate.realistic.estimate-ivory, .department-bar > span, .share-track > span"])
         self.assertFalse(any("path-" in selector for selector, _, _ in parsed_rules))
 
