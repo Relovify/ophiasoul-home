@@ -963,6 +963,11 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 @media (width < 30em) {
   .flow-labels li { font-size: 12px; }
 }
+/* under 360 px the card's 28 px padding leaves each label column narrower than its longest word («Anteproyecto»):
+   the line and its labels reach 20 px into the padding, so the three columns stay equal and under their nodes */
+@media (width < 22.5em) {
+  .product-band:not(.calculator):not(#paquetes) > .wrap .offer-flow { margin-inline: -20px; }
+}
 @media screen {
   .slide.close.scroll-band { background: #0B0B17; color: var(--ink); }
 }

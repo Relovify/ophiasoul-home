@@ -963,6 +963,11 @@ svg.ml-prog path { vector-effect: non-scaling-stroke; }
 @media (width < 30em) {
   .flow-labels li { font-size: 12px; }
 }
+ 
+
+@media (width < 22.5em) {
+  .product-band:not(.calculator):not(#paquetes) > .wrap .offer-flow { margin-inline: -20px; }
+}
 @media screen {
   .slide.close.scroll-band { background: #0B0B17; color: var(--ink); }
 }
