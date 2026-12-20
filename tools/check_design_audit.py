@@ -670,7 +670,7 @@ class DesignAuditChecks(unittest.TestCase):
                 self.assertNotIn("60 days later" if lang else "60 días después", product)
                 self.assertNotIn("By mid-sized we mean" if lang else "Por empresa mediana entendemos",
                                  " ".join(n["text"] for n in MotionPage(product).nodes if n["tag"] == "p"))
-                self.assertIn("USD 5 million to 100 million in annual revenue." if lang else "Ventas de MXN 95 a 1,900 millones al año.", product.split('id="calc"', 1)[1].split("</section>", 1)[0])
+                self.assertIn("USD 5 million to 100 million in annual revenue." if lang else "Ventas de más de MXN 95 millones y hasta 1,900 millones al año.", product.split('id="calc"', 1)[1].split("</section>", 1)[0])
                 self.assertIn(build.company_sizes("en" if lang else "es"), html.unescape(home))
                 self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime dirige contigo el programa de IA a tiempo parcial.", product)
                 if lang:
