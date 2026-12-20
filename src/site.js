@@ -334,21 +334,27 @@
     pauseArt();
   });
 
-  /* «Pausar movimiento» / "Pause motion": one control, repeated beside each section with a loop, for the whole page */
+  /* «Pausar movimiento» / "Pause motion": one quiet control in the footer that holds every loop on the page (the hero,
+     the connectors, the flow line, the closing gears, the request art and the logo strips) for the rest of the visit.
+     It sits in the footer only, never inside a section, and only on a page where something besides the logo strip
+     moves by itself: each logo strip carries its own pause at its corner. */
   var english = /^en/.test(root.lang || (root.getAttribute ? root.getAttribute('lang') : '') || '');
   var motionWords = english ? ['Pause motion', 'Resume motion'] : ['Pausar movimiento', 'Reanudar movimiento'];
-  var motionButtons = [];
+  var motionLabels = [];
   function showMotionState() {
     root.classList.toggle('motion-paused', motionPaused);
-    motionButtons.forEach(function (button) { button.textContent = motionWords[motionPaused ? 1 : 0]; });
+    motionLabels.forEach(function (label) { label.textContent = motionWords[motionPaused ? 1 : 0]; });
   }
-  /* placed right under the phase or step connectors, and at the end of the closing section's text */
-  Array.prototype.forEach.call(document.querySelectorAll('[data-home] #recorrido .home-phases, .product-band#recorrido .travel-steps, .slide.close.layered .body'), function (anchor) {
+  var footWrap = document.querySelector('footer.foot .wrap');
+  if (footWrap && document.querySelector('.slide.cover.layered, .home-phases, .offer-flow, .travel-steps, .slide.close.layered, .intake-art')) {
     var row = document.createElement('p');
     row.className = 'motion-control';
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'motion-toggle';
+    button.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path class="i-pause" d="M3 2v8M9 2v8" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-play" d="M3 1l8 5-8 5z" fill="currentColor"/></svg>';
+    var label = document.createElement('span');
+    button.appendChild(label);
     button.addEventListener('click', function () {
       motionPaused = !motionPaused;
       try { window.sessionStorage.setItem(motionKey, motionPaused ? 'paused' : 'running'); } catch (error) { /* the choice lasts this page only */ }
@@ -357,10 +363,11 @@
       Array.prototype.forEach.call(document.querySelectorAll('.intake-art'), function (art) { art.classList.toggle('art-paused', motionPaused); });
     });
     row.appendChild(button);
-    if (anchor.classList.contains('body')) anchor.appendChild(row);
-    else anchor.after(row);
-    motionButtons.push(button);
-  });
+    var footLinks = footWrap.querySelector('.foot-links');
+    if (footLinks) footLinks.after(row);
+    else footWrap.insertBefore(row, footWrap.querySelector('.pill'));
+    motionLabels.push(label);
+  }
   showMotionState();
 
   /* The comp's three ray depths and outgoing light packets. Geometry and text mask are cached. */
