@@ -41,6 +41,7 @@ PREVIEW = ROOT / "preview"
 PRIVATE_NAMES = ("James", "Maru")
 STANDALONE_HTML = ("404.html", "solicitud.html", "en/request.html", "cuestionario-clickfocus.html", "questionnaire-joe-sampson.html")
 STANDALONE_FORMS = STANDALONE_HTML[1:]   # the four pages with headings and text; 404 takes only the tokens
+REQUEST_FORMS = {"solicitud.html": "en/request.html", "en/request.html": "solicitud.html"}   # each form and its twin
 # Sizes and gaps a standalone page may not set in its own <style>: they come from the standalone-type block of
 # src/site.css, so every page keeps the same headings and spacing.
 STANDALONE_OWNED = {
@@ -333,6 +334,10 @@ def check_home_html(source: str) -> list[str]:
     expected = ["b01", "work-with", "personas", "recorrido", "nosotros", "paquetes", "preguntas", "agenda"]
     if re.findall(r'<section\b[^>]*\bid="([^"]+)"', source) != expected:
         errors.append("home section order differs from the approved structure")
+    # the FAQ is counted in the page body; the header's one disclosure is the menu
+    body = source.split("<main", 1)[-1].split("</main>", 1)[0]
+    if len(re.findall(r'<details\b', source)) != len(re.findall(r'<details\b', body)) + 1 or '<details class="menu">' not in source:
+        errors.append("home needs exactly one header menu disclosure")
     for pattern, count, name in ((r'<h1\b', 1, "h1"), (r'<details\b', 7, "FAQ items"),
                                  (r'<summary\b', 7, "FAQ summaries"), (r'<button\b[^>]*\bdata-tag=', 9, "tag buttons"),
                                  (r'<button\b[^>]*class="logo-toggle"', 1, "carousel toggle"),
@@ -344,7 +349,7 @@ def check_home_html(source: str) -> list[str]:
                                  (r'<svg class="capability-icon"', 9, "capability icons"),
                                  (r'<button[^>]+class="outcome-toggle"', 0, "outcome controls"),
                                  (r'<article class="outcome-card float-card"', 3, "always-visible outcome cards")):
-        if len(re.findall(pattern, source)) != count:
+        if len(re.findall(pattern, body if name in ("FAQ items", "FAQ summaries") else source)) != count:
             errors.append(f"home needs {count} {name}")
     if 'id="tagpanel" aria-live="polite"' not in source:
         errors.append("home tag panel needs polite live updates")
@@ -2117,6 +2122,25 @@ def anchor_icon(name: str, kind: str = "text") -> str:
 
 PACKAGE_ICONS = ("clipboard-list", "waypoints", "blocks")
 CALCULATOR_NAV = {"es": "Calculadora", "en": "Calculator"}
+# The header menu: five links, flat, in the same order in both languages (page key, fragment, label). The logo links
+# home and the call to action stays a separate button. Legal pages, request forms and questionnaires never go here.
+# On the product page the first link is the current page, never the calculator fragment.
+HEADER_MENU = {
+    "es": (("caio", "", "Dirección de IA"), ("explicacion-consultoria", "", "Cómo trabajamos"),
+           ("caio", "#calculator", CALCULATOR_NAV["es"]), ("lista-de-verificacion", "", "Lista de verificación"),
+           ("quien-esta-detras", "", "Quién está detrás")),
+    "en": (("en/caio", "", "AI leadership"), ("en/how-we-work", "", "How we work"),
+           ("en/caio", "#calculator", CALCULATOR_NAV["en"]), ("en/ai-vendor-checklist", "", "Vendor checklist"),
+           ("en/about", "", "About")),
+}
+HEADER_NAMES = {   # accessible names; the visible words are the button's «Menú» and the letters of each language
+    "es": {"home": "Ophiasoul, inicio", "nav": "Navegación principal", "menu": "Menú principal", "button": "Menú",
+           "here": "Español, idioma actual", "other": "Inglés, cambiar idioma"},
+    "en": {"home": "Ophiasoul, home", "nav": "Main navigation", "menu": "Main menu", "button": "Menu",
+           "here": "English, current language", "other": "Spanish, change language"},
+}
+MENU_ICON = line_icon("menu-icon", '<line x1="4" x2="20" y1="6" y2="6" /> <line x1="4" x2="20" y1="12" y2="12" /> '
+                                   '<line x1="4" x2="20" y1="18" y2="18" />')
 TEXT_ICONS = {"partida": "network", "direccion": "compass", "nombre": "folder-key"}   # caio's three text cards
 CHEVRON = line_icon("fold-chevron", LUCIDE_ICONS["chevron-down"])
 
@@ -2351,6 +2375,64 @@ def offer_flow(items: list[dict]) -> str:
             '<ol class="flow-labels">' + ''.join('<li>' + html.escape(label) + '</li>' for label in labels) + '</ol></div>')
 
 
+def season_cta_icon(site: dict, assets: str) -> str:
+    """The season's flower on the header's call to action, while the season runs."""
+    season = season_on(site)
+    until = html.escape(site.get("season-until", ""), quote=True)
+    return (f'<img class="cta-season" src="{assets}{SEASONS[season][0]}" width="175" height="176" '
+            f'alt="" aria-hidden="true" data-until="{until}">' if season else "")
+
+
+def site_header(lang: str, here: str, ext: str, assets: str, page_key: str, alt_key: str, site: dict, cta_icon: str,
+                tone: str = "light", is_home: bool = False, is_caio: bool = False, known: set | None = None) -> str:
+    """The header every page shares, built pages and the request forms alike."""
+    # the header, sticky from the top on every page: the mark (the home link), the calculator icon on the phone, the
+    # menu (five links and the language switch; one row when it fits, else a «Menú» disclosure) and the call to action
+    names = HEADER_NAMES[lang]
+    brand_inner = (f'<picture><source type="image/webp" srcset="{assets}{MARK_NAV_WEBP}"><img class="bar-mark" width="32" height="32" src="{assets}{MARK_NAV}" alt=""></picture>'
+                   f'<span class="wordmark-text">Ophiasoul</span>')
+    name_tag = (f'<a class="wordmark" href="{href_to(target_key(here, "index"), ext, here)}" aria-label="{names["home"]}"'
+                + (' aria-current="page"' if is_home else "") + f'>{brand_inner}</a>')
+    other = "en" if lang == "es" else "es"
+    code, _, group = LANG_NAMES[lang]
+    o_code = LANG_NAMES[other][0]
+    # the language switch: the flag and the letters; the name says which is current (never aria-current). It shows
+    # only when the other language exists in this build (an English hold removes content/en/)
+    switch = "" if known is not None and alt_key not in known else (f'<nav class="lang" aria-label="{group}">'
+              f'<a class="lang-on" href="{href_to(page_key, ext, here)}" hreflang="{lang}" aria-label="{names["here"]}">{FLAGS[lang]}<span class="lang-code" aria-hidden="true">{code}</span></a>'
+              f'<a class="lang-to" href="{href_to(alt_key, ext, here)}" hreflang="{other}" aria-label="{names["other"]}">{FLAGS[other]}<span class="lang-code" aria-hidden="true">{o_code}</span></a></nav>')
+    menu_items = []
+    for key, fragment, text in HEADER_MENU[lang]:
+        if known is not None and key not in known:
+            continue
+        if key == page_key and fragment:
+            href = fragment   # the calculator on its own page: a same-page jump, never the current page
+        else:
+            href = href_to(key, ext, here) + fragment
+        current = ' aria-current="page"' if key == page_key and not fragment else ""
+        menu_items.append(f'<li><a href="{html.escape(href, quote=True)}"{current}>{html.escape(text, quote=False)}</a></li>')
+    menu = (f'<details class="menu"><summary aria-label="{names["menu"]}">{MENU_ICON}<span>{names["button"]}</span></summary>'
+            f'<div class="menu-panel"><nav class="menu-nav" aria-label="{names["nav"]}"><ul>{"".join(menu_items)}</ul></nav>{switch}</div></details>')
+    cta_text, cta_short, cta_href = (site.get(f"header-cta-{lang}", ""), site.get(f"header-cta-{lang}-short", ""),
+                                     booking_href(site, lang))
+    head_cta = ""
+    if cta_text and cta_href:
+        label = html.escape(cta_text, quote=False)
+        if cta_short:
+            label = (f'<span class="cta-full">{label}</span>'
+                     f'<span class="cta-short">{html.escape(cta_short, quote=False)}</span>')
+        head_cta = render_cta(label, cta_href, cta_icon, " cta-head" + (" has-short" if cta_short else ""))
+    # the calculator icon beside «Menú» while the links are folded (from 360 px); in the row the menu's third link
+    # takes its place. Its name is kept for screen readers.
+    calc_name = CALCULATOR_NAV[lang]
+    calc_href = ("#calculator" if is_caio else href_to(target_key(here, "caio"), ext, here) + "#calculator")
+    calc_link = (f'<a class="bar-calc" href="{html.escape(calc_href, quote=True)}">'
+                 + line_icon("bar-calc-icon", LUCIDE_ICONS["calculator"])
+                 + f'<span class="bar-calc-text">{calc_name}</span></a>')
+    return (f'<header class="bar" data-tone="{tone}">\n    <div class="wrap">\n      <div class="bar-row">'
+            f'{name_tag}{calc_link}{menu}{head_cta}</div>\n    </div>\n  </header>')
+
+
 def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: dict | None = None,
                 known: set | None = None) -> str:
     global LINK_DIR, BOOKING_HREF, UP
@@ -2363,9 +2445,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
     up = "../" * ((here.count("/") + 1 if here else 0) + (2 if preview else 0))
     assets = up + "assets/"
     season = season_on(site)
-    until = html.escape(site.get("season-until", ""), quote=True)
-    cta_icon = (f'<img class="cta-season" src="{assets}{SEASONS[season][0]}" width="175" height="176" '
-                f'alt="" aria-hidden="true" data-until="{until}">' if season else "")
+    cta_icon = season_cta_icon(site, assets)
     UP = up
     favicon = up + "favicon.png"
     is_home = Path(meta["output"]).stem == "index"
@@ -2487,36 +2567,11 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
                 rows.append(f'<span class="pill"><img class="chip" width="28" height="28" src="{assets}{CHIP}" loading="lazy" decoding="async" alt=""><b>{inline(it["text"], ext)}</b></span>')
         foot = (("" if is_home else logo_strip(lang, assets)) + '<footer class="foot">\n    <div class="wrap">\n      <i class="accent-line"></i>\n      '
                 + "\n      ".join(rows) + "\n    </div>\n  </footer>")
-    # the header: the mark and the name (the home link), the language switch, and the call to action on every page
-    brand_inner = (f'<picture><source type="image/webp" srcset="{assets}{MARK_NAV_WEBP}"><img class="bar-mark" width="32" height="32" src="{assets}{MARK_NAV}" alt=""></picture>'
-                   f'<span class="wordmark-text">Ophiasoul</span>')
-    name_tag = (f'<span class="wordmark">{brand_inner}</span>' if is_home
-                else f'<a class="wordmark" href="{href_to(target_key(here, "index"), ext, here)}">{brand_inner}</a>')
     alt_out = meta.get("alt") or LANG_HOME["en" if lang == "es" else "es"]
-    alt_key = target_key("", alt_out[:-5])
-    other = "en" if lang == "es" else "es"
-    code, word, group = LANG_NAMES[lang]
-    o_code, o_word, _ = LANG_NAMES[other]
-    # the switch shows only when the other language exists in this build (an English hold removes content/en/)
-    switch = "" if known is not None and alt_key not in known else (f'<nav class="lang" aria-label="{group}">'
-              f'<span class="lang-on" aria-current="page" lang="{lang}" title="{word}">{FLAGS[lang]}<span class="vh">{word}</span></span>'
-              f'<a class="lang-to" href="{href_to(alt_key, ext, here)}" lang="{other}" hreflang="{other}" title="{o_word}">{FLAGS[other]}<span class="vh">{o_word}</span></a></nav>')
-    cta_text, cta_short, cta_href = (site.get(f"header-cta-{lang}", ""), site.get(f"header-cta-{lang}-short", ""),
-                                     booking_href(site, lang))
-    head_cta = ""
-    if cta_text and cta_href:
-        label = html.escape(cta_text, quote=False)
-        if cta_short:
-            label = (f'<span class="cta-full">{label}</span>'
-                     f'<span class="cta-short">{html.escape(cta_short, quote=False)}</span>')
-        head_cta = render_cta(label, cta_href, cta_icon, " cta-head" + (" cta-outline" if is_home else "") + (" has-short" if cta_short else ""))
-    # the calculator, one secondary link on every page; under 480 px it shows its icon and keeps its name for readers
-    calc_name = CALCULATOR_NAV[lang]
-    calc_href = ("#calculator" if is_caio else href_to(target_key(here, "caio"), ext, here) + "#calculator")
-    calc_link = (f'<a class="bar-calc" href="{html.escape(calc_href, quote=True)}">'
-                 + line_icon("bar-calc-icon", LUCIDE_ICONS["calculator"])
-                 + f'<span class="bar-calc-text">{calc_name}</span></a>')
-    bar_end = f'<div class="bar-end">{calc_link}{switch}{head_cta}</div>'
+    # home starts dark over the hero (and stays dark without the script); every other page is ivory
+    header = site_header(lang, here, ext, assets, target_key("", meta["output"][:-5]), target_key("", alt_out[:-5]),
+                         site, cta_icon, "dark" if is_home and ground in ("mix", "dark") else "light",
+                         is_home, is_caio, known)
 
     lane = "lane: light" if ground == "light" else f"ground: {ground}"
     indexed = not preview and meta["output"] in INDEXED
@@ -2584,11 +2639,7 @@ def render_page(page: dict, ground: str, preview: bool, art: str = "off", site: 
 <body>
 <a class="skip-link" href="#main-content">{"Saltar al contenido principal" if lang == "es" else "Skip to main content"}</a>
 <div class="frame">
-  <header class="bar">
-    <div class="wrap">
-      <div class="bar-row">{name_tag}{bar_end}</div>
-    </div>
-  </header>
+  {header}
 
   <main id="main-content" tabindex="-1">
   {joined}
@@ -2810,9 +2861,18 @@ def main(argv: list[str] | None = None) -> int:
     for name in STANDALONE_HTML:
         path = ROOT / name
         source = path.read_text(encoding="utf-8")
-        if name in ("solicitud.html", "en/request.html"):
-            # These standalone forms remain their own source. Change presentation only.
-            source = html_flag(source, "data-request")
+        if name in REQUEST_FORMS:
+            # These standalone forms remain their own source. Change presentation only: the form, its fields and
+            # its script are untouched. The header is the one every page shares (the five links, the flag and
+            # its letters, the calculator icon, sticky); the forms are never in the menu and carry no aria-current.
+            form_dir = posixpath.dirname(name)
+            form_assets = "../" * (form_dir.count("/") + 1 if form_dir else 0) + "assets/"
+            form_key, twin_key = (target_key("", form[:-5]) for form in (name, REQUEST_FORMS[name]))
+            header = site_header("en" if name.startswith("en/") else "es", form_dir, "", form_assets, form_key, twin_key,
+                                 site, season_cta_icon(site, form_assets),
+                                 known={target_key("", p["meta"]["output"][:-5]) for p in pages if p["meta"].get("output")}
+                                 | {target_key("", f[:-5]) for f in REQUEST_FORMS if (ROOT / f).is_file()})
+            source = re.sub(r'<header class="bar"[^>]*>.*?</header>', lambda _: header, source, count=1, flags=re.S)
             source = source.replace('class="step"', 'class="step float-card"')
             source = source.replace('class="intake-shell"', 'class="intake-shell middle-band"')
             source = re.sub(r'\.intake-panel\{position:relative;isolation:isolate\}.*?(?=select\{)', '', source, flags=re.S)
@@ -2849,6 +2909,8 @@ def main(argv: list[str] | None = None) -> int:
         source = re.sub(r'<style id="type-system">.*?</style>\s*', "", source, flags=re.S)
         if name in STANDALONE_FORMS:
             source = html_flag(source, "data-standalone")
+        if name in REQUEST_FORMS:
+            source = html_flag(source, "data-request")   # the request surface's own mark, last on <html>
         source = source.replace("</head>", '<style id="type-system">\n' + type_css + '\n</style>\n</head>', 1)
         # Remove local paragraph declarations that the named set replaces.
         def clean_text_rule(match):

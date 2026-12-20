@@ -16,8 +16,8 @@ assert.equal(configs[0].form_id, configs[1].form_id);
 assert.equal(configs[0].tags, configs[1].tags);
 assert.equal(configs[1].endpoint, undefined, 'private endpoint stays in its existing file');
 assert.equal(configs[1].endpoint_page, '../solicitud.html');
-assert.match(sources[0], /href="en\/request" lang="en"/);
-assert.match(sources[1], /href="\.\.\/solicitud" lang="es"/);
+assert.match(sources[0], /<a class="lang-to" href="en\/request" hreflang="en"/);
+assert.match(sources[1], /<a class="lang-to" href="\.\.\/solicitud" hreflang="es"/);
 for (const source of sources) {
   assert.match(source, /<meta name="robots" content="noindex">/);
   assert.equal([...source.matchAll(/data-n="\d\d"/g)].length, 6);

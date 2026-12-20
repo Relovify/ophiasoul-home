@@ -190,7 +190,9 @@ check('phone panels follow the pressed tile in reading order, right under it in 
 });
 check('the hero rim pauses offscreen and the home header stays available', () => {
   const f = fixture({ canvas: false });
-  assert(f.root.classList.contains('bar-on'));
+  // the header has no hidden state to switch on: the script never adds a class that could hide it
+  for (const token of ['bar-on', 'header-ready']) { assert(!script.includes(token), token); assert(!f.root.classList.contains(token), token); }
+  assert(f.root.classList.contains('js'));
   const observer = f.observed.find(o => o.targets.has(f.hero));
   observer.emit(f.hero, false); assert(f.hero.classList.contains('rim-paused'));
   observer.emit(f.hero, true); assert(!f.hero.classList.contains('rim-paused'));
