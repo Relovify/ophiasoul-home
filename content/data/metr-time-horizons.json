@@ -1,0 +1,141 @@
+{
+ "_about": "METR's own Figure 10 data (50% time horizon by model release date, series 'TH1.1 and TH2'), copied unchanged. Every number in the AI curve section comes from this file. Minutes are METR's exact values; intervals are 95%.",
+ "publisher": "METR",
+ "title": "AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure",
+ "published": "2026-11-20",
+ "post_url": "https://metr.org/blog/2026-11-20-q4-2026-capability-update/",
+ "data_url": "https://metr.org/assets/images/q4-2026-capability-update/cad6b5d98261f80c.json",
+ "fetched": "2026-12-20",
+ "license": "CC BY 4.0",
+ "series": "TH1.1 and TH2",
+ "longest_task_minutes": 12000.0,
+ "models": [
+  {
+   "model": "GPT-4o",
+   "released": "2024-05-13",
+   "frontier": true,
+   "horizon_minutes": 7.11244,
+   "horizon_minutes_low_95": 3.81807,
+   "horizon_minutes_high_95": 13.529
+  },
+  {
+   "model": "o1",
+   "released": "2024-12-05",
+   "frontier": true,
+   "horizon_minutes": 35.2501,
+   "horizon_minutes_low_95": 15.6642,
+   "horizon_minutes_high_95": 66.0704
+  },
+  {
+   "model": "GPT-5",
+   "released": "2025-08-07",
+   "frontier": true,
+   "horizon_minutes": 180.559,
+   "horizon_minutes_low_95": 97.8775,
+   "horizon_minutes_high_95": 334.456
+  },
+  {
+   "model": "Claude Opus 4.5",
+   "released": "2025-11-24",
+   "frontier": true,
+   "horizon_minutes": 275.373,
+   "horizon_minutes_low_95": 144.68,
+   "horizon_minutes_high_95": 510.983
+  },
+  {
+   "model": "Claude Opus 4.6",
+   "released": "2026-02-05",
+   "frontier": true,
+   "horizon_minutes": 384.048,
+   "horizon_minutes_low_95": 193.378,
+   "horizon_minutes_high_95": 729.588
+  },
+  {
+   "model": "GPT-5.4",
+   "released": "2026-03-05",
+   "frontier": false,
+   "horizon_minutes": 356.668,
+   "horizon_minutes_low_95": 199.457,
+   "horizon_minutes_high_95": 592.046
+  },
+  {
+   "model": "Claude Opus 4.7",
+   "released": "2026-04-16",
+   "frontier": true,
+   "horizon_minutes": 502.97,
+   "horizon_minutes_low_95": 257.936,
+   "horizon_minutes_high_95": 937.606
+  },
+  {
+   "model": "GPT-5.5",
+   "released": "2026-04-23",
+   "frontier": true,
+   "horizon_minutes": 664.343,
+   "horizon_minutes_low_95": 365.901,
+   "horizon_minutes_high_95": 1116.4
+  },
+  {
+   "model": "Claude Opus 4.8",
+   "released": "2026-05-28",
+   "frontier": true,
+   "horizon_minutes": 710.613,
+   "horizon_minutes_low_95": 366.906,
+   "horizon_minutes_high_95": 1268.14
+  },
+  {
+   "model": "Claude Fable 5",
+   "released": "2026-06-09",
+   "frontier": true,
+   "horizon_minutes": 934.74,
+   "horizon_minutes_low_95": 534.843,
+   "horizon_minutes_high_95": 1939.3
+  },
+  {
+   "model": "GPT-5.6 Sol",
+   "released": "2026-07-09",
+   "frontier": false,
+   "horizon_minutes": 716.592,
+   "horizon_minutes_low_95": 393.39,
+   "horizon_minutes_high_95": 1239.23
+  },
+  {
+   "model": "Claude Opus 5",
+   "released": "2026-07-24",
+   "frontier": true,
+   "horizon_minutes": 1194.81,
+   "horizon_minutes_low_95": 566.788,
+   "horizon_minutes_high_95": 5174.83
+  },
+  {
+   "model": "Claude Fable 5.1",
+   "released": "2026-09-01",
+   "frontier": true,
+   "horizon_minutes": 1812.89,
+   "horizon_minutes_low_95": 718.743,
+   "horizon_minutes_high_95": 18464.1
+  },
+  {
+   "model": "GPT-6 Astra",
+   "released": "2026-09-03",
+   "frontier": true,
+   "horizon_minutes": 2416.33,
+   "horizon_minutes_low_95": 791.513,
+   "horizon_minutes_high_95": 158701.0
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "released": "2026-09-22",
+   "frontier": false,
+   "horizon_minutes": 2337.38,
+   "horizon_minutes_low_95": 714.87,
+   "horizon_minutes_high_95": 75176.6
+  }
+ ],
+ "frontier_trend": {
+  "from": "2024-05-13",
+  "to": "2026-09-03",
+  "doubling_months": 3.61275,
+  "doubling_months_low_95": 2.08267,
+  "doubling_months_high_95": 4.93514
+ }
+}
