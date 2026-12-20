@@ -223,8 +223,8 @@ for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                     assert note not in html.unescape(source)
         else:
             # The 95 million boundary belongs to one size only.
-            assert datasets[lang]["segments"][2]["detail"].startswith("Más de $95 millones")
-            assert datasets[lang]["segments"][2]["boundary"].startswith("Ventas de más de MXN 95 millones y hasta 1,900 millones")
+            assert datasets[lang]["segments"][2]["detail"].startswith("Ventas anuales: más de $95 millones")
+            assert datasets[lang]["segments"][2]["boundary"].startswith("Ventas anuales: más de MXN 95 millones y hasta 1,900 millones")
             assert "más de MXN 95 millones" in datasets[lang]["midDefinition"]
         assert 'company-boundary' not in visible and 'company-option' not in visible, prefix + filename
         # Company size: four native radios as cards; only the middle one starts chosen; circles never carry the choice.

@@ -41,7 +41,7 @@ Quien asesora desde fuera no ocupa un lugar en tu organización y solo da recome
 En inglés, a este papel se le llama fractional Chief AI Officer.
 
 == 04 · calculator · id=calc · screens=2 ==
-## ¿Cuánto podría valer para tu equipo recuperar tiempo?
+## ¿Cuánto valdría el tiempo que podría recuperar tu equipo?
 
 Empieza con una empresa de ejemplo. Después ajusta las áreas a tu equipo.
 
@@ -49,52 +49,52 @@ calc size-heading: Elige un punto de partida
 calc market-note: Este ejemplo usa datos de México y pesos mexicanos. Al cambiar de idioma cambia el mercado y el ejemplo vuelve a empezar.
 calc result-heading: Lo que podría valer ese tiempo
 calc result-status: Estimación ilustrativa
-calc result-label: Valor mensual estimado del tiempo liberado, en el mes 12
+calc result-label: Valor mensual estimado del tiempo liberado al mes 12
 calc per-month: al mes
 calc hours-month: horas al mes
-calc result-caution: Calculamos el valor de las horas liberadas con el costo por hora de tu equipo. Es antes de los costos de implementación y operación. No es un ahorro garantizado en efectivo.
+calc result-caution: Calculamos el valor de las horas liberadas con el costo por hora de tu equipo, antes de descontar los costos de implementación y operación. No es un ahorro garantizado en efectivo.
 calc result-sources: Consulta los supuestos y las fuentes
-calc annual-label: Valor anualizado del tiempo liberado, en el mes 12
+calc annual-label: Valor anualizado del tiempo liberado al mes 12
 calc annual-note: Multiplicamos la estimación mensual por 12. No es el valor total del primer año.
 calc result-empty: Agrega personal a un área para ver una estimación.
-calc result-updated: Estimación actualizada: {value} y {hours} horas al mes en el mes 12.
+calc result-updated: Estimación actualizada al mes 12: {value} y {hours} horas al mes.
 calc result-return: Volver a tu estimación
-calc departments-heading: Ajusta tu equipo
+calc departments-heading: Ajusta los datos de tu equipo
 calc departments-intro: Abre un área para ajustar su personal y su costo por hora.
 calc include: Incluir esta área
 calc people: Personal de oficina, en equivalentes de tiempo completo
 calc people-help: Cuenta solo al personal de oficina. Usa 0.5 para una persona de medio tiempo.
 calc people-short: personal de oficina
-calc people-error: Escribe un número de {min} a {max}, en pasos de 0.5.
+calc people-error: Escribe un número de {min} a {max}, en incrementos de 0.5.
 calc cost: Costo por hora por persona ({currency})
 calc cost-help: Incluye sueldo, prestaciones e impuestos sobre nómina.
 calc cost-short: costo por hora
 calc cost-error: Escribe un número entero de {min} a {max}.
 calc decrease: Disminuir {field} en {department}
 calc increase: Aumentar {field} en {department}
-calc department-hours: Horas liberadas estimadas al mes, en el mes 12
-calc department-value: Valor mensual estimado del tiempo liberado, en el mes 12
+calc department-hours: Horas liberadas por mes: estimación al mes 12
+calc department-value: Valor mensual estimado del tiempo liberado al mes 12
 calc breakdown-heading: De dónde sale el valor estimado
-calc breakdown-note: Cada barra muestra cuánto aporta cada área a la estimación mensual.
+calc breakdown-note: Cada barra muestra cuánto aporta un área a la estimación mensual.
 calc reinvest-heading: Pon esas horas a trabajar
-calc reinvest-body: El tiempo liberado no se convierte solo en utilidad. Dale un propósito a esas horas: atender a más clientes, reducir retrasos o mejorar la calidad. Mide el resultado después de los costos de implementación y operación.
-calc baseline-heading: Medir el trabajo de hoy
+calc reinvest-body: El tiempo liberado no se convierte solo en utilidad. Usa esas horas para atender a más clientes, reducir retrasos o mejorar la calidad. Mide el resultado después de descontar los costos de implementación y operación.
+calc baseline-heading: Medimos el trabajo actual
 calc baseline-body: Empezamos con el tiempo, el costo y la calidad de un proceso.
-calc time-heading: Revisar el tiempo liberado
+calc time-heading: Revisamos el tiempo liberado
 calc time-body: Comparamos el trabajo antes y después, incluidas la revisión y las correcciones.
-calc use-heading: Decidir a dónde van las horas
-calc use-body: Juntos definimos qué trabajo van a apoyar esas horas y quién se hace cargo.
-calc outcome-heading: Medir el resultado en el negocio
+calc use-heading: Definimos cómo usar las horas
+calc use-body: Juntos definimos en qué trabajo usaremos esas horas y quién se hará cargo.
+calc outcome-heading: Medimos el resultado en el negocio
 calc outcome-body: Revisamos qué cambió en volumen de trabajo, calidad, ingresos o costos.
 calc reinvest-booking: Platiquemos sobre un proceso
 calc method-heading: Cómo hacemos esta estimación
-calc formula: Personal de oficina × horas de trabajo supuestas = horas del equipo al mes. Horas del equipo al mes × porcentaje supuesto de tiempo liberado = horas liberadas estimadas. Horas liberadas estimadas × costo por hora = valor mensual del tiempo liberado.
+calc formula: Personal de oficina × horas de trabajo que suponemos por persona al mes = horas del equipo al mes. Horas del equipo al mes × porcentaje de tiempo que suponemos liberar = horas liberadas estimadas. Horas liberadas estimadas × costo por hora = valor mensual del tiempo liberado.
 calc rounding: Redondeamos las cifras para mostrarlas. Las cifras redondeadas de cada área pueden no sumar exactamente el total.
 calc sizes-heading: Tamaños de empresa
 calc limit-heading: El límite superior del modelo
 calc limit-hours: Horas que podrían automatizarse al mes
 calc limit-value: Valor del tiempo en el límite superior del modelo
-calc scores-caption: Supuestos del modelo, basados en la investigación de exposición
+calc scores-caption: Supuestos del modelo basados en estudios sobre exposición a la IA
 calc department: Área
 calc score: Puntuación
 calc source: Fuente
@@ -135,10 +135,10 @@ curve legend-frontier: Modelo de frontera, según METR
 curve legend-other: Otro modelo que midió METR
 curve axis: Tiempo de un experto humano · escala logarítmica
 curve tick-week: 1 semana de trabajo
-curve trend: Según la tendencia que ajusta METR, los modelos de frontera duplican su horizonte más o menos cada {doubling} meses (intervalo del 95%: de {doubling_low} a {doubling_high}).
+curve trend: Según el ajuste de METR a los datos, el horizonte de los modelos de frontera se duplica aproximadamente cada {doubling} meses (intervalo del 95%: de {doubling_low} a {doubling_high}).
 curve caveat: Las tareas son solo de software y de aprendizaje automático. El propio METR dice que estas capacidades son cada vez más difíciles de medir y que los intervalos recientes son muy amplios: {widest_model} ronda las {widest_horizon} horas, entre {widest_low} y {widest_high}.
 curve forecast: Esto no es un pronóstico. No mide las horas que ahorrará tu equipo, y la calculadora no lo usa.
-curve table-summary: Lee la gráfica como tabla
+curve table-summary: Ver los datos en tabla
 curve col-model: Modelo
 curve col-released: Lanzamiento
 curve col-horizon: Horizonte al 50%

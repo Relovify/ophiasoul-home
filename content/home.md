@@ -56,7 +56,7 @@ tag: Registros y entregables :: En vez de acciones a ciegas :: Dejamos registros
 tag: Filtros de privacidad :: En vez de modelos externos que aprenden con tus datos :: Filtros de privacidad, procesamiento local cuando es posible, tu propiedad intelectual protegida y actualizaciones continuas de seguridad.
 tag: Modelos abiertos :: En vez de pagar el modelo más caro para todo :: El modelo y el esfuerzo adecuados para cada paso, con modelos abiertos cuando bastan.
 tag: Uso de recursos :: En vez de configuraciones por defecto :: Ajustamos el modelo, el esfuerzo de procesamiento y la información de cada sesión según la tarea.
-tag: Contexto privado ::  :: Trabajamos con información especializada y privada de tu empresa, a tu nombre.
+tag: Contexto privado :: En vez de contexto genérico :: Trabajamos con información especializada y privada de tu empresa, a tu nombre.
 tag: Control y responsables :: En vez de nadie a cargo :: Definimos responsables y controles según tu operación. Dejamos registros que puedes auditar.
 tag: Trabajo automatizado :: En vez de trabajo que espera a las personas :: Automatizamos tareas de comunicación, captura, procesamiento y publicación. Una persona aprueba lo que importa.
 tag: Criterio y autenticidad :: En vez de contenido genérico de IA :: Evaluamos cada resultado con criterios de empatía, emoción y autenticidad.

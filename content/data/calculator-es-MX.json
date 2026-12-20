@@ -58,7 +58,7 @@
           "text": "≤$4 M"
         }
       ],
-      "detail": "Hasta 10 personas y hasta $4 millones de ventas al año"
+      "detail": "Hasta 10 personas\u00a0· Ventas anuales: hasta $4 millones"
     },
     {
       "key": "small",
@@ -74,12 +74,12 @@
           "text": "$4–95 M"
         }
       ],
-      "detail": "De 11 a 50 personas y de $4 a $95 millones de ventas al año"
+      "detail": "De 11 a 50 personas\u00a0· Ventas anuales: de $4 a $95 millones"
     },
     {
       "key": "mid",
       "label": "Mediana",
-      "boundary": "Ventas de más de MXN 95 millones y hasta 1,900 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
+      "boundary": "Ventas anuales: más de MXN 95 millones y hasta 1,900 millones. En México, la categoría oficial «mediana» llega a unos MXN 250 millones.",
       "tokens": [
         {
           "icon": "people",
@@ -90,7 +90,7 @@
           "text": "$95–1,900 M"
         }
       ],
-      "detail": "Más de $95 millones y hasta $1,900 millones de ventas al año"
+      "detail": "Ventas anuales: más de $95 millones y hasta $1,900 millones"
     },
     {
       "key": "enterprise",
@@ -106,7 +106,7 @@
           "text": ">$1,900 M"
         }
       ],
-      "detail": "Más de $1,900 millones de ventas al año"
+      "detail": "Ventas anuales: más de $1,900 millones"
     }
   ],
   "segmentSource": "Las clases oficiales vienen de la estratificación de la Secretaría de Economía (DOF, 30 de junio de 2009) y de los censos económicos del INEGI.",
@@ -210,9 +210,9 @@
   },
   "sampleLine": "Empresa de ejemplo: {staff} personas y ventas anuales de {sales}. Dejamos fuera de esta estimación a {frontline} personas de primera línea.",
   "microLimit": "Las ventas del ejemplo corresponden al límite oficial de la microempresa.",
-  "midDefinition": "Por empresa mediana entendemos ventas de más de MXN 95 millones y hasta unos 1,900 millones al año. La categoría oficial «mediana» en México llega a unos MXN 250 millones.",
-  "realisticNote": "Aplicamos el 7 % a las horas de cada área y el 14 % en atención al cliente. Son supuestos del modelo basados en los estudios citados abajo.",
-  "technicalNote": "Usamos la investigación sobre exposición de las ocupaciones (OIT 2025) para fijar este supuesto del modelo. La exposición no muestra cuánto trabajo puedes automatizar. No es un pronóstico ni una meta de entrega.",
+  "midDefinition": "En este modelo, una empresa mediana tiene ventas anuales de más de MXN 95 millones y hasta unos 1,900 millones. En México, la categoría oficial «mediana» llega a unos MXN 250 millones.",
+  "realisticNote": "Suponemos que se libera el 7 % de las horas de cada área y el 14 % en atención al cliente. Son supuestos del modelo basados en los estudios citados abajo.",
+  "technicalNote": "Usamos los estudios sobre exposición de las ocupaciones a la IA (OIT 2025) para fijar este supuesto del modelo. La exposición no indica cuánto trabajo puedes automatizar. No es un pronóstico ni una meta de automatización.",
   "rateLine": "Montos en pesos mexicanos (MXN).",
   "noteUnderCalculator": "Las cifras iniciales se basan en fuentes públicas de México: los Censos Económicos 2024 del INEGI, las leyes laborales y de seguridad social vigentes en 2026, Banxico y la OIT 2025.",
   "sourcesLinkLabel": "Fuentes",

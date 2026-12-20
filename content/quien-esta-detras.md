@@ -91,7 +91,7 @@ Desde hace un año, Jaime trabaja de tiempo completo construyendo y afinando los
 - Piloto de planeador con licencia de la FAA desde 1992; se formó en una escuela de vuelo sin motor en Boulder, Colorado, y voló solo por primera vez a los 14 años.
 
 == 09 · text · id=hilo ==
-## Cómo se une todo: primero optimizamos y potenciamos a la persona responsable, luego el proceso de inteligencia artificial.
+## Primero las personas, después el proceso de IA
 
 Jaime construyó tecnología antes de que tuviera nombre, dirigió operaciones desde adentro y volvió a estudiar y prepararse cuando llegó la inteligencia artificial.
 
