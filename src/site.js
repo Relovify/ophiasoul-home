@@ -1,31 +1,127 @@
 /* Ophiasoul site script. UI and optional motion, bound with addEventListener (no inline handlers):
-   1. the header shows from the second screen on (the progress is drawn per screen, from the memory graph);
+   1. the header menu: one row when it fits, else the «Menú» disclosure; on home, dark over the hero, then ivory;
    2. printing opens every collapsed section, then closes them again;
    3. the returned-hours calculator, a dashboard that works in the browser and sends nothing;
    4. capability selection, outcome panels and hero rays. */
 (function () {
   'use strict';
 
-  /* 1. the header shows from the second screen on (D-20261202-01): after one screen of scrolling, or once the first
-        section's bottom passes mid-screen, whichever comes first (a tall first section on a phone must not hide it
-        for long) */
-  var first = document.querySelector('[data-slide]');
+  /* 1. the header, sticky from the top on every page and never hidden. The menu's five links stand in one row whenever
+        the row fits, measured with the real fonts (again once they load, and on every resize); otherwise «Menú»
+        opens them in a panel that closes on Escape, on a press or a focus outside it, and on a link. On home the
+        header is dark while the hero is behind it and ivory once the hero's bottom passes its own. */
   var root = document.documentElement;
-  var queued = false;
-  function follow() {
-    queued = false;
-    var on = root.hasAttribute && root.hasAttribute('data-home') || !first || window.scrollY >= window.innerHeight || first.getBoundingClientRect().bottom < window.innerHeight * 0.5;
-    root.classList.toggle('bar-on', on);
+  function header() {
+    var bar = document.querySelector('header.bar');
+    var menu = bar && bar.querySelector('details.menu');
+    if (!menu) { return; }
+    var row = bar.querySelector('.bar-row');
+    var summary = menu.querySelector('summary');
+    var firstLink = menu.querySelector('.menu-nav a');
+    var hero = bar.getAttribute('data-tone') === 'dark' ? document.querySelector('[data-home] .slide.cover') : null;
+    var wide = false, need = 0, queued = false;
+
+    function compact() { return !wide && menu.open; }
+    function close(focusSummary) {
+      menu.open = false;
+      if (focusSummary) { summary.focus(); }
+    }
+    /* the width the row needs: the row is applied for one synchronous layout and taken off again before any paint */
+    function measure() {
+      var was = wide, open = menu.open;
+      if (!was) { menu.open = true; bar.setAttribute('data-wide', ''); }
+      try {
+        var total = 0, shown = 0;
+        Array.prototype.forEach.call(row.children, function (child) {
+          var width = child.getBoundingClientRect().width;
+          if (width > 0) { total += width; shown++; }
+        });
+        var gap = parseFloat(window.getComputedStyle(row).columnGap) || 0;
+        need = Math.ceil(total + gap * Math.max(shown - 1, 0));
+      } finally {
+        if (!was) { bar.removeAttribute('data-wide'); menu.open = open; }
+      }
+    }
+    function setWide(on) {
+      if (on === wide) { return; }
+      var active = document.activeElement;
+      wide = on;
+      if (on) {
+        menu.open = true;
+        bar.setAttribute('data-wide', '');
+        if (active === summary && firstLink) { firstLink.focus(); }   // the button leaves; focus never disappears
+      } else {
+        bar.removeAttribute('data-wide');
+        if (!menu.contains(active) || active === summary) { menu.open = false; }
+      }
+    }
+    function fit() {
+      queued = false;
+      measure();
+      setWide(need <= row.getBoundingClientRect().width);
+      root.style.setProperty('--header-h', bar.getBoundingClientRect().height + 'px');
+      tone();
+    }
+    function tone() {
+      if (!hero) { return; }
+      bar.setAttribute('data-tone', hero.getBoundingClientRect().bottom > bar.getBoundingClientRect().bottom ? 'dark' : 'light');
+    }
+    function queue() {
+      if (queued) { return; }
+      queued = true;
+      window.requestAnimationFrame(fit);
+    }
+    var toneQueued = false;
+    window.addEventListener('scroll', function () {
+      if (!hero || toneQueued) { return; }
+      toneQueued = true;
+      window.requestAnimationFrame(function () { toneQueued = false; tone(); });
+    }, { passive: true });
+    window.addEventListener('resize', queue);
+    window.addEventListener('load', queue);
+    window.addEventListener('pageshow', queue);
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(queue); }
+    if (window.ResizeObserver) {
+      new window.ResizeObserver(function () {
+        root.style.setProperty('--header-h', bar.getBoundingClientRect().height + 'px');
+      }).observe(bar);
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && compact()) { close(true); }
+    });
+    menu.addEventListener('focusout', function (event) {
+      if (compact() && event.relatedTarget && !menu.contains(event.relatedTarget)) { close(false); }
+    });
+    document.addEventListener('pointerdown', function (event) {
+      if (compact() && !menu.contains(event.target)) { close(false); }
+    });
+    menu.querySelector('.menu-panel').addEventListener('click', function (event) {
+      var link = event.target.closest ? event.target.closest('a[href]') : null;
+      if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) { return; }
+      if (wide) { return; }
+      menu.open = false;
+      var hash = link.getAttribute('href').charAt(0) === '#' ? link.getAttribute('href') : '';
+      var target = hash && document.getElementById(hash.slice(1));
+      if (!target) { return; }
+      // the browser jumps to the fragment (16 px under the header, scroll-padding); then its heading takes focus
+      window.setTimeout(function () {
+        var heading = /^H[1-6]$/.test(target.tagName) ? target : target.querySelector('h1, h2, h3');
+        var focusable = heading || target;
+        if (!focusable.hasAttribute('tabindex')) {
+          focusable.setAttribute('tabindex', '-1');
+          focusable.addEventListener('blur', function drop() {
+            focusable.removeAttribute('tabindex');
+            focusable.removeEventListener('blur', drop);
+          });
+        }
+        focusable.focus({ preventScroll: true });
+      }, 0);
+    });
+    fit();
   }
-  function queue() {
-    if (queued) { return; }
-    queued = true;
-    window.requestAnimationFrame(follow);
-  }
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue);
-  follow();
-  root.classList.add('js', 'header-ready');
+  header();
+  root.classList.add('js');
 
   Array.prototype.forEach.call(document.querySelectorAll('.logo-strip'), function (strip) {
     var row = strip.querySelector('.logo-row');
@@ -46,12 +142,7 @@
     measureLogos();
     fontsReady.then(measureLogos);
     window.addEventListener('resize', measureLogos);
-    if (window.IntersectionObserver) {
-      var logoObserver = new window.IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { entry.target.classList.toggle('logo-strip-idle', !entry.isIntersecting); });
-      });
-      logoObserver.observe(strip);
-    }
+    /* off screen the strip idles (logo-strip-idle): the ambient-motion observer below keeps that state */
   });
 
   var skip = document.querySelector('.skip-link');
@@ -86,14 +177,8 @@
   function placeTagPanel() {
     if (!selectedTag) return;
     var phone = phoneTags.matches;
-    var selectedRow = Math.floor(Number(selectedTag.getAttribute('data-tag')) / 2);
-    Array.prototype.forEach.call(tagButtons, function (tag, index) {
-      var row = Math.floor(index / 2);
-      tag.parentNode.style.gridRow = phone ? String(row + 1 + (row > selectedRow ? 1 : 0)) : '';
-      tag.parentNode.style.gridColumn = phone ? String(index % 2 + 1) : '';
-    });
     if (phone) {
-      tagSlot.style.gridRow = String(selectedRow + 2);
+      /* one column: the panel moves to the list item right after the selected button; focus stays on the button */
       tagSlot.appendChild(tagPanel);
       selectedTag.parentNode.after(tagSlot);
       tagPanel.setAttribute('tabindex', '0');
@@ -126,7 +211,7 @@
     });
   }
 
-  var iconSections = document.querySelectorAll('[data-home] #personas, [data-home] #nosotros, #recorrido');
+  var iconSections = document.querySelectorAll('[data-home] #personas, [data-home] #nosotros, #recorrido, #paquetes, #partida, #direccion, #nombre, [data-home] #preguntas');
   if (iconSections.length && window.IntersectionObserver) {
     var iconObserver = new window.IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -134,7 +219,7 @@
         entry.target.classList.add('icons-enter');
         iconObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
     Array.prototype.forEach.call(iconSections, function (section) {
       section.classList.add('icons-ready');
       iconObserver.observe(section);
@@ -174,12 +259,73 @@
     Array.prototype.forEach.call(deferredGears, function (gears) { gears.setAttribute('data-gears-ready', ''); });
   }
 
-  var artSections = document.querySelectorAll('.slide.layered, .intake-art');
-  Array.prototype.forEach.call(artSections, function (section) {
+  /* Ambient motion budget: at most one looping animation runs on screen. The candidates are the hero, each logo
+     strip, the home phase connectors, the product flow line, the product step connectors and the closing gears.
+     The hero wins while it fills at least half the screen, then a logo strip in view, then whichever other loop
+     shows most, and last the hero again while any good part of it shows; every other loop holds. One page-wide pause holds them all for the rest of the
+     visit. Without IntersectionObserver nothing is coordinated and the loops run as before. */
+  var motionKey = 'ophiasoul-motion';
+  var motionPaused = false;
+  try { motionPaused = window.sessionStorage.getItem(motionKey) === 'paused'; } catch (error) { motionPaused = false; }
+  var ambient = [];
+  function addAmbient(selector, rank, art) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
+      ambient.push({ el: el, rank: rank, art: art, seen: 0, fits: true, lead: rank === 0 });   /* running until the observer says otherwise */
+    });
+  }
+  addAmbient('.slide.cover.layered', 0, true);   /* art: the hero's rays, rim and gears hold through art-paused / rim-paused */
+  addAmbient('.logo-strip', 1, false);
+  addAmbient('.home-phases, .offer-flow, .travel-steps', 2, false);
+  addAmbient('.slide.close.layered', 2, true);
+  function pickAmbient() {
+    var coordinated = !!window.IntersectionObserver;
+    var chosen = null;
+    if (!motionPaused && !document.hidden) {   /* reduced motion: the stylesheet and the rays stop their own loops */
+      ambient.forEach(function (item) {
+        if (!item.fits) return;
+        var order = item.rank === 0 ? (item.lead ? 0 : 3) : item.rank;
+        var chosenOrder = chosen ? (chosen.rank === 0 ? (chosen.lead ? 0 : 3) : chosen.rank) : 4;
+        if (order < chosenOrder || (order === chosenOrder && item.seen > chosen.seen)) chosen = item;
+      });
+    }
+    ambient.forEach(function (item) {
+      var hold = coordinated ? item !== chosen : motionPaused;
+      item.el.classList.toggle('ambient-hold', hold);
+      if (item.art) {
+        item.el.classList.toggle('art-paused', hold);
+        item.el.classList.toggle('rim-paused', hold);
+      }
+    });
+  }
+  if (window.IntersectionObserver && ambient.length) {
+    var steps = [];
+    for (var step = 0; step <= 20; step++) steps.push(step / 20);
+    var ambientObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var item = ambient.filter(function (candidate) { return candidate.el === entry.target; })[0];
+        if (!item) return;
+        var shown = entry.intersectionRect ? entry.intersectionRect.height : (entry.isIntersecting ? 1 : 0);
+        var whole = entry.boundingClientRect ? entry.boundingClientRect.height : 0;
+        var screen = entry.rootBounds ? entry.rootBounds.height : (window.innerHeight || 0);
+        item.seen = entry.isIntersecting ? shown : 0;
+        if (item.rank === 1) item.el.classList.toggle('logo-strip-idle', !entry.isIntersecting);
+        item.fits = entry.isIntersecting && (!entry.boundingClientRect || shown >= Math.min(whole * 0.5, screen * 0.3));
+        item.lead = item.rank === 0 && entry.isIntersecting && (!entry.boundingClientRect || shown >= Math.min(whole, screen * 0.5));
+      });
+      pickAmbient();
+    }, { threshold: steps });
+    ambient.forEach(function (item) { ambientObserver.observe(item.el); });
+    root.classList.add('ambient-ready');
+  }
+  document.addEventListener('visibilitychange', pickAmbient);
+  if (!window.IntersectionObserver) pickAmbient();
+
+  /* the request pages' background art: it runs only while it is on screen */
+  Array.prototype.forEach.call(document.querySelectorAll('.intake-art'), function (section) {
     var visible = true;
     function pauseArt() {
-      section.classList.toggle('art-paused', !visible || document.hidden);
-      section.classList.toggle('rim-paused', !visible || document.hidden);
+      section.classList.toggle('art-paused', !visible || document.hidden || motionPaused);
+      section.classList.toggle('rim-paused', !visible || document.hidden || motionPaused);
     }
     if (window.IntersectionObserver) {
       new window.IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; pauseArt(); }).observe(section);
@@ -187,6 +333,42 @@
     document.addEventListener('visibilitychange', pauseArt);
     pauseArt();
   });
+
+  /* «Pausar movimiento» / "Pause motion": one quiet control in the footer that holds every loop on the page (the hero,
+     the connectors, the flow line, the closing gears, the request art and the logo strips) for the rest of the visit.
+     It sits in the footer only, never inside a section, and only on a page where something besides the logo strip
+     moves by itself: each logo strip carries its own pause at its corner. */
+  var english = /^en/.test(root.lang || (root.getAttribute ? root.getAttribute('lang') : '') || '');
+  var motionWords = english ? ['Pause motion', 'Resume motion'] : ['Pausar movimiento', 'Reanudar movimiento'];
+  var motionLabels = [];
+  function showMotionState() {
+    root.classList.toggle('motion-paused', motionPaused);
+    motionLabels.forEach(function (label) { label.textContent = motionWords[motionPaused ? 1 : 0]; });
+  }
+  var footWrap = document.querySelector('footer.foot .wrap');
+  if (footWrap && document.querySelector('.slide.cover.layered, .home-phases, .offer-flow, .travel-steps, .slide.close.layered, .intake-art')) {
+    var row = document.createElement('p');
+    row.className = 'motion-control';
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'motion-toggle';
+    button.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path class="i-pause" d="M3 2v8M9 2v8" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-play" d="M3 1l8 5-8 5z" fill="currentColor"/></svg>';
+    var label = document.createElement('span');
+    button.appendChild(label);
+    button.addEventListener('click', function () {
+      motionPaused = !motionPaused;
+      try { window.sessionStorage.setItem(motionKey, motionPaused ? 'paused' : 'running'); } catch (error) { /* the choice lasts this page only */ }
+      showMotionState();
+      pickAmbient();
+      Array.prototype.forEach.call(document.querySelectorAll('.intake-art'), function (art) { art.classList.toggle('art-paused', motionPaused); });
+    });
+    row.appendChild(button);
+    var footLinks = footWrap.querySelector('.foot-links');
+    if (footLinks) footLinks.after(row);
+    else footWrap.insertBefore(row, footWrap.querySelector('.pill'));
+    motionLabels.push(label);
+  }
+  showMotionState();
 
   /* The comp's three ray depths and outgoing light packets. Geometry and text mask are cached. */
 (function () {
@@ -198,7 +380,7 @@
   var still = !!(mq && mq.matches);
   var ctx, mask, W, H, dpr, cx, cy, mr, small, items = [], fields = [], vis = true, raf = 0, last = 0, T = 0;
   var GOLD = '183,154,86', KEY = '212,201,143';
-  var BLUE = '#4B5BFF';
+  var BLUE = '#6B77FF';
 
   function hash(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function rel(el) { // layout box relative to the hero, ignoring the entrance transform
@@ -331,7 +513,7 @@
 
   function glow(x, y, radius, alpha) {
     var g = lightCtx.createRadialGradient(x, y, 0, x, y, radius);
-    g.addColorStop(0, BLUE); g.addColorStop(1, 'rgba(75,91,255,0)');
+    g.addColorStop(0, BLUE); g.addColorStop(1, 'rgba(107,119,255,0)');
     lightCtx.globalAlpha = alpha; lightCtx.fillStyle = g;
     lightCtx.beginPath(); lightCtx.arc(x, y, radius, 0, Math.PI * 2); lightCtx.fill();
   }
@@ -374,8 +556,8 @@
     var broad = radius * 2.5, reach = w + h * .35;
     var x = ((t / 10.5 + .37) % 1) * (reach + broad * 2) - broad;
     var sweep = lightCtx.createLinearGradient(x - broad, 0, x + broad, broad * .7);
-    sweep.addColorStop(0, 'rgba(75,91,255,0)'); sweep.addColorStop(.5, BLUE);
-    sweep.addColorStop(1, 'rgba(75,91,255,0)');
+    sweep.addColorStop(0, 'rgba(107,119,255,0)'); sweep.addColorStop(.5, BLUE);
+    sweep.addColorStop(1, 'rgba(107,119,255,0)');
     lightCtx.globalAlpha = .55; lightCtx.fillStyle = sweep; lightCtx.fillRect(0, 0, w, h);
     lightCtx.setTransform(1, 0, 0, 1, 0, 0); lightCtx.globalAlpha = 1;
     lightCtx.globalCompositeOperation = 'destination-in';
@@ -434,183 +616,79 @@
 })();
 
 
-  /* 3. The sample-company dashboard. The build supplies all assumptions and the default totals. */
+  /* 3. The sample-company calculator. The build supplies every assumption, label and default total; nothing is sent
+     until the visitor asks for the PDF. */
   var calcBox = document.querySelector('.calc');
   if (calcBox) {
     var english = document.documentElement.lang === 'en';
     var model = JSON.parse(calcBox.getAttribute('data-model'));
+    var labels = model.labels;
     var locale = model.locale;
     var currency = model.currency;
     var radios = Array.prototype.slice.call(calcBox.querySelectorAll('input[name="company-segment"]'));
-    var segment = 'mid', people = [], costs = [], included = [];
+    var segment = 'mid', people = [], costs = [], included = [], latestEstimate;
     var num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     var decimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-    var money = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
-    var hourlyMoney = new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 0 });
     var el = function (id) { return document.getElementById(id); };
     var put = function (id, text) { if (el(id).textContent !== text) { el(id).textContent = text; } };
-    var hoursText = function (value) { return num.format(value) + ' h'; };
+    var template = function (text, values) { return text.replace(/\{(\w+)\}/g, function (match, key) { return values[key]; }); };
+    // One display rule everywhere: whole units, rounded once from the unrounded model.
     var exactWhole = function (value) { return Math.round(Number(value.toFixed(2))); };
-    var headline = function (value, monetary) {
-      var exact = exactWhole(value);
-      var unit = Math.pow(10, Math.max(0, String(Math.abs(exact)).length - 2));
-      var rounded = Math.round(exact / unit) * unit;
-      if (!monetary) { return num.format(rounded) + ' h'; }
-      var scale = rounded >= 1000000 ? 1000000 : rounded >= 1000 ? 1000 : 1;
-      var suffix = english ? (scale === 1000000 ? 'M' : scale === 1000 ? 'K' : '') :
-        (scale === 1000000 ? (rounded === 1000000 ? ' millón' : ' millones') : scale === 1000 ? ' mil' : '');
-      return currency + ' ' + String(rounded / scale) + suffix;
-    };
-    var figureAttrs = function (value, monetary) {
-      var exact = exactWhole(value), display = headline(value, monetary);
-      var label = (english ? 'about ' : 'aproximadamente ') + display + (english ? '; exact: ' : '; exacto: ') +
-        num.format(exact) + (monetary ? ' ' + currency : ' h');
-      return { 'data-exact': String(exact), 'aria-label': label };
-    };
+    var whole = function (value) { return num.format(exactWhole(value)); };
+    var moneyText = function (value) { return '$' + whole(value); };
+    var hoursText = function (value) { return whole(value) + ' h'; };
     var putFigure = function (id, value, monetary) {
-      put(id, headline(value, monetary));
-      var attrs = figureAttrs(value, monetary);
-      Object.keys(attrs).forEach(function (key) { el(id).setAttribute(key, attrs[key]); });
+      put(id, monetary ? moneyText(value) : whole(value));
+      el(id).setAttribute('data-exact', String(exactWhole(value)));
     };
-    var figure = function (value, monetary) {
-      var attrs = figureAttrs(value, monetary);
-      return '<span data-exact="' + attrs['data-exact'] + '" aria-label="' + attrs['aria-label'] + '">' + headline(value, monetary) + '</span>';
+    var field = function (name, i) { return el('f-' + name + '-' + i); };
+    var bounds = function (i) {
+      var company = model.companies[segment];
+      field('people', i).max = String(Math.max.apply(null, company.people) * 3);
+      field('cost', i).min = String(Math.ceil(Math.min.apply(null, company.costPerHour) * 0.25));
+      field('cost', i).max = String(Math.floor(Math.max.apply(null, company.costPerHour) * 3));
     };
-    var pathHorizon = 24, pathMonth = 12, pathTotals, latestEstimate;
-    var pathValue = function (month, realistic, ceiling) {
-      if (month <= 12) {
-        var t = month / 12;
-        return realistic * (1 - (1 - t) * (1 - t));
-      }
-      var u = (month - 12) / (pathHorizon - 12);
-      return realistic + (ceiling - realistic) * (3 * u * u - 2 * u * u * u);
+    var isValid = function (input) {
+      var value = Number(input.value), step = Number(input.getAttribute('data-step'));
+      return input.value.trim() !== '' && !input.validity.badInput && isFinite(value) &&
+        value >= Number(input.min) && value <= Number(input.max) &&
+        Math.abs(value / step - Math.round(value / step)) < 1e-7;
     };
-    var pathX = function (month) { return 10 + 220 * month / pathHorizon; };
-    var pathY = function (value) { return 140 - 120 * value / Math.max(pathTotals.technicalHours, 1); };
-    var pathTemplate = function (template, values) {
-      return template.replace(/\{(\w+)\}/g, function (match, key) { return values[key]; });
+    var showError = function (input, invalid) {
+      var name = input.id.split('-')[1];
+      input.setAttribute('aria-invalid', String(invalid));
+      put('error-' + input.id, invalid ? template(labels[name + '-error'], { min: input.min, max: input.max }) : '');
+      el('error-' + input.id).hidden = !invalid;
     };
-    var pathReadout = function (month) {
-      pathMonth = Math.max(0, Math.min(pathHorizon, Math.round(month)));
-      var hours = pathValue(pathMonth, pathTotals.savedHours, pathTotals.technicalHours);
-      var value = pathValue(pathMonth, pathTotals.savedValue, pathTotals.technicalValue);
-      put('path-readout-month', String(pathMonth));
-      putFigure('path-readout-hours', hours);
-      putFigure('path-readout-value', value, true);
-      el('path-marker').style.left = String(pathX(pathMonth) / 240 * 100) + '%';
-      el('path-marker').style.top = String(pathY(hours) / 160 * 100) + '%';
-    };
-    var pathLabelSpacing = function () {
-      if (!pathTotals) { return; }
-      var distance = Math.abs(pathY(pathTotals.savedHours) - pathY(pathTotals.technicalHours));
-      el('path-plot').classList.toggle('path-labels-close', distance / 160 * el('path-plot').getBoundingClientRect().height < 14);
-    };
-    var drawPath = function (totals) {
-      pathTotals = totals;
-      var savedY = pathY(totals.savedHours), ceilingY = pathY(totals.technicalHours);
-      var curve = 'M10,140 Q' + pathX(6).toFixed(2) + ',' + savedY.toFixed(2) + ' ' + pathX(12).toFixed(2) + ',' + savedY.toFixed(2) +
-        ' C' + pathX(12 + (pathHorizon - 12) / 3).toFixed(2) + ',' + savedY.toFixed(2) + ' ' +
-        pathX(12 + 2 * (pathHorizon - 12) / 3).toFixed(2) + ',' + ceilingY.toFixed(2) + ' 230,' + ceilingY.toFixed(2);
-      el('path-curve').setAttribute('d', curve);
-      el('path-area').setAttribute('d', curve + ' L230,140 Z');
-      [['realistic', savedY, totals.savedHours, model.pathRealisticLabel], ['ceiling', ceilingY, totals.technicalHours, model.pathCeilingLabel]].forEach(function (level) {
-        el('path-' + level[0] + '-line').setAttribute('y1', level[1].toFixed(2));
-        el('path-' + level[0] + '-line').setAttribute('y2', level[1].toFixed(2));
-        el('path-' + level[0] + '-label').style.top = String(level[1] / 160 * 100) + '%';
-        putFigure('path-' + level[0] + '-value', level[2]);
-      });
-      var description = pathTemplate(model.pathDescription, {
-        savedHours: num.format(totals.savedHours), savedValue: money.format(totals.savedValue),
-        technicalHours: num.format(totals.technicalHours), technicalValue: money.format(totals.technicalValue), horizon: pathHorizon,
-      });
-      var ticks = '', rows = '', markers = '', milestones = '';
-      for (var month = 0; month <= pathHorizon; month += 6) {
-        ticks += '<span style="left:' + (pathX(month) / 240 * 100).toFixed(2) + '%">' + month + '</span>';
-        if (month) {
-          var milestoneHours = pathValue(month, totals.savedHours, totals.technicalHours);
-          var milestoneValue = pathValue(month, totals.savedValue, totals.technicalValue);
-          markers += '<span class="path-marker path-milestone-marker" data-month="' + month + '" aria-hidden="true" style="left:' +
-            (pathX(month) / 240 * 100).toFixed(2) + '%;top:' + (pathY(milestoneHours) / 160 * 100).toFixed(2) + '%"></span>';
-          milestones += '<div class="path-milestone" data-month="' + month + '"><span>' + (english ? 'Month' : 'Mes') + ' ' + month + '</span>' +
-            figure(milestoneHours) + figure(milestoneValue, true) + '</div>';
-          description += ' ' + (english ? 'Month' : 'Mes') + ' ' + month + ': ' + num.format(exactWhole(milestoneHours)) + ' h; ' + num.format(exactWhole(milestoneValue)) + ' ' + currency + '.';
-        }
-        rows += '<tr data-month="' + month + '"><th scope="row">' + month + '</th><td>' +
-          num.format(exactWhole(pathValue(month, totals.savedHours, totals.technicalHours))) + '</td><td>' +
-          money.format(exactWhole(pathValue(month, totals.savedValue, totals.technicalValue))) + '</td></tr>';
-      }
-      if (el('path-ticks').innerHTML !== ticks) { el('path-ticks').innerHTML = ticks; }
-      if (el('path-table-body').innerHTML !== rows) { el('path-table-body').innerHTML = rows; }
-      el('path-milestone-markers').innerHTML = markers;
-      el('path-milestones').innerHTML = milestones;
-      put('path-description', description);
-      pathLabelSpacing();
-      pathReadout(pathMonth);
-    };
-    var pathPointer = function (event) {
-      var rect = el('path-plot').getBoundingClientRect();
-      if (rect.width) { pathReadout(((event.clientX - rect.left) / rect.width * 240 - 10) / 220 * pathHorizon); }
-    };
-    el('path-chart').addEventListener('pointermove', pathPointer);
-    el('path-chart').addEventListener('pointerdown', pathPointer);
-    window.addEventListener('resize', pathLabelSpacing);
     var sample = function () {
       var company = model.companies[segment];
-      var selected = model.segments.filter(function (size) { return size.key === segment; })[0];
-      put('selected-company-name', selected.label);
-      selected.tokens.forEach(function (token) { put('selected-company-' + token.icon, token.text); });
-      put('company-sample', model.sampleLine.replace('{staff}', num.format(company.staff))
-        .replace('{sales}', company.salesText)
-        .replace('{frontline}', num.format(company.frontline)));
-      put('sample-staff', num.format(company.staff));
-      put('sample-sales', company.salesText);
-      put('sample-frontline', num.format(company.frontline) + (english ? ' front line, excluded from the calculation' : ' de primera línea, fuera del cálculo'));
+      put('company-sample', template(model.sampleLine, { staff: num.format(company.staff), sales: company.salesText, frontline: num.format(company.frontline) }));
       el('micro-limit').hidden = segment !== 'micro';
-    };
-    var bounds = function (i) {
-      var company = model.companies[segment], cost = el('f-cost-' + i);
-      el('f-people-' + i).max = Math.max.apply(null, company.people) * 3;
-      cost.min = Math.min.apply(null, company.costPerHour) * 0.25;
-      cost.max = Math.max.apply(null, company.costPerHour) * 3;
-      ['people', 'cost'].forEach(function (name) {
-        var range = el('f-' + name + '-' + i), field = el('value-f-' + name + '-' + i);
-        field.min = name === 'cost' ? String(Math.ceil(Number(range.min))) : range.min;
-        field.max = name === 'cost' ? String(Math.floor(Number(range.max))) : range.max;
+      radios.forEach(function (radio) {
+        var card = radio.parentElement;
+        if (card && card.classList) { card.classList.toggle('is-chosen', radio.checked); }
       });
     };
+    // Read every control, so a restored page (back/forward cache) recalculates what it shows.
     var readControls = function () {
       radios.forEach(function (radio) { if (radio.checked) { segment = radio.value; } });
-      pathHorizon = el('path-horizon-18').checked ? 18 : 24;
       model.departments.forEach(function (department, i) {
         bounds(i);
-        var cost = el('f-cost-' + i);
-        people[i] = Number(el('f-people-' + i).value);
-        // The range can start between steps. Keep its exact dataset default until the visitor moves it.
-        costs[i] = Number(cost.value) === Number(cost.getAttribute('data-display'))
-          ? Number(cost.getAttribute('data-cost')) : Number(cost.value);
-        cost.setAttribute('data-cost', costs[i]);
-        cost.setAttribute('data-display', cost.value);
+        var count = field('people', i), cost = field('cost', i);
+        if (isValid(count)) { people[i] = Number(count.value); }
+        else if (people[i] === undefined) { people[i] = model.companies[segment].people[i]; }
+        // The field shows whole currency; the exact dataset cost stays in use until the visitor changes it.
+        if (isValid(cost) && Number(cost.value) !== Math.round(Number(cost.getAttribute('data-cost')))) {
+          cost.setAttribute('data-cost', cost.value);
+        }
+        costs[i] = Number(cost.getAttribute('data-cost'));
         included[i] = el('include-' + i).checked;
       });
     };
-    var bubble = function (name, i) {
-      var input = el('f-' + name + '-' + i), isCost = name === 'cost';
-      var text = isCost ? hourlyMoney.format(costs[i]) : decimals.format(people[i]);
-      var field = el('value-f-' + name + '-' + i);
-      if (document.activeElement !== field && field.getAttribute('data-draft') !== 'true') {
-        var value = String(isCost ? Math.round(costs[i]) : people[i]);
-        if (field.value !== value) { field.value = value; }
-      }
-      field.disabled = !included[i];
-      input.setAttribute('aria-valuetext', text + ' ' + (isCost ? currency + ' ' + model.costUnit : model.peopleUnit));
-      var progress = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
-      input.style.setProperty('--p', String(Math.max(0, Math.min(1, progress)) * 100) + '%');
-      input.disabled = !included[i];
-    };
     var statusTimer;
-    var calc = function () {
-      var team = 0, totals = { technicalHours: 0, technicalValue: 0, savedHours: 0, savedValue: 0, annualValue: 0 };
-      var rows = [];
+    var calc = function (edited) {
+      var team = 0, rows = [];
+      var totals = { technicalHours: 0, technicalValue: 0, savedHours: 0, savedValue: 0, annualValue: 0 };
       model.departments.forEach(function (department, i) {
         var hours = included[i] ? people[i] * model.hoursPerMonth : 0;
         var row = { repetitive: hours * department.automationScore, saved: hours * department.firstYearRate };
@@ -622,288 +700,115 @@
         totals.technicalValue += row.technicalValue;
         totals.savedHours += row.saved;
         totals.savedValue += row.savedValue;
-        put('row-repetitive-' + i, hoursText(row.repetitive));
-        put('row-saved-' + i, hoursText(row.saved));
-        put('row-money-' + i, money.format(row.savedValue));
-        put('summary-repetitive-' + i, hoursText(row.repetitive));
-        put('summary-saved-' + i, hoursText(row.saved));
-        put('summary-money-' + i, money.format(row.savedValue));
-        put('share-money-' + i, money.format(row.savedValue));
-        Object.keys(row).forEach(function (key) {
-          put('exact-' + key + '-' + i, key === 'saved' || key === 'repetitive' ? hoursText(row[key]) : money.format(row[key]) + ' ' + currency);
-        });
+        put('row-saved-' + i, whole(row.saved));
+        put('row-money-' + i, moneyText(row.savedValue));
+        put('summary-money-' + i, moneyText(row.savedValue));
+        put('share-money-' + i, moneyText(row.savedValue));
         el('department-' + i).classList.toggle('is-excluded', !included[i]);
-        el('include-' + i).setAttribute('aria-checked', String(included[i]));
         el('share-' + i).hidden = !included[i];
-        bubble('people', i);
-        bubble('cost', i);
-        [-0.5, 0.5].forEach(function (delta) {
-          var button = calcBox.querySelector('button[data-index="' + i + '"][data-delta="' + delta + '"]');
-          button.disabled = !included[i] || (delta < 0 ? people[i] <= 0 : people[i] >= Number(el('f-people-' + i).max));
+        ['people', 'cost'].forEach(function (name) {
+          var input = field(name, i);
+          input.disabled = !included[i];
+          if (document.activeElement !== input && input.getAttribute('aria-invalid') !== 'true') {
+            var shown = String(name === 'cost' ? Math.round(costs[i]) : people[i]);
+            if (input.value !== shown) { input.value = shown; }
+          }
+          var value = name === 'cost' ? costs[i] : people[i];
+          el(input.id + '-down').disabled = !included[i] || value <= Number(input.min);
+          el(input.id + '-up').disabled = !included[i] || value >= Number(input.max);
         });
       });
       totals.annualValue = totals.savedValue * 12;
-      Object.keys(totals).forEach(function (key) {
-        var isHours = key === 'technicalHours' || key === 'savedHours';
-        putFigure('r-' + key, totals[key], !isHours);
-        put('exact-total-' + key, isHours ? hoursText(totals[key]) : money.format(totals[key]) + ' ' + currency);
-      });
-      putFigure('summary-money', totals.savedValue, true);
-      putFigure('summary-hours', totals.savedHours);
-      var percentages = rows.map(function (row, i) {
-        var share = totals.savedValue > 0 ? row.savedValue / totals.savedValue * 100 : 0;
-        return { index: i, whole: Math.floor(share), fraction: share % 1 };
-      });
-      var remainder = totals.savedValue > 0 ? 100 - percentages.reduce(function (sum, row) { return sum + row.whole; }, 0) : 0;
-      percentages.slice().sort(function (a, b) { return b.fraction - a.fraction; }).slice(0, remainder)
-        .forEach(function (row) { percentages[row.index].whole += 1; });
+      putFigure('r-savedValue', totals.savedValue, true);
+      putFigure('r-savedHours', totals.savedHours, false);
+      putFigure('r-annualValue', totals.annualValue, true);
+      putFigure('r-technicalHours', totals.technicalHours, false);
+      putFigure('r-technicalValue', totals.technicalValue, true);
       rows.forEach(function (row, i) {
         var share = totals.savedValue > 0 ? row.savedValue / totals.savedValue * 100 : 0;
-        el('share-bar-' + i).style.width = String(share) + '%';
-        put('share-percent-' + i, String(percentages[i].whole) + (english ? '%' : ' %'));
-        el('share-' + i).setAttribute('data-value', String(row.savedValue));
+        el('share-bar-' + i).style.width = share.toFixed(2) + '%';
+        el('summary-bar-' + i).style.width = share.toFixed(2) + '%';
+        el('share-' + i).setAttribute('data-value', String(exactWhole(row.savedValue)));
       });
       rows.map(function (row, i) { return { value: row.savedValue, index: i }; })
-        .sort(function (a, b) { return b.value - a.value; })
+        .sort(function (a, b) { return b.value - a.value || a.index - b.index; })
         .forEach(function (row) { el('department-shares').appendChild(el('share-' + row.index)); });
-      el('technical-meter').max = team || 1;
-      el('technical-meter').value = totals.technicalHours;
-      var percentage = team ? Math.round(totals.technicalHours / team * 100) : 0;
-      var meterText = percentage + (english ? "% of the team's office hours" : ' % de las horas de oficina del equipo');
-      el('technical-meter').setAttribute('aria-valuemin', '0');
-      el('technical-meter').setAttribute('aria-valuemax', String(team || 1));
-      el('technical-meter').setAttribute('aria-valuenow', String(totals.technicalHours));
-      el('technical-meter').setAttribute('aria-valuetext', meterText);
-      el('technical-fill').style.width = String(team ? totals.technicalHours / team * 100 : 0) + '%';
-      put('technical-percent', meterText);
-      radios.forEach(function (radio) {
-        var chosen = radio.checked, button = el('choose-' + radio.value);
-        button.classList.toggle('is-chosen', chosen);
-        button.setAttribute('aria-pressed', String(chosen));
-      });
-      latestEstimate = { totals: totals, rows: rows, team: team };
-      put('team-hours', hoursText(team));
       el('calculator-empty').hidden = team > 0;
-      el('calculator-path').hidden = team === 0;
-      drawPath(totals);
+      el('result-figures').hidden = team === 0;
+      latestEstimate = { totals: totals, rows: rows, team: team };
       sample();
+      if (!edited) { return; }
+      // The figures change at once; the card's border marks the change, and a reader hears it once edits stop.
+      calcBox.classList.add('is-updated');
       window.clearTimeout(statusTimer);
       statusTimer = window.setTimeout(function () {
-        var status = team === 0 ? el('calculator-empty').textContent :
-          model.pathRealisticLabel + ': ' + money.format(totals.savedValue) + ' ' + currency + ', ' +
-          hoursText(totals.savedHours) + '; ' + (english ? 'Annualized value at month 12, ' : 'Valor anualizado al mes 12, ') +
-          currency + ': ' + money.format(totals.annualValue);
-        put('calculator-status', status);
-      }, 500);
+        calcBox.classList.remove('is-updated');
+        put('calculator-status', team === 0 ? labels['result-empty'] :
+          template(labels['result-updated'], { value: moneyText(totals.savedValue), hours: whole(totals.savedHours) }));
+      }, 400);
     };
     var pick = function (value) {
       segment = value;
       var company = model.companies[segment];
       radios.forEach(function (radio) { radio.checked = radio.value === segment; });
       model.departments.forEach(function (department, i) {
-        var cost = el('f-cost-' + i);
-        cost.step = 'any';
         bounds(i);
-        ['people', 'cost'].forEach(function (name) {
-          el('value-f-' + name + '-' + i).setAttribute('data-draft', 'false');
-          el('value-f-' + name + '-' + i).setAttribute('aria-invalid', 'false');
-        });
-        el('f-people-' + i).value = String(company.people[i]);
-        cost.value = String(company.costPerHour[i]);
-        cost.setAttribute('data-cost', company.costPerHour[i]);
-        cost.setAttribute('data-display', cost.value);
+        people[i] = company.people[i];
+        field('people', i).value = String(company.people[i]);
+        field('cost', i).value = String(Math.round(company.costPerHour[i]));
+        field('cost', i).setAttribute('data-cost', company.costPerHour[i]);
+        showError(field('people', i), false);
+        showError(field('cost', i), false);
         el('include-' + i).checked = true;
       });
       readControls();
-      calc();
+      calc(true);
     };
-    var moveCost = function (input, value) {
-      var step = Number(input.getAttribute('data-step'));
-      input.step = 'any';
-      input.value = String(value <= Number(input.min) ? Number(input.min) : value >= Number(input.max) ? Number(input.max) :
-        Math.max(Number(input.min), Math.min(Number(input.max), Math.round(value / step) * step)));
-      // Invalidate the exact default even if an edit lands on its displayed number.
-      input.setAttribute('data-cost', Number(input.value));
-      input.setAttribute('data-display', input.value);
-    };
-    var coarsePointer = window.matchMedia('(pointer: coarse)');
-    calcBox.querySelectorAll('.slider').forEach(function (slider) {
-      var row = slider.parentElement, gesture = null;
-      var touchValue = function (x) {
-        var box = slider.getBoundingClientRect();
-        var fraction = Math.max(0, Math.min(1, (x - box.left - 13) / Math.max(1, box.width - 26)));
-        var min = Number(slider.min), max = Number(slider.max);
-        var step = Number(slider.getAttribute('data-step') || slider.step);
-        var value = min + fraction * (max - min);
-        var base = slider.classList.contains('cost-input') ? 0 : min;
-        if (step > 0) { value = base + Math.round((value - base) / step) * step; }
-        var before = slider.value;
-        slider.value = String(Math.max(min, Math.min(max, value)));
-        if (slider.value !== before) {
-          slider.dispatchEvent(new Event('input', { bubbles: true }));
-          gesture.changed = true;
-        }
-      };
-      row.addEventListener('touchstart', function (event) {
-        gesture = null;
-        if (!coarsePointer.matches || slider.disabled || event.touches.length !== 1 || event.target.closest('button')) { return; }
-        var touch = event.touches[0];
-        gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY, intent: '', moved: false, changed: false };
-      }, { passive: true });
-      row.addEventListener('touchmove', function (event) {
-        if (!gesture || event.touches.length !== 1) { return; }
-        var touch = event.touches[0];
-        if (touch.identifier !== gesture.id) { return; }
-        var dx = Math.abs(touch.clientX - gesture.x), dy = Math.abs(touch.clientY - gesture.y);
-        if (!gesture.intent && Math.hypot(dx, dy) >= 8) {
-          gesture.moved = true;
-          gesture.intent = dx > dy ? 'horizontal' : 'vertical';
-        }
-        if (gesture.intent === 'horizontal') {
-          event.preventDefault();
-          touchValue(touch.clientX);
-        }
-      }, { passive: false });
-      var finishTouch = function (event) {
-        if (!gesture) { return; }
-        var touch = Array.from(event.changedTouches).find(function (point) { return point.identifier === gesture.id; });
-        if (!touch) { return; }
-        if (event.type === 'touchend' && !gesture.moved && Math.hypot(touch.clientX - gesture.x, touch.clientY - gesture.y) < 8) {
-          touchValue(touch.clientX);
-        }
-        if (gesture.changed) { slider.dispatchEvent(new Event('change', { bubbles: true })); }
-        gesture = null;
-      };
-      row.addEventListener('touchend', finishTouch, { passive: true });
-      row.addEventListener('touchcancel', finishTouch, { passive: true });
-    });
     calcBox.addEventListener('input', function (event) {
       var input = event.target;
-      if (input.type === 'number') {
-        var range = el(input.getAttribute('data-range'));
-        var value = Number(input.value), step = Number(input.getAttribute('data-step'));
-        // Keep the last valid value when a field is empty, partial, outside bounds or off step.
-        var valid = input.value.trim() !== '' && !input.validity.badInput && isFinite(value) &&
-          value >= Number(input.min) && value <= Number(input.max) &&
-          Math.abs(value / step - Math.round(value / step)) < 1e-7;
-        input.setAttribute('data-draft', String(!valid));
-        input.setAttribute('aria-invalid', String(!valid));
-        if (!valid) { return; }
-        range.step = 'any';
-        range.value = String(value);
-        if (range.classList.contains('cost-input')) {
-          range.setAttribute('data-cost', value);
-          range.setAttribute('data-display', range.value);
-        }
-        readControls();
-        calc();
-        return;
-      }
-      if (input.type !== 'range') { return; }
-      var field = el('value-' + input.id);
-      field.setAttribute('data-draft', 'false');
-      field.setAttribute('aria-invalid', 'false');
-      if (input.classList.contains('cost-input')) { moveCost(input, Number(input.value)); }
+      if (input.type !== 'number') { return; }
+      // Keep the last valid estimate while a field is empty, partial, outside its bounds or off its step.
+      var valid = isValid(input);
+      showError(input, !valid);
+      if (!valid) { return; }
+      if (input.id.indexOf('f-cost-') === 0) { input.setAttribute('data-cost', input.value); }
       readControls();
-      calc();
+      calc(true);
     });
     calcBox.addEventListener('change', function (event) {
       var input = event.target;
       if (input.name === 'company-segment' && input.checked) { pick(input.value); }
-      else if (input.name === 'path-horizon' && input.checked) { pathHorizon = Number(input.value); drawPath(pathTotals); }
-      else if (input.getAttribute('role') === 'switch') { readControls(); calc(); }
+      else if (input.type === 'checkbox' && input.id.indexOf('include-') === 0) { readControls(); calc(true); }
     });
     calcBox.addEventListener('click', function (event) {
       var button = event.target.closest('button');
-      if (!button) { return; }
-      if (button.hasAttribute('data-segment')) { pick(button.getAttribute('data-segment')); return; }
-      if (button.classList.contains('department-toggle')) {
-        var body = el(button.getAttribute('aria-controls')), open = button.getAttribute('aria-expanded') !== 'true';
-        button.setAttribute('aria-expanded', String(open));
-        body.hidden = !open;
-        el('department-summary-' + button.id.replace('toggle-', '')).hidden = open;
-        return;
-      }
-      if (!button.classList.contains('people-step') || button.disabled) { return; }
-      var input = el('f-people-' + button.getAttribute('data-index'));
-      el('value-' + input.id).setAttribute('data-draft', 'false');
-      el('value-' + input.id).setAttribute('aria-invalid', 'false');
-      input.value = String(Math.max(0, Math.min(Number(input.max), Number(input.value) + Number(button.getAttribute('data-delta')))));
+      if (!button || !button.classList.contains('calc-step') || button.disabled) { return; }
+      var i = Number(button.getAttribute('data-index')), name = button.getAttribute('data-field');
+      var input = field(name, i), delta = Number(button.getAttribute('data-delta')), size = Math.abs(delta);
+      var current = name === 'cost' ? costs[i] : people[i];
+      var next = Math.round((current + delta) / size) * size;
+      next = Math.max(Number(input.min), Math.min(Number(input.max), next));
+      if (name === 'cost') { input.setAttribute('data-cost', String(next)); input.value = String(Math.round(next)); }
+      else { input.value = String(next); }
+      showError(input, false);
       readControls();
-      calc();
+      calc(true);
     });
-    calcBox.addEventListener('keydown', function (event) {
-      var input = event.target, key = event.key;
-      if (input === el('path-chart') && (key === 'ArrowLeft' || key === 'ArrowRight')) {
-        event.preventDefault();
-        pathReadout(pathMonth + (key === 'ArrowLeft' ? -1 : 1));
-      } else if ((input.name === 'company-segment' || input.hasAttribute('data-segment')) && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(key) !== -1) {
-        event.preventDefault();
-        var current = input.getAttribute('data-segment');
-        var index = current ? radios.findIndex(function (radio) { return radio.value === current; }) : radios.indexOf(input);
-        var offset = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
-        index = key === 'Home' ? 0 : key === 'End' ? radios.length - 1 : (index + offset + radios.length) % radios.length;
-        pick(radios[index].value);
-        (current ? el('choose-' + radios[index].value) : radios[index]).focus();
-      } else if (input.type === 'range' && input.classList.contains('cost-input') && !input.disabled) {
-        var direction = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[key];
-        if (direction || key === 'Home' || key === 'End') {
-          event.preventDefault();
-          var value = key === 'Home' ? Number(input.min) : key === 'End' ? Number(input.max)
-            : Number(input.value) + direction * Number(input.getAttribute('data-step'));
-          moveCost(input, value);
-          el('value-' + input.id).setAttribute('data-draft', 'false');
-          el('value-' + input.id).setAttribute('aria-invalid', 'false');
-          readControls();
-          calc();
-        }
-      }
-    });
+    // The result may stay in view beside the departments only when the whole card fits on the screen.
+    var stickyResult = function () {
+      var card = el('calculator-results'), wide = window.matchMedia && window.matchMedia('(min-width: 960px)').matches;
+      var bar = document.querySelector('.bar'), top = (bar ? bar.getBoundingClientRect().height : 64) + 28;
+      calcBox.classList.toggle('result-fits', !!wide && card.getBoundingClientRect().height <= window.innerHeight - top - 14);
+    };
     // Build-time results remain readable if initialization fails.
     readControls();
     Array.prototype.forEach.call(calcBox.querySelectorAll('input, button'), function (control) { control.disabled = false; });
-    calc();
-    var firstIncluded = included.indexOf(true);
-    model.departments.forEach(function (department, i) {
-      var open = i === firstIncluded;
-      el('toggle-' + i).setAttribute('aria-expanded', String(open));
-      el('department-body-' + i).hidden = !open;
-      el('department-summary-' + i).hidden = open;
-    });
-    el('path-horizon').hidden = false;
-    // The fixed bar appears only when the calculator is visible and its results are not.
-    if (window.IntersectionObserver) {
-      var summaryBar = el('calc-summary'), calculatorVisible = false, resultsVisible = false;
-      var narrow = window.matchMedia ? window.matchMedia('(max-width: 959px)') : null;
-      var revealFocusedControl = function (control) {
-        if (summaryBar.hidden || !control || !calcBox.contains(control) || !control.getBoundingClientRect) { return; }
-        var rect = control.getBoundingClientRect(), barTop = summaryBar.getBoundingClientRect().top;
-        if (rect.bottom > barTop) { window.scrollBy(0, rect.bottom - barTop + 12); }
-      };
-      var updateSummary = function () {
-        var showing = calculatorVisible && !resultsVisible && !!narrow && narrow.matches;
-        summaryBar.hidden = !showing;
-        calcBox.classList.toggle('summary-showing', showing);
-        if (showing) { revealFocusedControl(document.activeElement); }
-      };
-      try {
-        var summaryObserver = new window.IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.target === calcBox) { calculatorVisible = entry.isIntersecting; }
-            if (entry.target === el('calculator-results')) { resultsVisible = entry.isIntersecting; }
-          });
-          updateSummary();
-        }, { threshold: 0 });
-        summaryObserver.observe(calcBox);
-        summaryObserver.observe(el('calculator-results'));
-        window.addEventListener('resize', updateSummary);
-        calcBox.addEventListener('focusin', function (event) {
-          revealFocusedControl(event.target);
-        });
-      } catch (error) { summaryBar.hidden = true; }
-    }
+    calc(false);
+    window.addEventListener('resize', stickyResult);
+    calcBox.addEventListener('toggle', stickyResult, true);
+    stickyResult();
     window.addEventListener('pageshow', function (event) {
-      if (event.persisted) { readControls(); calc(); }
+      if (event.persisted) { readControls(); calc(false); }
     });
 
     const LEAD_ENDPOINT = 'https://services.leadconnectorhq.com/hooks/ugiDnryvjiZWtsY54tRj/webhook-trigger/uY7PRGwPSGiR99fC5bLb';
@@ -913,53 +818,47 @@
       var totals = {};
       Object.keys(latestEstimate.totals).forEach(function (key) { totals[key] = exactWhole(latestEstimate.totals[key]); });
       var estimate = {
-        totals: totals, segment: segment, horizon: pathHorizon,
+        totals: totals, segment: segment,
         segmentLabel: model.segments.filter(function (item) { return item.key === segment; })[0].label,
-        date: new Date(), rows: [], points: [],
-        headlines: Array.from(document.querySelectorAll('.headline-results .headline-stat')).map(function (stat) {
-          return { label: stat.querySelector('dt').textContent.trim(), value: stat.querySelector('dd').textContent.trim() };
-        }),
-        columns: ['people', 'cost', 'repetitive', 'saved', 'month-value'].map(function (key) {
-          var label = el('department-body-0').querySelector(key === 'people' || key === 'cost' ? '.lever-label label[id="label-f-' + key + '-0"]' : '.department-readout dt');
-          if (key === 'repetitive') { return model.pathCeilingLabel; }
-          if (key === 'saved') { return english ? 'Saved' : 'Ahorradas'; }
-          if (key === 'month-value') { return english ? '$ a month' : '$ al mes'; }
-          return label.querySelector('.metric-label').textContent.trim();
-        }),
+        date: new Date(), rows: [],
+        headlines: [
+          { label: labels['result-label'], value: moneyText(totals.savedValue) },
+          { label: labels['department-hours'], value: whole(totals.savedHours) },
+          { label: labels['annual-label'], value: moneyText(totals.annualValue) },
+        ],
+        columns: [labels.people, template(labels.cost, { currency: currency }), labels['limit-hours'], labels['department-hours'], labels['department-value']],
       };
       ['email', 'first_name', 'last_name', 'company_name'].forEach(function (key) { estimate[key] = el('estimate-' + key).value.trim(); });
       estimate.consent = el('estimate-consent').checked;
       model.departments.forEach(function (department, i) {
         if (!included[i]) { return; }
         var row = latestEstimate.rows[i];
-        estimate.rows.push({ name: el('dept-' + department.key).textContent.trim(), people: people[i], cost: costs[i],
+        estimate.rows.push({ name: labels[department.key], people: people[i], cost: costs[i],
           technical: Math.round(row.repetitive), saved: Math.round(row.saved), value: Math.round(row.savedValue) });
       });
-      for (var month = 0; month <= estimate.horizon; month++) {
-        estimate.points.push({ month: month, hours: pathValue(month, latestEstimate.totals.savedHours, latestEstimate.totals.technicalHours) });
-      }
       return estimate;
     }
     function estimatePayload(estimate) {
       var t = estimate.totals;
       var answers = [
         (english ? 'Segment: ' : 'Segmento: ') + estimate.segmentLabel,
-        (english ? 'Horizon: ' : 'Horizonte: ') + estimate.horizon + (english ? ' months' : ' meses'),
-        model.pathRealisticLabel + ': ' + hoursText(t.savedHours) + ', ' + money.format(t.savedValue) + ' ' + currency,
-        (english ? 'Annualized value at month 12: ' : 'Valor anualizado al mes 12: ') + money.format(t.annualValue) + ' ' + currency,
-        model.pathCeilingLabel + ': ' + hoursText(t.technicalHours),
+        labels['result-label'] + ': ' + moneyText(t.savedValue) + ' ' + currency + ', ' + hoursText(t.savedHours),
+        labels['annual-label'] + ': ' + moneyText(t.annualValue) + ' ' + currency,
+        labels['limit-hours'] + ': ' + hoursText(t.technicalHours),
       ];
       estimate.rows.forEach(function (row) {
         answers.push(row.name + ': ' + estimate.columns[0] + ' ' + decimals.format(row.people) + ', ' +
-          estimate.columns[1] + ' ' + hourlyMoney.format(row.cost) + ' ' + currency + ', ' +
+          estimate.columns[1] + ' ' + moneyText(row.cost) + ', ' +
           estimate.columns[2] + ' ' + hoursText(row.technical) + ', ' + estimate.columns[3] + ' ' + hoursText(row.saved) + ', ' +
-          estimate.columns[4] + ' ' + money.format(row.value) + ' ' + currency);
+          estimate.columns[4] + ' ' + moneyText(row.value) + ' ' + currency);
       });
       var payload = {
         form_id: 'calculadora-c1', tags: 'calculadora', language: english ? 'en' : 'es',
         source_url: window.location.href.split('#')[0], submitted_at: estimate.date.toISOString(), email: estimate.email,
         first_name: estimate.first_name, last_name: estimate.last_name, company_name: estimate.company_name,
-        consent_email: estimate.consent ? 'yes' : '', segment: estimate.segment, horizon_months: estimate.horizon,
+        consent_email: estimate.consent ? 'yes' : '', segment: estimate.segment,
+        // The horizon selector is gone; the key keeps the CRM's field mapping with the value the page always started on.
+        horizon_months: 24,
         saved_hours_month: t.savedHours, saved_value_month: t.savedValue, annual_value: t.annualValue,
         technical_hours_month: t.technicalHours, currency: currency, answers_text: answers.join(' · ').replace(/\s*[\r\n]+\s*/g, ' '),
       };
@@ -1042,11 +941,12 @@
       paragraph((english ? 'Segment: ' : 'Segmento: ') + estimate.segmentLabel, 9, 524);
       y -= 5;
       var xs = [44, 220, 278, 357, 442, 503], widths = [168, 50, 72, 78, 54, 65];
-      var headers = [english ? 'Area' : 'Área'].concat(estimate.columns);
+      var headers = [model.labels.department].concat(estimate.columns);
+      var headerLines = Math.max.apply(null, headers.map(function (label, i) { return lines(label, 7, widths[i]).length; }));
       headers.forEach(function (label, i) { lines(label, 7, widths[i]).forEach(function (line, n) { draw(line, xs[i], y - n * 9, 7); }); });
-      y -= 30;
+      y -= Math.max(30, headerLines * 9 + 12);
       estimate.rows.forEach(function (row) {
-        var cells = [row.name, decimals.format(row.people), hourlyMoney.format(row.cost), hoursText(row.technical), hoursText(row.saved), money.format(row.value)];
+        var cells = [row.name, decimals.format(row.people), moneyText(row.cost), hoursText(row.technical), hoursText(row.saved), moneyText(row.value)];
         cells.forEach(function (cell, i) { lines(cell, 8, widths[i]).forEach(function (line, n) { draw(line, xs[i], y - n * 9, 8); }); });
         page.drawLine({ start: { x: 44, y: y - 9 }, end: { x: 568, y: y - 9 }, thickness: 0.3, color: gold });
         y -= 24;
@@ -1055,25 +955,16 @@
       estimate.headlines.forEach(function (stat, i) {
         var x = 44 + i * 178;
         lines(stat.label, 8, 165).forEach(function (line, n) { draw(line, x, y - n * 10, 8); });
-        draw(stat.value, x, y - 35, 17, displayFont);
+        draw(stat.value, x, y - 45, 17, displayFont);
       });
-      y -= 53;
-      heading(english ? 'A possible path' : 'Un camino posible');
-      var chartTop = y, chartBottom = y - 64;
-      var maxHours = Math.max(1, estimate.points[estimate.points.length - 1].hours);
-      var point = function (p) { return { x: 60 + p.month / estimate.horizon * 492, y: chartBottom + p.hours / maxHours * 60 }; };
-      page.drawLine({ start: { x: 60, y: chartBottom }, end: { x: 552, y: chartBottom }, thickness: 0.5, color: gold });
-      estimate.points.forEach(function (p, i) {
-        var here = point(p);
-        if (i) { page.drawLine({ start: point(estimate.points[i - 1]), end: here, thickness: 1.5, color: teal }); }
-        if (p.month % 6 === 0) {
-          page.drawCircle({ x: here.x, y: here.y, size: 2.5, color: teal });
-          draw(String(p.month), here.x - 4, chartBottom - 12, 7);
-          if (p.month) { draw(headline(p.hours), here.x - 24, here.y + 7, 7); }
-        }
+      y -= 63;
+      heading(model.labels['reinvest-heading']);
+      paragraph(model.labels['reinvest-body'], 8, 524, textFont, 11);
+      y -= 3;
+      ['baseline', 'time', 'use', 'outcome'].forEach(function (step, i) {
+        paragraph((i + 1) + '. ' + model.labels[step + '-heading'] + ': ' + model.labels[step + '-body'], 8, 524, textFont, 11);
       });
-      draw(english ? 'months' : 'meses', 510, chartBottom - 25, 7);
-      y = chartTop - 96;
+      y -= 6;
       heading(english ? 'Assumptions and sources' : 'Supuestos y fuentes');
       var assumptions = [model.hoursBasis, model.realisticNote, model.technicalNote, model['rateLine'], model.noteUnderCalculator].join(' ');
       paragraph(assumptions, 7, 524, textFont, 9);
@@ -1093,23 +984,25 @@
       page.node.addAnnot(pdf.context.register(pdf.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [44, y - 3, 350, y + 13],
         Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: lib.PDFString.of(booking) } })));
       y -= 18;
-      paragraph(document.querySelector('.gross-value-note').firstChild.textContent.trim(), 6.5, 524, textFont, 8);
-      paragraph(model.pathCaption, 6.5, 524, textFont, 8);
+      paragraph(model.labels['result-caution'], 6.5, 524, textFont, 8);
+      paragraph(model.labels.rounding, 6.5, 524, textFont, 8);
       return pdf.save();
     }
     el('estimate-open').hidden = false;
+    el('download-helper').hidden = false;
     el('estimate-open').addEventListener('click', function () {
       var open = el('estimate-form').hidden;
       el('estimate-form').hidden = !open;
       el('estimate-open').setAttribute('aria-expanded', String(open));
       if (open) { el('estimate-email').focus(); }
+      stickyResult();
     });
     el('estimate-form').addEventListener('submit', async function (event) {
       event.preventDefault();
       var email = el('estimate-email');
       email.value = email.value.trim();
       if (!email.value || !email.validity.valid) {
-        put('estimate-email-error', english ? 'Enter a valid email address.' : 'Escribe un correo válido.');
+        put('estimate-email-error', labels['email-error']);
         el('estimate-email-error').hidden = false;
         email.setAttribute('aria-invalid', 'true');
         email.focus();
@@ -1134,35 +1027,34 @@
         link.click();
         link.remove();
         window.setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-        put('estimate-status', english ? 'Done. Your estimate is downloading.' : 'Listo. Tu estimación se está descargando.');
+        put('estimate-status', labels['download-ready']);
       } catch (error) {
-        put('estimate-status', english ? 'Could not create the PDF. Please try again.' : 'No se pudo crear el PDF. Inténtalo de nuevo.');
+        put('estimate-status', labels['download-error']);
       } finally { el('estimate-submit').disabled = false; }
     });
 
-    var sourcesId = locale === 'en-US' ? 'sources' : 'fuentes';
-    var sources = document.getElementById(sourcesId);
-    if (sources) {
-      var openSources = function () {
-        var notes = sources.closest('details.calculator-notes-fold');
+    var foldTargets = [calcBox.querySelector('details.calculator-notes-fold'), el(model.sourcesId)].filter(Boolean);
+    foldTargets.forEach(function (target) {
+      var openTarget = function () {
+        var notes = target.closest('details.calculator-notes-fold');
         if (notes) { notes.open = true; }
-        sources.open = true;
-        sources.querySelector('summary').focus({ preventScroll: true });
-        sources.scrollIntoView();
+        target.open = true;
+        target.querySelector('summary').focus({ preventScroll: true });
+        target.scrollIntoView();
       };
-      var followSourcesHash = function () {
-        if (window.location.hash === '#' + sourcesId) { openSources(); }
+      var followHash = function () {
+        if (window.location.hash === '#' + target.id) { openTarget(); }
       };
-      Array.prototype.forEach.call(document.querySelectorAll('a[href="#' + sourcesId + '"]'), function (link) {
+      Array.prototype.forEach.call(document.querySelectorAll('a[href="#' + target.id + '"]'), function (link) {
         link.addEventListener('click', function (event) {
           event.preventDefault();
-          window.location.hash = '#' + sourcesId;
-          openSources();
+          window.location.hash = '#' + target.id;
+          openTarget();
         });
       });
-      window.addEventListener('hashchange', followSourcesHash);
-      window.addEventListener('pageshow', followSourcesHash);
-      followSourcesHash();
-    }
+      window.addEventListener('hashchange', followHash);
+      window.addEventListener('pageshow', followHash);
+      followHash();
+    });
   }
 })();

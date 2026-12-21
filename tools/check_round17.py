@@ -44,84 +44,85 @@ class Round17Checks(unittest.TestCase):
         self.assertIn("margin-top: auto", css[".package-card .action"])
         button = css[".package-card .action > .cta.package-button"]
         for declaration in ("display: flex", "align-items: center", "justify-content: center",
-                            "width: 100%", "height: 80px", "box-sizing: border-box", "var(--package-accent)"):
+                            "width: 100%", "height: auto", "min-height: 80px", "box-sizing: border-box", "var(--package-accent)"):
             self.assertIn(declaration, button)
         self.assertIn("font-size: 14px", css[".package-button-name"])
         self.assertIn("font-size: 12px", css[".package-button-price"])
         for selector in (".package-button-name", ".package-button-price"):
-            self.assertIn("white-space: nowrap", css[selector])
-        for i, accent in enumerate(("#B79A56", "#3F4FF0", "#1F5F5B"), 1):
-            self.assertIn("--package-accent: " + accent, css[f".package-card:nth-child({i})"])
+            # names and prices wrap inside a button that grows from 80 px, never cut
+            self.assertIn("white-space: normal", css[selector])
+            self.assertNotIn("nowrap", css[selector])
+        # the same gold rim on all three buttons; the card tints (10% gold, 14% blue, 10% teal) tell them apart
+        for i, (tint, colour) in enumerate((("90%", "#B79A56"), ("86%", "#3F4FF0"), ("90%", "#1F5F5B")), 1):
+            self.assertIn("--package-accent: #B79A56", css[f".package-card:nth-child({i})"])
+            self.assertIn(f"color-mix(in srgb, var(--card) {tint}, {colour})", css[f".package-card:nth-child({i})"])
 
-    def test_collapsed_areas_use_the_open_readout_structure_without_dots(self):
+    def test_closed_departments_show_the_open_monthly_value_without_dots(self):
         for path in self.surfaces("caio.html"):
             page = Page(path.read_text())
-            summaries = page.with_class("department-summary")
-            self.assertEqual(len(summaries), 7, path)
-            for i, summary in enumerate(summaries):
-                self.assertEqual(summary["tag"], "dl")
-                self.assertEqual(summary["attrs"]["class"], "department-readout department-summary")
-                self.assertIn("hidden", summary["attrs"])
+            cards = page.with_class("department-card")
+            self.assertEqual(len(cards), 7, path)
+            for i, card in enumerate(cards):
+                self.assertEqual(card["tag"], "details")
+                self.assertNotIn("open", card["attrs"])
+                summary = next(n for n in page.nodes if n["tag"] == "summary" and n["parents"] and n["parents"][-1] is card)
                 self.assertNotIn("·", summary["text"])
-                children = [n for n in page.nodes if summary in n["parents"]]
-                labels = [n for n in children if n["tag"] == "dt"]
-                values = [n for n in children if n["tag"] == "dd"]
-                self.assertEqual(len(labels), 3)
-                self.assertEqual([n["attrs"]["id"] for n in values],
-                                 [f"summary-{field}-{i}" for field in ("repetitive", "saved", "money")])
-                for label, value, field in zip(labels, values, ("repetitive", "saved", "money")):
-                    row = next(n for n in page.nodes if n["attrs"].get("id") == f"row-{field}-{i}")
-                    self.assertEqual(value["text"], row["text"])
-                    self.assertIs(label["parents"][-1], value["parents"][-1])
-                    self.assertLess(page.nodes.index(label), page.nodes.index(value))
+                inside = [n for n in page.nodes if summary in n["parents"]]
+                value = next(n for n in inside if n["attrs"].get("id") == f"summary-money-{i}")
+                row = next(n for n in page.nodes if n["attrs"].get("id") == f"row-money-{i}")
+                self.assertEqual(value["text"], row["text"])
+                self.assertEqual([n["attrs"]["id"] for n in inside if n["attrs"].get("id", "").startswith("summary-bar-")], [f"summary-bar-{i}"])
+                self.assertFalse(any("department-summary" in n["attrs"].get("class", "").split() for n in page.nodes))
         script = (ROOT / "src/site.js").read_text()
         self.assertNotIn("put('department-summary-'", script)
+        self.assertIn("put('summary-money-' + i, moneyText(row.savedValue));", script)
 
-    def test_path_readout_has_three_labelled_figures_without_dots(self):
+    def test_path_readout_is_gone_from_page_script_and_styles(self):
         for path in self.surfaces("caio.html"):
             page = Page(path.read_text())
-            readout = next(n for n in page.nodes if n["attrs"].get("id") == "path-readout")
-            lang = "en" if "en" in path.relative_to(ROOT).parts else "es"
-            data = build.load_calculator_data(lang)
-            children = [n for n in page.nodes if readout in n["parents"]]
-            self.assertNotIn("·", readout["text"])
-            self.assertEqual([n["text"] for n in children if n["tag"] == "dt"],
-                             [data[key] for key in ("pathMonthLabel", "pathHoursLabel", "pathValueLabel")])
-            values = [n for n in children if n["tag"] == "dd"]
-            self.assertEqual([n["attrs"]["id"] for n in values],
-                             ["path-readout-month", "path-readout-hours", "path-readout-value"])
-            self.assertEqual(values[0]["text"], "12")
-            self.assertEqual([n["text"] for n in children if n["attrs"].get("class") == "path-readout-title"],
-                             ["Illustrative capacity value" if lang == "en" else "Valor ilustrativo de capacidad"])
+            self.assertFalse(any(n["attrs"].get("id", "").startswith("path-") for n in page.nodes), path)
+            self.assertFalse(any("path-readout" in n["attrs"].get("class", "") for n in page.nodes), path)
         css = {s: b for s, b, context in rules((ROOT / "src/site.css").read_text()) if not context}
-        self.assertIn("text-align: center", css[".path-readout"])
-        self.assertIn("background: var(--card)", css[".path-readout"])
-        self.assertIn("justify-content: center", css[".path-readout-items"])
-        self.assertIn("flex-wrap: wrap", css[".path-readout-items"])
+        self.assertFalse(any("path-readout" in selector for selector in css))
+        self.assertNotIn("path-readout", (ROOT / "src/site.js").read_text())
 
-    def test_market_note_stays_inside_calculator_with_centred_caption_style(self):
+    def test_market_note_stays_inside_calculator_with_caption_style(self):
         for path in self.surfaces("caio.html"):
             page = Page(path.read_text())
             notes = page.with_class("calculator-market")
             self.assertEqual(len(notes), 1)
             self.assertTrue(any("sample-calc" in n["attrs"].get("class", "").split() for n in notes[0]["parents"]))
+            self.assertTrue(any("calc-size" in n["attrs"].get("class", "").split() for n in notes[0]["parents"]))
             self.assertEqual(notes[0]["text"],
-                             "U.S. model, in USD. Switching language changes the market and resets the example."
+                             "This example uses U.S. data and U.S. dollars. Switching language changes the market and resets the example."
                              if "en" in path.relative_to(ROOT).parts else
-                             "Modelo de México, en MXN. Cambiar de idioma cambia el mercado y reinicia el ejemplo.")
+                             "Este ejemplo usa datos de México y pesos mexicanos. Al cambiar de idioma cambia el mercado y el ejemplo vuelve a empezar.")
         css = {s: b for s, b, context in rules((ROOT / "src/site.css").read_text()) if not context}
-        for declaration in ("text-align: center", "font-size: var(--fs-caption)", "color: var(--ink-2-card)", "padding: 16px 24px"):
+        for declaration in ("font-size: var(--fs-caption)", "color: var(--ink-2-card)", "line-height: var(--lh-read)", "max-width: var(--measure)"):
             self.assertIn(declaration, css[".calculator-market"])
 
-    def test_english_faq_is_exact_and_no_built_page_says_not_specified(self):
-        expected = "Small business: 10–50 people · Middle market: USD 5M–100M annual revenue · Enterprise: over USD 100M."
-        self.assertEqual(build.company_sizes("en"), expected)
+    def test_company_sizes_faq_is_exact_and_no_built_page_says_not_specified(self):
+        # the sizes answer is a short list, one size and its range a row; every figure stays as it was
+        expected = {
+            "en": [("Small business", "10–50 people"), ("Middle market", "USD 5M–100M annual revenue"), ("Enterprise", "over USD 100M")],
+            "es": [("Pequeña", "MXN 4–95 M"), ("Mediana", "MXN 95–1,900 M"), ("Grande", "más de MXN 1,900 M")],
+        }
+        for lang, rows in expected.items():
+            self.assertEqual(build.company_size_rows(lang), rows)
         for path in self.surfaces("index.html"):
-            if "en" not in path.relative_to(ROOT).parts:
-                continue
+            lang = "en" if "en" in path.relative_to(ROOT).parts else "es"
             page = Page(path.read_text())
             faq = next(n for n in page.nodes if n["attrs"].get("id") == "preguntas")
-            self.assertIn(expected, [n["text"] for n in page.nodes if n["tag"] == "p" and faq in n["parents"]])
+            sizes = [n for n in page.nodes if n["tag"] == "dl" and faq in n["parents"] and "company-sizes" in n["attrs"].get("class", "").split()]
+            self.assertEqual(len(sizes), 1, path)
+            terms = [n["text"] for n in page.nodes if n["tag"] == "dt" and sizes[0] in n["parents"]]
+            values = [n["text"] for n in page.nodes if n["tag"] == "dd" and sizes[0] in n["parents"]]
+            self.assertEqual(list(zip(terms, values)), expected[lang], path)
+            lead = [n["text"] for n in page.nodes if n["tag"] == "p" and faq in n["parents"]]
+            self.assertEqual("Ventas anuales:" in lead, lang == "es", path)
+        # one column of rows on every screen: the tablet rule that splits a plain pair list must not split this one
+        css = {selector: body for selector, body, context in rules((ROOT / "src/site.css").read_text()) if not context}
+        self.assertIn("grid-template-columns: minmax(0, 1fr)", css["dl.pairs.company-sizes"])
         for path in build.built_html_paths(build.load_pages(None)):
             self.assertNotIn("not specified", html.unescape(path.read_text()).lower(), path)
 

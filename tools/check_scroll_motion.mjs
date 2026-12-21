@@ -65,8 +65,8 @@ function fixture({ width = 1280, observers = true, idle = true, loaded = false, 
     },
     getElementById(id) { return id === 'tagpanel' ? tagPanel : panels[Number(id.split('-')[1])]; },
     querySelectorAll(selector) {
-      if (selector === '[data-home] #personas, [data-home] #nosotros, #recorrido') return iconSections;
-      if (selector === '.slide.layered, .intake-art') return [hero];
+      if (selector === '[data-home] #personas, [data-home] #nosotros, #recorrido, #paquetes, #partida, #direccion, #nombre, [data-home] #preguntas') return iconSections;
+      if (selector === '.slide.cover.layered') return [hero];
       if (selector === '[data-outcome]') return cards;
       if (selector === '.outcome-toggle') return buttons;
       if (selector === '.logo-strip') return [strip];
@@ -160,7 +160,7 @@ check('all nine tags select one pressed button and its full explanation', () => 
     assert.equal(f.tags[i].attrs['aria-pressed'], 'true');
   }
 });
-check('phone panels follow the pressed tile in reading order and sit below its two-column row', () => {
+check('phone panels follow the pressed tile in reading order, right under it in the one-column list', () => {
   for (const width of [320, 375, 619, 620, 768, 1280]) {
     const f = fixture({ width, canvas: false });
     assert.equal(f.tagPanel.parentNode === f.tagHome, width >= 620);
@@ -170,26 +170,29 @@ check('phone panels follow the pressed tile in reading order and sit below its t
       const tile = f.tags[selected].parentNode, slot = f.tagPanel.parentNode;
       assert.equal(f.tagsList.children[f.tagsList.children.indexOf(tile) + 1], slot);
       assert.equal(slot.parentNode, f.tagsList);
-      assert.equal(slot.style.gridRow, String(Math.floor(selected / 2) + 2));
       assert.equal(f.tagPanel.attrs.tabindex, '0');
       assert.equal(f.tagPanel.attrs['aria-live'], 'polite');
-      for (const [index, tag] of f.tags.entries()) {
-        const row = Math.floor(index / 2);
-        assert.equal(tag.parentNode.style.gridRow, String(row + 1 + (row > Math.floor(selected / 2) ? 1 : 0)));
-        assert.equal(tag.parentNode.style.gridColumn, String(index % 2 + 1));
+      // one column: no tile and no slot is placed by hand; the slot is simply the next item in reading order
+      assert.equal(slot.style.gridRow, undefined);
+      for (const tag of f.tags) {
+        assert.equal(tag.parentNode.style.gridRow, undefined);
+        assert.equal(tag.parentNode.style.gridColumn, undefined);
       }
+      assert.deepEqual(f.tagsList.children.filter(child => child !== slot), f.tags.map(tag => tag.parentNode));
       assert.equal(f.tagsList.children.length, 10);
       f.phone(false);
       assert.equal(f.tagPanel.parentNode, f.tagHome);
       assert.equal(f.tagPanel.attrs.tabindex, undefined);
       assert.equal(f.tagsList.children.length, 9);
-      assert(f.tags.every(tag => tag.parentNode.style.gridRow === '' && tag.parentNode.style.gridColumn === ''));
+      assert(f.tags.every(tag => tag.parentNode.style.gridRow === undefined && tag.parentNode.style.gridColumn === undefined));
     }
   }
 });
 check('the hero rim pauses offscreen and the home header stays available', () => {
   const f = fixture({ canvas: false });
-  assert(f.root.classList.contains('bar-on'));
+  // the header has no hidden state to switch on: the script never adds a class that could hide it
+  for (const token of ['bar-on', 'header-ready']) { assert(!script.includes(token), token); assert(!f.root.classList.contains(token), token); }
+  assert(f.root.classList.contains('js'));
   const observer = f.observed.find(o => o.targets.has(f.hero));
   observer.emit(f.hero, false); assert(f.hero.classList.contains('rim-paused'));
   observer.emit(f.hero, true); assert(!f.hero.classList.contains('rim-paused'));

@@ -63,8 +63,8 @@ class DesignAuditChecks(unittest.TestCase):
                 folds = [n for n in page.nodes if n["tag"] == "details" and faq in n["parents"]]
                 self.assertEqual(len(folds), 7)
                 self.assertTrue(all("float-card" in n["attrs"]["class"].split() for n in folds))
-                for index, label, target in ((3, "Conditions" if lang == "en" else "Condiciones", "conditions" if lang == "en" else "condiciones"),
-                                             (5, "Checklist", "ai-vendor-checklist" if lang == "en" else "lista-de-verificacion")):
+                for index, label, target in ((3, "See the guarantee conditions" if lang == "en" else "Consulta las condiciones.", "conditions" if lang == "en" else "condiciones"),
+                                             (5, "Checklist" if lang == "en" else "Lista de verificación", "ai-vendor-checklist" if lang == "en" else "lista-de-verificacion")):
                     anchors = [n for n in page.nodes if n["tag"] == "a" and folds[index] in n["parents"]]
                     self.assertEqual(len(anchors), 1)
                     anchor = anchors[0]
@@ -74,6 +74,8 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertEqual(parent["tag"], "p")
                     self.assertEqual(parent["text"], label)
                     self.assertIn("link-line", parent["attrs"]["class"].split())
+                    if index == 3:
+                        self.assertIn("conditions-link", parent["attrs"]["class"].split())
                 self.assertNotIn("Sin costo y sin registro", home)
                 self.assertNotIn("Free, with no sign-up", home)
                 for filename, label in (("index.html", "Questions" if lang == "en" else "Preguntas"),
@@ -83,6 +85,11 @@ class DesignAuditChecks(unittest.TestCase):
                     self.assertRegex(agenda, r'<p>[^<]+</p>\s*<p class="link-line"><a href="[^"]+">' + label + r'</a></p>')
         css = {selector: body for selector, body, context in rules((ROOT / "src/site.css").read_text()) if not context}
         self.assertIn("font-size: var(--fs-caption)", css['.home-section#preguntas .fold .link-line'])
+        # a conditions footnote: its own line, 14 px, underlined, 12-18 px above
+        footnote = css['.conditions-link, .home-section#preguntas .fold .conditions-link']
+        self.assertIn("font-size: var(--fs-caption)", footnote)
+        self.assertRegex(footnote, r"margin: 1[2-8]px 0 0")
+        self.assertIn("text-decoration-line: underline", css['.conditions-link a'])
 
     def test_shared_footer_labels_and_taglines_are_exact_on_every_page(self):
         labels = {
@@ -98,23 +105,31 @@ class DesignAuditChecks(unittest.TestCase):
             self.assertEqual(taglines[0]["text"], build.FOOTER_TAGLINES[lang], path)
             footers = page.with_class("foot")
             self.assertEqual(len(footers), 1, path)
+            calculator = {"es": "Calculadora de tiempo", "en": "Time Calculator"}[lang]
             for anchor in [n for n in page.nodes if n["tag"] == "a" and footers[0] in n["parents"]]:
                 target = Path(urlsplit(anchor["attrs"]["href"]).path).name.removesuffix(".html")
-                if target in labels[lang]:
+                if urlsplit(anchor["attrs"]["href"]).fragment == "calculator":
+                    self.assertEqual(target, "caio", path)
+                    self.assertEqual(anchor["text"], calculator, path)
+                elif target in labels[lang]:
                     self.assertEqual(anchor["text"], labels[lang][target], path)
 
-    def test_estimate_button_has_exact_label_and_blue_aa_contrast(self):
+    def test_estimate_button_has_exact_label_and_teal_aa_contrast(self):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
-            for folder, label in (("", "Mi estimación"), ("en/", "My estimate")):
+            for folder, label in (("", "Descargar mi estimación"), ("en/", "Download your estimate")):
                 page = MotionPage((ROOT / (prefix + folder + "caio.html")).read_text())
                 button = next(n for n in page.nodes if n["attrs"].get("id") == "estimate-open")
                 self.assertEqual(button["tag"], "button")
                 self.assertEqual(button["text"], label)
         css = {selector: body for selector, body, context in rules((ROOT / "src/site.css").read_text()) if not context}
-        self.assertIn("background: #3F4FF0", css["#estimate-open"])
-        self.assertIn("color: #FFFFFF", css["#estimate-open"])
-        self.assertGreaterEqual(contrast("#FFFFFF", "#3F4FF0"), 4.5)
-        self.assertGreaterEqual(contrast("#FFFFFF", "#3342D4"), 4.5)
+        # Teal marks the primary action; the card is fixed ivory in every theme, so the colours are literal.
+        self.assertIn("background: linear-gradient(#1F5F5B, #1F5F5B) padding-box", css["#estimate-open"])
+        self.assertIn("color: #FBF9F5", css["#estimate-open"])
+        self.assertIn("min-height: 48px", css["#estimate-open"])
+        self.assertIn("border-radius: 12px", css["#estimate-open"])
+        self.assertNotIn("#3F4FF0", css["#estimate-open"])
+        self.assertGreaterEqual(contrast("#FBF9F5", "#1F5F5B"), 4.5)
+        self.assertGreaterEqual(contrast("#1F5F5B", "#FBF9F5"), 4.5)
 
     def test_document_floating_blocks_match_the_twins_and_never_touch(self):
         expected = {
@@ -195,8 +210,11 @@ class DesignAuditChecks(unittest.TestCase):
         for selector, body, context in parsed:
             if '--float-shadow:' not in body:
                 continue
-            self.assertIn('--float-accent: rgba(113, 122, 184, .65)' if selector == ':root' else '--float-accent: #4B5BFF', body)
-            self.assertRegex(body, r'--float-shadow:\s*0 \d+px \d+px rgba\(75, 91, 255, 0\.\d+\)')
+            self.assertIn('--float-accent: #3F4FF0' if selector == ':root' else '--float-accent: #6B77FF', body)
+            self.assertIn('--step-on: #3F4FF0' if selector == ':root' else '--step-on: #6B77FF', body)
+            # a neutral shadow: no blue glow
+            self.assertRegex(body, r'--float-shadow:\s*0 \d+px \d+px rgba\((?:0, 0, 0|37, 41, 74), \.?\d*\.?\d+\)')
+            self.assertNotRegex(body, r'--float-shadow:[^;]*rgba\((?:75, 91, 255|113, 122, 184|63, 79, 240)')
             tokens = dict(re.findall(r'(--[\w-]+):\s*(#[0-9A-Fa-f]{6})', body))
             for ink in ('--ink', '--ink-2', '--link'):
                 ratio = contrast(tokens[ink], tokens['--card'])
@@ -339,8 +357,17 @@ class DesignAuditChecks(unittest.TestCase):
         parsed_rules = list(rules(css))
         self.assertFalse(any('[data-logo="utaustin"]' in selector for selector, _, _ in parsed_rules))
         default = {selector: body for selector, body, context in parsed_rules if not context}
-        self.assertIn("width: 40px; height: 40px", default['.logo-row svg'])
-        self.assertIn("width: 33px; height: 33px", default['.logo-item[data-logo="microsoft"] svg'])
+        self.assertIn("width: 30px; height: 30px", default['.logo-row svg'])
+        self.assertIn("width: 25px; height: 25px", default['.logo-item[data-logo="microsoft"] svg'])
+        self.assertIn("width: 200px", default['.logo-item'])
+        self.assertIn("width: 160px; font: 400 22px/37.4px", default['.logo-name'])
+        self.assertNotIn("nowrap", default['.logo-name'])
+        self.assertIn("width: 44px; height: 44px", default['.logo-toggle'])
+        stacked = {selector: body for selector, body, context in parsed_rules if context == ("@media (max-width: 619.98px)",)}
+        self.assertIn("flex-direction: column", stacked['.logo-item'])
+        self.assertIn("width: 112px", stacked['.logo-item'])
+        self.assertIn("width: 25px; height: 25px", stacked['.logo-row svg'])
+        self.assertIn("font-size: 15px; line-height: 25.5px", stacked['.logo-name'])
         reduced = {selector: body for selector, body, context in parsed_rules
                    if context == ("@media (prefers-reduced-motion: reduce)",)}
         self.assertIn("animation: none", reduced[".logo-scroll"])
@@ -348,7 +375,7 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertIn("display: none", reduced['.logo-row[aria-hidden="true"]'])
         phone = {selector: body for selector, body, context in parsed_rules
                  if context == ("@media (max-width: 619.98px) and (prefers-reduced-motion: reduce)",)}
-        self.assertIn("width: 30px; height: 30px", phone['.logo-item[data-logo="microsoft"] svg'])
+        self.assertIn("width: 22px; height: 22px", phone['.logo-item[data-logo="microsoft"] svg'])
         self.assertIn("animation: none", phone['.logo-scroll, .logo-ready .logo-scroll'])
         self.assertIn("overflow-x: auto", phone['.logo-clip, .logo-ready .logo-clip'])
         self.assertIn("scroll-snap-type: x mandatory", phone['.logo-clip, .logo-ready .logo-clip'])
@@ -453,8 +480,9 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertRegex(css, r'\.slider, \.lever, \.department-lever, \.department-card\s*\{\s*touch-action: pan-y')
 
     def test_served_pages_do_not_use_the_retired_product_names(self):
+        ruled = "En inglés, a este papel se le llama fractional Chief AI Officer."
         for path in served_html():
-            self.assertNotRegex(path.read_text(), re.compile(
+            self.assertNotRegex(path.read_text().replace(ruled, ""), re.compile(
                 r"Dirección de IA a tiempo parcial|Fractional AI leadership|fractional Chief AI Officer", re.I),
                 path.relative_to(ROOT).as_posix())
 
@@ -512,21 +540,15 @@ class DesignAuditChecks(unittest.TestCase):
         self.assertEqual(download["text"], "Download PDF")
         self.assertFalse(any(download in n["parents"] and n["tag"] == "img" for n in page.nodes))
 
-    def test_path_fallback_starts_at_month_twelve_on_both_horizons(self):
+    def test_path_horizon_and_milestones_are_removed(self):
+        for name in ("render_calculator_path", "calculator_path_value", "calculator_path_readout", "calculator_headline"):
+            self.assertFalse(hasattr(build, name), name)
         for lang in ("es", "en"):
             dataset = build.load_calculator_data(lang)
-            company = dataset["companies"]["mid"]
-            totals = build.calculator_totals(company["people"], company["costPerHour"], dataset)
-            for horizon in (18, 24):
-                with self.subTest(lang=lang, horizon=horizon):
-                    source = build.render_calculator_path(dataset, totals, horizon)
-                    expected = build.calculator_path_readout(dataset, 12, totals["savedHours"], totals["savedValue"])
-                    self.assertTrue(f'<div id="path-readout" class="path-readout">{expected}</div>' in source)
-                    nodes = {a["id"]: a for _, a in Page(source).nodes if "id" in a}
-                    self.assertEqual(nodes["path-marker"]["style"],
-                                     f'left:{(10 + 220 * 12 / horizon) / 240 * 100:.2f}%;'
-                                     f'top:{(140 - 120 * totals["savedHours"] / totals["technicalHours"]) / 160 * 100:.2f}%')
-                    self.assertTrue(nodes["path-curve"]["d"].endswith("230,20.00"))
+            self.assertFalse(any(key.startswith("path") for key in dataset), lang)
+            for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
+                source = (ROOT / (prefix + ("en/" if lang == "en" else "") + "caio.html")).read_text()
+                self.assertNotRegex(source, r'id="path-|possible-path|path-horizon|name="horizon"')
 
     def test_only_home_and_product_language_pairs_are_indexed(self):
         expected = {"index.html", "caio.html", "en/index.html", "en/caio.html"}
@@ -577,27 +599,18 @@ class DesignAuditChecks(unittest.TestCase):
 
     def test_first_paint_header_has_hero_clearance(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
-        for selector, context in (
-            ('html:not(.header-ready) .bar', ()),
-            ('.bar', ('@media (prefers-reduced-motion: reduce)',)),
-        ):
-            body = next(body for sel, body, ctx in parsed_rules if sel == selector and ctx == context)
-            self.assertIn('margin-bottom: 0;', body)
-        for selector, context in (
-            ('html:not(.header-ready) .slide.cover', ()),
-            ('.slide.cover', ('@media (prefers-reduced-motion: reduce)',)),
-        ):
-            body = next(body for sel, body, ctx in parsed_rules if sel == selector and ctx == context)
-            self.assertIn('padding-top: max(24px, 8vh);', body)
-        for layout, padding in (
-            ('screens', 'max(calc(var(--bar-h) + 16px), clamp(48px, 8vh, 96px))'),
-            ('document', 'calc(var(--bar-h) + 16px)'),
-        ):
-            selector = f'html.header-ready[data-layout="{layout}"] .slide.cover'
-            body = next(body for sel, body, ctx in parsed_rules
-                        if sel == selector and ctx == ('@media screen and (prefers-reduced-motion: no-preference)',))
-            self.assertIn(f'padding-top: {padding};', body)
-            self.assertNotIn('bar-on', selector)
+        # the header is sticky in the flow from the first paint on every page: nothing lays it over the cover,
+        # nothing hides it, and the cover's first heading never has to make room for it
+        body = next(body for sel, body, ctx in parsed_rules if sel == '.bar' and ctx == ())
+        self.assertIn('position: sticky;', body)
+        self.assertIn('top: 0;', body)
+        for sel, body, ctx in parsed_rules:
+            self.assertNotIn('header-ready', sel)
+            self.assertNotIn('bar-on', sel)
+            if re.search(r'(?:^|[\s,])\.bar(?![\w-])', sel):
+                self.assertNotRegex(body, r'margin-bottom:\s*calc\(-|opacity:\s*0(?:;|\s)|visibility:\s*hidden', sel)
+        body = next(body for sel, body, ctx in parsed_rules if sel == '.slide.cover' and ctx == ())
+        self.assertIn('padding-top: max(24px, 8vh);', body)
 
     def test_built_contrasts_and_home_actions(self):
         forbidden = ('Auditoría', 'auditamos', '>Audit<', 'evidence-review-card')
@@ -625,7 +638,7 @@ class DesignAuditChecks(unittest.TestCase):
                 home_sections = [a["id"] for a in Page(home).elements("section")]
                 product_sections = [a["id"] for a in Page(product).elements("section")]
                 self.assertEqual(home_sections, ["b01", "work-with", "personas", "recorrido", "nosotros", "paquetes", "preguntas", "agenda"])
-                self.assertEqual(product_sections, ["b01", "partida", "direccion", "calc", "paquetes", "recorrido", "nombre", "agenda", "work-with"])
+                self.assertEqual(product_sections, ["b01", "partida", "direccion", "calc", "curva", "paquetes", "recorrido", "nombre", "agenda", "work-with"])
                 # Package names are card headings required on both pages.
                 home_section_headings = {n["text"] for n in MotionPage(home).nodes if n["tag"] in ("h1", "h2")}
                 product_section_headings = {n["text"] for n in MotionPage(product).nodes if n["tag"] in ("h1", "h2")}
@@ -648,9 +661,9 @@ class DesignAuditChecks(unittest.TestCase):
                 self.assertNotIn("60 days later" if lang else "60 días después", product)
                 self.assertNotIn("By mid-sized we mean" if lang else "Por empresa mediana entendemos",
                                  " ".join(n["text"] for n in MotionPage(product).nodes if n["tag"] == "p"))
-                self.assertIn("USD 5 million to 100 million in annual revenue." if lang else "Ventas de MXN 95 a 1,900 millones al año.", product.split('id="calc"', 1)[1].split("</section>", 1)[0])
-                self.assertIn(build.company_sizes("en" if lang else "es"), html.unescape(home))
-                self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime, como tu director de inteligencia artificial", product)
+                self.assertIn("USD 5 million to 100 million in annual revenue." if lang else "Ventas anuales: más de MXN 95 millones y hasta 1,900 millones.", product.split('id="calc"', 1)[1].split("</section>", 1)[0])
+                self.assertIn(build.company_sizes("en" if lang else "es"), home.replace("\n", " "))
+                self.assertIn("Jaime, as your part-time head of AI" if lang else "Jaime dirige contigo el programa de IA a tiempo parcial.", product)
                 if lang:
                     self.assertRegex(home, r'<a href="about(?:\.html)?">Meet Jaime</a>')
 
@@ -850,18 +863,30 @@ if (true) /a\/\/b/.test(url); // remove'''
     def test_home_icons_draw_once_with_fade_and_no_hover_motion(self):
         css = (ROOT / 'src/site.css').read_text()
         parsed = list(rules(css))
-        animated = [(selector, body, context) for selector, body, context in parsed if '.icons-enter' in selector]
+        animated = [(selector, body, context) for selector, body, context in parsed
+                    if '.icons-enter' in selector and 'animation' in body]
+        # draw (the strokes, 360 ms), grow (the icon, 420 ms) and the reduced-motion fade (120 ms, shown complete)
         self.assertEqual(len(animated), 3)
+        kinds = set()
         for selector, body, context in animated:
             self.assertIn('both', body)
             self.assertNotIn('infinite', body)
-            self.assertIn('calc(var(--icon-order, 0) * var(--icon-stagger, 50ms))' if '.step-glyph' in selector
-                          else 'calc(var(--icon-order, 0) * var(--icon-stagger))', body)
             if context == ('@media screen and (prefers-reduced-motion: no-preference)',):
-                self.assertIn('icon-draw 700ms cubic-bezier(0.23, 1, 0.32, 1)', body)
+                self.assertIn('calc(var(--icon-order, 0) * var(--icon-stagger))', body)
+                if 'icon-draw' in body:
+                    self.assertIn('icon-draw 360ms cubic-bezier(0.23, 1, 0.32, 1)', body)
+                    self.assertIn(':is(path, circle, rect, line, polygon)', selector)
+                    kinds.add('draw')
+                else:
+                    self.assertIn('icon-grow 420ms cubic-bezier(0.23, 1, 0.32, 1)', body)
+                    self.assertNotIn(':is(path', selector)
+                    kinds.add('grow')
             else:
                 self.assertEqual(context, ('@media screen and (prefers-reduced-motion: reduce)',))
-                self.assertIn('icon-fade 200ms linear', body)
+                self.assertIn('icon-fade 120ms linear', body)
+                self.assertNotIn('calc(', body)
+                kinds.add('fade')
+        self.assertEqual(kinds, {'draw', 'grow', 'fade'})
         for selector, body, context in parsed:
             if '.icons-ready' in selector:
                 self.assertTrue(any('screen' in c for c in context))
@@ -875,21 +900,25 @@ if (true) /a\/\/b/.test(url); // remove'''
                 self.assertNotRegex(body, r'(?:fill|stroke|color):\s*var\(--link\)')
                 if any(s in selector for s in (':hover', ':focus', 'selected', 'aria-pressed')):
                     self.assertNotIn('animation:', body)
-        for name, properties in (('icon-draw', {'stroke-dashoffset', 'opacity'}), ('icon-fade', {'opacity'})):
+        for name, properties in (('icon-draw', {'stroke-dashoffset', 'opacity'}), ('icon-grow', {'opacity', 'scale'}),
+                                 ('icon-fade', {'opacity'})):
             frames = re.search(r'@keyframes ' + name + r' \{((?:[^{}]|\{[^{}]*\})*)\}', css)[1]
             self.assertEqual(set(re.findall(r'([\w-]+):', frames)), properties)
             self.assertIn('from {', frames)
             self.assertIn('opacity: 0', frames)
             self.assertIn('to {', frames)
             self.assertIn('opacity: 1', frames)
+            if name == 'icon-grow':
+                self.assertIn('from { opacity: 0; scale: .96; }', frames)
+                self.assertIn('to { opacity: 1; scale: 1; }', frames)
             if name == 'icon-draw':
                 self.assertIn('10% { opacity: 1; }', frames)
                 self.assertIn('to { stroke-dashoffset: 0; opacity: 1; }', frames)
         screen = {s: b for s, b, c in parsed if c == ('@media screen',)}
         self.assertIn('opacity: 0', next(b for s, b in screen.items() if '.icons-ready' in s))
-        self.assertIn('--icon-stagger: 50ms', screen['.tags, .outcome-cards, .home-phases'])
+        self.assertIn('--icon-stagger: 20ms', screen['.tags, .outcome-cards, .home-phases, .travel-steps, .package-cards'])
         phone = {s: b for s, b, c in parsed if c == ('@media screen and (max-width: 619.98px)',)}
-        self.assertIn('--icon-stagger: 35ms', phone['.tags, .outcome-cards, .home-phases'])
+        self.assertIn('--icon-stagger: 16ms', phone['.tags, .outcome-cards, .home-phases, .travel-steps, .package-cards'])
         for index in range(1, 9):
             # data-tag stays stable when the floating explanation adds a phone li.
             self.assertTrue(any(f'.tag[data-tag="{index}"]' in s and f'--icon-order: {index}' in b for s, b in screen.items()))
@@ -966,9 +995,22 @@ if (true) /a\/\/b/.test(url); // remove'''
                              else ['captura', 'procesamiento', 'publicación'])
             self.assertFalse(any(node['tag'] == 'text' and any('outcome-icon' in parent['attrs'].get('class', '').split()
                                                             for parent in node['parents']) for node in page.nodes))
+            calculator_links = 0
             for panel in page.with_class("outcome-panel"):
                 self.assertNotIn("hidden", panel["attrs"])
-                self.assertIn(panel["text"].strip(), original)
+                lines = [n for n in page.nodes if n["tag"] == "p" and panel in n["parents"]]
+                self.assertTrue(lines)
+                self.assertEqual("".join(n["text"] for n in lines), panel["text"])
+                for line in lines:
+                    self.assertIn(line["text"].strip(), original)
+                    if "outcome-link" in line["attrs"].get("class", "").split():
+                        # the secondary calculator link under the «Recupera tiempo» / "Win back time" card
+                        self.assertEqual(panel["attrs"]["id"], "outcome-time")
+                        anchor = next(n for n in page.nodes if n["tag"] == "a" and line in n["parents"])
+                        self.assertTrue(anchor["attrs"]["href"].endswith("caio#calculator") or
+                                        anchor["attrs"]["href"].endswith("caio.html#calculator"), anchor["attrs"]["href"])
+                        calculator_links += 1
+            self.assertEqual(calculator_links, 1, filename)
             for panel in page.nodes:
                 if 'data-tag-copy' in panel['attrs']:
                     self.assertNotIn('hidden', panel['attrs'])
@@ -996,7 +1038,10 @@ if (true) /a\/\/b/.test(url); // remove'''
         self.assertIn('overflow-wrap: anywhere', declarations['.process-labels li'])
         phone = {selector: body for selector, body, context in rules(css)
                  if context == ('@media (max-width: 619.98px)',)}
-        self.assertIn('repeat(2, minmax(0, 1fr))', phone['.tags'])
+        # phones: nine full-width buttons in one column, the answer right under the selected one
+        self.assertIn('grid-template-columns: minmax(0, 1fr)', phone['.tags'])
+        for declaration in ('min-height: 56px', 'padding: 16px', 'gap: 12px'):
+            self.assertIn(declaration, phone['.tag.float-card'])
         self.assertIn('gap: 12px', declarations['.tags'])
         self.assertIn('grid-column: 1 / -1', phone['.tagpanel-slot'])
         script = (ROOT / 'src/site.js').read_text()
@@ -1053,9 +1098,9 @@ if (true) /a\/\/b/.test(url); // remove'''
             source = (ROOT / file).read_text()
             parsed = Page(source)
             all_inputs = parsed.elements("input")
-            self.assertEqual(len(all_inputs), 46)
+            self.assertEqual(len(all_inputs), 30)
             inputs = [control for control in all_inputs if not control.get("id", "").startswith("estimate-")]
-            self.assertEqual(len(inputs), 41)
+            self.assertEqual(len(inputs), 25)
             self.assertTrue(all("disabled" in control for control in inputs))
             self.assertEqual(sum(control.get("type") == "number" for control in inputs), 14)
             self.assertIn(f'data-cur="{currency}"', source)
@@ -1063,36 +1108,37 @@ if (true) /a\/\/b/.test(url); // remove'''
             for key, exact in (("savedValue", monthly), ("annualValue", yearly),
                                ("savedHours", saved_hours), ("technicalHours", technical_hours)):
                 self.assertEqual(nodes["r-" + key]["data-exact"], exact.replace("$", "").replace(",", ""))
-                self.assertIn(exact.replace("$", ""), nodes["r-" + key]["aria-label"])
-            self.assertEqual([c["value"] for c in inputs if c.get("type") == "radio" and "checked" in c], ["mid", "24"])
-            self.assertEqual(len([c for c in inputs if c.get("role") == "switch" and c.get("aria-checked") == "true"]), 7)
-            ranges = [c for c in inputs if c.get("type") == "range"]
-            self.assertEqual(len(ranges), 14)
-            for control in ranges:
-                self.assertIn("hint-" + control["id"].split("-")[1], control["aria-describedby"].split())
-                self.assertIn("label-" + control["id"], control["aria-labelledby"].split())
-                self.assertTrue(control["aria-valuetext"])
-                if "people" in control["id"]:
+                self.assertIn(f'id="r-{key}" data-exact="{nodes["r-" + key]["data-exact"]}">{exact}<', source)
+            self.assertEqual([c["value"] for c in inputs if c.get("type") == "radio" and "checked" in c], ["mid"])
+            self.assertEqual(len([c for c in inputs if c.get("type") == "checkbox" and "checked" in c and c["id"].startswith("include-")]), 7)
+            self.assertFalse(any(c.get("type") == "range" for c in inputs))
+            for control in (c for c in inputs if c.get("type") == "number"):
+                name, index = control["id"].split("-")[1:]
+                self.assertEqual(control["aria-describedby"].split(), [f"help-{control['id']}", f"error-{control['id']}"])
+                self.assertEqual(nodes["label-" + control["id"]]["for"], control["id"])
+                self.assertEqual(nodes[control["id"] + "-down"]["data-delta"], "-" + nodes[control["id"] + "-up"]["data-delta"])
+                if name == "people":
                     self.assertEqual(control["min"], "0")
                     self.assertEqual(control["step"], "0.5")
+                    self.assertEqual(nodes[control["id"] + "-up"]["data-delta"], "0.5")
                 else:
-                    self.assertEqual(control["step"], "any")
-                    self.assertEqual(control["data-step"], "0.5" if currency == "USD" else "5")
+                    self.assertEqual(control["step"], "1")
+                    self.assertEqual(nodes[control["id"] + "-up"]["data-delta"], "1" if currency == "USD" else "5")
                     self.assertIn("data-cost", control)
             self.assertEqual([a.get("id") for _, a in parsed.nodes if "aria-live" in a], ["estimate-status", "calculator-status"])
-            self.assertIn('<dl class="sr-only exact-results">', source)
+            self.assertNotIn("exact-results", source)
 
     def test_every_calculator_control_disables_autocomplete(self):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             for file in ("caio.html", "en/caio.html"):
                 with self.subTest(page=prefix + file):
                     source = (ROOT / (prefix + file)).read_text()
-                    calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<dl class="sr-only exact-results">', 1)[0]
+                    calculator = source.split('<div class="calc dash sample-calc"', 1)[1].split('<details class="fold calculator-notes', 1)[0]
                     parsed = Page(calculator)
                     controls = parsed.elements("input") + parsed.elements("button")
-                    self.assertEqual(len(controls), 73)
-                    model_controls = [control for control in controls if not re.match(r"^(?:estimate-|choose-|toggle-)", control.get("id", ""))]
-                    self.assertEqual(len(model_controls), 55)
+                    self.assertEqual(len(controls), 60)
+                    model_controls = [control for control in controls if not control.get("id", "").startswith("estimate-")]
+                    self.assertEqual(len(model_controls), 53)
                     self.assertTrue(all(control.get("autocomplete") == "off" for control in model_controls))
                     nodes = {control.get("id"): control for control in controls}
                     for key, completion in (("email", "email"), ("first_name", "given-name"), ("last_name", "family-name"), ("company_name", "organization")):
@@ -1100,77 +1146,73 @@ if (true) /a\/\/b/.test(url); // remove'''
 
     def test_calculator_figures_do_not_break_inside_numbers(self):
         css_rules = {selector: body for selector, body, _ in rules((ROOT / "assets/site.css").read_text())}
-        for selector in (".headline-stat dd", ".department-readout dd", ".value-bubble input"):
+        for selector in (".result-amount > span:first-child", ".result-unit", ".result-hours > span", ".result-annual-value",
+                         ".department-readout dd", ".department-value", ".share-value", ".limit-figures dd"):
             with self.subTest(selector=selector):
                 self.assertRegex(css_rules[selector], r"white-space:\s*nowrap\s*;")
-        self.assertIn("flex-wrap: wrap", css_rules[".headline-results"])
-        self.assertIn("flex-wrap: wrap", css_rules[".department-readout"])
+        # The amount and "per month" wrap separately; the amount is 43 px and the hours 22 px.
+        self.assertIn("flex-wrap: wrap", css_rules[".result-amount"])
+        self.assertIn("font: 500 var(--fs-display)/1.1", css_rules[".result-amount > span:first-child"])
+        self.assertIn("font: 400 var(--fs-h3)/1.3", css_rules[".result-hours"])
+        root = next(body for selector, body, context in rules((ROOT / "src/site.css").read_text()) if selector == ":root" and not context)
+        self.assertRegex(root, r"--fs-display: 2\.6875rem;")  # 43 px
+        self.assertRegex(root, r"--fs-h3: 1\.375rem;")  # 22 px
+        self.assertIn("padding: 28px", css_rules[".estimate.realistic.estimate-ivory"])
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
             for file in ("caio.html", "en/caio.html"):
                 source = (ROOT / (prefix + file)).read_text()
-                headline = source.split('<dl class="headline-results"', 1)[1].split('</dl>', 1)[0]
-                self.assertIn('<div class="headline-stat headline-stat-hero">', headline)
-                self.assertEqual(re.findall(r'id="r-([^"]+)"', headline),
-                                 ["savedValue", "savedHours", "annualValue"])
+                card = source.split('id="calculator-results"', 1)[1].split('<div class="department-controls"', 1)[0]
+                self.assertEqual(re.findall(r'id="r-([^"]+)"', card), ["savedValue", "savedHours", "annualValue"])
 
-    def test_phone_company_options_are_circles_with_visually_hidden_tokens(self):
+    def test_size_cards_pair_from_phone_width_with_scaled_circles_and_a_blue_check(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
-        phone = {selector: body for selector, body, context in parsed_rules
-                 if context == ("@media (width < 600px)",)}
-        self.assertRegex(phone[".company-option"], r"(?:^|;)\s*aspect-ratio:\s*1\s*;")
-        tokens = phone[".company-face .company-tokens"]
-        for declaration in ("position: absolute", "width: 1px", "height: 1px", "clip-path: inset(50%)"):
-            self.assertIn(declaration, tokens)
-        self.assertNotRegex(tokens, r"(?:display:\s*none|visibility:\s*hidden)")
-        self.assertIn("font-size: 12px", phone[".company-face b"])
         base = {selector: body for selector, body, context in parsed_rules if not context}
-        self.assertIn("repeat(4, minmax(0, 1fr))", base[".company-picker"])
-        self.assertIn("display: none", base[".company-selection"])
-        self.assertIn("display: flex", phone[".company-selection"])
-        self.assertIn("white-space: nowrap", phone[".company-selection"])
+        desktop = {selector: body for selector, body, context in parsed_rules if context == ("@media (min-width: 960px)",)}
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr))", base[".company-picker"])
+        self.assertIn("grid-template-columns: repeat(4, minmax(0, 1fr))", desktop[".company-picker"])
+        self.assertIn("width: 24px; height: 24px", base[".size-circle"])
+        for key, size in (("small", 32), ("mid", 44), ("enterprise", 56)):
+            self.assertIn(f"width: {size}px; height: {size}px", base[f'[data-size="{key}"] .size-circle'])
+        # The selected card has a 3 px blue border and a check; the circle never carries the choice.
+        self.assertIn("border: 3px solid var(--guide)", base[".size-card:has(input:checked), .size-card.is-chosen"])
+        self.assertIn("opacity: 1", base[".size-card:has(input:checked) .size-check, .size-card.is-chosen .size-check"])
+        self.assertIn("120ms", base[".size-card"])
+        self.assertIn("120ms", base[".size-check"])
+        self.assertFalse(any("size-circle" in selector and ("checked" in selector or "is-chosen" in selector)
+                             for selector, _, _ in parsed_rules))
+        self.assertNotRegex(base[".size-circle"], r"transition|transform")
+        self.assertIn("min-height: 44px", base[".size-card"])
         for lang in ("es", "en"):
             dataset = build.load_calculator_data(lang)
             for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
                 path = prefix + ("en/" if lang == "en" else "") + "caio.html"
                 source = (ROOT / path).read_text()
-                self.assertLess(source.index('class="company-picker"'), source.index('class="company-selection"'))
-                self.assertLess(source.index('class="company-selection"'), source.index('class="company-summary"'))
-                options = source.split('class="company-picker"', 1)[1].split('class="company-selection"', 1)[0]
+                self.assertLess(source.index('class="company-picker"'), source.index('id="company-sample"'))
+                self.assertLess(source.index('id="company-sample"'), source.index('class="calculator-market"'))
+                options = source.split('class="company-picker"', 1)[1].split('id="company-sample"', 1)[0]
                 for segment in dataset["segments"]:
-                    self.assertIn(html.escape(segment["boundary"], quote=True), options)
-                selected = next(segment for segment in dataset["segments"] if segment["key"] == "mid")
-                self.assertIn(f'id="selected-company-name">{selected["label"]}</span>', source)
-                for token in selected["tokens"]:
-                    self.assertIn(f'id="selected-company-{token["icon"]}">{html.escape(token["text"])}</span>', source)
+                    self.assertIn(html.escape(segment["detail"], quote=False), options)
+                    self.assertIn(html.escape(segment["label"], quote=False), options)
 
     def test_calculator_notes_use_quiet_type_and_cards_do_not_stretch(self):
         css_rules = {selector: body for selector, body, context in rules((ROOT / "assets/site.css").read_text()) if not context}
-        note_text = css_rules[".calculator-notes, .calculator-notes p, .calculator-notes li, .calculator-notes a, .calculator-notes details.fold > summary"]
+        note_text = css_rules[".calculator-notes, .calculator-notes p, .calculator-notes li, .calculator-notes details.fold > summary"]
         for declaration in ("font-size: var(--fs-caption)", "font-weight: 400", "color: var(--ink-2-card)",
                             "line-height: var(--lh-read)"):
             self.assertIn(declaration, note_text)
+        self.assertIn("color: var(--link)", css_rules[".result-return a, .calc-reinvest a, .calculator-notes a"])
         heading = css_rules["details.calculator-notes-fold > summary"]
         self.assertIn("font-size: var(--fs-label)", heading)
-        self.assertIn("font-weight: 400", heading)
-        self.assertIn("color: var(--ink-2-card)", heading)
+        self.assertIn("min-height: 44px", heading)
         self.assertIn("align-content: start", css_rules[".department-controls"])
-        self.assertIn("align-items: start", css_rules[".department-grid"])
-        self.assertIn("grid-auto-rows: max-content", css_rules[".department-grid"])
-        for declaration in ("font-size: var(--fs-caption)", "color: var(--ink-2-card)", "white-space: normal"):
-            self.assertIn(declaration, css_rules[".metric-label"])
-        self.assertIn("white-space: normal", css_rules[".department-readout dt"])
-        self.assertNotIn("display: grid", css_rules[".calculator-notes"])
-        self.assertNotIn("border-top:", css_rules[".calculator-notes"])
-        self.assertIn("padding: 20px", css_rules[".calculator-notes"])
-        self.assertIn("text-align: center", css_rules[".calculator-notes"])
-        self.assertIn("gap: 20px", css_rules[".calculator-notes > .fold-body"])
-        for property_name in ("border-top:", "padding-top:"):
-            self.assertNotIn(property_name, css_rules[".starting-figures"])
-        for declaration in ("font-size: var(--fs-body)", "text-align: left", "color: var(--ink-2-card)",
-                            "line-height: var(--lh-read)"):
-            self.assertIn(declaration, css_rules[".starting-figures"])
+        self.assertIn("min-width: 0", css_rules[".department-grid"])
+        self.assertIn("white-space: nowrap", css_rules[".department-readout dd"])
+        self.assertIn("max-width: var(--measure)", css_rules[".calculator-notes-fold .fold-body > :is(p, ol, dl, h4)"])
+        self.assertFalse(any("float-card" in selector and "calculator" in selector for selector in css_rules))
+        for selector in css_rules:
+            self.assertNotIn("starting-figures", selector)
 
-    def test_method_diagram_chips_wrap_and_caption_ink_has_aa_contrast(self):
+    def test_method_diagram_is_removed_and_caption_ink_has_aa_contrast(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
         light = next(body for selector, body, context in parsed_rules if selector == ":root" and not context)
         dark = next(body for selector, body, context in parsed_rules
@@ -1179,38 +1221,35 @@ if (true) /a\/\/b/.test(url); // remove'''
         for theme in (tokens(light), {**tokens(light), **tokens(dark)}):
             for background in ("--card", "--ground", "--band"):
                 self.assertGreaterEqual(contrast(theme["--ink-2-card"], theme[background]), 4.5)
-        css_rules = {selector: body for selector, body, context in parsed_rules if not context}
-        self.assertIn("display: flex", css_rules[".method-row"])
-        self.assertIn("flex-wrap: wrap", css_rules[".method-row"])
-        self.assertIn("flex: 0 0 auto", css_rules[".method-step"])
-        self.assertIn("white-space: nowrap", css_rules[".method-operator"])
-        for selector in (".method-diagram", ".method-row"):
-            self.assertIn("min-width: 0", css_rules[selector])
+        self.assertFalse(any("method-" in selector for selector, _, _ in parsed_rules))
 
-    def test_possible_path_contrast_and_readable_labels(self):
+    def test_bars_steppers_and_selection_have_contrast_in_both_themes(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
         light = next(body for selector, body, context in parsed_rules if selector == ":root" and not context)
         dark = next(body for selector, body, context in parsed_rules
                     if selector.startswith(':root[data-ground="dark"]') and context == ("@media screen",))
         tokens = lambda body: dict(re.findall(r"(--[\w-]+):\s*(#[0-9A-Fa-f]{6})", body))
         css_rules = {selector: body for selector, body, context in parsed_rules if not context}
-        ceiling_token = re.search(r"stroke: var\((--[\w-]+)\)", css_rules[".path-ceiling-line"])[1]
-        caption_token = re.search(r"color: var\((--[\w-]+)\)", css_rules[".starting-figures"])[1]
+        bar_token = re.search(r"background: var\((--[\w-]+)\)", css_rules[".share-track > span"])[1]
+        self.assertEqual(bar_token, "--guide")
         for theme in (tokens(light), {**tokens(light), **tokens(dark)}):
-            self.assertGreaterEqual(contrast(theme[ceiling_token], theme["--card"]), 3)
             for background in ("--card", "--ground", "--band"):
-                self.assertGreaterEqual(contrast(theme[caption_token], theme[background]), 4.5)
-        self.assertIn("width: 100%", css_rules[".path-plot svg"])
-        self.assertIn("height: 100%", css_rules[".path-plot svg"])
-        self.assertIn("12px/14px", css_rules[".path-level"])
-        self.assertIn("transform: translateY(calc(-100% - 3px))", css_rules[".path-level"])
-        self.assertIn("transform: translateY(3px)", css_rules[".path-level-realistic"])
-        self.assertIn("text-align: right", css_rules[".path-level-realistic"])
-        self.assertIn("12px/16px", css_rules[".path-ticks"])
-        self.assertIn("stroke-width: 2px", css_rules[".path-curve, .path-realistic-line"])
-        self.assertIn("stroke-dasharray:", css_rules[".path-realistic-line"])
-        self.assertTrue(any(selector == ".path-horizon, .path-marker" and "display: none" in body
-                            and context == ("@media print",) for selector, body, context in parsed_rules))
+                # blue bars, stepper rims and the selected border: non-text graphics need 3:1
+                self.assertGreaterEqual(contrast(theme["--guide"], theme[background]), 3)
+                # names and values beside the bars are text
+                self.assertGreaterEqual(contrast(theme["--ink"], theme[background]), 4.5)
+        # inside the fixed ivory card: the blue label and the hairline-free text
+        self.assertGreaterEqual(contrast("#3F4FF0", "#FBF9F5"), 4.5)
+        self.assertGreaterEqual(contrast("#FFFFFF", "#3F4FF0"), 4.5)
+        self.assertIn("height: 8px", css_rules[".share-track"])
+        self.assertIn("gap: 18px", css_rules[".department-shares"])
+        self.assertIn("transition: width 180ms ease-out", css_rules[".share-track > span"])
+        self.assertIn("transition: border-color 180ms ease-out", css_rules[".estimate.realistic.estimate-ivory"])
+        self.assertIn("width: 44px; height: 44px", css_rules[".calc-step"])
+        self.assertIn("grid-template-columns: 44px minmax(0, 8rem) 44px", css_rules[".stepper"])
+        reduced = {selector: body for selector, body, context in parsed_rules if context == ("@media screen and (prefers-reduced-motion: reduce)",)}
+        self.assertIn("transition-duration: 0ms !important", reduced[".size-card, .size-check, .estimate.realistic.estimate-ivory, .department-bar > span, .share-track > span"])
+        self.assertFalse(any("path-" in selector for selector, _, _ in parsed_rules))
 
     def test_calculator_uses_dom_order_in_every_media_context(self):
         hooks = set()
@@ -1233,61 +1272,53 @@ if (true) /a\/\/b/.test(url); // remove'''
                         with self.subTest(selector=selector, context=context):
                             self.assertRegex(value.strip(), r"^[+-]?0+(?:\s*!important)?$")
 
-    def test_possible_path_desktop_grid_and_phone_order(self):
+    def test_desktop_two_column_grid_and_phone_order(self):
         parsed_rules = list(rules((ROOT / "assets/site.css").read_text()))
         base = {selector: body for selector, body, context in parsed_rules if not context}
-        desktop = {selector: body for selector, body, context in parsed_rules
-                   if context == ("@media screen and (min-width: 960px)",)}
-        phone = {selector: body for selector, body, context in parsed_rules
-                 if context == ("@media screen and (max-width: 959px)",)}
+        desktop = {selector: body for selector, body, context in parsed_rules if context == ("@media (min-width: 960px)",)}
+        phone = {selector: body for selector, body, context in parsed_rules if context == ("@media (max-width: 619.98px)",)}
         self.assertIn("display: grid", base[".calculator-workspace"])
-        self.assertIn("grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr)", desktop[".calculator-workspace"])
-        for child, column in (("department-controls", 1), ("dash-out", 2)):
-            body = desktop[f".calc.dash.sample-calc .calculator-workspace > .{child}"]
-            self.assertRegex(body, rf"(?:^|;)\s*grid-column:\s*{column}\s*;")
-            self.assertRegex(body, r"(?:^|;)\s*grid-row:\s*1\s*;")
-        for declaration in ("position: sticky", "max-height: calc(100dvh - var(--bar-h) - 32px)", "overflow-y: auto"):
-            self.assertIn(declaration, desktop[".calc.dash.sample-calc .calculator-workspace > .dash-out"])
-        self.assertIn("grid-column: 1 / -1", base[".possible-path"])
-        self.assertIn("grid-column: 1 / -1", base[".calculator-notes"])
-        self.assertIn("max-width: 66ch", base[".calculator-notes > .fold-body"])
-        self.assertIn("padding-bottom: calc(96px", phone[".calc.dash.sample-calc.summary-showing"])
-        self.assertNotIn(".calc.dash.sample-calc", phone)
-        self.assertIn("min-height: 44px", phone[".calc-summary a"])
-        self.assertIn("min-height: 44px", base[".path-horizon span"])
-        self.assertIn("font-size: 14px", base[".path-horizon span"])
-        self.assertIn("height: 300px", base[".path-plot"])
-        plot_heights = [body for selector, body, _ in parsed_rules if selector.endswith(".path-plot") and "height:" in body]
-        self.assertEqual(len(plot_heights), 1)
-        for pseudo in ("::-webkit-meter-bar", "::-webkit-meter-optimum-value", "::-webkit-meter-suboptimum-value",
-                       "::-webkit-meter-even-less-good-value", "::-moz-meter-bar"):
-            self.assertTrue(any(".technical meter" + pseudo in selector and "background:" in body
-                                for selector, body, _ in parsed_rules), pseudo)
-
+        self.assertIn("grid-template-columns: minmax(0, 1fr)", base[".calculator-workspace"])
+        self.assertIn("grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr)", desktop[".calculator-workspace"])
+        self.assertIn("gap: 28px", desktop[".calculator-workspace"])
+        self.assertIn('grid-template-areas: "departments result"', desktop[".calculator-workspace"])
+        self.assertIn("grid-area: departments", desktop[".calculator-workspace > .department-controls"])
+        self.assertIn("grid-area: result", desktop[".calculator-workspace > #calculator-results"])
+        # sticky under the header only when the whole card fits (the script sets result-fits)
+        self.assertIn("position: sticky", desktop[".result-fits #calculator-results"])
+        self.assertFalse(any("sticky" in body for selector, body, context in parsed_rules
+                             if "calculator-results" in selector and selector != ".result-fits #calculator-results"))
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr))", desktop[".reinvest-steps"])
+        self.assertIn('grid-template-areas: "name name" "bar value"', phone[".department-share"])
+        self.assertIn("max-width: var(--measure)", base[".sample-calc :is(.calc-size, .department-controls, .calc-breakdown, .calc-reinvest) > p"])
+        for selector, _, _ in parsed_rules:
+            self.assertNotIn("calc-summary", selector)
+            self.assertNotIn("summary-showing", selector)
+            self.assertNotIn("technical meter", selector)
+        source = (ROOT / "caio.html").read_text()
+        self.assertLess(source.index('id="calculator-results"'), source.index('class="department-controls"'))
 
     def test_footer_keeps_the_complete_legal_name(self):
         for page in build.load_pages(None):
             source = (ROOT / page["meta"]["output"]).read_text()
             self.assertIn('<p class="foot-identity"><span>Ophiasoul</span><span>Oficinas Valle, S.A. de C.V.</span></p>', source)
 
-    def test_calculator_captions_sales_and_source_targets_without_javascript(self):
+    def test_calculator_sales_bars_and_source_targets_without_javascript(self):
         for prefix in ("", "preview/light/", "preview/dark/", "preview/mix/"):
-            for file, anchor, caption, sales in (
-                ("caio.html", "fuentes", "Horas de oficina del equipo al mes", "$474 millones"),
-                ("en/caio.html", "sources", "Team office hours a month", "$50 million"),
+            for file, anchor, method, sales in (
+                ("caio.html", "fuentes", "supuestos", "$474 millones"),
+                ("en/caio.html", "sources", "assumptions", "$50 million"),
             ):
                 with self.subTest(page=prefix + file):
                     source = (ROOT / (prefix + file)).read_text()
-                    self.assertIn(caption, source)
                     parsed = Page(source)
-                    meters = [a for _, a in parsed.nodes if a.get("role") == "meter"]
-                    self.assertEqual(len(meters), 1)
-                    self.assertEqual(meters[0]["aria-valuemin"], "0")
-                    self.assertGreater(float(meters[0]["aria-valuemax"]), float(meters[0]["aria-valuenow"]))
+                    self.assertFalse([a for _, a in parsed.nodes if a.get("role") == "meter"])
                     self.assertIn(sales, source)
                     self.assertEqual(len(re.findall(r'id="share-bar-\d" style="width:[\d.]+%"', source)), 7)
                     self.assertEqual(source.count(f'id="{anchor}"'), 1)
                     self.assertRegex(source, f'<details class="fold" id="{anchor}"><summary>')
+                    self.assertEqual(source.count(f'id="{method}"'), 1)
+                    self.assertIn(f'<a href="#{method}">', source)
 
     def test_initial_results_match_business_examples_and_zero(self):
         for lang in ("es", "en"):

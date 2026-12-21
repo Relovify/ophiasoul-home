@@ -161,6 +161,6 @@ Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 Última actualización: 5 de diciembre de 2026
 
-[Dirección de IA y diseño de sistemas](caio)
+[Dirección de IA y diseño de sistemas](caio) [Calculadora de tiempo](caio#calculator)
 
 pill: reLovify

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ground="light" data-request data-standalone>
+<html lang="en" data-ground="light" data-standalone data-request>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -100,33 +100,45 @@ a:hover{text-decoration-thickness:2px}
 <style id="logo-system">
 .logo-strip { padding: 32px 0; color: var(--ink, #25294A); min-width: 0; width: 100%; }
 .logo-strip .label { font: 400 0.9375rem/1.7 var(--font, "Albert Sans", sans-serif); margin: 0 16px 20px; }
-.logo-clip { width: 100%; overflow: hidden; --logo-fade: clamp(48px, 7.5vw, 96px); }
+.logo-clip { width: 100%; overflow: hidden; --logo-fade: 28px; }
 .logo-ready .logo-clip {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--logo-fade), #000 calc(100% - var(--logo-fade)), transparent);
   mask-image: linear-gradient(to right, transparent, #000 var(--logo-fade), #000 calc(100% - var(--logo-fade)), transparent); }
 .logo-controls { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .logo-clip { flex: 1; min-width: 0; }
-.logo-clip:focus-visible, .logo-toggle:focus-visible { outline: 2px solid var(--focus, #4B5BFF); outline-offset: -3px; }
+.logo-clip:focus-visible { outline: 2px solid var(--focus, #3F4FF0); outline-offset: -3px; }    
+.logo-toggle:focus-visible { outline: 2px solid var(--focus, #3F4FF0); outline-offset: 4px; }
 .logo-scroll { display: flex; width: 100%; }
 .logo-ready .logo-scroll { width: max-content; animation: logo-drift var(--logo-duration, 158s) linear infinite; }
-.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 53px; padding-right: 53px; }
+ 
+
+
+
+.logo-row { display: flex; flex: 0 0 auto; align-items: center; gap: 28px; padding-right: 28px; }
 .logo-strip:not(.logo-ready) .logo-row { width: 100%; flex-wrap: wrap; justify-content: center; padding: 0 16px; }
 .logo-strip:not(.logo-ready) .logo-row[aria-hidden="true"] { display: none; }
-.logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 13px; height: 43px; }
-.logo-name { font: 400 1.5625rem/43px "Albert Sans", sans-serif; color: var(--ink-2, #555B87); white-space: nowrap; }
-.logo-row svg { display: block; flex: 0 0 auto; width: 40px; height: 40px; opacity: 0.55; }
-.logo-item[data-logo="microsoft"] svg { width: 33px; height: 33px; }
-.logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll { animation-play-state: paused; }
-.logo-toggle { display: none; flex: none; place-items: center; width: 32px; height: 32px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
+.logo-item { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; width: 200px; min-height: 43px; }
+.logo-name { width: 160px; font: 400 22px/37.4px "Albert Sans", sans-serif; color: var(--ink, #25294A); white-space: normal; overflow-wrap: break-word; }
+.logo-row svg { display: block; flex: 0 0 auto; width: 30px; height: 30px; opacity: 0.55; }
+.logo-item[data-logo="microsoft"] svg { width: 25px; height: 25px; }
+.logo-strip:focus-within .logo-scroll, .logo-strip-idle .logo-scroll, .logo-paused .logo-scroll,
+.logo-strip.ambient-hold .logo-scroll, .motion-paused .logo-scroll { animation-play-state: paused; }
+.logo-toggle { display: none; flex: none; place-items: center; width: 44px; height: 44px; margin-right: 16px; padding: 0; border: 1px solid var(--hairline, #C2A96A); border-radius: 50%; background: transparent; color: var(--ink-2, #555B87); cursor: pointer; }
 .logo-ready .logo-toggle { display: inline-grid; }
 .logo-toggle:hover { border-color: var(--line, #B79A56); }
 .logo-toggle .i-play, .logo-toggle[aria-pressed="true"] .i-pause { display: none; }
 .logo-toggle[aria-pressed="true"] .i-play { display: block; }
 @keyframes logo-drift { to { transform: translateX(-50%); } }
-@media (max-width: 479px) { .logo-row svg { width: 33px; height: 33px; } }
 @media (max-width: 619.98px) {
-  .logo-row svg { width: 33px; height: 33px; }
-  .logo-item[data-logo="microsoft"] svg { width: 30px; height: 30px; }
+  .logo-controls { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .logo-clip { flex: 0 0 100%; --logo-fade: 4px; }
+  .logo-toggle { margin: 0 16px 0 0; }
+  .logo-row { gap: 0; padding-right: 0; }
+  .logo-item { flex-direction: column; justify-content: flex-start; gap: 8px; width: 112px; }
+  .logo-row svg { width: 25px; height: 25px; }
+  .logo-item[data-logo="microsoft"] svg { width: 22px; height: 22px; }
+  .logo-name { display: block; width: 112px; font-size: 15px; line-height: 25.5px; text-align: center; }
+  .logo-strip:not(.logo-ready) .logo-row { gap: 8px 0; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-clip { -webkit-mask-image: none; mask-image: none; }
@@ -134,17 +146,17 @@ a:hover{text-decoration-thickness:2px}
   .logo-scroll { width: 100%; animation: none; }
   .logo-ready .logo-scroll { width: 100%; animation: none; }
   .logo-ready .logo-toggle { display: none; }
-  .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 40px; padding: 0 16px; }
+  .logo-row { width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; gap: 28px; padding: 0 16px; }
   .logo-row[aria-hidden="true"] { display: none; }
 }
 @media (max-width: 619.98px) and (prefers-reduced-motion: reduce) {
   .logo-clip, .logo-ready .logo-clip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
   .logo-clip::-webkit-scrollbar { display: none; }
   .logo-scroll, .logo-ready .logo-scroll { width: max-content; animation: none; }
-  .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 40px; padding: 0 16px; }
+  .logo-row, .logo-ready .logo-row, .logo-strip:not(.logo-ready) .logo-row { width: max-content; flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding: 0 16px; }
   .logo-row[aria-hidden="true"], .logo-ready .logo-toggle { display: none; }
   .logo-item { scroll-snap-align: start; }
-  .logo-item[data-logo="microsoft"] svg { width: 30px; height: 30px; }
+  .logo-item[data-logo="microsoft"] svg { width: 22px; height: 22px; }
 }
 </style><script src="../assets/site.js" defer></script><style id="type-system">
  
@@ -166,7 +178,7 @@ a:hover{text-decoration-thickness:2px}
 [data-standalone] label { margin: 0 0 10px; }
 </style>
 <style id="paragraph-system">
-.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.path-caption):not(.gross-value-note):not(.technical-caption):not(.segment-source):not(.path-readout):not(.path-months):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
+.text-body, :where(p:not(.q):not(.label):not(.kicker):not(.statement-line):not(.small):not(.note):not(.hint):not(.gross-value-note):not(.segment-source):not(.action), label:not(.company-option):not(.include-toggle):not(.lang-on), .pairs dt, .pairs dd, .calculator-definitions dt, .calculator-definitions dd) {
   font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
 }
 .text-lead, .statement-line, .q {
@@ -175,7 +187,7 @@ a:hover{text-decoration-thickness:2px}
 .text-list, li, .pairs {
   font-size: var(--fs-body, 1.09375rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--ink); max-width: 66ch;
 }
-.text-note, .field label, .lever label, .department-lever label, .department-readout dt, .headline-stat dt, .share-caption, .path-horizon legend, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .technical-caption, .path-caption, .path-readout, .path-months, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
+.text-note, .field label, .lever label, .department-readout dt, .small, p.note, .slide.note p, .hint, .noscript, .gross-value-note, .calculator-notes p, .calculator-notes li, .calculator-notes dt, .calculator-notes dd, .calculator-notes summary, .foot p, .intake-foot {
   font-size: var(--fs-caption, 0.875rem); font-weight: 400; line-height: var(--lh-read, 1.7); color: var(--soft, var(--ink-2, var(--ink))); max-width: 66ch;
 }
 .text-source, .segment-source, #fuentes li, #sources li {
@@ -186,9 +198,9 @@ a:hover{text-decoration-thickness:2px}
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="frame">
-<header class="bar">
+<header class="bar" data-tone="light">
     <div class="wrap">
-      <div class="bar-row"><a class="wordmark" href="./"><picture><source type="image/webp" srcset="../assets/img-1e10bae4b7.webp"><img class="bar-mark" width="32" height="32" src="../assets/img-1e10bae4b7.png" alt=""></picture><span class="wordmark-text">Ophiasoul</span></a><div class="bar-end"><nav class="lang" aria-label="Language"><a class="lang-to" href="../solicitud" lang="es" hreflang="es" title="Español"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="10" height="20" fill="var(--flag-mx-green)"/><rect x="10" width="10" height="20" fill="var(--flag-white)"/><rect x="20" width="10" height="20" fill="var(--flag-mx-red)"/><circle cx="15" cy="10" r="3.2" fill="var(--flag-mx-emblem)"/><path d="M12.3 11.6q2.7 2.4 5.4 0" stroke="var(--flag-mx-wreath)" stroke-width="1.1" fill="none"/></svg><span class="vh">Español</span></a><span class="lang-on" aria-current="page" lang="en" title="English"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="var(--flag-white)"/><rect y="0.000" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="3.077" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="6.154" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="9.231" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="12.308" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="15.385" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="18.462" width="30" height="1.538" fill="var(--flag-us-red)"/><rect width="12" height="10.77" fill="var(--flag-us-blue)"/><circle cx="2" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="11" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="2" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="2" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="11" cy="8.6" r="0.7" fill="var(--flag-white)"/></svg><span class="vh">English</span></span></nav><a class="cta cta-head has-short" href="https://api.leadconnectorhq.com/widget/booking/agdDX19nxSQ31Vs6bDrG"><span class="cta-full">Let's talk</span><span class="cta-short">Let's talk</span><img class="cta-season" src="../assets/poinsettia-cta.webp" width="175" height="176" alt="" aria-hidden="true" data-until="2027-01-06"></a></div></div>
+      <div class="bar-row"><a class="wordmark" href="./" aria-label="Ophiasoul, home"><picture><source type="image/webp" srcset="../assets/img-9a1d95c33d.webp"><img class="bar-mark" width="32" height="32" src="../assets/img-9a1d95c33d.png" alt=""></picture><span class="wordmark-text">Ophiasoul</span></a><a class="bar-calc" href="caio#calculator"><svg class="bar-calc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect pathLength="1" width="16" height="20" x="4" y="2" rx="2" /> <line pathLength="1" x1="8" x2="16" y1="6" y2="6" /> <line pathLength="1" x1="16" x2="16" y1="14" y2="18" /> <path pathLength="1" d="M16 10h.01" /> <path pathLength="1" d="M12 10h.01" /> <path pathLength="1" d="M8 10h.01" /> <path pathLength="1" d="M12 14h.01" /> <path pathLength="1" d="M8 14h.01" /> <path pathLength="1" d="M12 18h.01" /> <path pathLength="1" d="M8 18h.01" /></svg><span class="bar-calc-text">Time Calculator</span></a><details class="menu"><summary aria-label="Main menu"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line pathLength="1" x1="4" x2="20" y1="6" y2="6" /> <line pathLength="1" x1="4" x2="20" y1="12" y2="12" /> <line pathLength="1" x1="4" x2="20" y1="18" y2="18" /></svg><span>Menu</span></summary><div class="menu-panel"><nav class="menu-nav" aria-label="Main navigation"><ul><li><a href="caio">AI leadership</a></li><li><a href="how-we-work">How we work</a></li><li><a href="caio#calculator">Time Calculator</a></li><li><a href="ai-vendor-checklist">Vendor checklist</a></li><li><a href="about">About</a></li></ul></nav><nav class="lang" aria-label="Language"><a class="lang-on" href="request" hreflang="en" aria-label="English, current language"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="var(--flag-white)"/><rect y="0.000" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="3.077" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="6.154" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="9.231" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="12.308" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="15.385" width="30" height="1.538" fill="var(--flag-us-red)"/><rect y="18.462" width="30" height="1.538" fill="var(--flag-us-red)"/><rect width="12" height="10.77" fill="var(--flag-us-blue)"/><circle cx="2" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="11" cy="2.2" r="0.7" fill="var(--flag-white)"/><circle cx="2" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="5.4" r="0.7" fill="var(--flag-white)"/><circle cx="2" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="5" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="8" cy="8.6" r="0.7" fill="var(--flag-white)"/><circle cx="11" cy="8.6" r="0.7" fill="var(--flag-white)"/></svg><span class="lang-code" aria-hidden="true">EN</span></a><a class="lang-to" href="../solicitud" hreflang="es" aria-label="Spanish, change language"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="10" height="20" fill="var(--flag-mx-green)"/><rect x="10" width="10" height="20" fill="var(--flag-white)"/><rect x="20" width="10" height="20" fill="var(--flag-mx-red)"/><circle cx="15" cy="10" r="3.2" fill="var(--flag-mx-emblem)"/><path d="M12.3 11.6q2.7 2.4 5.4 0" stroke="var(--flag-mx-wreath)" stroke-width="1.1" fill="none"/></svg><span class="lang-code" aria-hidden="true">ES</span></a></nav></div></details><a class="cta cta-head has-short" href="https://api.leadconnectorhq.com/widget/booking/agdDX19nxSQ31Vs6bDrG"><span class="cta-full">Let's talk</span><span class="cta-short">Let's talk</span><img class="cta-season" src="../assets/poinsettia-cta.webp" width="175" height="176" alt="" aria-hidden="true" data-until="2027-01-06"></a></div>
     </div>
   </header>
 <div class="intake-shell middle-band"><main class="card intake-panel" id="main-content" tabindex="-1">

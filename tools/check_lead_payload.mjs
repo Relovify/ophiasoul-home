@@ -21,8 +21,8 @@ await withBrowser(async ({ context, base }) => {
       for (const filled of [true, false]) {
         vendorRequests = [];
         await page.goto(`${base}/${lang === 'en' ? 'en/' : ''}caio.html?run=${++run}#calculator-results`);
-        await page.locator('#choose-' + segment).click();
-        await page.locator('#path-horizon-18').check();
+        await page.locator(`label[for="segment-${segment}"]`).click();
+        assert.equal(await page.locator('[id^="path-horizon"]').count(), 0);
         await page.locator('#estimate-open').click();
         assert.equal(await page.locator('#estimate-open').getAttribute('aria-expanded'), 'true');
         assert(await page.locator('#estimate-email').evaluate(input => input === document.activeElement));
@@ -30,7 +30,7 @@ await withBrowser(async ({ context, base }) => {
         assert.equal(requests.length, 0);
         assert.equal(vendorRequests.length, 0);
         assert.equal(await page.locator('#estimate-email').getAttribute('aria-invalid'), 'true');
-        assert.equal(await page.locator('#estimate-email-error').textContent(), lang === 'es' ? 'Escribe un correo válido.' : 'Enter a valid email address.');
+        assert.equal(await page.locator('#estimate-email-error').textContent(), lang === 'es' ? 'Escribe un correo de trabajo válido.' : 'Enter a valid work email address.');
         await page.locator('#estimate-email').fill('invalid');
         await page.locator('#estimate-submit').click();
         assert.equal(requests.length, 0);
@@ -55,7 +55,8 @@ await withBrowser(async ({ context, base }) => {
         assert.equal(body.get('language'), lang);
         assert.equal(body.get('segment'), segment);
         assert.equal(body.get('currency'), lang === 'es' ? 'MXN' : 'USD');
-        assert.equal(body.get('horizon_months'), '18');
+        // No horizon control remains; the key keeps the former default so the CRM mapping still holds.
+        assert.equal(body.get('horizon_months'), '24');
         assert(!body.get('source_url').includes('#'));
         assert.match(body.get('submitted_at'), /^\d{4}-\d\d-\d\dT.*Z$/);
         assert(Number.isFinite(Date.parse(body.get('submitted_at'))));
@@ -69,7 +70,7 @@ await withBrowser(async ({ context, base }) => {
         }
         if (filled) assert.equal(body.get('consent_email'), 'yes');
         await page.waitForFunction(() => document.querySelector('#estimate-status').textContent.length > 0);
-        assert.equal(await page.locator('#estimate-status').textContent(), lang === 'es' ? 'Listo. Tu estimación se está descargando.' : 'Done. Your estimate is downloading.');
+        assert.equal(await page.locator('#estimate-status').textContent(), lang === 'es' ? 'Tu PDF está listo.' : 'Your PDF is ready.');
       }
     }
     for (mode of ['abort', 'hang', 'success']) {

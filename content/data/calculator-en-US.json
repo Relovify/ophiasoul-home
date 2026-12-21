@@ -4,21 +4,8 @@
   "status": "final",
   "showBoundaryOnCards": true,
   "hoursPerMonth": 156.5,
-  "hoursBasis": "156.5 hours worked a month per person: a 40-hour week minus paid leave (BLS Employer Costs for Employee Compensation, June 2026).",
-  "startingFiguresNote": "Starting figures are typical market values for each company size, from our sources.",
-  "pathTitle": "A possible path",
-  "pathCaption": "Illustration, not a forecast. Each step depends on the Blueprint and on each phase working.",
-  "pathHorizonLabel": "Assumed time to reach the technical ceiling",
-  "pathHorizonOption": "{months} months",
-  "pathMonthsWord": "months",
-  "pathRealisticLabel": "Monthly level at month 12",
-  "pathCeilingLabel": "Automatable (ceiling)",
-  "pathMonthLabel": "Month",
-  "pathHoursLabel": "Hours a month",
-  "pathValueLabel": "Value a month (USD)",
-  "pathReadout": "Illustrative capacity value",
-  "pathDescription": "Monthly level at month 12: {savedHours} hours a month ({savedValue}). Automatable (ceiling): {technicalHours} hours a month ({technicalValue}). Illustrative path from month 0 to the ceiling at month {horizon}.",
-  "pathKeyboardHint": "Use the Left and Right arrow keys to explore one month at a time.",
+  "hoursBasis": "We assume 156.5 working hours per person each month: a 40-hour week minus paid leave (BLS Employer Costs for Employee Compensation, June 2026).",
+  "startingFiguresNote": "We use public sources to set the starting figures. They are examples, not measurements of your company.",
   "departments": [
     {
       "key": "management",
@@ -70,7 +57,8 @@
           "icon": "money",
           "text": "—"
         }
-      ]
+      ],
+      "detail": "5–10 people"
     },
     {
       "key": "small",
@@ -85,7 +73,8 @@
           "icon": "money",
           "text": "—"
         }
-      ]
+      ],
+      "detail": "10–50 people"
     },
     {
       "key": "mid",
@@ -100,7 +89,8 @@
           "icon": "money",
           "text": "$5M–$100M"
         }
-      ]
+      ],
+      "detail": "$5M–$100M in annual revenue"
     },
     {
       "key": "enterprise",
@@ -115,7 +105,8 @@
           "icon": "money",
           "text": ">$100M"
         }
-      ]
+      ],
+      "detail": "Over $100M in annual revenue"
     }
   ],
   "companies": {
@@ -216,13 +207,13 @@
       "salesText": "$2 billion"
     }
   },
-  "sampleLine": "Sample company: {staff} people; annual revenue {sales}. We leave {frontline} front-line staff out of the calculation.",
+  "sampleLine": "Sample company: {staff} people and {sales} in annual revenue. We exclude {frontline} front-line staff from this estimate.",
   "microLimit": "The U.S. has no single official size ladder. These segments follow common market use.",
   "midDefinition": "Middle market means USD 5 million to 100 million in annual revenue.",
-  "realisticNote": "7% of each department's hours, 14% in customer service, from measured studies.",
-  "technicalNote": "Model assumption, informed by exposure research (ILO 2025). Not a promise.",
+  "realisticNote": "We apply 7% to each department’s hours and 14% to customer service. These are model assumptions informed by the studies listed below.",
+  "technicalNote": "We use occupational exposure research (ILO 2025) to set this model assumption. Exposure does not show how much work you can automate. This is not a forecast or a delivery target.",
   "rateLine": "Amounts in U.S. dollars (USD).",
-  "noteUnderCalculator": "These figures are illustrative examples built from public U.S. sources (Census Statistics of U.S. Businesses 2022, BLS wage and employer-cost data for 2025 and 2026, and the ILO 2025). They are not measurements of your company.",
+  "noteUnderCalculator": "The starting figures draw on public U.S. sources: Census Statistics of U.S. Businesses 2022, BLS wage and employer-cost data for 2025 and 2026, and the ILO 2025.",
   "sourcesLinkLabel": "Sources",
   "sourcesId": "sources",
   "sources": [

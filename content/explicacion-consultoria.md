@@ -23,7 +23,7 @@ Una consultoría de IA trabaja desde fuera: no ocupa un lugar en tu organizació
 
 Ophiasoul asume la dirección de inteligencia artificial a tiempo parcial y lidera la transformación desde dentro, sin el compromiso a largo plazo de incorporar a un ejecutivo de tiempo completo.
 
-En inglés, a este papel se le llama Chief AI Officer fraccional.
+En inglés, a este papel se le llama fractional Chief AI Officer.
 
 == 03 · text · id=cambia ==
 ## Lo que cambia para tu empresa.
@@ -78,6 +78,6 @@ Ophiasoul. Entregamos sistemas que funcionan.
 == 08 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio) [Quién está detrás](quien-esta-detras)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio) [Calculadora de tiempo](caio#calculator) [Quién está detrás](quien-esta-detras)
 
 pill: reLovify

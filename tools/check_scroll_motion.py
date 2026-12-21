@@ -103,8 +103,14 @@ class ScrollMotionChecks(unittest.TestCase):
                 sections = [n["attrs"]["id"] for n in page.nodes if n["tag"] == "section"]
                 self.assertEqual(sections, ["b01", "work-with", "personas", "recorrido", "nosotros", "paquetes", "preguntas", "agenda"])
                 self.assertEqual(len([n for n in page.nodes if n["tag"] == "h1"]), 1)
-                self.assertEqual(len([n for n in page.nodes if n["tag"] == "details"]), 7)
-                self.assertEqual(len([n for n in page.nodes if n["tag"] == "summary"]), 7)
+                # the seven FAQ disclosures in the page body; the header holds exactly one more, the menu
+                in_main = lambda n: any(p["tag"] == "main" for p in n["parents"])
+                in_header = lambda n: any(p["tag"] == "header" for p in n["parents"])
+                self.assertEqual(len([n for n in page.nodes if n["tag"] == "details" and in_main(n)]), 7)
+                self.assertEqual(len([n for n in page.nodes if n["tag"] == "summary" and in_main(n)]), 7)
+                self.assertEqual([n["attrs"].get("class") for n in page.nodes if n["tag"] == "details" and not in_main(n)], ["menu"])
+                self.assertEqual(len([n for n in page.nodes if n["tag"] == "summary" and in_header(n)]), 1)
+                self.assertEqual(len([n for n in page.nodes if n["tag"] in ("details", "summary")]), 16)
                 self.assertEqual(len(page.with_class("outcome-card")), 3)
                 self.assertEqual(len(page.with_class("ml-prog")), 6)
                 self.assertEqual(len(page.with_class("outcome-icon")), 3)
@@ -140,7 +146,7 @@ class ScrollMotionChecks(unittest.TestCase):
                 self.assertEqual(statement["tag"], "h2")
                 self.assertIn("statement", statement["attrs"].get("class", ""))
                 product = Page((ROOT / prefix / lang / "caio.html").read_text())
-                self.assertEqual(len(product.with_class("ml-prog")), 7)
+                self.assertEqual(len(product.with_class("ml-prog")), 8)
                 self.assertEqual(len(product.with_class("flow-node")), 3)
                 self.assertEqual(len(product.with_class("flow-pulse")), 0)
                 labels = product.with_class("flow-labels")[0]
@@ -173,10 +179,12 @@ class ScrollMotionChecks(unittest.TestCase):
             self.assertFalse((ROOT / filename).exists())
         self.assertRegex((ROOT / "_config.yml").read_text(), r"(?m)^  - tools$")
 
-    def test_header_hidden_states_stay_screen_only(self):
+    def test_header_has_no_hidden_state(self):
+        # the header is visible from the top on every page, on screen and in print: no rule may hide it
         for selector, body, context in rules(CSS):
-            if "header-ready" in selector and re.search(r"opacity:\s*0(?:;|\s)", body):
-                self.assertTrue(any(c.startswith("@media screen") for c in context), selector)
+            self.assertNotIn("header-ready", selector)
+            if re.search(r"(?:^|[\s,])\.bar(?![\w-])", selector):
+                self.assertNotRegex(body, r"opacity:\s*0(?:;|\s)|visibility:\s*hidden|transform:\s*translateY", selector)
 
 
 if __name__ == "__main__":

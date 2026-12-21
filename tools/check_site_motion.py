@@ -39,7 +39,7 @@ class SiteMotionChecks(unittest.TestCase):
         )[1]
         self.assertRegex(
             reduced,
-            r"\.js\.header-ready\.bar-on \.bar\s*(?:,[^{}]*)?\{[^{}]*\btransition:\s*none\s*;",
+            r"(?m)^\s*\.bar, \.bar :is\(summary, a, \.lang-on, \.lang-to\)\s*\{[^{}]*\btransition:\s*none\s*;",
         )
 
     def test_no_js_pages_have_visible_results_and_no_reveal_gate(self):
@@ -71,13 +71,13 @@ class SiteMotionChecks(unittest.TestCase):
     def test_art_and_functional_sequences_restore_only_requested_motion(self):
         names = set(re.findall(r"animation:\s*([\w-]+)", CSS))
         self.assertEqual(names - {"none"}, {"logo-drift", "hero-rim", "hero-glyph-float", "hero-metal-pulse", "hero-metal-sweep",
-                                             "gear-turn", "memory-float", "memory-breathe", "icon-draw", "icon-fade",
+                                             "gear-turn", "memory-float", "memory-breathe", "icon-draw", "icon-grow", "icon-fade",
                                              "step-light", "step-light-down", "flow-light"})
         reduced = CSS.split("@media (prefers-reduced-motion: reduce) {", 2)[-1]
         for selector in (".cover-mark", ".mark-sheen::after", ".art-gears::before", ".ml-faint",
                          ".ml-bright"):
             self.assertIn(selector, reduced)
-        self.assertIn("icon-fade 200ms", CSS)
+        self.assertIn("icon-fade 120ms", CSS)
         self.assertNotIn(".outcome-icon *", reduced)
         self.assertNotIn(".tag .capability-icon", reduced)
         self.assertIn("animation: none; transition: none", reduced)

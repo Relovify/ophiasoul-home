@@ -59,35 +59,43 @@ try {
     await page.waitForTimeout(100);
     return page.locator(selector).evaluate(element => {
       const box = element.getBoundingClientRect();
-      if (element.type === 'range') {
-        const fraction = (Number(element.value) - Number(element.min)) / (Number(element.max) - Number(element.min));
-        return { x: box.left + 13 + fraction * (box.width - 26), y: box.top + box.height / 2, right: box.right - 13 };
-      }
-      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2, right: box.right };
     });
+  };
+  const tap = async point => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(300);
   };
   for (const path of ['caio.html', 'en/caio.html']) {
     await page.goto(new URL(path, base + '/').href);
-    await page.waitForFunction(() => !document.querySelector('.slider').disabled);
-    const slider = '#f-people-0';
+    await page.waitForFunction(() => !document.getElementById('f-people-0').disabled);
+    const field = '#f-people-0';
     assert(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), path + ': coarse pointer not emulated');
-    for (const input of await page.locator('.slider').all()) {
-      assert.equal(await input.evaluate(element => getComputedStyle(element).pointerEvents), 'none', path + ': native range still receives touches');
-    }
-    for (const selector of [slider, 'label[for="f-people-0"]']) {
+    assert.equal(await page.locator('input[type="range"]').count(), 0, path + ': no range sliders remain');
+    await tap(await center('#department-0 > summary'));
+    assert(await page.locator('#department-0').evaluate(element => element.open), path + ': a tap on the summary did not open the department');
+    for (const selector of [field, 'label[for="f-people-0"]', '#f-people-0-up', '#include-0']) {
       const start = await center(selector);
-      const value = await page.locator(slider).inputValue();
+      const value = await page.locator(field).inputValue();
+      const included = await page.locator('#include-0').isChecked();
       const before = await page.evaluate(() => window.scrollY);
       await swipe(start, 0, 300);
       const after = await page.evaluate(() => window.scrollY);
       assert(before - after >= 150, path + ': vertical swipe from ' + selector + ' moved only ' + (before - after) + ' px');
-      assert.equal(await page.locator(slider).inputValue(), value, path + ': vertical swipe changed the slider');
+      assert.equal(await page.locator(field).inputValue(), value, path + ': vertical swipe from ' + selector + ' changed the value');
+      assert.equal(await page.locator('#include-0').isChecked(), included, path + ': vertical swipe from ' + selector + ' changed the checkbox');
     }
-    const start = await center(slider);
-    const value = await page.locator(slider).inputValue();
-    await swipe(start, Math.min(100, start.right - start.x), 0);
-    assert.notEqual(await page.locator(slider).inputValue(), value, path + ': horizontal swipe did not change the slider');
-    const traps = await page.locator(slider).evaluate(element => {
+    const value = Number(await page.locator(field).inputValue());
+    await tap(await center('#f-people-0-up'));
+    assert.equal(Number(await page.locator(field).inputValue()), value + 0.5, path + ': a tap on + did not add 0.5');
+    await tap(await center('#f-people-0-down'));
+    assert.equal(Number(await page.locator(field).inputValue()), value, path + ': a tap on − did not remove 0.5');
+    for (const selector of ['#f-people-0-up', '#f-people-0-down', '#f-cost-0-up', '#f-cost-0-down']) {
+      const size = await page.locator(selector).evaluate(element => { const r = element.getBoundingClientRect(); return [r.width, r.height]; });
+      assert(size[0] >= 44 && size[1] >= 44, path + ': ' + selector + ' is smaller than 44 x 44');
+    }
+    const traps = await page.locator(field).evaluate(element => {
       const traps = [];
       for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
         if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight + 1) traps.push(parent.className);
@@ -95,33 +103,37 @@ try {
       return traps;
     });
     assert.deepEqual(traps, [], path + ': nested phone scroll containers');
-    console.log('PASS ' + path + ': slider and label vertical swipes scroll at least 150 px; horizontal swipe changes the value.');
+    console.log('PASS ' + path + ': field, label, stepper and checkbox vertical swipes scroll at least 150 px; taps step by 0.5; steppers are 44 px.');
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 812 });
-      for (const horizon of [18, 24]) {
-        await page.locator('#path-horizon-' + horizon).check();
-        const layout = await page.evaluate(() => {
-          const box = element => {
-            const r = element.getBoundingClientRect();
-            return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
-          };
-          return {
-            labels: [...document.querySelectorAll('.path-milestone')].map(box),
-            months: [...document.querySelectorAll('.path-milestone')].map(e => Number(e.dataset.month)),
-            obstacles: ['path-plot', 'path-ticks', 'path-readout'].map(id => box(document.getElementById(id))),
-            width: document.documentElement.clientWidth,
-          };
-        });
-        assert.deepEqual(layout.months, horizon === 18 ? [6, 12, 18] : [6, 12, 18, 24]);
-        const overlaps = (a, b) => a.x < b.right - 1 && a.right > b.x + 1 && a.y < b.bottom - 1 && a.bottom > b.y + 1;
-        layout.labels.forEach((label, index) => {
-          assert(label.x >= 0 && label.right <= layout.width + 1, path + ': milestone outside viewport at ' + width);
-          for (const other of [...layout.labels.slice(index + 1), ...layout.obstacles]) assert(!overlaps(label, other), path + ': milestone overlap at ' + width);
+      const layout = await page.evaluate(() => {
+        const box = element => {
+          const r = element.getBoundingClientRect();
+          return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
+        };
+        return {
+          rows: [...document.querySelectorAll('.department-share:not([hidden])')].map(row =>
+            ['.share-name', '.share-value', '.share-track'].map(part => box(row.querySelector(part)))),
+          steps: [...document.querySelectorAll('.reinvest-steps > li')].map(box),
+          sizes: [...document.querySelectorAll('.size-card')].map(box),
+          width: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      assert(layout.scrollWidth <= layout.width, path + ': horizontal page scroll at ' + width);
+      assert.equal(layout.rows.length, 7);
+      assert.equal(layout.steps.length, 4);
+      const overlaps = (a, b) => a.x < b.right - 1 && a.right > b.x + 1 && a.y < b.bottom - 1 && a.bottom > b.y + 1;
+      for (const group of [...layout.rows, layout.steps, layout.sizes]) {
+        group.forEach((item, index) => {
+          assert(item.x >= 0 && item.right <= layout.width + 1, path + ': item outside viewport at ' + width);
+          for (const other of group.slice(index + 1)) assert(!overlaps(item, other), path + ': overlap at ' + width);
         });
       }
+      if (width >= 375) assert(layout.sizes[0].y === layout.sizes[1].y, path + ': size cards are not paired at ' + width);
     }
     await page.setViewportSize({ width: 375, height: 812 });
-    console.log('PASS ' + path + ': milestone labels do not overlap at 320, 375, 768 and 1280 px, for both horizons.');
+    console.log('PASS ' + path + ': bars, steps and size cards stay inside the viewport without overlap at 320, 375, 768 and 1280 px.');
   }
   await context.close();
 } catch (error) {

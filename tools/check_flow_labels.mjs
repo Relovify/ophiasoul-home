@@ -109,7 +109,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       }
     }
     const paths = await servedPages();
-    assert(paths.includes('404.html') && paths.includes('questionnaire-joe-sampson.html'));
+    assert(paths.includes('404.html') && paths.includes('questionnaire-joe-sampson.html') && paths.includes('quien-esta-detras.html') && paths.includes('en/about.html'));
     for (const reducedMotion of ['reduce', 'no-preference']) {
       await page.emulateMedia({ reducedMotion });
       for (const path of paths) {
@@ -117,7 +117,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           await page.setViewportSize({ width, height: 900 });
           await page.goto(base + '/' + path);
           await page.evaluate(() => document.fonts.ready);
-          assert.equal(await page.locator('.logo-strip').count(), 1, path + ': logo strip missing');
+          // the two About pages carry a second strip, the certifications carousel; every other page has exactly one
+          const strips = ['quien-esta-detras.html', 'en/about.html'].includes(path) ? 2 : 1;
+          assert.equal(await page.locator('.logo-strip').count(), strips, `${path}: expected exactly ${strips} logo strip(s)`);
           assert(await page.evaluate(w => document.documentElement.scrollWidth <= w, width), `${path} ${width} ${reducedMotion}: horizontal page overflow`);
         }
       }

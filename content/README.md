@@ -69,6 +69,7 @@ To remove one, delete it and renumber. To add one, copy a block of the kind you 
 | `note` | One or two short paragraphs with no title. |
 | `steps` | A titled timeline. Each step is a line `- when :: what happens`. |
 | `calculator` | The returned-hours calculator. Change the words after each colon, never the names before it. |
+| `curve` | The AI curve on /caio: METR's measured time horizons, drawn by the build from `content/data/metr-time-horizons.json`. Change the words after each colon; never type a number, write a `{name}` and the build fills it from the data file. |
 | `close` | The last screen: one short paragraph and the button. |
 | `footer` | The legal line, links, and the reLovify chip. Always the last block. |
 

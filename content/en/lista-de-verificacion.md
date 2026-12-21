@@ -125,6 +125,6 @@ We deliver systems that work.
 == 13 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice](privacy-notice) [Conditions](conditions#lista) [AI Systems Leadership and Design](caio)
+[Privacy notice](privacy-notice) [Conditions](conditions#lista) [AI Systems Leadership and Design](caio) [Time Calculator](caio#calculator)
 
 pill: reLovify

@@ -91,7 +91,7 @@ Desde hace un año, Jaime trabaja de tiempo completo construyendo y afinando los
 - Piloto de planeador con licencia de la FAA desde 1992; se formó en una escuela de vuelo sin motor en Boulder, Colorado, y voló solo por primera vez a los 14 años.
 
 == 09 · text · id=hilo ==
-## Cómo se une todo: primero optimizamos y potenciamos a la persona responsable, luego el proceso de inteligencia artificial.
+## Primero las personas, después el proceso de IA
 
 Jaime construyó tecnología antes de que tuviera nombre, dirigió operaciones desde adentro y volvió a estudiar y prepararse cuando llegó la inteligencia artificial.
 
@@ -120,6 +120,6 @@ Ophiasoul. Entregamos sistemas que funcionan.
 %% The legal name stays, as on every page and in the privacy notice (the responsible party). The body names no city and no «oficinas»; card F1 of the review page asks James to confirm this or pick another option.
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio)
+[Aviso de privacidad](aviso-de-privacidad) [Condiciones](condiciones) [Dirección de IA y diseño de sistemas](caio) [Calculadora de tiempo](caio#calculator)
 
 pill: reLovify

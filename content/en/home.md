@@ -20,6 +20,8 @@ Your first AI process working in 4 months.
 
 >> [Book your call](booking:)
 
+[Estimate what time back could be worth](caio#calculator)
+
 == 02 · text · id=work-with · layout=stack ==
 ## What we work with
 
@@ -32,7 +34,7 @@ label: People first
 
 We prepare every person for the transition, not only the process.
 
-outcome: time :: Win back time :: Invest it where it pays most for your company.
+outcome: time :: Win back time :: Invest it where it pays most for your company. [Time Calculator](caio#calculator)
 outcome: flow :: Running :: The agreed process is in real use in your operation. :: intake|processing|publishing
 outcome: log :: In your name :: An exportable log of every automated action.
 
@@ -60,7 +62,7 @@ tag: AI speed :: Instead of work that waits on people :: AI speed in communicati
 tag: Judgment and authenticity :: Instead of generic AI output :: Judgment, empathy, emotion and authenticity built into the rubrics we use to evaluate every result.
 
 == 06 · text · id=paquetes · layout=stack ==
-## How we work with you
+## Ways to work together
 
 label: Packages
 
@@ -68,13 +70,21 @@ package: AI Operating Blueprint :: One business process in two weeks, measured i
 package: AI Operating Leadership :: Your first AI process in production in 4 months. :: AI Operating Leadership · USD 17,000/month
 package: Custom projects :: Bigger builds, scoped and priced based on the measured value. :: Request a quote
 
+[Time Calculator](caio#calculator)
+
 [See AI Leadership](caio)
 
-== 07 · text · id=preguntas · layout=stack · long=allowed ==
+== 07 · text · id=preguntas · layout=stack ==
 ## Frequently asked questions
 
 +++ What is AI Systems Leadership and Design?
-Jaime, as your part-time head of AI, runs your AI program with you: operations from within, change management, delivery of the governed deployment, the AI roadmap and a monthly report on what is in use and the hours it returns.
+Jaime, as your part-time head of AI, runs your AI program with you:
+
+- operations from within
+- change management
+- delivery of the governed deployment
+- the AI roadmap
+- a monthly report on what is in use and the hours it returns
 +++
 
 +++ What size of company?
@@ -88,7 +98,7 @@ One business process in two weeks, with the baseline measured in hours and in mo
 +++ What if it does not work in 4 months?
 If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month.
 
-[Conditions](conditions#garantia)
+[See the guarantee conditions](conditions#garantia)
 +++
 
 +++ Who owns what is built?
@@ -96,7 +106,14 @@ Code, accounts and data in your company's name, with exit clauses, under the thr
 +++
 
 +++ What should I ask my AI vendor? {#lista}
-The questions to ask any AI vendor about your company's data: training, retention, location, subprocessors, logs and who owns the outputs.
+The questions to ask any AI vendor about your company's data:
+
+- training
+- retention
+- location
+- subprocessors
+- logs
+- who owns the outputs
 
 [Checklist](ai-vendor-checklist)
 +++
@@ -123,6 +140,6 @@ Prefer to tell us in writing first?
 == 09 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio) [Who's behind it](about) [How we work](how-we-work)
+[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio) [Time Calculator](caio#calculator) [Who's behind it](about) [How we work](how-we-work)
 
 pill: reLovify

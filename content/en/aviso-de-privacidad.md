@@ -163,6 +163,6 @@ Ophiasoul · Oficinas Valle, S.A. de C.V.
 
 Last updated: December 5, 2026
 
-[AI Systems Leadership and Design](caio)
+[AI Systems Leadership and Design](caio) [Time Calculator](caio#calculator)
 
 pill: reLovify
