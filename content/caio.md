@@ -128,16 +128,16 @@ calc it: Tecnología (TI)
 
 %% Every number in this block comes from content/data/metr-time-horizons.json, METR's own data. A {name} is filled
 %% from that file by the build; never type a number here. No projection, no point METR did not measure.
-curve intro: Cada punto es el horizonte al 50% que mide METR. Es la duración de una tarea de software o de aprendizaje automático, en tiempo de un experto humano, que el modelo completa más o menos la mitad de las veces.
-curve scale: La escala es logarítmica: la misma distancia es el mismo múltiplo de tiempo. La línea delgada es el intervalo del 95%.
+curve intro: Cada punto muestra el horizonte al 50% medido por METR: la duración de una tarea de software o aprendizaje automático que el modelo completa más o menos la mitad de las veces, medida por el tiempo que le tomaría a un experto humano.
+curve scale: La escala es logarítmica: distancias iguales representan el mismo factor de aumento del tiempo. La línea delgada es el intervalo del 95%.
 curve chart-label: Horizonte al 50% de {count} modelos en orden de lanzamiento, con su intervalo del 95%, en escala logarítmica de tiempo de un experto humano
 curve legend-frontier: Modelo de frontera, según METR
 curve legend-other: Otro modelo que midió METR
 curve axis: Tiempo de un experto humano · escala logarítmica
 curve tick-week: 1 semana de trabajo
 curve trend: Según el ajuste de METR a los datos, el horizonte de los modelos de frontera se duplica aproximadamente cada {doubling} meses (intervalo del 95%: de {doubling_low} a {doubling_high}).
-curve caveat: Las tareas son solo de software y de aprendizaje automático. El propio METR dice que estas capacidades son cada vez más difíciles de medir y que los intervalos recientes son muy amplios: {widest_model} ronda las {widest_horizon} horas, entre {widest_low} y {widest_high}.
-curve forecast: Esto no es un pronóstico. No mide las horas que ahorrará tu equipo, y la calculadora no lo usa.
+curve caveat: Las tareas son solo de software y de aprendizaje automático. El propio METR dice que estas capacidades son cada vez más difíciles de medir y que los intervalos recientes son muy amplios: {widest_model} ronda las {widest_horizon} horas, con un intervalo de {widest_low} a {widest_high}.
+curve forecast: Esta gráfica no es un pronóstico. No mide las horas que ahorrará tu equipo y no se usa en la calculadora.
 curve table-summary: Ver los datos en tabla
 curve col-model: Modelo
 curve col-released: Lanzamiento
