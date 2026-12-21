@@ -68,6 +68,6 @@ Ophiasoul. We deliver systems that work.
 == 08 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio) [Time Calculator](caio#calculator) [Who's behind it](about)
+[Privacy notice](privacy-notice) [Conditions](conditions) [AI Systems Leadership and Design](caio) [Time calculator](caio#calculator) [Who's behind it](about)
 
 pill: reLovify

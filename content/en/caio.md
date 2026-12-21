@@ -160,7 +160,7 @@ package: AI Operating Leadership :: Your first AI process in production in 4 mon
 package-note: If, for reasons on our side, your business process is not running in production in 4 months, you are not billed for the following month. Running means that the agreed process is in real use in your operation and meets the acceptance criteria agreed in writing. [See the guarantee conditions](conditions#garantia)
 package: Custom projects :: Bigger builds after the Blueprint, scoped and priced based on the value it measured. :: Request a quote
 
-[Time Calculator](caio#calculator)
+[Time calculator](caio#calculator)
 
 == 07 · steps · id=recorrido · art=gears ==
 ## How it works
@@ -202,6 +202,6 @@ Prefer to tell us in writing first?
 == 10 · footer ==
 Ophiasoul · Oficinas Valle, S.A. de C.V.
 
-[Time Calculator](caio#calculator) [Privacy notice](privacy-notice) [Conditions](conditions) [Checklist](index#lista)
+[Time calculator](caio#calculator) [Privacy notice](privacy-notice) [Conditions](conditions) [Checklist](index#lista)
 
 pill: reLovify

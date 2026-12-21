@@ -11,7 +11,7 @@ const MENU = {
 };
 const LABELS = {
   es: ['Dirección de IA', 'Cómo trabajamos', 'Calculadora de tiempo', 'Lista de verificación', 'Quién está detrás'],
-  en: ['AI leadership', 'How we work', 'Time Calculator', 'Vendor checklist', 'About'],
+  en: ['AI leadership', 'How we work', 'Time calculator', 'Vendor checklist', 'About'],
 };
 const LISTED = { '': 'brand', 'en': 'brand', caio: 0, 'en/caio': 0, 'explicacion-consultoria': 1, 'en/how-we-work': 1,
   'lista-de-verificacion': 3, 'en/ai-vendor-checklist': 3, 'quien-esta-detras': 4, 'en/about': 4 };
