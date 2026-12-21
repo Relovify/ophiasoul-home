@@ -1517,7 +1517,7 @@ ol.travel-steps li:last-child::before { content: none; }
 .gross-value-note { font-size: var(--fs-body); }
 
 /* the calculator, a secondary link wherever it appears, set at the label step, below the text around it; it is named
-   «Calculadora de tiempo» / "Time Calculator" everywhere except the home hero, which keeps its sentence; the teal booking
+   «Calculadora de tiempo» / "Time calculator" everywhere except the home hero, which keeps its sentence; the teal booking
    button stays the one main action */
 .calculator-link a, .outcome-link a { color: var(--link); text-decoration-line: underline; }
 .calculator-link, .outcome-card p.outcome-link { font-size: var(--fs-label); line-height: var(--lh-read); }
