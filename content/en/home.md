@@ -28,7 +28,7 @@ Your first AI process working in 4 months.
 carousel-pause: Pause the carousel
 
 == 03 · text · id=personas · layout=stack ==
-## First, we augment the person, then the process.
+## First, we prepare your team, then the process.
 
 label: People first
 
