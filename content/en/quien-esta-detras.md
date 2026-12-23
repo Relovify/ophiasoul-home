@@ -36,7 +36,7 @@ He has programmed since childhood, studied computer science, and led global indu
 - 2012 :: He developed and ran his own private telephone exchange, serving more than 300 mobile users a day.
 - 2023 :: He helped start up the largest plant of a Nordic multinational, part of one of Europe's leading investment funds.
 - 2024 :: He returned to university to specialize in artificial intelligence and machine learning. He completed the postgraduate program in 2025.
-- 2026 :: More than 350 artificial intelligence and technology certificates and badges to date, from more than 25 leading companies and institutions.
+- 2026 :: 182 artificial intelligence and technology certificates, badges and statements to date, from 26 leading companies and institutions.
 
 == 03 · text · id=tecnologia ==
 ## Technology before it had a name.
@@ -87,7 +87,7 @@ For the past year, Jaime has worked full time building and refining the core pro
 - Studies in Computer Science, with a minor in Management Information Systems, University of Texas at Austin, 1996 to 2001.
 - Postgraduate program in Artificial Intelligence and Machine Learning for Business Applications, University of Texas at Austin, 2024 to 2025.
 - At Anthropic Academy: the Claude API, MCP, Agent Skills, and AI Fluency.
-- In 2026, more than 350 AI and technology certificates and badges from more than 25 issuers, including Anthropic, OpenAI, Microsoft, Google, NVIDIA, and Salesforce.
+- In 2026, 182 AI and technology certificates, badges and statements from 26 issuers, including Anthropic, OpenAI, Microsoft, Google, NVIDIA, and Salesforce.
 - Executive education at IMD (Lausanne, 2003), the World Steel Association (2002), and EGADE Business School (2007).
 - FAA-licensed glider pilot since 1992. He trained at a gliding school in Boulder, Colorado, and first flew solo at 14.
 
