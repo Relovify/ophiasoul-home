@@ -35,7 +35,7 @@ Programa desde niño, estudió ciencias de la computación y dirigió operacione
 - 2012 :: Desarrolló y operó su propia central telefónica privada, atendiendo a más de 300 usuarios móviles diarios.
 - 2023 :: Apoyó el arranque de la planta más grande de una multinacional nórdica, parte de uno de los fondos de inversión más importantes de Europa.
 - 2024 :: Volvió a la universidad para especializarse en inteligencia artificial y aprendizaje automático; terminó el posgrado en 2025.
-- 2026 :: Más de 350 certificados e insignias en inteligencia artificial y tecnología a la fecha, de más de 25 empresas e instituciones líderes.
+- 2026 :: 182 certificados, insignias y constancias en inteligencia artificial y tecnología a la fecha, de 26 empresas e instituciones líderes.
 
 == 03 · text · id=tecnologia ==
 ## En la tecnología antes de que tuviera nombre.
@@ -86,7 +86,7 @@ Desde hace un año, Jaime trabaja de tiempo completo construyendo y afinando los
 - Estudios en Ciencias de la Computación, con especialidad secundaria en Sistemas de Información Directiva, Universidad de Texas en Austin, 1996 a 2001.
 - Posgrado en Inteligencia Artificial y Aprendizaje Automático para Aplicaciones de Negocio, Universidad de Texas en Austin, 2024 a 2025.
 - En Anthropic Academy: la API de Claude, MCP, Agent Skills y AI Fluency.
-- En 2026, más de 350 certificados e insignias de IA y tecnología, de más de 25 emisores, entre ellos Anthropic, OpenAI, Microsoft, Google, NVIDIA y Salesforce.
+- En 2026, 182 certificados, insignias y constancias de IA y tecnología, de 26 emisores, entre ellos Anthropic, OpenAI, Microsoft, Google, NVIDIA y Salesforce.
 - Educación ejecutiva en IMD (Lausana, 2003), la Asociación Mundial del Acero (2002) y EGADE Business School (2007).
 - Piloto de planeador con licencia de la FAA desde 1992; se formó en una escuela de vuelo sin motor en Boulder, Colorado, y voló solo por primera vez a los 14 años.
 

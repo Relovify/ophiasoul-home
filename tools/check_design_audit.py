@@ -683,8 +683,8 @@ class DesignAuditChecks(unittest.TestCase):
             "En 2024, después de décadas dirigiendo operaciones, Jaime volvió a la Universidad de Texas en Austin, donde había estudiado —y que Forbes ha nombrado tres años seguidos (2024 a 2026) entre las “nuevas Ivy” de Estados Unidos— para cursar un posgrado en inteligencia artificial y aprendizaje automático aplicados a los negocios.",
             "Estudios en Ciencias de la Computación, con especialidad secundaria en Sistemas de Información Directiva, Universidad de Texas en Austin, 1996 a 2001.",
             "Posgrado en Inteligencia Artificial y Aprendizaje Automático para Aplicaciones de Negocio, Universidad de Texas en Austin, 2024 a 2025.",
-            "Más de 350 certificados e insignias en inteligencia artificial y tecnología a la fecha, de más de 25 empresas e instituciones líderes.",
-            "En 2026, más de 350 certificados e insignias de IA y tecnología, de más de 25 emisores, entre ellos Anthropic, OpenAI, Microsoft, Google, NVIDIA y Salesforce.",
+            "182 certificados, insignias y constancias en inteligencia artificial y tecnología a la fecha, de 26 empresas e instituciones líderes.",
+            "En 2026, 182 certificados, insignias y constancias de IA y tecnología, de 26 emisores, entre ellos Anthropic, OpenAI, Microsoft, Google, NVIDIA y Salesforce.",
         ):
             self.assertIn(sentence, text)
         self.assertNotRegex(source, r"Licenciatura|Ivy League|Public Ivy|pública")
